@@ -34,6 +34,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 29-Nov-2026 - Version 1.22.5
+// - Token BUMPED to 2026-11-29-01 for v2.189.13 (whitecard water). No import changed; the
+//   bump makes the new water reach an installed client on its first visit rather than its
+//   second, since the material swap module is served stale-while-revalidate.
+//
 // 27-Nov-2026 - Version 1.22.4
 // - Token BUMPED to 2026-11-27-02 for v2.189.12 (a text item is typed on its own letters,
 //   and Fill Block). The text tool and the sheet surface import two new exports from the
@@ -843,7 +848,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-27-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-11-29-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

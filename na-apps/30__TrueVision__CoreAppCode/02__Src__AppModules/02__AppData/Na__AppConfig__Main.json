@@ -314,7 +314,28 @@
         "MaterialsSystem__Config__Enabled"             : true,
         "MaterialsSystem__Config__FallbackToWhitecard" : true,
         "MaterialsSystem__Config__PolygonOffsetFactor" : 2,
-        "MaterialsSystem__Config__PolygonOffsetUnits"  : 2
+        "MaterialsSystem__Config__PolygonOffsetUnits"  : 2,
+        "MaterialsSystem__Config__WaterSurface": {
+            "MaterialsSystem__Water__Description"           : "How TrueVision draws water (v2.189.13), styled for the whitecard as the glass and the mirror are, whatever colour the materials SSOT gives it: the SSOT says what is water (WaterSurface) and holds its ripple map. Clear, what lies under the surface seen through it and bent by gentle waves worked out in the shader in world space; a grey whitecard sky reflected, never the HDR; a faint grey-green tint. Colours are sRGB as seen on screen, lengths integer mm. Refraction false draws a cheaper blended water in DepthColour, its opacity from BlendedOpacityDown looking down to BlendedOpacityGrazing along the surface. Adam, 29-Nov-2026, of the SK02 hot tub: 'the water is just far too saturated and blue. It sticks out like a sore thumb from miles off'.",
+            "MaterialsSystem__Water__Refraction"            : true,
+            "MaterialsSystem__Water__RefractionResolution"  : 0.5,
+            "MaterialsSystem__Water__RefractionDepthMm"     : 60,
+            "MaterialsSystem__Water__TintColour"            : "rgb(238, 243, 243)",
+            "MaterialsSystem__Water__DepthColour"           : "rgb(200, 216, 216)",
+            "MaterialsSystem__Water__DepthDistanceMm"       : 3000,
+            "MaterialsSystem__Water__BlendedOpacityDown"    : 0.25,
+            "MaterialsSystem__Water__BlendedOpacityGrazing" : 0.95,
+            "MaterialsSystem__Water__Roughness"             : 0.05,
+            "MaterialsSystem__Water__WaveLengthMm"          : 1000,
+            "MaterialsSystem__Water__WaveSlope"             : 0.12,
+            "MaterialsSystem__Water__WaveFalloff"           : 0.35,
+            "MaterialsSystem__Water__WaveDirectionDeg"      : 30,
+            "MaterialsSystem__Water__WaveSpreadDeg"         : 69,
+            "MaterialsSystem__Water__RippleMapStrength"     : 0.05,
+            "MaterialsSystem__Water__SkyZenith"             : 0.5,
+            "MaterialsSystem__Water__SkyHorizon"            : 1.0,
+            "MaterialsSystem__Water__SkyBelow"              : 0.55
+        }
     },
     "3dObject__InteractionsSystem": {
         "3dObject__Interaction__DoorAnimation": {

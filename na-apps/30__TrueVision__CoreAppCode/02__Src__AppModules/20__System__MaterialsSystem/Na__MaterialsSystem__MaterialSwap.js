@@ -23,13 +23,32 @@
 //   receives depth data for these meshes (foliage, plants, etc.).
 // - WATER: a material that is water (an SSOT entry with WaterSurface, a GLB
 //   material with extras.Na__WaterSurface from the GLB Builder 2.16.0, or a
-//   MAT###__Water__ name) becomes a water surface: transparent, glossy,
-//   rippled by the SSOT's normal map laid in world space, reflecting the
-//   scene environment (Na__MaterialsSystem__CreateWaterMaterial).
+//   MAT###__Water__ name) becomes TrueVision's whitecard water, styled by the
+//   app as the glass and the mirror are: clear, what lies under the surface
+//   seen through it and bent by gentle waves (refraction), reflecting a grey
+//   whitecard sky rather than the HDR, with a faint grey-green tint. The SSOT
+//   says WHAT is water and holds its ripple map; the app config's
+//   MaterialsSystem__Config__WaterSurface block says how it looks here
+//   (Na__MaterialsSystem__CreateWaterMaterial).
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 29-Nov-2026 - Version 1.1.1 (v2.189.13)
+// - Whitecard water (Adam, 29-Nov-2026, of the SK02 hot tub: "the water is
+//   just far too saturated and blue. It sticks out like a sore thumb" and
+//   "Just like with the glass and the mirror textures ... we need to do a
+//   similar thing with the water"). The SSOT's teal at 0.65 over the HDR's
+//   blue sky is gone. Water is now a MeshPhysicalMaterial with transmission,
+//   so the tub's floor and seats are seen through it, bent by the surface.
+//   The surface is deformed by eight directional waves worked out in the
+//   shader in world space (no tile to repeat, each wave faded out as it nears
+//   the pixel's size); the SSOT's ripple map stays only as faint detail. It
+//   reflects a grey whitecard sky drawn in the shader. Every value is in the
+//   app config (MaterialsSystem__Config__WaterSurface); Refraction false gives
+//   a cheaper blended water. The refraction pass is drawn at half size.
+//   ApplyWaterEnvironmentOverrides now keeps the HDR off water.
+//
 // 17-Nov-2026 - Version 1.1.0 (v2.188.0)
 // - Water surfaces (Adam, with the SK02 hot tub: "add handling for a water
 //   material"). The SSOT's MAT150__Water__ClearDefault (SSOT 1.10.0), any
@@ -63,17 +82,38 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     const Na__MaterialsSystem__WATER_NAME_PATTERN = /^MAT\d{3}__Water__/;   // <-- Water by name, whatever the app's SSOT copy holds
     const Na__MaterialsSystem__WATER_DEFAULTS     = Object.freeze({         // <-- MAT150__GenericWater (SSOT 1.10.0), for water the SSOT copy lacks
         SketchUpName    : 'MAT150__Water__ClearDefault',
-        BaseColor       : 'rgb(40, 110, 135)',
-        Opacity         : 0.65,
-        Transparent     : true,
-        IsDoubleSided   : true,
-        DepthWrite      : false,
-        PbrRoughness    : 0.05,
-        PbrMetallic     : 0.0,
-        EnvMapIntensity : 1.0,
-        AoExclude       : true,
         WaterSurface    : Object.freeze({ TileSizeMm: 700, SecondTileSizeMm: 430, RippleStrength: 1.4 })
     });
+    // ------------------------------------------------------------
+
+    // MODULE CONSTANTS | Whitecard Water Look (v2.189.13)
+    // ------------------------------------------------------------
+    // How TrueVision draws water, whatever colour the SSOT gives it: the app
+    // config's MaterialsSystem__Config__WaterSurface block, key by key as
+    // MaterialsSystem__Water__<Key>, over these. Colours are sRGB as seen on
+    // screen; lengths are integer mm.
+    // ------------------------------------------------------------
+    const Na__MaterialsSystem__WATER_LOOK_DEFAULTS = Object.freeze({
+        Refraction            : true,                   // <-- See through the moving surface (transmission); false is the cheaper blended water
+        RefractionResolution  : 0.5,                    // <-- The refraction pass's size against the screen's (0.25 to 1)
+        RefractionDepthMm     : 60,                     // <-- How far what is under the surface is bent by it
+        TintColour            : 'rgb(238, 243, 243)',   // <-- What light picks up crossing the surface
+        DepthColour           : 'rgb(200, 216, 216)',   // <-- What it tends to through the water; the blended water's colour
+        DepthDistanceMm       : 3000,                   // <-- Water this deep takes the DepthColour
+        BlendedOpacityDown    : 0.25,                   // <-- Refraction false: opacity looking straight down
+        BlendedOpacityGrazing : 0.95,                   // <-- Refraction false: opacity looking along the surface
+        Roughness             : 0.05,
+        WaveLengthMm          : 1000,                   // <-- The longest of the eight waves; each next one is 0.72 of the last
+        WaveSlope             : 0.12,                   // <-- The longest wave's steepness
+        WaveFalloff           : 0.35,                   // <-- 0 keeps the short waves as steep; 1 takes 0.72 off each in turn
+        WaveDirectionDeg      : 30,                     // <-- The breeze, in plan
+        WaveSpreadDeg         : 69,                     // <-- The whole fan of wave directions about it
+        RippleMapStrength     : 0.05,                   // <-- The SSOT's ripple map, as fine detail only
+        SkyZenith             : 0.5,                    // <-- The whitecard sky it reflects: overhead
+        SkyHorizon            : 1.0,                    // <-- At the horizon
+        SkyBelow              : 0.55                    // <-- Below it (a steep wave seen low)
+    });
+    const Na__MaterialsSystem__WATER_IOR          = 1.333;                  // <-- Water's index of refraction
     const Na__MaterialsSystem__WATER_NORMAL_FALLBACK_URL                   // <-- The SSOT's ripple map, kept with the app (offline, or before the SSOT is pushed)
         = './01__AppAssets__TrueVision/07__AppAssets__Textures/MAT150__Water__ClearDefault__Normal__.png';
     const Na__MaterialsSystem__WaterNormalCache   = new Map();             // <-- Ripple map URL -> Promise<THREE.Texture|null>, one load each
@@ -407,70 +447,232 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | The Whitecard Water Look, From the App Config
+    // ------------------------------------------------------------
+    // Each MaterialsSystem__Water__<Key> of the config's
+    // MaterialsSystem__Config__WaterSurface block over its default, taken only
+    // when it is the same kind of value (a finite number, a string, a boolean).
+    // ------------------------------------------------------------
+    function Na__MaterialsSystem__WaterLook(materialsConfig) {
+        const block = (materialsConfig && materialsConfig.MaterialsSystem__Config__WaterSurface
+            && typeof materialsConfig.MaterialsSystem__Config__WaterSurface === 'object')
+            ? materialsConfig.MaterialsSystem__Config__WaterSurface
+            : {};
+        const look = {};
+        for (const [key, fallback] of Object.entries(Na__MaterialsSystem__WATER_LOOK_DEFAULTS)) {
+            const value = block[`MaterialsSystem__Water__${key}`];
+            const fits  = (typeof value === typeof fallback) && (typeof value !== 'number' || Number.isFinite(value));
+            look[key]   = fits ? value : fallback;
+        }
+        return look;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | An sRGB "rgb(R, G, B)" Colour, as Seen on Screen
+    // ------------------------------------------------------------
+    // setStyle reads it as sRGB and converts it into the working colour space,
+    // so the colour in the config is the colour on screen.
+    // ------------------------------------------------------------
+    function Na__MaterialsSystem__ScreenColour(style, fallbackStyle) {
+        const valid = (typeof style === 'string') && /^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/.test(style.trim());
+        return new THREE.Color().setStyle(valid ? style.trim() : fallbackStyle);
+    }
+    // ------------------------------------------------------------
+
+
+    // MODULE CONSTANTS | Water Shader Chunks (v2.189.13)
+    // ------------------------------------------------------------
+    // Injected into three's own standard and physical shaders, so log depth,
+    // the section clip planes, fog and transmission keep working.
+    // - The vertex shader passes on the world position.
+    // - The surface: eight directional waves (the longest WaveLengthMm, each
+    //   next 0.72 of the last, fanned about the breeze), summed as slopes in
+    //   world plan, their crests bent a little so none runs straight. Each is
+    //   faded out as its length nears the pixel's footprint, so far water is
+    //   calm rather than shimmering. The SSOT's ripple map is added faintly,
+    //   in two layers of different sizes. World space because a GLB's UVs
+    //   follow SketchUp's texture placement, or are missing from a whitecard
+    //   export.
+    // - The reflection: a grey whitecard sky (SkyZenith overhead, SkyHorizon
+    //   at the horizon, SkyBelow under it), never the HDR, whose blue sky and
+    //   brown field made water bold. Any image light is greyed too.
+    // - The blended water only (NA_WATER_BLENDED): its opacity runs from
+    //   BlendedOpacityDown looking down to BlendedOpacityGrazing along the
+    //   surface (Schlick), so it is clear from above and a sheen when low.
+    // ------------------------------------------------------------
+    const Na__MaterialsSystem__WATER_VERTEX_COMMON = '#include <common>\nvarying vec3 vNaWaterWorldPos;';
+    const Na__MaterialsSystem__WATER_VERTEX_WORLDPOS = [
+        '#include <worldpos_vertex>',
+        'vec4 naWaterWorld = vec4( transformed, 1.0 );',
+        '#ifdef USE_BATCHING',
+        '    naWaterWorld = batchingMatrix * naWaterWorld;',
+        '#endif',
+        '#ifdef USE_INSTANCING',
+        '    naWaterWorld = instanceMatrix * naWaterWorld;',
+        '#endif',
+        'vNaWaterWorldPos = ( modelMatrix * naWaterWorld ).xyz;'
+    ].join('\n');
+    const Na__MaterialsSystem__WATER_FRAGMENT_PARS = [
+        '#include <common>',
+        'uniform sampler2D naWaterNormalMap;',
+        'uniform vec2  naWaterTile;',
+        'uniform float naWaterRipple;',
+        'uniform vec3  naWaterWave;',
+        'uniform vec2  naWaterWaveDir;',
+        'uniform vec3  naWaterSky;',
+        'uniform vec2  naWaterOpacity;',
+        'varying vec3  vNaWaterWorldPos;',
+        'vec2 naWaterWaveGradient( vec2 p, float foot ) {',
+        '    vec2  g      = vec2( 0.0 );',
+        '    float lambda = naWaterWave.x;',
+        '    float slope  = naWaterWave.y;',
+        '    float decay  = mix( 1.0, 0.72, naWaterWave.z );',
+        '    for ( int i = 0; i < 8; i ++ ) {',
+        '        float fi = float( i );',
+        '        float a  = naWaterWaveDir.x + ( fract( fi * 0.618034 ) - 0.5 ) * naWaterWaveDir.y;',
+        '        vec2  d  = vec2( cos( a ), sin( a ) );',
+        '        float k  = 6.2831853 / lambda;',
+        '        float ph = fi * 1.7 + 0.9 * sin( dot( p, vec2( - d.y, d.x ) ) * k * 0.31 + fi );',
+        '        g       += d * cos( dot( p, d ) * k + ph ) * slope * smoothstep( 2.0 * foot, 6.0 * foot, lambda );',
+        '        lambda  *= 0.72;',
+        '        slope   *= decay;',
+        '    }',
+        '    return g;',
+        '}'
+    ].join('\n');
+    const Na__MaterialsSystem__WATER_FRAGMENT_NORMAL = [
+        '#include <normal_fragment_maps>',
+        '{',
+        '    vec2  naPlan   = vec2( vNaWaterWorldPos.x, - vNaWaterWorldPos.z );',
+        '    vec2  naFw     = fwidth( naPlan );',
+        '    vec2  naWave   = naWaterWaveGradient( naPlan, max( naFw.x, naFw.y ) );',
+        '    vec2  naRipple = ( texture2D( naWaterNormalMap, naPlan / naWaterTile.x ).xy * 2.0 - 1.0 )',
+        '                   + ( texture2D( naWaterNormalMap, naPlan / naWaterTile.y + vec2( 0.37, 0.61 ) ).xy * 2.0 - 1.0 );',
+        '    vec3  naWorldN = normalize( vec3( - naWave.x + naRipple.x * naWaterRipple, 1.0, naWave.y - naRipple.y * naWaterRipple ) ) * faceDirection;',
+        '    normal = normalize( ( viewMatrix * vec4( naWorldN, 0.0 ) ).xyz );',
+        '}'
+    ].join('\n');
+    const Na__MaterialsSystem__WATER_FRAGMENT_SKY = [
+        '#include <lights_fragment_maps>',
+        '#if defined( RE_IndirectSpecular )',
+        '{',
+        '    vec3  naRef = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );',
+        '    float naSky = naRef.y >= 0.0',
+        '        ? mix( naWaterSky.y, naWaterSky.x, pow( clamp( naRef.y, 0.0, 1.0 ), 0.6 ) )',
+        '        : mix( naWaterSky.y, naWaterSky.z, clamp( - naRef.y * 4.0, 0.0, 1.0 ) );',
+        '    radiance = vec3( naSky );',
+        '}',
+        '#endif',
+        '#if defined( RE_IndirectDiffuse )',
+        '    iblIrradiance = vec3( dot( iblIrradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) );',
+        '#endif'
+    ].join('\n');
+    const Na__MaterialsSystem__WATER_FRAGMENT_ALPHA = [
+        '#ifdef NA_WATER_BLENDED',
+        '{',
+        '    vec3  naView    = isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( vViewPosition );',
+        '    float naFresnel = pow( 1.0 - clamp( abs( dot( normal, naView ) ), 0.0, 1.0 ), 5.0 );',
+        '    diffuseColor.a  = mix( naWaterOpacity.x, naWaterOpacity.y, naFresnel );',
+        '}',
+        '#endif',
+        '#include <opaque_fragment>'
+    ].join('\n');
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Create a Water Surface Material
     // ------------------------------------------------------------
-    // The library's PBR material (transparent, glossy, double-sided, no depth
-    // write) with ripples: the SSOT's seamless normal map is sampled in WORLD
-    // space, in two layers of different sizes so its tile never shows, and
-    // bent into the shading normal of a level surface. World space because a
-    // GLB's UVs follow SketchUp's texture placement, or are missing from a
-    // whitecard export. Injected into MeshStandardMaterial so log depth, the
-    // section clip planes and fog keep working. Still water: no clock, so the
-    // progressive refinement settles on it like everything else.
-    // The uniforms live in a WeakMap, not in userData: a material clone copies
-    // userData through JSON, which must not meet a texture.
+    // TrueVision's whitecard water, from the look (Na__MaterialsSystem__WaterLook)
+    // and the SSOT's WaterSurface (its ripple map's two tile sizes). The SSOT's
+    // colour, opacity and RippleStrength are SketchUp's and other renderers';
+    // the look here is the app's own, as the glass and the mirror are.
+    // - Refraction (the default): a MeshPhysicalMaterial with transmission, so
+    //   what is under the surface is drawn through it, bent by the waves and
+    //   tinted towards DepthColour. Not blended, so it writes depth. three draws
+    //   the opaque scene into a picture first whenever water is on screen; that
+    //   picture is RefractionResolution of the screen's size, set on the
+    //   renderer as the water is drawn (the app's only transmissive material),
+    //   so it holds from the next frame.
+    // - Blended (Refraction false): a MeshStandardMaterial, transparent, no
+    //   depth write, in DepthColour, its opacity by the view (Schlick).
+    // Still water: no clock, so the progressive refinement settles on it like
+    // everything else. The uniforms live in a WeakMap, not in userData: a
+    // material clone copies userData through JSON, which must not meet a
+    // texture.
     // ------------------------------------------------------------
-    function Na__MaterialsSystem__CreateWaterMaterial(config, water, polygonOffsetConfig) {
-        const merged   = Object.assign({}, Na__MaterialsSystem__WATER_DEFAULTS, config || {});
-        const material = Na__MaterialsSystem__CreatePbrMaterial(merged, polygonOffsetConfig);
-        const tileA    = Math.max(50, Number(water.TileSizeMm) || 700) / 1000;       // <-- Integer mm in data, metres in three.js
-        const tileB    = Math.max(50, Number(water.SecondTileSizeMm) || 430) / 1000;
-        const strength = Number.isFinite(Number(water.RippleStrength)) ? Number(water.RippleStrength) : 1.4;
+    function Na__MaterialsSystem__CreateWaterMaterial(water, polygonOffsetConfig, look) {
+        const defaults   = Na__MaterialsSystem__WATER_LOOK_DEFAULTS;
+        const refraction = (look.Refraction === true);
+        const shared     = {
+            roughness           : Math.min(1, Math.max(0, look.Roughness)),
+            metalness           : 0.0,
+            side                : THREE.DoubleSide,
+            polygonOffset       : true,
+            polygonOffsetFactor : polygonOffsetConfig.factor,
+            polygonOffsetUnits  : polygonOffsetConfig.units
+        };
 
+        let material;
+        if (refraction) {
+            material = new THREE.MeshPhysicalMaterial(Object.assign(shared, {
+                color               : Na__MaterialsSystem__ScreenColour(look.TintColour, defaults.TintColour),
+                transmission        : 1.0,                                    // <-- Light passes through: the floor and seats are seen
+                ior                 : Na__MaterialsSystem__WATER_IOR,
+                thickness           : Math.max(0, look.RefractionDepthMm) / 1000,        // <-- Integer mm in data, metres in three.js
+                attenuationColor    : Na__MaterialsSystem__ScreenColour(look.DepthColour, defaults.DepthColour),
+                attenuationDistance : Math.max(1, look.DepthDistanceMm) / 1000
+            }));
+            const passScale = Math.min(1, Math.max(0.25, look.RefractionResolution));
+            material.onBeforeRender = (renderer) => {
+                if (renderer.transmissionResolutionScale !== passScale) {
+                    renderer.transmissionResolutionScale = passScale;      // <-- The refraction pass's size; from the next frame
+                }
+            };
+        } else {
+            material = new THREE.MeshStandardMaterial(Object.assign(shared, {
+                color       : Na__MaterialsSystem__ScreenColour(look.DepthColour, defaults.DepthColour),
+                transparent : true,
+                opacity     : Math.min(1, Math.max(0, look.BlendedOpacityDown)),
+                depthWrite  : false
+            }));
+            material.defines = { NA_WATER_BLENDED: '' };
+        }
+        material.name = Na__MaterialsSystem__WATER_DEFAULTS.SketchUpName;   // <-- The caller gives it its own
+
+        const tileA = Math.max(50, Number(water.TileSizeMm) || 700) / 1000;       // <-- Integer mm in data, metres in three.js
+        const tileB = Math.max(50, Number(water.SecondTileSizeMm) || 430) / 1000;
         const uniforms = {
             naWaterNormalMap : { value: Na__MaterialsSystem__FlatNormalTexture() },
             naWaterTile      : { value: new THREE.Vector2(tileA, tileB) },
-            naWaterStrength  : { value: strength }
+            naWaterRipple    : { value: Math.max(0, look.RippleMapStrength) },
+            naWaterWave      : { value: new THREE.Vector3(
+                Math.max(50, look.WaveLengthMm) / 1000,                           // <-- The longest wave, metres
+                Math.max(0, look.WaveSlope),
+                Math.min(1, Math.max(0, look.WaveFalloff))
+            ) },
+            naWaterWaveDir   : { value: new THREE.Vector2(
+                THREE.MathUtils.degToRad(look.WaveDirectionDeg),
+                THREE.MathUtils.degToRad(Math.max(0, look.WaveSpreadDeg))
+            ) },
+            naWaterSky       : { value: new THREE.Vector3(look.SkyZenith, look.SkyHorizon, look.SkyBelow) },
+            naWaterOpacity   : { value: new THREE.Vector2(look.BlendedOpacityDown, look.BlendedOpacityGrazing) }
         };
         Na__MaterialsSystem__WaterState.set(material, uniforms);
-        material.userData.na_isWater            = true;                       // <-- JSON-safe flags only
-        material.userData.na_waterEnvIntensity  = (typeof merged.EnvMapIntensity === 'number') ? merged.EnvMapIntensity : 1.0;
+        material.userData.na_isWater = true;                                  // <-- JSON-safe flags only
 
         material.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, uniforms);
             shader.vertexShader = shader.vertexShader
-                .replace('#include <common>', '#include <common>\nvarying vec3 vNaWaterWorldPos;')
-                .replace('#include <worldpos_vertex>', [
-                    '#include <worldpos_vertex>',
-                    'vec4 naWaterWorld = vec4( transformed, 1.0 );',
-                    '#ifdef USE_BATCHING',
-                    '    naWaterWorld = batchingMatrix * naWaterWorld;',
-                    '#endif',
-                    '#ifdef USE_INSTANCING',
-                    '    naWaterWorld = instanceMatrix * naWaterWorld;',
-                    '#endif',
-                    'vNaWaterWorldPos = ( modelMatrix * naWaterWorld ).xyz;'
-                ].join('\n'));
+                .replace('#include <common>', Na__MaterialsSystem__WATER_VERTEX_COMMON)
+                .replace('#include <worldpos_vertex>', Na__MaterialsSystem__WATER_VERTEX_WORLDPOS);
             shader.fragmentShader = shader.fragmentShader
-                .replace('#include <common>', [
-                    '#include <common>',
-                    'uniform sampler2D naWaterNormalMap;',
-                    'uniform vec2 naWaterTile;',
-                    'uniform float naWaterStrength;',
-                    'varying vec3 vNaWaterWorldPos;'
-                ].join('\n'))
-                .replace('#include <normal_fragment_maps>', [
-                    '#include <normal_fragment_maps>',
-                    '{',
-                    '    vec2 naPlan    = vec2( vNaWaterWorldPos.x, - vNaWaterWorldPos.z );',
-                    '    vec2 naSlope   = ( texture2D( naWaterNormalMap, naPlan / naWaterTile.x ).xy * 2.0 - 1.0 )',
-                    '                   + ( texture2D( naWaterNormalMap, naPlan / naWaterTile.y + vec2( 0.37, 0.61 ) ).xy * 2.0 - 1.0 );',
-                    '    vec3 naWorldN  = normalize( vec3( naSlope.x * naWaterStrength, 1.0, - naSlope.y * naWaterStrength ) ) * faceDirection;',
-                    '    normal = normalize( ( viewMatrix * vec4( naWorldN, 0.0 ) ).xyz );',
-                    '}'
-                ].join('\n'));
+                .replace('#include <common>', Na__MaterialsSystem__WATER_FRAGMENT_PARS)
+                .replace('#include <normal_fragment_maps>', Na__MaterialsSystem__WATER_FRAGMENT_NORMAL)
+                .replace('#include <lights_fragment_maps>', Na__MaterialsSystem__WATER_FRAGMENT_SKY)
+                .replace('#include <opaque_fragment>', Na__MaterialsSystem__WATER_FRAGMENT_ALPHA);
         };
-        material.customProgramCacheKey = () => 'na-water-surface-v1';
+        material.customProgramCacheKey = () => (refraction ? 'na-water-surface-v2-refraction' : 'na-water-surface-v2-blended');
         return material;
     }
     // ------------------------------------------------------------
@@ -515,22 +717,27 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     // ------------------------------------------------------------
 
 
-    // FUNCTION | Apply the Environment to Water Surfaces
+    // FUNCTION | Keep the HDR Off Water Surfaces
     // ------------------------------------------------------------
-    // Water reflects the sky as the mirror and the glass do, at its own
-    // EnvMapIntensity from the SSOT (1.0 for MAT150).
+    // Called beside the mirror and glass overrides. Until v2.189.13 it gave
+    // water the HDR; water now reflects the whitecard sky its own shader draws
+    // (the HDR's blue sky and brown field made it bold), so this makes sure no
+    // HDR reaches a water material and counts the water it found. The
+    // envMapTexture argument is kept so the loading sequence's call is
+    // unchanged.
     // ------------------------------------------------------------
     function Na__MaterialsSystem__ApplyWaterEnvironmentOverrides(modelGroup, envMapTexture) {
-        if (!modelGroup || !envMapTexture) return;
+        if (!modelGroup) return;
         const processedMaterials = new Set();
         let waterMatchedCount = 0;
 
         const applyToMaterial = (material) => {
             if (!Na__MaterialsSystem__IsWaterMaterial(material) || processedMaterials.has(material)) return;
             processedMaterials.add(material);
-            material.envMap          = envMapTexture;
-            material.envMapIntensity = material.userData.na_waterEnvIntensity;
-            material.needsUpdate     = true;
+            if (material.envMap) {
+                material.envMap      = null;                                  // <-- The whitecard sky, never the HDR
+                material.needsUpdate = true;
+            }
             waterMatchedCount++;
         };
 
@@ -544,7 +751,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         });
 
         if (waterMatchedCount > 0) {
-            console.log(`[MaterialsSystem] Water overrides applied: matched=${waterMatchedCount}`);
+            console.log(`[MaterialsSystem] Water surfaces: matched=${waterMatchedCount}, whitecard sky (no HDR)`);
         }
     }
     // ------------------------------------------------------------
@@ -582,6 +789,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
                 : 2
         };
 
+        const waterLook       = Na__MaterialsSystem__WaterLook(materialsConfig);   // <-- The app's whitecard water (v2.189.13)
         const materialCache   = new Map();                                    // <-- Cache created materials by SketchUpName
         const texturePromises = [];                                           // <-- Collect async texture loads
         let   swapCount       = 0;                                            // <-- Counter for logging
@@ -621,7 +829,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
             if (materialCache.has(materialName)) {
                 pbrMaterial = materialCache.get(materialName);                 // <-- Reuse cached material instance
             } else if (water) {
-                pbrMaterial = Na__MaterialsSystem__CreateWaterMaterial(config, water, polygonOffsetConfig);
+                pbrMaterial = Na__MaterialsSystem__CreateWaterMaterial(water, polygonOffsetConfig, waterLook);
                 pbrMaterial.name = materialName;                               // <-- Its own name, not the defaults'
                 materialCache.set(materialName, pbrMaterial);
                 texturePromises.push(Na__MaterialsSystem__ApplyWaterNormalMap(pbrMaterial, config));

@@ -2,6 +2,69 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.189.13  -  29-Nov-2026
+### Whitecard Water: Clear, Subdued, With a Moving Surface
+
+**What Adam asked for** (29-Nov-2026, IdeaSpace SK02 Page 7, region "TrueVision Update - Improve Water", with two
+pictures of the SK02 hot tub)
+- "the jacuzzi in SK02 looks really fake and eye-catching. The water should be more subdued and clear and have actual
+  surface deformation for the water, like with render engines like Enscape, rather than just having a crappy texture
+  like this applied."
+- "the water is just far too saturated and blue. It sticks out like a sore thumb from miles off, which is not the
+  intention, as this particular kind of Whitecard style of model should be designed to not have bold materials".
+- "Just like with the glass and the mirror textures, which are modelled as unrealistic textures, we need to do a
+  similar thing with the water".
+
+**What was wrong**
+- v2.188.0 drew water with the SSOT's MAT150 values: `rgb(40, 110, 135)` read as a linear colour (so a bright
+  `#6eafc0` on screen) at 0.65 opacity, over the white tub, reflecting the HDR's blue sky. The ripple map was a fine
+  noise at strength 1.4, so the surface read as a blotchy texture, not water. It was the boldest thing in a whitecard.
+
+**Now**
+- **Water is TrueVision's own, as the glass and the mirror are.** The SSOT still says what is water (`WaterSurface`,
+  the GLB extras or a `MAT###__Water__` name) and gives the ripple map; how it looks here is the app config's new
+  `MaterialsSystem__Config__WaterSurface` block (`MaterialsSystem__Water__<Key>`, colours sRGB as seen on screen,
+  lengths integer mm). The SSOT's colour, opacity and RippleStrength no longer reach the 3D view.
+- **Clear:** a `MeshPhysicalMaterial` with transmission (ior 1.333), so the tub's floor and seats are seen through the
+  water, bent by its surface (`RefractionDepthMm` 60) and tinted towards a pale grey-green (`TintColour`,
+  `DepthColour`, `DepthDistanceMm`). It is not blended, so it writes depth.
+- **A surface that moves:** eight directional waves worked out in the shader in world plan (the longest 1000 mm,
+  each next 0.72 of the last, fanned 69 degrees about a 30 degree breeze, their crests bent so none runs straight).
+  Each wave fades out as its length nears the pixel's footprint, so far water is calm rather than shimmering. The
+  SSOT's ripple map is kept only as faint detail (0.05). Still water, no clock, as before.
+- **A whitecard sky:** it reflects a grey sky drawn in the shader (0.5 overhead, 1.0 at the horizon, 0.55 below),
+  never the HDR. `Na__MaterialsSystem__ApplyWaterEnvironmentOverrides` now keeps the HDR off water.
+- **Cost:** three draws the opaque model into a picture for the refraction whenever water is on screen. The water sets
+  that picture to half the screen's size (`RefractionResolution` 0.5, `renderer.transmissionResolutionScale`, from
+  the frame after it is first drawn). On the studio PC's card, SK02's scene went from 1.0 ms and 83 draw calls a frame
+  to 4.0 ms and 160 with the tub on screen; nothing changes when no water is in view.
+- **`Refraction: false`** draws a cheaper blended water instead: transparent, no depth write, in `DepthColour`, its
+  opacity from 0.25 looking down to 0.95 along the surface, with the same waves and sky.
+- AO exclusion, the section clip planes, log depth and fog are untouched (the shader is injected into three's own).
+  The drawing views already count a transmissive material as see-through.
+
+**Files**
+- Changed: `02__Src__AppModules/20__System__MaterialsSystem/Na__MaterialsSystem__MaterialSwap.js` 1.1.0 -> 1.1.1;
+  `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json` (the `MaterialsSystem__Config__WaterSurface` block);
+  `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.4 -> 1.22.5.
+- No import changed. The token is bumped so an installed client gets the new water on its first visit.
+- Service worker token: `2026-11-29-01`.
+
+**Tested** (the MCP's sandbox, SK02 Scheme-01, headless Edge on the graphics card; no write of any kind)
+- The look was tuned live on the hot tub, then the module was written and the page reopened: the water became
+  `MeshPhysicalMaterial`, transmission 1, thickness 0.06 m, no HDR, still on the AO-excluded layer.
+- The same three views before and after (aerial, the front of the gazebo, close looking in). The before views are
+  v2.188.0's material rebuilt on the same mesh, and match Adam's pictures.
+- The blended water through the module's own material pass with `Refraction: false`, and config values of the wrong
+  kind (`WaveSlope: "bad"`, `DepthColour: "blue"`) falling back to the defaults.
+- `tv3d_check`: syntax clean, `Na__Verify__Exports__` PASS (619 files), the module graph only its known false FAIL.
+
+**Not tested**
+- A phone or tablet (the refraction pass's cost there); Firefox and Safari; the live site (nothing pushed).
+- The drawing views and sheets with water (SK02 has none); the Existing and Proposed line over water.
+- ValeVision 3D: not ported, and its own repository not looked at.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.189.12  -  27-Nov-2026
 ### A Text Item Is Typed On Its Own Letters, and Fill Block
 
