@@ -34,6 +34,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 29-Nov-2026 - Version 1.22.7
+// - Models revalidate (v2.189.15). NetworkFirstWithGrace fetched with the default cache
+//   mode, so after a push from SketchUp (same GLB names, no Cache-Control from R2) the
+//   browser's HTTP cache handed back the old model as fresh and tv-models stored it again:
+//   Adam's Studio kept the SK02 hot tub's old interior after clearing the app's cache. It
+//   now fetches with cache: 'no-cache', as the shell route does. Token BUMPED to
+//   2026-11-29-03 so every client drops the tv-models copies taken the old way.
+//
 // 29-Nov-2026 - Version 1.22.6
 // - Token BUMPED to 2026-11-29-02 for v2.189.14 (satin chrome). The loading sequence now
 //   imports a NEW export from the material swap (ApplyMetalEnvironmentOverrides): a warm
@@ -853,7 +861,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-29-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-11-29-03';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
@@ -1192,12 +1200,18 @@
     //                     The in-flight fetch still completes and refreshes the
     //                     cache, so the NEXT load gets the fresh copy.
     //   Offline         : the cached copy is served; an error only when uncached.
+    // "Network" means the server, never the browser's HTTP cache (v2.189.15):
+    // a push from SketchUp keeps every GLB's name, and R2 sends no
+    // Cache-Control, so a plain fetch(request) took the HTTP cache's earlier
+    // copy as heuristically fresh, and this cache stored it again. no-cache
+    // revalidates by ETag: an unchanged model costs a 304, a changed one comes
+    // down whole.
     // ------------------------------------------------------------
     async function TrueVision__Pwa__ServiceWorker__Logic__NetworkFirstWithGrace(request, cacheName, graceTimeoutMs, maxEntries) {
         const cacheInstance     = await caches.open(cacheName);                                                                     // <-- Open the named cache
         const cachedResponse    = await cacheInstance.match(request);                                                               // <-- Existing cached copy, may be undefined
 
-        const networkPromise    = fetch(request).then((networkResponse) => {
+        const networkPromise    = fetch(request, { cache: 'no-cache' }).then((networkResponse) => {                                 // <-- Revalidate with the server, never the HTTP cache
             if (networkResponse && networkResponse.ok) {
                 cacheInstance.put(request, networkResponse.clone()).then(() => {
                     TrueVision__Pwa__ServiceWorker__Logic__TrimCacheLru(cacheName, maxEntries);                                     // <-- Trim only after a successful put

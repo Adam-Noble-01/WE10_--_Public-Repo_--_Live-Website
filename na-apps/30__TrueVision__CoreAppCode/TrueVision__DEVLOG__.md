@@ -2,6 +2,50 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.189.15  -  29-Nov-2026
+### A Model Pushed From SketchUp Shows on the Next Load, Not Hours Later
+
+**What Adam asked for** (29-Nov-2026, after the SK02 hot tub was re-filed and Scheme-01 pushed)
+- "The push seems to have failed. The model, even after clearing cache, still shows this version." On the fix: "Yes,
+  fix it here".
+
+**What was wrong**
+- The push had worked: the CDN served the new GLB byte for byte (same ETag as the export), and a clean browser showed
+  the new tub on the live site and on 8090. Adam's Studio window showed the new water on the OLD tub.
+- A push keeps every GLB's name, and R2 sends no `Cache-Control`, only `Last-Modified` and `ETag`. The service worker's
+  model route (`NetworkFirstWithGrace`) called `fetch(request)` with the default cache mode, so the browser's HTTP cache
+  treated its earlier copy as heuristically fresh (a tenth of its age, hours for a file days old) and never asked the
+  server; the worker then stored that old copy again. Clearing the app's cache could not reach the HTTP cache.
+- The shell route already fetched with `cache: 'no-cache'`; the model route did not.
+
+**Now**
+- The model route fetches with `cache: 'no-cache'`: every load revalidates by ETag, so an unchanged model costs a 304
+  and a changed one comes down whole. The slow-network grace window and offline fallback are unchanged.
+- Token bumped, so every client drops the model copies taken the old way.
+
+**Files**
+- Changed: `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.6 ->
+  1.22.7.
+- Service worker token: `2026-11-29-03`.
+
+**Tested**
+- A Python Playwright harness in headless Edge: a local server answering as R2 does (Last-Modified and ETag, no
+  Cache-Control, 304 on a matching request), the real worker stub registered with its logic file swapped per run.
+  Each run fetched a `.glb` inside the app folder (the model route) and a control file outside the worker's scope,
+  then the server changed both, then fetched both again.
+  - Committed worker (1.22.6): model VERSION-1 -> VERSION-1 (stale), model cache `tv-models-2026-11-29-02`.
+  - This worker (1.22.7): model VERSION-1 -> VERSION-2 (fresh), model cache `tv-models-2026-11-29-03`.
+  - Control in both runs: VERSION-1 -> VERSION-1, the HTTP cache's stale copy, so the difference is the worker.
+- SK02 on the sandbox loads with the change (the hot tub's new water, 84 vertices). `tv3d_check`: syntax clean,
+  `Na__Verify__Exports__` PASS, the module graph only its known false FAIL.
+
+**Not tested**
+- A phone; Safari; a client whose browser has no service worker (it still takes the HTTP cache's heuristic: R2
+  `Cache-Control: no-cache` on upload would cover it, in the R2 sync, not done here).
+- A client already showing an old model needs one load for the new worker to install, then the next load is fresh
+  (or Ctrl+Shift+R at once).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.189.14  -  29-Nov-2026
 ### Satin Chrome: Metal You Can See, Without the Mirror
 
