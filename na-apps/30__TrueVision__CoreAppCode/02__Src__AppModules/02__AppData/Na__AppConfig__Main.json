@@ -51,7 +51,10 @@
         "Scene__Environment__GlassEnabled"         : true,
         "Scene__Environment__GlassMaterialName"    : "MAT101__Glass__ClearDefault",
         "Scene__Environment__GlassEnvMapIntensity" : 1.00,
-        "Scene__Environment__GlassBrightnessMultiplier": 0.25
+        "Scene__Environment__GlassBrightnessMultiplier": 0.25,
+        "Scene__Environment__MetalDescription"     : "Metals have no reflection unless MetalMaterialPattern (a regular expression on the material name) matches them; a match reflects this HDR at its own SSOT EnvMapIntensity. v2.189.14: only MAT617 satin chrome (SSOT 1.12.0, EnvMapIntensity 0.3), a soft sheen that reads as metal without a mirror finish. Adam, 29-Nov-2026: 'We need kind of an indication of metal, but without it being glossy and reflective'. MAT612 to MAT616 are left out, so they draw as before.",
+        "Scene__Environment__MetalEnabled"         : true,
+        "Scene__Environment__MetalMaterialPattern" : "^MAT617__"
     },
     "Scene__Default__FogConfig": {
         "Scene__Default__FogConfig__Description"     : "Default orbit-cube anchored fog envelope. Distances are integer millimeters and must be converted to 3D units in code.",

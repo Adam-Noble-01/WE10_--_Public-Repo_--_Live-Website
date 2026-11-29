@@ -2,6 +2,58 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.189.14  -  29-Nov-2026
+### Satin Chrome: Metal You Can See, Without the Mirror
+
+**What Adam asked for** (29-Nov-2026, for the shower library)
+- "We need kind of an indication of metal, but without it being glossy and reflective. Maybe we do need to create a
+  more subtle chrome material where you can see it's metallic, but without it being too mirror-like in reflectivity."
+- After the comparison sheet (`ChromeMaterial__Comparison__.png`): "Yes, recommendation D2 looks good."
+
+**What was wrong**
+- TrueVision gave the HDR environment only to the mirror (MAT140) and the glass (MAT101). Every metal had no envMap,
+  and a metallic surface ignores the ambient light that lights the whitecard, so MAT615 Chrome (metallic 1.0) drew
+  solid black with a pin-point highlight (RB05's bath filler). Its SSOT EnvMapIntensity did nothing.
+
+**Now**
+- **MAT617__Metal__Ironmongery__SatinChrome** (materials SSOT 1.12.0, Plugins repo): rgb(214, 218, 222), metallic 0.5,
+  roughness 0.35, EnvMapIntensity 0.3. A light cool grey with a satin highlight and soft reflected gradients: reads as
+  metal, shows no picture of the sky.
+- **Metals named by the config reflect the scene environment** at their own SSOT EnvMapIntensity:
+  `Na__MaterialsSystem__ApplyMetalEnvironmentOverrides`, called beside the mirror and glass overrides. New
+  `Scene__Environment` keys: `Scene__Environment__MetalEnabled` (true) and `Scene__Environment__MetalMaterialPattern`
+  (`^MAT617__`), with `Scene__Environment__MetalDescription`.
+- **Only MAT617 changes.** MAT612 to MAT616 are not matched and draw exactly as before (MAT615 stays black-and-pin-point
+  until Adam chooses otherwise). A matched name the app's SSOT copy does not hold (an SSOT older than 1.12.0), or with
+  no EnvMapIntensity above 0, is left alone: three's default envMapIntensity of 1 never reaches it.
+
+**Files**
+- Changed: `02__Src__AppModules/20__System__MaterialsSystem/Na__MaterialsSystem__MaterialSwap.js` 1.1.1 -> 1.1.2;
+  `02__Src__AppModules/01__AppCore/Na__AppFlow__LoadingSequence.js` 1.7.1 -> 1.7.2;
+  `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json` (three `Scene__Environment__Metal...` keys);
+  `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.5 -> 1.22.6.
+- The loading sequence imports a new export from the material swap, so the token is bumped.
+- Service worker token: `2026-11-29-02`.
+- With it (Plugins repo): `Na__Common__DataLib__CoreSuEntityStandards/Na__DataLib__CoreIndex__Materials__.json`
+  1.11.0 -> 1.12.0 (the MAT617 entry and `meta.satinChromeNote`). TrueVision reads it from GitHub `main`, so MAT617
+  shows only once the Plugins repo is pushed.
+
+**Tested** (the MCP's sandbox, RB05 Scheme-01, headless Edge on the graphics card; no write of any kind)
+- `tv3d_check`: syntax clean, `Na__Verify__Exports__` PASS (619 files), the module graph only its known false FAIL.
+- RB05 loaded through the changed loading sequence with no new script error: MAT615 still metallic 1.0, roughness
+  0.1, no envMap; MAT140 and MAT101 as before.
+- The bath filler's mesh and three test shapes, named MAT617, through the app's own `ApplyMaterials` with a lookup
+  holding SSOT 1.12.0's entry, then the new override with the config's values: metallic 0.5, roughness 0.35, envMap the
+  scene HDR at 0.3; the same look as the approved D2 panel (`ChromeMaterial__MAT617__SandboxProof__.png`).
+- The same override over the whole model with that lookup: MAT615 unchanged. A MAT617 material with the app's own
+  lookup (SSOT 1.11.0, no MAT617): left alone.
+
+**Not tested**
+- A GLB exported from SketchUp with MAT617 (none exists yet); the live site and GitHub `main`'s SSOT (nothing pushed).
+- A phone or tablet; Firefox and Safari; the drawing views and sheets with MAT617.
+- ValeVision 3D: not ported, and its own repository not looked at.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.189.13  -  29-Nov-2026
 ### Whitecard Water: Clear, Subdued, With a Moving Surface
 

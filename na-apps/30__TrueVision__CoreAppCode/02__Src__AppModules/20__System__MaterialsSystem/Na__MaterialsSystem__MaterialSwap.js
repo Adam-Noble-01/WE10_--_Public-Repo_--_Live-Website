@@ -30,10 +30,23 @@
 //   says WHAT is water and holds its ripple map; the app config's
 //   MaterialsSystem__Config__WaterSurface block says how it looks here
 //   (Na__MaterialsSystem__CreateWaterMaterial).
+// - METALS: a metal has no envMap unless the config's
+//   Scene__Environment__MetalMaterialPattern names it; then it reflects the
+//   scene environment at its SSOT EnvMapIntensity (ApplyMetalEnvironment-
+//   Overrides). Today only MAT617 satin chrome: a soft sheen, never a mirror.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 29-Nov-2026 - Version 1.1.2 (v2.189.14)
+// - Satin chrome (Adam, 29-Nov-2026: "We need kind of an indication of
+//   metal, but without it being glossy and reflective"; he chose D2). New
+//   export ApplyMetalEnvironmentOverrides gives the scene environment to the
+//   metals the config's Scene__Environment__MetalMaterialPattern names
+//   (^MAT617__, the SSOT 1.12.0 satin chrome), at each one's own SSOT
+//   EnvMapIntensity read from the lookup map (a name the SSOT does not hold
+//   is left alone). MAT612 to MAT616 are not matched and draw as before.
+//
 // 29-Nov-2026 - Version 1.1.1 (v2.189.13)
 // - Whitecard water (Adam, 29-Nov-2026, of the SK02 hot tub: "the water is
 //   just far too saturated and blue. It sticks out like a sore thumb" and
@@ -1006,6 +1019,68 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     }
     // ------------------------------------------------------------
 
+
+    // FUNCTION | Apply Soft Metal Environment Overrides
+    // ------------------------------------------------------------
+    // Gives the scene environment to the metals whose material name matches
+    // the config's pattern, at each one's own SSOT EnvMapIntensity. Without it
+    // a metal has no envMap: a metallic surface ignores the ambient light, so
+    // it drew near black with a pin-point highlight. Only the names the
+    // pattern matches change (the config ships ^MAT617__: the satin chrome),
+    // so MAT612 to MAT616 draw as before. A name the SSOT lookup does not hold
+    // (an app whose copy of the SSOT predates the entry) or whose
+    // EnvMapIntensity is not above 0 is left alone: three's own default
+    // envMapIntensity of 1 must never reach a material the SSOT did not set.
+    // ------------------------------------------------------------
+    function Na__MaterialsSystem__ApplyMetalEnvironmentOverrides(modelGroup, envMapTexture, options = {}) {
+        if (!modelGroup || !envMapTexture) return;
+        const lookupMap = (options.lookupMap instanceof Map) ? options.lookupMap : null;
+        if (!lookupMap) return;                                               // <-- The SSOT decides the strength
+
+        let pattern = null;
+        try {
+            pattern = (typeof options.materialPattern === 'string' && options.materialPattern.length > 0)
+                ? new RegExp(options.materialPattern)
+                : null;
+        } catch (error) {
+            console.warn('[MaterialsSystem] Metal overrides: the material pattern is not a valid regular expression:', options.materialPattern);
+            return;
+        }
+        if (!pattern) return;                                                 // <-- No pattern, no metal touched
+
+        let metalMatchedCount = 0;
+        const processedMaterials = new Set();                                 // <-- Each shared material instance once
+
+        const applyToMaterial = (material) => {
+            if (!material || typeof material.name !== 'string' || !pattern.test(material.name)) return;
+            if (processedMaterials.has(material)) return;
+            processedMaterials.add(material);
+            const config    = lookupMap.get(material.name);
+            const intensity = config ? config.EnvMapIntensity : null;
+            if (!(typeof intensity === 'number' && intensity > 0)) return;    // <-- Not in the SSOT, or no reflection asked for
+
+            material.envMap          = envMapTexture;
+            material.envMapIntensity = intensity;                             // <-- The SSOT's EnvMapIntensity, never three's default
+            material.needsUpdate     = true;
+            metalMatchedCount++;
+        };
+
+        modelGroup.traverse((node) => {
+            if (!node.isMesh || !node.material) return;
+
+            if (Array.isArray(node.material)) {
+                node.material.forEach(applyToMaterial);
+            } else {
+                applyToMaterial(node.material);
+            }
+        });
+
+        if (metalMatchedCount > 0) {
+            console.log(`[MaterialsSystem] Metal overrides applied: pattern=${pattern.source}, matched=${metalMatchedCount}`);
+        }
+    }
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -1019,6 +1094,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         Na__MaterialsSystem__ApplyMaterials,
         Na__MaterialsSystem__ApplyMirrorEnvironmentOverrides,
         Na__MaterialsSystem__ApplyGlassEnvironmentOverrides,
+        Na__MaterialsSystem__ApplyMetalEnvironmentOverrides,
         Na__MaterialsSystem__ApplyWaterEnvironmentOverrides,
         Na__MaterialsSystem__IsWaterMaterial
     };
