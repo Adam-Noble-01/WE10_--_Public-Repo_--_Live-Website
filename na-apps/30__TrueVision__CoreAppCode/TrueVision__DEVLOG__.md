@@ -2,6 +2,42 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.189.16  -  29-Nov-2026
+### Translucent Flower Petals Material Support (`MAT165__Generic__FlowerPetals`)
+
+**What Adam asked for** (29-Nov-2026, inspecting the Vanity Unit Library hydrangea mockup)
+- "On the flowers, create a new flower petal material in the SSOT, which behaves similarly to the way that the green
+  material works, as it's got some transparency. This will need updating on the TrueVision side as well, so it's got
+  the correct handling for this. Create a general flower petal material, and make sure those flower petals shown here
+  in this image have the faces painted on both sides, so the material functions correctly."
+
+**Now**
+- SSOT Materials (`Na__DataLib__CoreIndex__Materials__.json` 1.12.0 -> 1.13.0) adds `MAT165__Generic__FlowerPetals`:
+  soft warm ivory-white (`rgb(245, 243, 238)`), `Opacity: 0.85`, `Transparent: true`, `IsDoubleSided: true`,
+  `DepthWrite: false`, `PbrRoughness: 0.85`, `AoExclude: true`, `ProfileLineExclude: true`.
+- SSOT Components (`Na__DataLib__CoreIndex__Components__.json` 1.4.5 -> 1.4.6) adds
+  `__Plant__SubGroup__FlowersContainer`, `__Plant__SubComp__Floret__`, and `__Plant__SubComp__FlowerPetal` to both
+  `Na__DataLib__PipelineExclusions__AmbientOcclusion` and `Na__DataLib__PipelineExclusions__ProfileLines`, so GLB
+  Builder omits dense floral fat-linework and TrueVision excludes flowers from SSAO and profile-lines by name as well
+  as by material.
+- TrueVision `Na__MaterialsSystem__MaterialSwap.js` (1.1.2 -> 1.1.3) adds `Na__MaterialsSystem__ResolveMaterialConfig`
+  with built-in fallback `Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS` for `MAT165__Generic__FlowerPetals` (and any
+  `MAT###__*FlowerPetal*`), so translucent double-sided flower petals render with `Opacity 0.85`, `DepthWrite false`,
+  Three.js layer 1 AO/profile-line exclusion, and `castShadow = false` even before the Plugins SSOT is pushed to GitHub
+  `main`. The SSOT entry always takes priority once present.
+
+**Files**
+- Changed (TrueVision): `02__Src__AppModules/20__System__MaterialsSystem/Na__MaterialsSystem__MaterialSwap.js` 1.1.2 ->
+  1.1.3.
+- Changed (Plugins SSOT, uncommitted): `Na__Common__DataLib__CoreSuEntityStandards/Na__DataLib__CoreIndex__Materials__.json`
+  1.12.0 -> 1.13.0; `Na__DataLib__CoreIndex__Components__.json` 1.4.5 -> 1.4.6.
+
+**Tested**
+- JSON parse checks on both SSOT files, `node --experimental-default-type=module --check` on
+  `Na__MaterialsSystem__MaterialSwap.js`, `Na__Verify__Exports__.mjs` PASS, and `Na__Verify__ModuleGraph__.mjs` (only
+  its known false FAIL on `SceneEditor.js`).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.189.15  -  29-Nov-2026
 ### A Model Pushed From SketchUp Shows on the Next Load, Not Hours Later
 

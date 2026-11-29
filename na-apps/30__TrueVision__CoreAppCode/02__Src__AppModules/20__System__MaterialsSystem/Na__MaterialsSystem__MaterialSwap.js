@@ -34,10 +34,23 @@
 //   Scene__Environment__MetalMaterialPattern names it; then it reflects the
 //   scene environment at its SSOT EnvMapIntensity (ApplyMetalEnvironment-
 //   Overrides). Today only MAT617 satin chrome: a soft sheen, never a mirror.
+// - FLOWER PETALS: MAT165__Generic__FlowerPetals (SSOT 1.13.0) and any
+//   MAT###__*FlowerPetal* name resolve as soft translucent matte double-sided
+//   petals (Opacity 0.85, DepthWrite false, AoExclude true -> layer 1, no
+//   shadow casting), using the SSOT entry first and built-in defaults if the
+//   fetched SSOT copy predates 1.13.0.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 29-Nov-2026 - Version 1.1.3 (v2.189.16)
+// - Flower petals (Adam, 29-Nov-2026, Vanity Unit Library hydrangea blooms):
+//   added built-in fallback handling (Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS)
+//   for MAT165__Generic__FlowerPetals (SSOT 1.13.0) so translucent double-sided
+//   flower petals render with soft transparency (Opacity 0.85, DepthWrite false),
+//   AO/profile-line layer 1 exclusion, and castShadow false even before the SSOT
+//   is pushed to GitHub main. The SSOT entry always takes priority once present.
+//
 // 29-Nov-2026 - Version 1.1.2 (v2.189.14)
 // - Satin chrome (Adam, 29-Nov-2026: "We need kind of an indication of
 //   metal, but without it being glossy and reflective"; he chose D2). New
@@ -96,6 +109,28 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     const Na__MaterialsSystem__WATER_DEFAULTS     = Object.freeze({         // <-- MAT150__GenericWater (SSOT 1.10.0), for water the SSOT copy lacks
         SketchUpName    : 'MAT150__Water__ClearDefault',
         WaterSurface    : Object.freeze({ TileSizeMm: 700, SecondTileSizeMm: 430, RippleStrength: 1.4 })
+    });
+    // ------------------------------------------------------------
+
+    // MODULE CONSTANTS | Translucent Flower Petals (v2.189.16)
+    // ------------------------------------------------------------
+    // Matches MAT165__Generic__FlowerPetals (SSOT 1.13.0) or any indexed
+    // FlowerPetal material so translucent single-plane blooms render
+    // double-sided and AO-excluded even before the SSOT is pushed to main.
+    // ------------------------------------------------------------
+    const Na__MaterialsSystem__FLOWER_PETAL_NAME_PATTERN = /^MAT165__Generic__FlowerPetals$|^MAT\d{3}__.*FlowerPetal/i;
+    const Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS     = Object.freeze({
+        SketchUpName       : 'MAT165__Generic__FlowerPetals',
+        BaseColor          : 'rgb(245, 243, 238)',
+        Opacity            : 0.85,
+        Transparent        : true,
+        IsDoubleSided      : true,
+        DepthWrite         : false,
+        PbrRoughness       : 0.85,
+        PbrMetallic        : 0.0,
+        EnvMapIntensity    : 0.0,
+        AoExclude          : true,
+        ProfileLineExclude : true
     });
     // ------------------------------------------------------------
 
@@ -446,6 +481,24 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         }
         if (materialName && Na__MaterialsSystem__WATER_NAME_PATTERN.test(materialName)) {
             return Na__MaterialsSystem__WATER_DEFAULTS.WaterSurface;          // <-- The name alone
+        }
+        return null;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Resolve Material Config From SSOT or Built-In Defaults
+    // ------------------------------------------------------------
+    // The SSOT lookup map always wins when it holds the entry. If the fetched
+    // SSOT copy predates MAT165__Generic__FlowerPetals (SSOT 1.13.0), fall back
+    // to Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS so translucent petals render
+    // double-sided and AO-excluded without waiting on a GitHub push.
+    // ------------------------------------------------------------
+    function Na__MaterialsSystem__ResolveMaterialConfig(materialName, lookupMap) {
+        const ssotConfig = lookupMap ? lookupMap.get(materialName) : null;
+        if (ssotConfig) return ssotConfig;
+        if (materialName && Na__MaterialsSystem__FLOWER_PETAL_NAME_PATTERN.test(materialName)) {
+            return Object.assign({}, Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS, { SketchUpName: materialName });
         }
         return null;
     }
@@ -827,7 +880,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
                 mirrorSeen++;
             }
 
-            const config = lookupMap.get(materialName);                        // <-- O(1) lookup by SketchUpName
+            const config = Na__MaterialsSystem__ResolveMaterialConfig(materialName, lookupMap);  // <-- SSOT first, flower-petal fallback if SSOT predates 1.13.0
             const water  = Na__MaterialsSystem__WaterSettings(materialName, config, sourceMaterial);   // <-- Water, by the SSOT, the GLB or the name
             if (!config && !water) {
                 indexedMissing++;
@@ -882,12 +935,16 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
             // (b) name-based exclusion tokens from the Components DataLib (covers
             // stems/branches/leaves even when their material is not a foliage MAT).
             let   na_aoExclude    = false;
+            let   na_isTransPlant = false;
             const primaryMaterial = Array.isArray(node.material) ? node.material[0] : node.material;
             if (primaryMaterial && Na__MaterialsSystem__IsIndexedName(primaryMaterial.name)) {
-                const matConfig = lookupMap.get(primaryMaterial.name);
+                const matConfig = Na__MaterialsSystem__ResolveMaterialConfig(primaryMaterial.name, lookupMap);
                 if ((matConfig && matConfig.AoExclude === true)
                     || (!matConfig && Na__MaterialsSystem__IsWaterMaterial(primaryMaterial))) {   // <-- Water the SSOT copy lacks: AO-excluded by the defaults
                     na_aoExclude = true;                                      // <-- Material-driven AO exclusion
+                }
+                if (matConfig && matConfig.AoExclude === true && matConfig.Transparent === true) {
+                    na_isTransPlant = true;                                   // <-- Translucent botanicals (flower petals, foliage) skip hard shadow stamps
                 }
             }
             if (!na_aoExclude && Na__MaterialsSystem__NodeOrAncestorExcluded(node, aoExclusionTokens, aoExclusionMatchMode)) {
@@ -896,6 +953,9 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
             if (na_aoExclude) {
                 node.layers.set(1);                                           // <-- Layer 1 = AO-excluded; camera.layers.enable(1) in setup keeps it visible
                 node.userData.na_aoExclude = true;                            // <-- Tag for debugging / identification
+                if (na_isTransPlant) {
+                    node.castShadow = false;                                  // <-- Translucent petals do not cast opaque shadow blocks
+                }
                 aoExcludedCount++;
             }
         });
