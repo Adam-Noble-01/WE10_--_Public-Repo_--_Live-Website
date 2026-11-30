@@ -870,7 +870,7 @@
         </button>
         <button class="na-nav-toolbar__btn" id="naNavToolbarResetBtn" type="button" title="Reset view to project start position">
             <img class="na-nav-toolbar__icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__NavigationMenu/Icon__NavigationMenu__ResetView__.svg" alt="" />
-            <span class="na-nav-toolbar__label">Reset View</span>
+            <span class="na-nav-toolbar__label">Reset</span>
         </button>
         <button class="na-nav-toolbar__btn" id="naNavToolbarHelpBtn" type="button" title="Navigation help">
             <img class="na-nav-toolbar__icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__NavigationMenu/Icon__NavigationMenu__OpenNavHelpPanel__.svg" alt="" />
@@ -1048,6 +1048,8 @@
     import { Na__Hotkeys__Initialize, Na__Hotkeys__ApplyUiLabels } from './02__Src__AppModules/10__NavigationAndCameras/Na__Hotkeys__Manager.js';
     import { Na__FlyMode__IsActive } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__FlyMode__SystemLogic.js';
     import { Na__WalkMode__IsActive } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__WalkMode__SystemLogic.js';
+    import { Na__OrbitPivot__Initialize } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__OrbitPivot__InteractionSwap__.js';
+    import { Na__ModeTransition__Initialize } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__ModeTransition.js';
     import { Na__AppFlow__StartLoadingSequence } from './02__Src__AppModules/01__AppCore/Na__AppFlow__LoadingSequence.js';
     import { Na__ViewportSize__Get } from './02__Src__AppModules/01__AppCore/Na__AppCore__ViewportSize__.js';
     import { Na__UiFeature__InitializeUserInstructionsMenuItem } from './02__Src__AppModules/75__System__UserInstructionsSystem/Na__UiFeature__UserInstructions__MenuItem.js';
@@ -1073,6 +1075,7 @@
     import { Na__CfApi__Initialize } from './02__Src__AppModules/80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
     import { Na__ContextMenu__Initialize } from './02__Src__AppModules/27__System__ContextMenuSystem/Na__ContextMenuSystem__SystemLogic__.js';
     import { Na__SectionCut__Initialize } from './02__Src__AppModules/41__System__SectionCutEngine/Na__SectionCut__Engine__.js';
+    import { Na__StoreyCutSlider__Initialize } from './02__Src__AppModules/41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js';
     import { Na__DrawProfile__SetEnabled } from './02__Src__AppModules/40__System__DrawingViewCore/Na__DrawView__ProfileLines__.js';
     import { Na__UiFeature__InitializeVisualEffectsControls } from './02__Src__AppModules/05__RenderPipeline/Na__UiFeature__VisualEffects__Controls.js';
     import { Na__UiFeature__InitializePurgeAppCacheButton } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__PurgeAppCache__Button.js';
@@ -1360,6 +1363,17 @@
     
     const Na__ModelGroup__Root = new THREE.Group();
     Na__Scene__Main.add(Na__ModelGroup__Root);
+
+    Na__OrbitPivot__Initialize({
+        scene    : Na__Scene__Main,
+        controls : Na__Controls__Orbit
+    });
+    Na__ModeTransition__Initialize({
+        scene     : Na__Scene__Main,
+        camera    : Na__Camera__Main,
+        controls  : Na__Controls__Orbit,
+        modelRoot : Na__ModelGroup__Root
+    });
     
     // @delegate: ./02__Src__AppModules/01__AppCore/Na__AppFlow__LoadingSequence.js            // <-- Na__LoadedModelGroups is internal to AppFlow
     // ------------------------------------------------------------
@@ -1382,9 +1396,12 @@
     // @delegate: ./02__Src__AppModules/10__NavigationAndCameras/Na__Hotkeys__Manager.js
     // HELPER | Walk/Fly Mutual Exclusivity Toggle Wrappers (Used by Navigation Toolbar)
     // ------------------------------------------------------------
-    // 'silent-off'      : deactivates the mode if active, no UI callback (called by the
-    //                     other mode's button to ensure mutual exclusivity before activating).
-    // 'return-to-orbit' : deactivates the mode if active; always fires orbit highlight.
+    // 'return-to-orbit' : deactivates the mode via inverse dolly-zoom and fires orbit highlight.
+    // 'silent-off'      : deactivates the mode without UI callback.
+    // 'handoff'         : releases Walk/Fly in place so the opposite mode inherits saved Orbit state.
+    // 'in-place-orbit'  : releases Walk/Fly in place into Orbit silently ahead of a scene flight.
+    // 'from-fly' / 'from-walk' : enters Walk/Fly directly from the opposite free-look mode.
+    // 'preserve-pose'   : enters Walk/Fly at a saved scene's exact authored pose and lens.
     // (no hint)         : standard toggle with full toolbar highlight callbacks.
     // ------------------------------------------------------------
     function Na__UiFeature__WalkMode__ToggleFn(hint) {
@@ -1396,7 +1413,31 @@
         }
         if (hint === 'silent-off') {
             if (Na__WalkMode__IsActive()) {
-                Na__UiFeature__ToggleWalkMode(null, null);                       // <-- Silently deactivate without UI callback
+                Na__UiFeature__ToggleWalkMode(null, null);
+            }
+            return;
+        }
+        if (hint === 'handoff') {
+            if (Na__WalkMode__IsActive()) {
+                Na__UiFeature__ToggleWalkMode(null, null, { handoff: true });
+            }
+            return;
+        }
+        if (hint === 'in-place-orbit') {
+            if (Na__WalkMode__IsActive()) {
+                Na__UiFeature__ToggleWalkMode(null, () => Na__NavToolbar__SetActiveMode('orbit', { silent: true }), { inPlaceOrbit: true });
+            }
+            return;
+        }
+        if (hint === 'from-fly') {
+            if (!Na__WalkMode__IsActive()) {
+                Na__UiFeature__ToggleWalkMode(() => Na__NavToolbar__SetActiveMode('walk'), null, { fromMode: 'fly' });
+            }
+            return;
+        }
+        if (hint === 'preserve-pose') {
+            if (!Na__WalkMode__IsActive()) {
+                Na__UiFeature__ToggleWalkMode(null, null, { preservePose: true });
             }
             return;
         }
@@ -1415,7 +1456,31 @@
         }
         if (hint === 'silent-off') {
             if (Na__FlyMode__IsActive()) {
-                Na__UiFeature__ToggleFlyMode(null, null);                        // <-- Silently deactivate without UI callback
+                Na__UiFeature__ToggleFlyMode(null, null);
+            }
+            return;
+        }
+        if (hint === 'handoff') {
+            if (Na__FlyMode__IsActive()) {
+                Na__UiFeature__ToggleFlyMode(null, null, { handoff: true });
+            }
+            return;
+        }
+        if (hint === 'in-place-orbit') {
+            if (Na__FlyMode__IsActive()) {
+                Na__UiFeature__ToggleFlyMode(null, () => Na__NavToolbar__SetActiveMode('orbit', { silent: true }), { inPlaceOrbit: true });
+            }
+            return;
+        }
+        if (hint === 'from-walk') {
+            if (!Na__FlyMode__IsActive()) {
+                Na__UiFeature__ToggleFlyMode(() => Na__NavToolbar__SetActiveMode('fly'), null, { fromMode: 'walk' });
+            }
+            return;
+        }
+        if (hint === 'preserve-pose') {
+            if (!Na__FlyMode__IsActive()) {
+                Na__UiFeature__ToggleFlyMode(null, null, { preservePose: true });
             }
             return;
         }
@@ -1434,18 +1499,42 @@
     // what triggered the switch.
     // ------------------------------------------------------------
     Na__NavigationModes__RegisterModeSwitcher({
-        getActiveMode : () => Na__NavToolbar__GetActiveMode(),               // <-- Current mode for no-op checks
-        toOrbit       : () => {
+        getActiveMode  : () => Na__NavToolbar__GetActiveMode(),              // <-- Current mode for no-op checks
+        toOrbit        : () => {
             Na__UiFeature__WalkMode__ToggleFn('return-to-orbit');            // <-- Exit walk if active
             Na__UiFeature__FlyMode__ToggleFn('return-to-orbit');             // <-- Exit fly if active
         },
-        toWalk        : () => {
-            Na__UiFeature__FlyMode__ToggleFn('silent-off');                  // <-- Silently exit fly if active
-            Na__UiFeature__WalkMode__ToggleFn();                             // <-- Activate walk
+        toWalk         : () => {
+            if (Na__NavToolbar__GetActiveMode() === 'fly') {
+                Na__UiFeature__FlyMode__ToggleFn('handoff');                 // <-- Hand off directly from fly
+                Na__UiFeature__WalkMode__ToggleFn('from-fly');
+            } else {
+                Na__UiFeature__WalkMode__ToggleFn();                         // <-- Activate walk from orbit
+            }
         },
-        toFly         : () => {
-            Na__UiFeature__WalkMode__ToggleFn('silent-off');                 // <-- Silently exit walk if active
-            Na__UiFeature__FlyMode__ToggleFn();                              // <-- Activate fly
+        toFly          : () => {
+            if (Na__NavToolbar__GetActiveMode() === 'walk') {
+                Na__UiFeature__WalkMode__ToggleFn('handoff');                // <-- Hand off directly from walk
+                Na__UiFeature__FlyMode__ToggleFn('from-walk');
+            } else {
+                Na__UiFeature__FlyMode__ToggleFn();                          // <-- Activate fly from orbit
+            }
+        },
+        releaseInPlace : () => {
+            Na__UiFeature__WalkMode__ToggleFn('in-place-orbit');             // <-- Release walk in place before scene flight
+            Na__UiFeature__FlyMode__ToggleFn('in-place-orbit');              // <-- Release fly in place before scene flight
+        },
+        enterAtPose    : (targetMode, previousMode) => {
+            const silent = (targetMode === previousMode);
+            if (targetMode === 'walk') {
+                Na__UiFeature__WalkMode__ToggleFn('preserve-pose');
+                Na__NavToolbar__SetActiveMode('walk', { silent });
+            } else if (targetMode === 'fly') {
+                Na__UiFeature__FlyMode__ToggleFn('preserve-pose');
+                Na__NavToolbar__SetActiveMode('fly', { silent });
+            } else {
+                Na__NavToolbar__SetActiveMode('orbit', { silent });
+            }
         }
     });
 
@@ -1475,15 +1564,23 @@
         'TrueVision__NavMode__SetWalkMode' : () => {
             if (!Na__NavigationModes__IsWalkEnabled()) return;                   // <-- Walk not available for this model
             if (Na__NavToolbar__GetActiveMode() === 'walk') return;              // <-- Already in walk, no-op
-            Na__UiFeature__FlyMode__ToggleFn('silent-off');                      // <-- Silently exit fly if active
-            Na__UiFeature__WalkMode__ToggleFn();                                 // <-- Activate walk
+            if (Na__NavToolbar__GetActiveMode() === 'fly') {
+                Na__UiFeature__FlyMode__ToggleFn('handoff');                     // <-- Hand off directly from fly
+                Na__UiFeature__WalkMode__ToggleFn('from-fly');
+            } else {
+                Na__UiFeature__WalkMode__ToggleFn();                             // <-- Activate walk from orbit
+            }
         },
 
         'TrueVision__NavMode__SetFlyMode' : () => {
             if (!Na__NavigationModes__IsFlyEnabled()) return;                    // <-- Fly not available for this model
             if (Na__NavToolbar__GetActiveMode() === 'fly') return;               // <-- Already in fly, no-op
-            Na__UiFeature__WalkMode__ToggleFn('silent-off');                     // <-- Silently exit walk if active
-            Na__UiFeature__FlyMode__ToggleFn();                                  // <-- Activate fly
+            if (Na__NavToolbar__GetActiveMode() === 'walk') {
+                Na__UiFeature__WalkMode__ToggleFn('handoff');                    // <-- Hand off directly from walk
+                Na__UiFeature__FlyMode__ToggleFn('from-walk');
+            } else {
+                Na__UiFeature__FlyMode__ToggleFn();                              // <-- Activate fly from orbit
+            }
         },
 
         'TrueVision__NavMode__ResetView' : () => {
@@ -1868,6 +1965,13 @@
         renderer    : Na__Renderer__Main,
         modelRoot   : Na__ModelGroup__Root,
         pipelineRef : Na__AppFlow__PipelineRef
+    });
+
+    // 3D STOREY CUT SLIDER | Left-hand vertical slider animating section cuts between floor plan levels
+    // @delegate: ./02__Src__AppModules/41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js
+    Na__StoreyCutSlider__Initialize({
+        modelRoot : Na__ModelGroup__Root,
+        canvas    : Na__Renderer__Main.domElement
     });
 
     Na__FloorPlanMode__Initialize({

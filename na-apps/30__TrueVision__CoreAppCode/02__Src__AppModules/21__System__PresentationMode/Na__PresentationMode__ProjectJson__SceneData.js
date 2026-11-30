@@ -330,6 +330,13 @@
         const year   = Na__PresentationMode__ActiveYearCode;
         if (!folder) return null;
 
+        // SYNCED SKETCHUP THUMBNAILS | On localhost, serve from the repository portal first
+        // so a SketchUp Scene Sync shows its thumbnails before any Cloudflare R2 push.
+        if (Na__AppUtils__IsRunningOnLocalhost() && rawUrl.startsWith('SceneSync__SketchUpSceneData/')) {
+            const localUrl = `${window.location.origin}/na-project-portal/${year || '26'}-Projects/${folder}/30__TrueVision__AppContent/${rawUrl}`;
+            return `${localUrl}?t=${Date.now()}`;
+        }
+
         const cdnUrl = Na__CfApi__BuildContentCdnUrl(folder, year, rawUrl); // <-- cdn.../<year>-Projects/<folder>/30__TrueVision__AppContent/<rawUrl>
 
         // Cache-bust on localhost so regenerated thumbnails show without a hard reload.

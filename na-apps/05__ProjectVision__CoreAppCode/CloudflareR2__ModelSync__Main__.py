@@ -98,8 +98,9 @@ SITEPLAN_MANIFEST_FILENAME         = 'TrueVision__SitePlanData__Manifest__.json'
 POINTCLOUD_FOLDER_NAME             = 'PointCloud__ViewportData'                   # Point cloud store (GLB Builder 2.11+): WebP tiles + manifests, never a design phase
 POINTCLOUD_MANIFEST_FILENAME       = 'TrueVision__PointCloudData__Manifest__.json'
 POINTCLOUD_FILE_PATTERN            = re.compile(r'^.+\.(webp|json)$', re.IGNORECASE)
-SCENESYNC_FOLDER_NAME              = 'SceneSync__SketchUpSceneData'               # Scene Sync store (GLB Builder 2.12+): one manifest of synced SketchUp scenes
+SCENESYNC_FOLDER_NAME              = 'SceneSync__SketchUpSceneData'               # Scene Sync store (GLB Builder 2.12+): manifest + optional synced carousel thumbnails
 SCENESYNC_MANIFEST_FILENAME        = 'TrueVision__SceneSyncData__Manifest__.json'
+SCENESYNC_THUMBNAIL_PATTERN        = re.compile(r'^sus_[0-9a-f]{8,32}\.(webp|jpg|jpeg|png)$', re.IGNORECASE)
 PLANVISION_CONTENT_FOLDER          = '20__PlanVision__AppContent'
 GLB_FILE_PATTERN                   = re.compile(r'^.+\.glb$', re.IGNORECASE)
 PLANVISION_FILE_PATTERN            = re.compile(r'^.+\.(png|pdf|json)$', re.IGNORECASE)
@@ -1069,24 +1070,35 @@ def discover_pointcloud_files(project_path: Path) -> List[Dict]:
     # ------------------------------------------------------------
 
 
-    # FUNCTION | Discover the Scene Sync Store's Manifest
+    # FUNCTION | Discover the Scene Sync Store's Manifest and Synced Thumbnails
     # ------------------------------------------------------------
 def discover_scenesync_files(project_path: Path) -> List[Dict]:
-    """The Scene Sync manifest, when the project has one (GLB Builder 2.12+).
+    """The Scene Sync manifest and any synced carousel thumbnails (GLB Builder 2.12+/2.17+).
 
-    SceneSync__SketchUpSceneData/ holds a single file: every SketchUp scene
-    switched on for TrueVision, written whole by each sync. Nothing else in the
-    folder is uploaded.
+    SceneSync__SketchUpSceneData/ holds the manifest plus an optional Thumbnails/
+    subfolder of sus_<hex>.(jpg|webp|png) carousel thumbnails for presentation-synced
+    SketchUp scenes.
     """
     content_path  = project_path / TRUEVISION_CONTENT_FOLDER
-    manifest_path = content_path / SCENESYNC_FOLDER_NAME / SCENESYNC_MANIFEST_FILENAME
+    store_dir     = content_path / SCENESYNC_FOLDER_NAME
+    manifest_path = store_dir / SCENESYNC_MANIFEST_FILENAME
     if not manifest_path.is_file():
         return []
-    return [{
+    files = [{
         'local_path'    : manifest_path,
         'relative_path' : manifest_path.relative_to(content_path),
         'filename'      : SCENESYNC_MANIFEST_FILENAME,
     }]
+    thumbs_dir = store_dir / 'Thumbnails'
+    if thumbs_dir.is_dir():
+        for thumb in sorted(thumbs_dir.iterdir()):
+            if thumb.is_file() and SCENESYNC_THUMBNAIL_PATTERN.match(thumb.name):
+                files.append({
+                    'local_path'    : thumb,
+                    'relative_path' : thumb.relative_to(content_path),
+                    'filename'      : thumb.name,
+                })
+    return files
     # ------------------------------------------------------------
 
 

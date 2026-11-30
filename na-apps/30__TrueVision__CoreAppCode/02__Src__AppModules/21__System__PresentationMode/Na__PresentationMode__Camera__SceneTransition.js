@@ -36,6 +36,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Authored Pose & Lens Preserved on Scene Mode Arrival
+// - Release Walk/Fly in place before scene snaps/flights and enter the scene's
+//   target navigation mode at its authored pose and saved lens on arrival,
+//   disarming exterior Orbit pivot re-anchoring whenever a scene sets its own target.
+//
 // 26-Nov-2026 - Scene Mode Exported (v2.189.10)
 // - ResolveSceneNavigationMode is exported, so the Presentation Scenes
 //   editor's Nav Mode switch puts the scene on screen into exactly the mode
@@ -104,13 +109,23 @@
     import { Na__PmVisibility__ApplyState } from './Na__PresentationMode__Visibility__StateCapture.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | 3D Storey Cut Slider State Apply (Doll's House section cuts)
+    // @delegate: ../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js
+    // ------------------------------------------------------------
+    import {
+        Na__StoreyCut__SCENE_KEY,
+        Na__StoreyCutSlider__ApplySceneState
+    } from '../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js';
+    // ------------------------------------------------------------
+
     // MODULE IMPORTS | Programmatic Navigation Mode Switching (per-scene modes)
     // ------------------------------------------------------------
     import {
-        Na__NavigationModes__GetActiveMode,
         Na__NavigationModes__IsModeAvailable,
-        Na__NavigationModes__SwitchToMode
+        Na__NavigationModes__ReleaseForSceneTransition,
+        Na__NavigationModes__EnterSceneModeAtCurrentPose
     } from '../10__NavigationAndCameras/Na__NavigationModes__Switcher.js';
+    import { Na__OrbitPivot__Disarm } from '../10__NavigationAndCameras/Na__Navmode__OrbitPivot__InteractionSwap__.js';
     // ------------------------------------------------------------
 
     // MODULE IMPORTS | Per-Scene Lighting (PresentationMode__Scene__Lighting)
@@ -317,8 +332,49 @@
 
     // HELPER FUNCTION | Apply Saved Scene Visibility (if present)
     // ------------------------------------------------------------
-    function Na__PresentationMode__Camera__ApplySceneVisibility(scene) {
-        Na__PmVisibility__ApplyState(scene?.PresentationMode__Scene__Visibility);      // <-- No-op when block absent
+    function Na__PresentationMode__Camera__ApplySceneVisibility(scene, options) {
+        Na__PmVisibility__ApplyState(scene?.PresentationMode__Scene__Visibility, options); // <-- No-op when block absent
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Does This Scene Bind an Active 3D Storey Cut?
+    // ------------------------------------------------------------
+    function Na__PresentationMode__Camera__HasStoreyCut(scene) {
+        const binding = scene?.[Na__StoreyCut__SCENE_KEY];
+        return Boolean(binding && typeof binding === 'object' && binding.StoreyCut__Enabled === true);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Apply Scene Visibility + Storey Cut Together
+    // ------------------------------------------------------------
+    // When a Doll's House scene binds a Storey Cut and the project has matching
+    // floor plan stops:
+    //   1. Keep all storeys and active-phase roofs visible (while still hiding
+    //      inactive phases like Existing* and 2D linetypes).
+    //   2. Engage the 3D Storey Cut Slider to slice at the bound storey so the
+    //      model renders with architectural wall caps and clients can drag the
+    //      slider freely between Ground Floor, First Floor and Roof Level.
+    //   3. If the project has no configured floor plans, fall back cleanly to
+    //      classic StoreySystem visibility hiding.
+    // Returns true when the Storey Cut Slider owns the slice (and visibility
+    // has already been applied), false otherwise.
+    // ------------------------------------------------------------
+    function Na__PresentationMode__Camera__ApplySceneStoreyCut(scene, instant) {
+        if (Na__PresentationMode__Camera__HasStoreyCut(scene)) {
+            Na__PresentationMode__Camera__ApplySceneVisibility(scene, { storeyCutActive : true });
+            const applied = Na__StoreyCutSlider__ApplySceneState(scene[Na__StoreyCut__SCENE_KEY], { instant : instant === true });
+            if (applied) return true;
+            if (instant) {
+                Na__PresentationMode__Camera__ApplySceneVisibility(scene);             // <-- Legacy project with no floor plans: fall back to classic storey hide
+            }
+            return false;
+        }
+
+        // Ordinary 3D scene: clear any active Doll's House storey cut cleanly.
+        Na__StoreyCutSlider__ApplySceneState(null, { instant : instant === true });
+        return false;
     }
     // ------------------------------------------------------------
 
@@ -364,8 +420,7 @@
     // a concrete mode. Releasing is what makes the camera actually movable.
     // ------------------------------------------------------------
     function Na__PresentationMode__Camera__ReleaseCameraToOrbit() {
-        if (Na__NavigationModes__GetActiveMode() === 'orbit') return false;             // <-- Already free
-        return Na__NavigationModes__SwitchToMode('orbit');                             // <-- Exit walk/fly, camera is free again
+        return Na__NavigationModes__ReleaseForSceneTransition();                        // <-- Release walk/fly in place, returning prior mode name
     }
     // ------------------------------------------------------------
 
@@ -413,9 +468,8 @@
     // Orbit needs no action: the release above already left the camera there,
     // which is exactly why an undeclared scene now reliably lands in orbit.
     // ------------------------------------------------------------
-    function Na__PresentationMode__Camera__ApplySceneNavigationMode(targetMode) {
-        if (!targetMode || targetMode === 'orbit') return;                             // <-- Nothing to do; orbit is the released state
-        Na__NavigationModes__SwitchToMode(targetMode);                                 // <-- Enter walk/fly at the scene position
+    function Na__PresentationMode__Camera__ApplySceneNavigationMode(targetMode, previousMode) {
+        Na__NavigationModes__EnterSceneModeAtCurrentPose(targetMode || 'orbit', previousMode || 'orbit');
     }
     // ------------------------------------------------------------
 
@@ -447,8 +501,9 @@
         const values = Na__PresentationMode__Camera__ParseSceneToRuntimeValues(scene);
         if (!values) return;
 
-        const targetNavMode = Na__PresentationMode__Camera__ResolveSceneNavigationMode(scene);
-        Na__PresentationMode__Camera__ReleaseCameraToOrbit();                          // <-- Hand the camera back from walk/fly before snapping
+        const targetNavMode   = Na__PresentationMode__Camera__ResolveSceneNavigationMode(scene);
+        const previousNavMode = Na__PresentationMode__Camera__ReleaseCameraToOrbit();  // <-- Hand the camera back in place before snapping
+        Na__OrbitPivot__Disarm();
 
         camera.position.set(values.position.x, values.position.y, values.position.z);  // <-- Snap position
         camera.rotation.set(values.rotation.x, values.rotation.y, values.rotation.z);  // <-- Snap rotation
@@ -456,6 +511,9 @@
         if (values.fov !== null) {
             camera.fov = values.fov;
             camera.updateProjectionMatrix();                                             // <-- Rebuild projection after FOV change
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('na-camera-fov-changed'));
+            }
         }
 
         if (controls) {
@@ -472,10 +530,13 @@
             }
         }
 
-        Na__PresentationMode__Camera__ApplySceneVisibility(scene);                     // <-- Instant snap always applies visibility with camera
+        const storeyCutOwned = Na__PresentationMode__Camera__ApplySceneStoreyCut(scene, true); // <-- Instant Doll's House cut (or exit stale cut)
+        if (!storeyCutOwned && !Na__PresentationMode__Camera__HasStoreyCut(scene)) {
+            Na__PresentationMode__Camera__ApplySceneVisibility(scene);                 // <-- Instant snap applies normal visibility with camera
+        }
         Na__SceneLighting__ApplyScene(scene, { requestRender : false });               // <-- The scene's own lighting, or the default when it has none (the render request below paints it)
         if (!skipNavigationMode) {
-            Na__PresentationMode__Camera__ApplySceneNavigationMode(targetNavMode);     // <-- Enter the scene's walk/fly mode at the new position
+            Na__PresentationMode__Camera__ApplySceneNavigationMode(targetNavMode, previousNavMode);
         }
         Na__RenderLoop__RequestRender();                                                 // <-- Single frame redraw
     }
@@ -530,30 +591,9 @@
         // point, which would make the move start from somewhere the viewer was
         // never looking.  Preserve the live framing across the release so the
         // transition still begins exactly where the viewer currently stands.
-        const targetNavMode = Na__PresentationMode__Camera__ResolveSceneNavigationMode(scene);
-
-        // Unconditional. Previously this was skipped whenever the scene declared
-        // no mode, which left walk/fly still owning the camera for the whole
-        // flight - it rewrote camera.position from its own state every frame and
-        // simply discarded the transition's writes.
-        {
-            const preservedPos    = camera.position.clone();
-            const preservedQuat   = new THREE.Quaternion().setFromEuler(camera.rotation);
-            const preservedFov    = camera.fov;
-            const preservedTarget = controls ? controls.target.clone() : null;
-
-            if (Na__PresentationMode__Camera__ReleaseCameraToOrbit()) {
-                camera.position.copy(preservedPos);                           // <-- Undo the release reposition
-                camera.setRotationFromQuaternion(preservedQuat);
-                camera.fov = preservedFov;
-                camera.updateProjectionMatrix();
-
-                if (controls && preservedTarget) {
-                    controls.target.copy(preservedTarget);
-                    controls.update();
-                }
-            }
-        }
+        const targetNavMode   = Na__PresentationMode__Camera__ResolveSceneNavigationMode(scene);
+        const previousNavMode = Na__PresentationMode__Camera__ReleaseCameraToOrbit();
+        Na__OrbitPivot__Disarm();
 
         // CAPTURE START STATE FROM LIVE CAMERA
         const startPos     = camera.position.clone();
@@ -571,9 +611,10 @@
 
         const tempQuat     = new THREE.Quaternion();                          // <-- Reused scratch quaternion
         const isFreeLookScene = Na__PresentationMode__Camera__IsFreeLookMode(targetNavMode); // <-- Scene's own rotation is authoritative
+        const storeyCutOwned  = Na__PresentationMode__Camera__ApplySceneStoreyCut(scene, false); // <-- Glide into Doll's House cut (or lift out) in step with the flight
         const applyVisibilityBeforeMove = Na__PresentationMode__Camera__ShouldApplyVisibilityBeforeTransition(scene);
 
-        if (applyVisibilityBeforeMove) {
+        if (!storeyCutOwned && applyVisibilityBeforeMove) {
             Na__PresentationMode__Camera__ApplySceneVisibility(scene);       // <-- Per-scene: switch layers before the move
         }
 
@@ -640,6 +681,9 @@
                 camera.setRotationFromQuaternion(endQuat);
                 camera.fov = endFov;
                 camera.updateProjectionMatrix();
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent('na-camera-fov-changed'));
+                }
                 if (blendLight) Na__SceneLighting__Apply(lightTo, { requestRender : false });  // <-- Exactly the scene's lighting
 
                 if (controls) {
@@ -654,11 +698,11 @@
                 Na__RenderLoop__StopActiveRender(Na__PresentationMode__RENDER_REASON); // <-- Stop continuous rendering
                 Na__PresentationMode__IsTransitioning = false;
 
-                if (!applyVisibilityBeforeMove) {
+                if (!storeyCutOwned && !applyVisibilityBeforeMove) {
                     Na__PresentationMode__Camera__ApplySceneVisibility(scene);       // <-- Default: switch layers once the move completes
                 }
 
-                Na__PresentationMode__Camera__ApplySceneNavigationMode(targetNavMode); // <-- Enter the scene's walk/fly mode on arrival
+                Na__PresentationMode__Camera__ApplySceneNavigationMode(targetNavMode, previousNavMode);
 
                 Na__RenderLoop__RequestRender();                              // <-- One final clean frame (reflects new visibility)
 

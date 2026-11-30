@@ -20,6 +20,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.2.0 (3D Storey Cut Slider)
+// - Wired Na__SectionClipping__GetClipList() onto normalMaterial and
+//   profileColorFallbackMaterial each frame so Sobel profile lines and the
+//   shared SSAO/fog depth buffer respect live 3D section cuts instead of
+//   drawing ghost outlines for geometry clipped away above the cut plane.
+//
 // 10-Mar-2026 - Version 1.0.0
 // - Initial stable release.
 //
@@ -34,10 +40,11 @@
 // REGION | Module Imports and Constants
 // -----------------------------------------------------------------------------
 
-    // MODULE IMPORTS | Three.js
+    // MODULE IMPORTS | Three.js and Shared Section Clipping State
     // ------------------------------------------------------------
     import * as THREE from 'three';
     import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { Na__SectionClipping__GetClipList } from './Na__RenderEffect__SectionClipping__State.js';
     // ------------------------------------------------------------
 
 
@@ -333,6 +340,14 @@
                 cachedLineVisibility[i] = lineObjects[i].visible;   // <-- Stash prior (possibly culled) state
                 lineObjects[i].visible  = false;                   // <-- Hide for normal prepass
             }
+
+            // SECTION CLIPPING | Honour live section cuts in both override pre-passes
+            // Override materials bypass per-mesh material.clippingPlanes; syncing
+            // the live plane list here ensures Sobel outlines AND the shared depth
+            // texture (SSAO + fog) never render geometry already sliced away.
+            const activeClipPlanes = Na__SectionClipping__GetClipList();
+            normalMaterial.clippingPlanes               = activeClipPlanes;
+            profileColorFallbackMaterial.clippingPlanes = activeClipPlanes;
 
             const savedOverrideMaterial = scene.overrideMaterial;
             const savedClearColor       = renderer.getClearColor(new THREE.Color());

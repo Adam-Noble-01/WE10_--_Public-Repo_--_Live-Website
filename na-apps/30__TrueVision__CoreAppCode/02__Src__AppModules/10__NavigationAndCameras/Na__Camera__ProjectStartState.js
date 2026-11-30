@@ -33,6 +33,9 @@
 // 21-Jun-2026 - Version 1.0.0
 // - Ported from ValeVision3D as part of the navigation toolbar transplant.
 //
+// 30-Nov-2026 - Version 1.0.1
+// - Disarm exterior Orbit pivot re-anchoring and notify Lens Width UI on Reset View.
+//
 // =============================================================================
 
 
@@ -48,6 +51,7 @@
     // MODULE IMPORTS | Render Loop Invalidation
     // ------------------------------------------------------------
     import { Na__RenderLoop__RequestRender } from '../05__RenderPipeline/Na__RenderLoop__Invalidation.js';
+    import { Na__OrbitPivot__Disarm } from './Na__Navmode__OrbitPivot__InteractionSwap__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -141,7 +145,11 @@
             Na__UiFeature__ApplyCameraConfig(camera, controls, configWithoutLegacyTarget);  // <-- Re-apply authoritative project values
         }
 
+        Na__OrbitPivot__Disarm();
         controls.update();                                                   // <-- Finalize controls with restored state
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('na-camera-fov-changed'));
+        }
         Na__RenderLoop__RequestRender();                                     // <-- Redraw the restored view
         return true;
     }

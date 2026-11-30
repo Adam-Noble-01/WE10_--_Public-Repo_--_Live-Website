@@ -84,6 +84,12 @@
 @import url('Na__UiFeature__Styles__PhaseCompare__.css');
 
 
+/* 3D Storey Cut Slider - Left-Hand Interactive Vertical Section Slider */
+/* ----------------------------------------------------------------- */
+/* After the toolbar sheet: the Storeys button is a toolbar button. */
+@import url('Na__UiFeature__Styles__StoreyCutSlider__.css');
+
+
 /* Presentation Mode - Scene Carousel + Dev Editor + Adaptive Layout */
 /* ----------------------------------------------------------------- */
 @import url('Na__PresentationMode__Styles__SceneCarousel__.css');

@@ -32,6 +32,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.0.2 (v2.190.1)
+// - Added Na__FpFrame__GetBuildingBounds so floor plans frame tightly around
+//   the building footprint instead of zooming out to the entire site ground
+//   and road context.
+//
 // 12-Nov-2026 - Version 1.0.1 (v2.184.0)
 // - The approach pose carries PresentationMode__Scene__IsDrawingApproach, as
 //   ValeVision 3D's has since its port Phase 2, so the flight into a plan
@@ -75,6 +80,15 @@
     const Na__FpFrame__FALLBACK_FOV     = 30;        // <-- Used when no camera is supplied
     const Na__FpFrame__FALLBACK_HEIGHT  = 20000;     // <-- Approach height in mm when the model cannot be measured
     const Na__FpFrame__LOOK_DOWN_ROT_X  = -Math.PI / 2;  // <-- Camera rotation that looks straight down
+    const Na__FpFrame__SITE_EXCLUDE_TOKENS = Object.freeze([
+        'LandscapeEnvironment',
+        'SiteBoundaries',
+        'SceneContextual',
+        'Vegetation',
+        'SiteVegetation2D',
+        'OrbitHelperCube',
+        'Na__FloorPlan__DoorSwings'
+    ]);                                                  // <-- Excluded when computing tight building plan bounds
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -126,6 +140,35 @@
         if (!modelRoot) return null;
         const box = new THREE.Box3().setFromObject(modelRoot);
         return box.isEmpty() ? null : box;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Get the Building-Only Bounding Box (Excluding Site Ground and Context)
+    // ------------------------------------------------------------
+    // Measures visible building/storey groups while skipping landscape,
+    // boundaries, context and helper groups so a floor plan zooms tightly onto
+    // the building itself. Falls back to the full model bounds when no
+    // building-only groups are present.
+    // ------------------------------------------------------------
+    function Na__FpFrame__GetBuildingBounds(modelRoot) {
+        if (!modelRoot) return null;
+        const box      = new THREE.Box3();
+        const childBox = new THREE.Box3();
+        const children = Array.isArray(modelRoot.children) ? modelRoot.children : [];
+
+        for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            if (!child || child.visible === false) continue;
+            if (child.userData && (child.userData.Na__LineworkProjectionOnly === true || child.userData.Na__FpIgnoreBounds === true)) continue;
+            const name = String(child.name || '');
+            if (Na__FpFrame__SITE_EXCLUDE_TOKENS.some((token) => name.indexOf(token) !== -1)) continue;
+            childBox.setFromObject(child);
+            if (!childBox.isEmpty()) box.union(childBox);
+        }
+
+        if (!box.isEmpty()) return box;
+        return Na__FpFrame__GetBounds(modelRoot);
     }
     // ------------------------------------------------------------
 
@@ -216,6 +259,7 @@
     export {
         Na__FpFrame__MeasureModel,
         Na__FpFrame__GetBounds,
+        Na__FpFrame__GetBuildingBounds,
         Na__FpFrame__BuildCameraBlock,
         Na__FpFrame__BuildTopDownScene
     };

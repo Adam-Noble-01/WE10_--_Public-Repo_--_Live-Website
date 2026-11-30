@@ -32,6 +32,11 @@
 // - Initial implementation to support per-scene navigation modes in
 //   Presentation Mode.
 //
+// 30-Nov-2026 - Version 1.0.1
+// - Added ReleaseForSceneTransition and EnterSceneModeAtCurrentPose so saved
+//   scenes release Walk/Fly in place before moving and enter their target mode
+//   on arrival without overwriting the scene's saved lens or pose.
+//
 // =============================================================================
 
 
@@ -148,6 +153,41 @@
     }
     // ------------------------------------------------------------
 
+
+    // FUNCTION | Release Walk/Fly In Place Ahead of a Saved Scene Transition
+    // ------------------------------------------------------------
+    // Returns the navigation mode that was active immediately before release so
+    // EnterSceneModeAtCurrentPose knows whether the viewer's mode changed.
+    // ------------------------------------------------------------
+    function Na__NavigationModes__ReleaseForSceneTransition() {
+        if (!Na__NavModeSwitch__Handlers) return 'orbit';
+        const previousMode = Na__NavModeSwitch__Handlers.getActiveMode() || 'orbit';
+        if (previousMode === 'orbit') return 'orbit';
+
+        if (typeof Na__NavModeSwitch__Handlers.releaseInPlace === 'function') {
+            Na__NavModeSwitch__Handlers.releaseInPlace();
+        } else {
+            Na__NavModeSwitch__Handlers.toOrbit();
+        }
+        return previousMode;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Enter a Scene's Authored Navigation Mode Without Altering Pose or Lens
+    // ------------------------------------------------------------
+    function Na__NavigationModes__EnterSceneModeAtCurrentPose(targetMode, previousMode = 'orbit') {
+        if (!Na__NavModeSwitch__Handlers) return false;
+        const effectiveMode = Na__NavigationModes__IsModeAvailable(targetMode) ? targetMode : 'orbit';
+
+        if (typeof Na__NavModeSwitch__Handlers.enterAtPose === 'function') {
+            Na__NavModeSwitch__Handlers.enterAtPose(effectiveMode, previousMode);
+            return effectiveMode !== previousMode;
+        }
+        return Na__NavigationModes__SwitchToMode(effectiveMode);
+    }
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -161,7 +201,9 @@
         Na__NavigationModes__RegisterModeSwitcher,
         Na__NavigationModes__GetActiveMode,
         Na__NavigationModes__IsModeAvailable,
-        Na__NavigationModes__SwitchToMode
+        Na__NavigationModes__SwitchToMode,
+        Na__NavigationModes__ReleaseForSceneTransition,
+        Na__NavigationModes__EnterSceneModeAtCurrentPose
     };
     // ------------------------------------------------------------
 

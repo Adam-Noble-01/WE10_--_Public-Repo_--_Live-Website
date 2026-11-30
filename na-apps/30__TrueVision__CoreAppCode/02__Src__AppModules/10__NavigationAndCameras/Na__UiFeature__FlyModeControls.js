@@ -37,6 +37,10 @@
 //   way in. Nothing ever stopped it, so after one flight the render loop kept
 //   drawing every frame for the rest of the session, idle or not.
 //
+// 30-Nov-2026 - Version 1.0.2
+// - Forward optional transition options (handoff / fromMode / inPlaceOrbit)
+//   into Na__ModeTransition__FlyToOrbit and Na__ModeTransition__OrbitToFly.
+//
 // =============================================================================
 
 
@@ -144,7 +148,7 @@
 
     // FUNCTION | Toggle Fly Mode On/Off
     // ------------------------------------------------------------
-    function Na__UiFeature__ToggleFlyMode(onActivate, onDeactivate) {
+    function Na__UiFeature__ToggleFlyMode(onActivate, onDeactivate, transitionOptions) {
         if (Na__FlyMode__IsActive()) {
             // DEACTIVATE FLY MODE
             if (Na__UiFeature__FlyMode__UseTouch) {
@@ -154,9 +158,10 @@
             }
             Na__DoorProximity__SetEnabled(false);                                // <-- Disable door proximity triggers
 
-            Na__ModeTransition__FlyToOrbit(                                      // <-- Reposition orbit camera near fly position
+            Na__ModeTransition__FlyToOrbit(                                      // <-- Reposition orbit camera or hand off in place
                 Na__UiFeature__FlyMode__Camera,
-                Na__UiFeature__FlyMode__Controls
+                Na__UiFeature__FlyMode__Controls,
+                transitionOptions
             );
 
             Na__RenderLoop__StopActiveRender('fly-mode');                        // <-- Let go of the continuous frames asked for on the way in
@@ -164,7 +169,10 @@
             if (onDeactivate) onDeactivate();                                    // <-- Fire caller UI callback
         } else {
             // ACTIVATE FLY MODE
-            const activated = Na__ModeTransition__OrbitToFly(Na__UiFeature__FlyMode__Controls);
+            const activated = Na__ModeTransition__OrbitToFly(
+                Na__UiFeature__FlyMode__Controls,
+                transitionOptions
+            );
             if (activated) {
                 const flyConfig = Na__FlyMode__GetConfig();                      // <-- Get current fly config
                 if (Na__UiFeature__FlyMode__UseTouch) {

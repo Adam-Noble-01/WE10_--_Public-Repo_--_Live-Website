@@ -3,6 +3,8 @@
 // =============================================================================
 //
 // FILE       : Na__UiFeature__FlyModeEventListeners.js
+// STATUS     : RETIRED / UNIMPORTED (superseded by Na__UiFeature__NavigationToolbar__Controls.js
+//              and Na__Hotkeys__Manager.js - do not edit expecting an effect)
 // NAMESPACE  : Na__UiFeature
 // MODULE     : FlyModeEventListeners
 // AUTHOR     : Adam Noble - Noble Architecture

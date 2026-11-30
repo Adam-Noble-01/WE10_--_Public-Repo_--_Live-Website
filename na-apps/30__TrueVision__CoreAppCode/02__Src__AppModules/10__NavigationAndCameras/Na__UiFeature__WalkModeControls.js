@@ -37,6 +37,10 @@
 //   way in. Nothing ever stopped it, so after one walk the render loop kept
 //   drawing every frame for the rest of the session, idle or not.
 //
+// 30-Nov-2026 - Version 1.0.2
+// - Forward optional transition options (handoff / fromMode / inPlaceOrbit)
+//   into Na__ModeTransition__WalkToOrbit and Na__ModeTransition__OrbitToWalk.
+//
 // =============================================================================
 
 
@@ -143,7 +147,7 @@
 
     // FUNCTION | Toggle Walk Mode On/Off
     // ------------------------------------------------------------
-    function Na__UiFeature__ToggleWalkMode(onActivate, onDeactivate) {
+    function Na__UiFeature__ToggleWalkMode(onActivate, onDeactivate, transitionOptions) {
         if (Na__WalkMode__IsActive()) {
             // DEACTIVATE WALK MODE
             if (Na__UiFeature__WalkMode__UseTouch) {
@@ -153,9 +157,10 @@
             }
             Na__DoorProximity__SetEnabled(false);                              // <-- Disable door proximity triggers
 
-            Na__ModeTransition__WalkToOrbit(                                   // <-- Reposition orbit camera near walk position
+            Na__ModeTransition__WalkToOrbit(                                   // <-- Reposition orbit camera or hand off in place
                 Na__UiFeature__WalkMode__Camera,
-                Na__UiFeature__WalkMode__Controls
+                Na__UiFeature__WalkMode__Controls,
+                transitionOptions
             );
 
             Na__RenderLoop__StopActiveRender('walk-mode');                     // <-- Let go of the continuous frames asked for on the way in
@@ -163,10 +168,11 @@
             if (onDeactivate) onDeactivate();                                  // <-- Fire caller UI callback
         } else {
             // ACTIVATE WALK MODE
-            const activated = Na__ModeTransition__OrbitToWalk(                  // <-- Activate with pitch clamp + forward nudge
+            const activated = Na__ModeTransition__OrbitToWalk(                  // <-- Activate with 3D dolly-zoom + pitch clamp
                 Na__UiFeature__WalkMode__Controls,
                 Na__UiFeature__WalkMode__MaxEntryPitchDeg,
-                Na__UiFeature__WalkMode__EntryForwardNudgeMm
+                Na__UiFeature__WalkMode__EntryForwardNudgeMm,
+                transitionOptions
             );
             if (activated) {
                 const walkConfig = Na__WalkMode__GetConfig();                  // <-- Get current walk config values

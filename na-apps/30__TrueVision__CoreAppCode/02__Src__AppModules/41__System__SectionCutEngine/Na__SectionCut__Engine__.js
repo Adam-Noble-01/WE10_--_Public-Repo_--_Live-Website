@@ -41,6 +41,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.3.0 (3D Storey Cut Slider)
+// - Added liveDrag 'defer' mode on SetPlaneDistanceMm and options.deferCaps on
+//   SetActivePlane so the interactive 3D storey cut slider glides the clipping
+//   plane at 60 FPS without stale floating cap meshes, then recomputes crisp
+//   caps and outlines the moment it settles.
+// - Guarded RenderOverlay against drawing un-depth-tested caps when a 3D
+//   camera sits on the kept side of the cut plane (distanceToPoint >= 0),
+//   preventing caps bleeding through exterior walls when viewed from below.
+// - Cleared pending throttle timers on settle, defer and plane removal.
+//
 // 20-Sep-2026 - Version 1.2.0 (Elevation Depth Fog)
 // - RenderDepthInto: the live cut's caps drawn into a depth buffer somebody
 //   else is building, tested against the model and clearing nothing. The
@@ -273,6 +283,19 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Cancel Any Pending Throttled Cap Rebuild
+    // ------------------------------------------------------------
+    function Na__SectCut__ClearPendingThrottle(id) {
+        if (id && Na__SectCut__ThrottlePending !== null && Na__SectCut__ThrottlePending !== id) return;
+        if (Na__SectCut__ThrottleTimer !== null) {
+            window.clearTimeout(Na__SectCut__ThrottleTimer);
+            Na__SectCut__ThrottleTimer = null;
+        }
+        Na__SectCut__ThrottlePending = null;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Throttled Recompute for Continuous Slider Movement
     // ------------------------------------------------------------
     // Leading-edge recompute, then a trailing one after the gap, so a dragged
@@ -419,8 +442,10 @@
     // plane has been pushed into the building - the same single number in both
     // cases, which is why one function serves both.
     //
-    // liveDrag true throttles the cap rebuild; call once more with false on
-    // release so the final position always gets an exact, unthrottled pass.
+    // liveDrag true throttles the cap rebuild; 'defer' moves the GPU clip plane
+    // immediately and hides stale caps while animating/sliding at 60 FPS; call
+    // once more with false on settle so the final position always gets an exact,
+    // unthrottled cap and profile pass.
     // ------------------------------------------------------------
     function Na__SectionCut__SetPlaneDistanceMm(id, distanceMm, liveDrag) {
         const record = Na__SectCut__Planes.get(id);
@@ -430,9 +455,13 @@
         Na__SectCut__UpdateBackPlane(record);
 
         if (id === Na__SectCut__ActiveId) {
-            if (liveDrag === true) {
+            if (liveDrag === 'defer') {
+                Na__SectCut__ClearPendingThrottle(id);
+                Na__SectMesh__HideMeshes(record);                                // <-- No stale floating cap while gliding
+            } else if (liveDrag === true) {
                 Na__SectCut__ThrottledRecompute(id);
             } else {
+                Na__SectCut__ClearPendingThrottle(id);
                 Na__SectCut__RecomputeCaps(id);
             }
         }
@@ -456,20 +485,29 @@
 
     // FUNCTION | Make One Plane the Single Active Cut (null Clears the Cut)
     // ------------------------------------------------------------
-    function Na__SectionCut__SetActivePlane(id) {
+    function Na__SectionCut__SetActivePlane(id, options) {
         if (!Na__SectCut__Initialized) return false;
         if (id !== null && !Na__SectCut__Planes.has(id)) return false;
 
+        const deferCaps  = Boolean(options && options.deferCaps === true);
         const previousId = Na__SectCut__ActiveId;
         Na__SectCut__ActiveId = id;
 
         // Hide the outgoing plane's visuals before the new cut is applied.
         if (previousId && previousId !== id) {
+            Na__SectCut__ClearPendingThrottle(previousId);
             Na__SectMesh__HideMeshes(Na__SectCut__Planes.get(previousId));
         }
 
         Na__SectCut__SyncClipList();
-        if (id) Na__SectCut__RecomputeCaps(id);
+        if (id) {
+            if (deferCaps) {
+                Na__SectCut__ClearPendingThrottle(id);
+                Na__SectMesh__HideMeshes(Na__SectCut__Planes.get(id));           // <-- Caps built once the opening glide settles
+            } else {
+                Na__SectCut__RecomputeCaps(id);
+            }
+        }
         Na__SectCut__InvalidateProfileCache();
         Na__RenderLoop__RequestRender();
         return true;
@@ -483,6 +521,7 @@
         const record = Na__SectCut__Planes.get(id);
         if (!record) return false;
 
+        Na__SectCut__ClearPendingThrottle(id);
         if (Na__SectCut__ActiveId === id) Na__SectCut__ActiveId = null;
 
         Na__SectMesh__DisposeMeshes(record);
@@ -528,9 +567,19 @@
     // ------------------------------------------------------------
     // No active cut means nothing to draw, so this costs nothing in the
     // ordinary 3D case where no floor plan is showing.
+    // The overlay clears depth so caps sit cleanly over the composited image.
+    // That is exact whenever the camera sits on the removed side of the cut
+    // plane (distanceToPoint < 0: looking down onto a horizontal cut, or
+    // looking onto a vertical section). When a 3D camera sits on the kept side
+    // (distanceToPoint >= 0: standing below a horizontal cut looking across at
+    // exterior walls), kept geometry lies in front of the plane, so skipping
+    // the overlay avoids X-ray caps bleeding through facades.
     // ------------------------------------------------------------
     function Na__SectionCut__RenderOverlay(camera) {
         if (!Na__SectCut__ActiveId) return;
+        const record = Na__SectCut__Planes.get(Na__SectCut__ActiveId);
+        if (!record || !record.enabled) return;
+        if (camera && camera.position && record.plane.distanceToPoint(camera.position) >= 0) return;
         Na__SectMesh__RenderOverlay(Na__SectCut__Renderer, camera);
     }
     // ------------------------------------------------------------

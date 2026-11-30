@@ -34,6 +34,39 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.22.12
+// - Token BUMPED to 2026-11-30-05 for v2.190.3 (Section Cut cap geometry
+//   Clipper2 2D boolean union and simple-loop chaining). Na__SectionCut__CapGeometry__.js
+//   now imports new sibling module Na__SectionCut__CapPolygonOps__.js.
+//
+// 30-Nov-2026 - Version 1.22.11
+// - Token BUMPED to 2026-11-30-04 (Interactive 3D Storey Cut Slider).
+//   Index.html imports Na__UiFeature__StoreyCutSlider__.js (and its pure leaf
+//   Na__SectionCut__StoreyStops__.js), plus the new toolbar SVG icon
+//   Icon__NavigationMenu__StoreyCut__.svg and Na__UiFeature__Styles__StoreyCutSlider__.css.
+//
+// 30-Nov-2026 - Version 1.22.10
+// - Token BUMPED to 2026-11-30-03 for v2.190.2 (Navigation mode 3D dolly-zoom
+//   transitions, indoor wall-clamp, direct Walk/Fly handoff, exterior Orbit
+//   pivot re-anchoring, and on-screen mode confirmation banner).
+//   Index.html, ModeTransition, SceneTransition, and NavigationToolbar import
+//   two new modules (Na__Navmode__OrbitPivot__InteractionSwap__.js and
+//   Na__UiFeature__NavigationModeToast__.js) plus new exports from WalkMode,
+//   FlyMode, and Switcher.
+//
+// 30-Nov-2026 - Version 1.22.9
+// - Token BUMPED to 2026-11-30-02 for v2.190.1 (Floor Plan open doors and
+//   swings, tight plan framing, and fade-spinner transition veil).
+//   Na__FloorPlan__ModeController__.js now imports new exports from
+//   Na__FloorPlan__Framing__.js and Na__FloorPlan__OrthoCamera__.js.
+//
+// 30-Nov-2026 - Version 1.22.8
+// - Token BUMPED to 2026-11-30-01 for v2.190.0 (Presentation Tour Scene Sync).
+//   The loading sequence now imports two new exports from Na__SceneSync__Live__.js
+//   (Na__SsLive__HasPresentationScenes, Na__SsLive__NeedsNavigationMode): a warm
+//   client pairing the new loading sequence with an old cached Scene Sync module
+//   would fail to link.
+//
 // 29-Nov-2026 - Version 1.22.7
 // - Models revalidate (v2.189.15). NetworkFirstWithGrace fetched with the default cache
 //   mode, so after a push from SketchUp (same GLB names, no Cache-Control from R2) the
@@ -861,7 +894,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-29-03';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-11-30-06';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

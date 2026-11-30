@@ -211,7 +211,7 @@
             "Navmode__IpadControls__OrbitMinCameraYMm"          : 0
         },
         "Navmode__WalkMode": {
-            "Navmode__WalkMode__Description"                       : "First-person walk mode settings. All distance values are integer millimeters; convert to 3D units in code.",
+            "Navmode__WalkMode__Description"                       : "First-person walk mode settings. All distance values are integer millimeters; convert to 3D units in code. NOTE: Despite its legacy key name, HorizontalFovDeg is assigned directly to THREE.PerspectiveCamera.fov (VERTICAL degrees on a 24 mm sensor height: 55 deg = 22.9 mm full-frame lens; overridden per project by ViewModeFov when present).",
             "Navmode__WalkMode__EyeHeightMm"                       : 1550,
             "Navmode__WalkMode__CapsuleHeightMm"                   : 500,
             "Navmode__WalkMode__CapsuleRadiusMm"                   : 240,
@@ -223,10 +223,10 @@
             "Navmode__WalkMode__MouseSensitivity"                  : 0.002,
             "Navmode__WalkMode__DoorProximityThresholdMm"          : 3000,
             "Navmode__WalkMode__MaxEntryPitchDeg"                  : 30,
-            "Navmode__WalkMode__EntryForwardNudgeMm"               : 7000
+            "Navmode__WalkMode__EntryForwardNudgeMm"               : 0
         },
         "Navmode__FlyMode": {
-            "Navmode__FlyMode__Description"                        : "Free-flying camera mode. No gravity, no collision. Movement is relative to the camera's current orientation so 'forward' follows where the user is looking. All distance values are integer millimeters; convert to 3D units in code.",
+            "Navmode__FlyMode__Description"                        : "Free-flying camera mode. No gravity, no collision. Movement is relative to the camera's current orientation so 'forward' follows where the user is looking. All distance values are integer millimeters; convert to 3D units in code. NOTE: Despite its legacy key name, HorizontalFovDeg is assigned directly to THREE.PerspectiveCamera.fov (VERTICAL degrees on a 24 mm sensor height: 55 deg = 22.9 mm full-frame lens; overridden per project by ViewModeFov when present).",
             "Navmode__FlyMode__HorizontalFovDeg"                   : 55,
             "Navmode__FlyMode__MovementSpeedMmPerSec"              : 5000,
             "Navmode__FlyMode__VerticalSpeedMmPerSec"              : 4000,

@@ -55,6 +55,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.3.1
+// - Show the secondary navigation mode confirmation banner (#naNavModeToast)
+//   whenever the active mode changes after boot (unless options.silent is set),
+//   and route Walk-to-Fly / Fly-to-Walk clicks through direct in-place handoff.
+//
 // 16-Nov-2026 - Version 1.3.0 (TrueVision3D v2.187.0)
 // - Room on the top row: the bar and the Tools & Settings button are measured
 //   whenever the window, the bar's buttons or the page's mode change, and when
@@ -87,6 +92,7 @@
     // MODULE IMPORTS | Camera Project Start State (Reset View)
     // ------------------------------------------------------------
     import { Na__CameraStartState__ResetView } from './Na__Camera__ProjectStartState.js';
+    import { Na__NavModeToast__Show, Na__NavModeToast__Hide } from './Na__UiFeature__NavigationModeToast__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -222,6 +228,9 @@
         const toolbar = document.getElementById(Na__NavToolbar__ContainerId);
         if (!toolbar) return;
         toolbar.classList.toggle(Na__NavToolbar__HiddenClass, hidden === true);
+        if (hidden === true) {
+            Na__NavModeToast__Hide();
+        }
     }
     // ------------------------------------------------------------
 
@@ -255,7 +264,8 @@
 
     // FUNCTION | Update Active Mode Highlight on the Toolbar
     // ------------------------------------------------------------
-    function Na__NavToolbar__SetActiveMode(activeMode) {
+    function Na__NavToolbar__SetActiveMode(activeMode, options = {}) {
+        const prevMode = Na__NavToolbar__ActiveMode;
         Na__NavToolbar__ActiveMode = activeMode;
 
         const setActive = (btnId, isActive) => {
@@ -269,7 +279,12 @@
         setActive(Na__NavToolbar__WalkBtnId,  activeMode === 'walk');
         setActive(Na__NavToolbar__FlyBtnId,   activeMode === 'fly');
 
-        Na__NavToolbar__FlashWake();                                         // <-- Hold the toolbar opaque so the change registers
+        if (!(options && options.silent)) {
+            Na__NavToolbar__FlashWake();                                     // <-- Hold the toolbar opaque so the change registers
+            if (Na__NavToolbar__WakeEnabled && activeMode !== prevMode) {
+                Na__NavModeToast__Show(activeMode);                          // <-- Secondary confirmation pill for user clarity
+            }
+        }
 
         window.dispatchEvent(new CustomEvent(NA__NAV_MODE_CHANGED_EVENT, {
             detail: { mode: activeMode }                                     // <-- Notify other modules of the mode change
@@ -319,20 +334,28 @@
     // ------------------------------------------------------------
 
 
-    // SUB FUNCTION | Toggle Walk Mode (Deactivates Fly First)
+    // SUB FUNCTION | Toggle Walk Mode (Hands Off Directly From Fly If Active)
     // ------------------------------------------------------------
     function Na__NavToolbar__HandleWalkClick() {
-        if (Na__NavToolbar__ToggleFlyFn)  Na__NavToolbar__ToggleFlyFn('silent-off');        // <-- Deactivate fly silently if active
-        if (Na__NavToolbar__ToggleWalkFn) Na__NavToolbar__ToggleWalkFn();                   // <-- Standard toggle with UI callbacks
+        if (Na__NavToolbar__ActiveMode === 'fly') {
+            if (Na__NavToolbar__ToggleFlyFn)  Na__NavToolbar__ToggleFlyFn('handoff');       // <-- Release Fly in place without snapping to Orbit
+            if (Na__NavToolbar__ToggleWalkFn) Na__NavToolbar__ToggleWalkFn('from-fly');     // <-- Enter Walk inheriting pre-free-look Orbit lens
+            return;
+        }
+        if (Na__NavToolbar__ToggleWalkFn) Na__NavToolbar__ToggleWalkFn();                   // <-- Standard Orbit <-> Walk toggle
     }
     // ------------------------------------------------------------
 
 
-    // SUB FUNCTION | Toggle Fly Mode (Deactivates Walk First)
+    // SUB FUNCTION | Toggle Fly Mode (Hands Off Directly From Walk If Active)
     // ------------------------------------------------------------
     function Na__NavToolbar__HandleFlyClick() {
-        if (Na__NavToolbar__ToggleWalkFn) Na__NavToolbar__ToggleWalkFn('silent-off');       // <-- Deactivate walk silently if active
-        if (Na__NavToolbar__ToggleFlyFn)  Na__NavToolbar__ToggleFlyFn();                    // <-- Standard toggle with UI callbacks
+        if (Na__NavToolbar__ActiveMode === 'walk') {
+            if (Na__NavToolbar__ToggleWalkFn) Na__NavToolbar__ToggleWalkFn('handoff');      // <-- Release Walk in place without snapping to Orbit
+            if (Na__NavToolbar__ToggleFlyFn)  Na__NavToolbar__ToggleFlyFn('from-walk');     // <-- Enter Fly inheriting pre-free-look Orbit lens
+            return;
+        }
+        if (Na__NavToolbar__ToggleFlyFn)  Na__NavToolbar__ToggleFlyFn();                    // <-- Standard Orbit <-> Fly toggle
     }
     // ------------------------------------------------------------
 
@@ -342,6 +365,7 @@
     function Na__NavToolbar__HandleResetClick() {
         Na__NavToolbar__HandleOrbitClick();                                  // <-- Safely return to orbit before restoring state
         Na__CameraStartState__ResetView();                                   // <-- Restore project start position/target/FOV
+        window.dispatchEvent(new CustomEvent('na-navigation-reset-view'));   // <-- Let 3D view overlays (e.g. Storey Cut Slider) stand down cleanly
     }
     // ------------------------------------------------------------
 

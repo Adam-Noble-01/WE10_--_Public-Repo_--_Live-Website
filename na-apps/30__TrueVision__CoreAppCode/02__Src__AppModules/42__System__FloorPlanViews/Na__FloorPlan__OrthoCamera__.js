@@ -34,6 +34,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.0.1 (v2.190.1)
+// - Added Na__FpCam__FrameToHeightMm so synced SketchUp floor plans match
+//   SketchUp's exact parallel view height instead of zooming out to site bounds.
+//
 // 31-Aug-2026 - Version 1.0.0
 // - Initial implementation for the Floor Plan Builder.
 //
@@ -215,6 +219,28 @@
     // ------------------------------------------------------------
 
 
+    // FUNCTION | Fit the Frustum Vertically to an Explicit Height in Millimetres
+    // ------------------------------------------------------------
+    // Used by synced SketchUp plan scenes whose OrthoHeightM already defines
+    // the exact plan crop around the building.
+    // ------------------------------------------------------------
+    function Na__FpCam__FrameToHeightMm(heightMm, viewportWidth, viewportHeight) {
+        if (!Na__FpCam__Camera || !Number.isFinite(heightMm) || heightMm <= 0) return false;
+
+        const setup = Na__FpCfg__GetCameraSetup();
+
+        if (Number.isFinite(viewportWidth) && Number.isFinite(viewportHeight) && viewportHeight > 0) {
+            Na__FpCam__Aspect = viewportWidth / viewportHeight;
+        }
+
+        Na__FpCam__HalfHeight  = Math.max(Na__Math__ConvertMmToUnits(heightMm) / 2, 0.5);
+        Na__FpCam__Camera.zoom = setup.defaultZoom;
+        Na__FpCam__ApplyFrustum();
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Update the Frustum After a Viewport Resize
     // ------------------------------------------------------------
     function Na__FpCam__HandleResize(viewportWidth, viewportHeight) {
@@ -359,6 +385,7 @@
         Na__FpCam__GetCamera,
         Na__FpCam__PositionForCut,
         Na__FpCam__FrameToBounds,
+        Na__FpCam__FrameToHeightMm,
         Na__FpCam__HandleResize,
         Na__FpCam__PanByUnits,
         Na__FpCam__SetPanTargetMm,

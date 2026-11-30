@@ -2,6 +2,223 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.3  -  30-Nov-2026
+### Section Cut Cap Triangulation Fix: Clean 2D Boolean Union and Simple-Loop Chaining
+
+**What Adam asked for** (30-Nov-2026)
+- "Why are there these artefacts? You see, it's incorrectly triangulating some areas that it's cutting. Using TrueVision 3D MCP, open it up and have a look, and take some images yourself, and see what I mean, and do some testing, and try and fix this issue with the section cut tool."
+
+**What was wrong**
+1. `Na__SectionCut__CapGeometry__.js` classified nesting depth in `Na__SectCap__TriangulateLoops` by testing a single corner vertex (`pts[0]`) with a ray-casting `PointInLoop` check that treated boundary points on a neighbour's edge as strictly inside. On `SK02__AscottGardens` Ground Plan (323 cut loops, all solid, zero true voids), 47 solid loops were misclassified as holes inside touching or overlapping neighbours (and 52 on First Plan).
+2. When an open door leaf (`ADR039`, `ADR034`) or glass shower screen touched or slightly overlapped a wall loop, it was passed to `THREE.ShapeUtils.triangulateShape` as an interior hole of that wall, causing earcut to cut long bridge triangles across empty rooms (Store Room, Guest En Suite walk-in shower, Guest Suite doorway). Worse, large main walls (up to 3.71 m^2) sitting flush against tiny door architraves (0.0011 m^2) were classified as holes and lost their solid poche fill entirely.
+3. `Na__SectCap__ChainLoops` dropped forward edge multiplicity and popped arbitrary outgoing edges at branch junctions (215 branch vertices on `SK02` Ground Plan), stitching touching solids into figure-8 loops without pruning dead-end open fins, and `Na__SectCap__ExtractMeshSegments` did not invert world-space triangle normals for mirrored (`det < 0`) component instances.
+
+**Now**
+- **Pure 2D Cap Polygon Pipeline** (`Na__SectionCut__CapPolygonOps__.js` 1.0.0):
+  1. `Na__SectCapOps__WeldAndCancel` preserves forward edge multiplicity so touching solids stay Eulerian.
+  2. `Na__SectCapOps__ChainSimpleLoops` iteratively prunes dead-end open fins, picks the sharpest-right outgoing turn at branch vertices (keeping solid material strictly on the right), and immediately splits any revisited vertex so every loop is strictly simple.
+  3. `Na__SectCapOps__ClassifyAndUnionLoops` classifies solid versus genuine interior void using a strict interior scanline midpoint (`Na__SectCapOps__StrictInteriorPoint`), explicit boundary-aware inclusion (`Na__SectCapOps__PointInLoopWhere`), and winding-sign parity, then runs vendored `Clipper2` (`Clipper64`, `ClipType.Union`, `FillRule.Positive`) on centered exact integers (safe even at huge site offsets). Output rings are cleaned in exact integer maths, separated cleanly into outer rings (positive area) and strictly interior hole rings (negative area), and paired with their smallest strictly enclosing outer ring.
+- **Mirrored Instances and Post-Earcut Guard** (`Na__SectionCut__CapGeometry__.js` 2.0.0): flips world-space triangle cross products when `mesh.matrixWorld.determinant() < 0`, delegates 2D topology and unioning to `Na__SectionCut__CapPolygonOps__.js`, and checks every earcut triangle centroid against its outer ring and holes as a belt-and-braces safeguard. Touching T-junction walls and flush architraves now merge into continuous wall poche with zero internal join seams and zero phantom bridge triangles.
+- Service worker token: `2026-11-30-05` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.12).
+
+**Files**
+- New: `41__System__SectionCutEngine/Na__SectionCut__CapPolygonOps__.js` (1.0.0),
+  `80__Testing__PrototypeEnvironment/Na__Test__SectionCutCap__.test.mjs` (1.0.0).
+- Changed: `41__System__SectionCutEngine/Na__SectionCut__CapGeometry__.js` (2.0.0),
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.12).
+
+**Tested**
+- `Na__Test__SectionCutCap__.test.mjs` (18 passed, 0 failed): flush architrave + wall, L-wall + overlapping open door + embedded shower screen, T-junction walls, corner-touching bowtie, hollow wall + interior column, solid inside solid, standalone inside-out solid, dangling fin on solid, mirrored `det < 0` component, 500 km world offset, vertical elevation cut, concave U-shape strict interior point.
+- `Na__Test__StoreyCutSlider__.test.mjs` (all passed), `Na__Test__VectorBooleans__.test.mjs` (148 passed, 0 failed), `tv3d_check` (`Na__Verify__Exports__.mjs` PASS across 624 files, `Na__Verify__ModuleGraph__.mjs` PASS across 717 modules).
+- Live GPU sandbox verification on `SK02__AscottGardens` (`Scheme-01`): Ground Plan cut computes in 47 ms (122 clean unioned loops, 1,921 triangles vs 3,354 before, 0 open chains; Store Room, Guest En Suite shower, and Guest Suite doorway all visually confirmed 100% clear with previously missing exterior wall poche fills restored); First Plan cut computes in 26.2 ms (50 clean loops, 1,361 triangles, 0 open chains, visually verified crisp).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.2  -  30-Nov-2026
+### Seamless Lens-Compensated Orbit / Walk / Fly Transitions and On-Screen Mode Confirmation Banner
+
+**What Adam asked for** (30-Nov-2026)
+- "For some reason, when you flip between orbit mode, walk mode, and fly mode, the camera jumps to a different position,
+  so it's really hard to just cycle through the three different modes... Every single job, you vary the camera to suit
+  what you're trying to show off in the scheme, so it's not possible to set one universal thing... When you flip between
+  the different modes, it should keep you in the same location, adjust the camera, and do everything it needs to do so
+  the camera doesn't appear like it's moved."
+- "Also, when you press between the different modes, there should be some sort of secondary visual thing that pops up on
+  the screen, just to confirm: 'You are now in walk mode,' 'You are now in fly mode,' 'You are now in whatever.'"
+
+**What was wrong**
+1. `Na__AppConfig__Main.json` carried a hardcoded `Navmode__WalkMode__EntryForwardNudgeMm: 7000` with no wall collision
+   check, teleporting the viewer 7 m forward through interior walls even when starting and target lenses were already
+   equal (for example 20 mm to 20 mm).
+2. Switching directly between Walk and Fly routed through `silent-off`, running `WalkToOrbit` or `FlyToOrbit` first and
+   flinging the camera onto the historical `OrbitHelperCube` cylinder before entering the target mode.
+3. `WalkToOrbit` and `FlyToOrbit` snapped the camera back to `SavedOrbitState` radius and elevation around
+   `OrbitHelperCube`, ejecting indoor viewers onto the lawn.
+4. `Orbit -> Fly` had zero lens compensation (shrinking a 33 mm exterior scene to 60.6% height on a 20 mm Fly lens),
+   and neither Walk nor Fly inverted the lens shift on exit.
+5. Outside a finite site plinth (`Scene_007` on `TV05`), `Na__WalkMode__DetectGroundHeight` returned `null` and gravity
+   accelerated the viewer infinitely into empty white space; indoors over a sofa (`Scene_014`), downward floor rays hit
+   furniture cushions and lifted the viewer's head into doorway lintels.
+6. Saved scene transitions re-ran `SwitchToMode` on arrival, overwriting a scene's authored lens and triggering entry
+   nudges.
+
+**Now**
+- **3D Raycast Dolly-Zoom With Indoor Backward Wall-Clamp** (`Na__Navmode__ModeTransition.js` 1.0.1): raycasts along the
+  3D view ray to find the true surface distance $D_1$ at screen centre, solves
+  $D_2 = D_1 \cdot \tan(\alpha_1 / 2) / \tan(\alpha_2 / 2)$ across any starting and target millimetre lenses, clamps
+  backward travel 350 mm clear of rear walls indoors while solving the exact coupled wider lens so framing never jumps
+  and rooms stay wide, and re-aims vertical pitch at the focal point when Walk eye height drops to ground level without
+  touching horizontal yaw.
+- **Direct Walk/Fly Handoff & Saved Scene Pose Preservation** (`Na__NavigationModes__Switcher.js` 1.0.1,
+  `Na__PresentationMode__Camera__SceneTransition.js`, `Index.html`): Walk and Fly hand off directly in place while
+  inheriting the original pre-free-look Orbit lens across multi-hop cycles; saved scenes release Walk/Fly in place
+  ahead of flights and enter their target mode at the scene's exact authored pose and saved lens.
+- **Local Surface Orbit Pivot Indoors, Smooth `OrbitHelperCube` Re-Anchoring Outdoors**
+  (`Na__Navmode__OrbitPivot__InteractionSwap__.js` 0.0.1): returning to Orbit places `controls.target` right on the
+  raycasted surface point so `controls.update()` causes zero jump; indoors (`IsCameraIndoors`) that room pivot stays
+  active, while outdoors `controls.target` eases smoothly back onto `OrbitHelperCube` in proportion to angular orbit
+  drag travel.
+- **Walk Plinth Datum, Non-Floor Prop Filtering & Wall-Clamped Nudges** (`Na__Navmode__WalkMode__SystemLogic.js` 1.0.2,
+  `Na__Navmode__FlyMode__SystemLogic.js` 1.0.1, `Na__AppConfig__Main.json`): `Navmode__WalkMode__EntryForwardNudgeMm`
+  is now `0` (with horizontal wall clamping if overridden), downward ground rays exclude `Furniture`, `Decor`,
+  `Fixtures`, `Vegetation`, and `Entourage` so Walk stands on the room floor rather than climbing sofas, and a fallback
+  ground datum prevents free-fall outside finite site plinths. `Na__UiFeature__CameraLens__Controls.js` stays synced
+  via `na-camera-fov-changed`.
+- **On-Screen Mode Confirmation Pill** (`Na__UiFeature__NavigationModeToast__.js` 0.0.1,
+  `Na__UiFeature__NavigationToolbar__Controls.js` 1.3.1, `Na__UiFeature__Styles__NavigationToolbar__.css`): switching
+  modes via toolbar, hotkeys (`B`, `T`, `Y`), or scene mode change displays `#naNavModeToast` with the mode icon,
+  `"You are now in Orbit mode"` / `"You are now in Walk mode"` / `"You are now in Fly mode"`, and a device-aware
+  one-line control hint positioned clear of both the toolbar and the scene carousel.
+- Service worker token: `2026-11-30-03` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.10).
+
+**Files**
+- New: `10__NavigationAndCameras/Na__Navmode__OrbitPivot__InteractionSwap__.js` (0.0.1),
+  `10__NavigationAndCameras/Na__UiFeature__NavigationModeToast__.js` (0.0.1),
+  `80__Testing__PrototypeEnvironment/Na__Test__NavigationModeTransitions__.test.mjs` (0.0.1).
+- Changed: `10__NavigationAndCameras/Na__Navmode__ModeTransition.js` (1.0.1),
+  `Na__Navmode__WalkMode__SystemLogic.js` (1.0.2), `Na__Navmode__FlyMode__SystemLogic.js` (1.0.1),
+  `Na__UiFeature__WalkModeControls.js` (1.0.2), `Na__UiFeature__FlyModeControls.js` (1.0.2),
+  `Na__UiFeature__NavigationToolbar__Controls.js` (1.3.1), `Na__NavigationModes__Switcher.js` (1.0.1),
+  `Na__Camera__ProjectStartState.js` (1.0.1); `11__CameraUtils/Na__UiFeature__CameraLens__Controls.js`;
+  `21__System__PresentationMode/Na__PresentationMode__Camera__SceneTransition.js`;
+  `02__AppData/Na__AppConfig__Main.json`; `03__Style__AppStylesheets/Na__UiFeature__Styles__NavigationToolbar__.css`;
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.10); `Index.html`.
+
+**Tested**
+- `Na__Test__NavigationModeTransitions__.test.mjs` (19 passed, 0 failed),
+  `Na__Test__SheetPagingWalkExit__.test.mjs` (all passed), `tv3d_check` (`Na__Verify__Exports__.mjs` PASS across 623
+  files, `Na__Verify__ModuleGraph__.mjs` PASS across 714 modules).
+- Live GPU sandbox verification on `TV05__TheDemoHouse` (`tv3d_selftest_page` all green) across `Scene_007` (33 mm
+  exterior Orbit -> 20 mm Walk -> 20 mm Fly -> 33 mm Orbit), `Scene_012` (29 mm Garden Doors), `Scene_014` (20 mm
+  Living Room including indoor backward wall-clamp to 22.2 mm at 350 mm wall clearance), `Scene_016` (20 mm Kitchen),
+  and hotkeys `T`, `Y`, `B`.
+
+**Not tested**
+- Physical iPad / phone touch drag gestures (touch hint selection verified via media query logic; ValeVision 3D port
+  held until Adam approves TrueVision 3D).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.1  -  30-Nov-2026
+### Live Floor Plans: Open Doors with Swings, Tight Building Framing, and Loading-Spinner Fade Transition
+
+**What Adam asked for** (30-Nov-2026, reviewing SK02 synced Plan Views in TrueVision 3D)
+- "As the plan views in the actual drawing sheets show a door swing and the door open, I want the same thing on these
+  plan views because all the doors are shut with no swings. It's tricky to read the plans, and these plan views seem
+  really far zoomed out in TrueVision."
+- "Record the transition between 3D and plan as well. There is this weird thing that happens for a second where the
+  plan is unaligned. Instead of that, maybe just use a fade effect that fades with the loading spinner until the state
+  has settled into the place of the plan."
+
+**Now**
+- `Na__FloorPlan__ModeController__.js` (1.2.0) reuses `Na__ProjectedLinework__DoorPose__.js` (`Na__PlDoors__Apply`,
+  `Na__PlDoors__SwingEdges`, `Na__PlDoors__Restore`) to stand every door on the cut storey open and draw crisp
+  quarter-circle swing arcs (`Na__FloorPlan__DoorSwings`, lifted 25 mm above floor level so slabs never z-fight) while
+  keeping doors on other storeys shut. Every door is restored and swing geometry disposed on plan switch or exit.
+- `Na__FloorPlan__Framing__.js` (1.0.2) adds `Na__FpFrame__GetBuildingBounds` (excluding landscape, site boundaries,
+  context and helper groups) and `Na__FloorPlan__OrthoCamera__.js` (1.0.1) adds `Na__FpCam__FrameToHeightMm`. Synced
+  SketchUp plans frame directly to `Sync__FrameCentreMm` / `Sync__FrameSizeMm.Height`, and authored plans frame
+  tightly to the building footprint instead of zooming out to the whole plot.
+- Entering or leaving Plan Mode now fades in an opaque white veil with the app's Vale blue loading spinner
+  (`.na-le-veil.na-le-veil--over-model`, `.loading-spinner`) using the scene's human-friendly label (e.g.
+  "Opening Ground Plan"), settles visibility, door pose, section cut, camera and navigation mode behind the veil,
+  waits two painted frames, and fades out cleanly. Eliminates the tilted/upside-down perspective cut frames and
+  roof-clipping frames seen on the previous camera flight.
+- Service worker token bumped to `2026-11-30-02` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.9).
+
+**Files**
+- Changed (TrueVision, uncommitted): `42__System__FloorPlanViews/Na__FloorPlan__ModeController__.js`,
+  `Na__FloorPlan__Framing__.js`, `Na__FloorPlan__OrthoCamera__.js`;
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js`.
+
+**Tested**
+- `tv3d_check` PASS (`Na__Verify__Exports__.mjs` PASS across 621 files, `Na__Verify__ModuleGraph__.mjs` PASS),
+  `Na__Test__SceneSync__.test.mjs` (98 passed, 0 failed).
+- Burst frame-by-frame recording with new MCP tool `tv3d_record_transition` on `SK02__AscottGardens` before and after
+  across `Orbit -> Ground Plan`, `Ground Plan -> Kitchen Island (Fly)`, and `Kitchen Island (Fly) -> First Plan`:
+  confirmed open doors and quarter-circle swings on both Ground and First Floor plans, tight framing, smooth
+  spinner-veil transitions with zero tilted frames, and clean door restoration on exit to 3D.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.0  -  30-Nov-2026
+### SketchUp-to-TrueVision Presentation Tour Scene Sync (Groups, Thumbnails, Dollhouse Visibility, and Internal Fly Mode)
+
+**What Adam asked for** (30-Nov-2026, setting up synced tour views on SK02 Ascott Gardens)
+- "We need to take the 3D views I've set up already, but then cover all of the other areas and build out a robust set
+  of angles that are synced between Sketchup and TrueVision... In TrueVision, there are scene groups, so we'll separate
+  them into: exterior, ground floor, first floor, doll's house, plan views."
+- "Internal scenes, always make sure they default to fly mode. Otherwise, when you try and navigate, if it's set to
+  orbit mode internally, it's horrible to use. Orbit mode is only really designed for exterior scenes. In TrueVision,
+  there is a way to set per-presentation scene navigation mode. Make sure it's always set to fly mode when we do this
+  kind of sync."
+
+**Now**
+- SketchUp Scene Sync (`Na__TrueVision__GlbBuilder__SceneSync__.rb` 2.17.0) parses coded scene names of the form
+  `TV##__<GROUP>__<Subject>` (`EXT`, `GF`, `FF`, `SF`, `INT`, `DH`, `PLAN`, `ELEV`), writes a `Presentation` block
+  into `TrueVision__SceneSyncData__Manifest__.json` (with `page.description` overriding the card label when set),
+  captures storey (`90` to `93`) and roof (`13`/`23`) visibility in `ModelLayers`, and incrementally renders
+  `480x270` JPEG thumbnails into `SceneSync__SketchUpSceneData/Thumbnails/<id>.jpg` only when a scene is new or its
+  revision changed. Internal groups (`GF`, `FF`, `SF`, `INT`) always default to `fly` navigation mode unless
+  explicitly overridden.
+- GLB Builder Scene Sync UI (`Na__TrueVision__GlbBuilder__SceneSync__UiBridge__.js` and
+  `Na__TrueVision__GlbBuilder__UserInterface__SceneSyncActions__.rb`) and SketchUp MCP
+  (`truevision_export_edit` actions `set_scene_presentation`, `enable_coded_scenes`, and `write_scenes` with
+  `thumbnails`) expose per-scene Tour, Group, and Nav controls and one-click coded scene enablement.
+- ProjectVision R2 Sync (`CloudflareR2__ModelSync__Main__.py`) now discovers and syncs
+  `SceneSync__SketchUpSceneData/Thumbnails/sus_*.{webp,jpg,jpeg,png}` alongside the manifest.
+- TrueVision Scene Sync records and live injection (`Na__SceneSync__Records__.js` 1.1.0, `Na__SceneSync__Live__.js`
+  1.1.0) turn presentation-enabled manifest rows into viewer-visible carousel scenes with `LensMm`, `NavigationMode`
+  (`fly` defaulted for internal groups), `ThumbnailUrl`, `GroupId`, `Order`, `Visibility` (`HasStoreys`, `Storeys`,
+  `RoofVisible`, `Categories` including `Storey__*` stems), and `FloorPlanId` (for synced plans). Synced scene groups
+  are injected cleanly (reusing matching enabled authored groups by id or name without duplication), promoted on
+  detach, and stripped cleanly before saving `TrueVision__ProjectData__.json`.
+- `Na__PresentationMode__ProjectJson__SceneData.js` resolves `SceneSync__SketchUpSceneData/...` thumbnails from the
+  local portal first on localhost before CDN. `Na__AppFlow__LoadingSequence.js` broadcasts
+  `na-presentation-mode-scenes-loaded` when synced presentation scenes exist even on projects with zero authored
+  scenes, and enables Fly mode in memory when `Navmode__EnabledModes` is unset and synced scenes need it.
+- Service worker token bumped to `2026-11-30-01` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.8).
+
+**Files**
+- Changed (TrueVision, uncommitted): `02__Src__AppModules/23__System__SceneSync/Na__SceneSync__Records__.js`,
+  `Na__SceneSync__Live__.js`; `21__System__PresentationMode/Na__PresentationMode__ProjectJson__SceneData.js`;
+  `01__AppCore/Na__AppFlow__LoadingSequence.js`;
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js`;
+  `80__Testing__PrototypeEnvironment/Na__Test__SceneSync__.test.mjs`.
+- Changed (ProjectVision R2 Sync, uncommitted): `05__ProjectVision__CoreAppCode/CloudflareR2__ModelSync__Main__.py`.
+- Changed (SketchUp Plugins, uncommitted): `Na__TrueVision__GlbBuilder__SceneSync__.rb`,
+  `Na__TrueVision__GlbBuilder__UserInterface__SceneSyncActions__.rb`,
+  `05__Plugin__UserInterface/Na__TrueVision__GlbBuilder__SceneSync__UiBridge__.js`,
+  `07__Plugin__McpOperations/Na__TrueVision__GlbBuilder__McpOperations__Main__.rb`,
+  `07__Plugin__McpOperations/Na__TrueVision__GlbBuilder__McpOperations__Edit__.rb`,
+  `Na__SketchUpMcp__Modules__/10__BridgeHandlers/Na__SketchUpMcp__Handlers__TrueVisionExport__.rb`.
+
+**Tested**
+- `Na__Test__SceneSync__.test.mjs` (98 passed, 0 failed), `tv3d_check` (`Na__Verify__Exports__.mjs` PASS across 619
+  files, syntax check PASS across all 6 edited JS files), `py_compile` PASS on `CloudflareR2__ModelSync__Main__.py`.
+- Live end-to-end verification on `SK02__AscottGardens` (33 coded SketchUp scenes across all 5 groups, 33/33
+  thumbnails rendered and loaded, `Ground Floor` and `First Floor` switching automatically into `Fly` mode, `Dollhouse`
+  hiding upper storeys and roofs in `Orbit` mode, `Plan Views` entering 2D Floor Plan mode at 1.8 m / 4.49 m and
+  exiting cleanly back to 3D `Fly` mode, zero script errors).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.189.16  -  29-Nov-2026
 ### Translucent Flower Petals Material Support (`MAT165__Generic__FlowerPetals`)
 

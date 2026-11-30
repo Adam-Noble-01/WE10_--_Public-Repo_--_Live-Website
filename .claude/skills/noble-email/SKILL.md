@@ -72,76 +72,29 @@ states a wrong dimension is worse.
 
 10. **`N/A` in a table cell that does not apply.** Never an em dash or a blank.
 
-<!-- NA-DELEGATION-RULE v6, 18-Nov-2026: the same in every skill. Edit SKILLS__DelegationRule.md at the skills repo root, then run python check_skill_delegation.py --fix -->
+<!-- NA-DELEGATION-RULE v7, 27-Nov-2026: the same in every skill. Edit SKILLS__DelegationRule.md at the skills repo root, then run python check_skill_delegation.py --fix -->
 ## Splitting Work: MANAGER, WORKER and ASSISTANT Sessions (CRITICAL)
 
-Adam, 18-Nov-2026: "THIS MUST BE ADHERED TO". By "sub agents" he always means forking your own chat.
-- **Never hand work to background subagents** (the Agent tool, Task or workflow fan-outs): they are "far too opaque".
-- **Every helper is a session** started with `start_session`. It shows in his sidebar, where he can watch and steer it.
-- The full rule is in his global CLAUDE.md, "Delegating Work".
-
-**Names by role, never arbitrary:** each session's title is `ROLE__<Piece>__<Specialism>`. Patel & Kerry 2948:
-
-```text
-MANAGER__WhitecardProject__PatelAndKerry
-    WORKER__ValeOrangery__3dTechnician
-    WORKER__HostDwelling__3dTechnician
-```
-
-| Role | Does | Starts as, model and effort |
-|---|---|---|
-| **MANAGER** | The session that forks. From then on it orchestrates and stops doing the work itself. Before delegating, it sizes each piece (how much work, how complex, what inputs are given) and sets the effort to match. It sets up each session and hands over its instructions. It checks quality, that the instructions were followed, and that nothing takes too long for its complexity. It records every session's lessons in the skills as they arrive, and keeps the ledger | Adam's own session, on its own model and effort |
-| **WORKER** | The boots on the ground: the modelling, drawing, coding or writing | A fork (`context: "fork"`). **Its effort comes from the MANAGER sizing the work before delegating** (Adam: "you need to acertain the amount and complexity of work before delegating"). An isolated piece with drawings provided (a dormer) takes `high`; a whole facade or mass, `xhigh`; the whole building or open-ended work, `max`. A fork inherits the MANAGER's effort, so call `set_session_effort` the moment it starts |
-| **ASSISTANT** | Research only: finds resources and checks other files | A `fresh` session with a full brief, on Sonnet at `medium` effort (set by its `model` and `effort`) |
-| **VALIDATOR** | Checks, never builds. It runs every gate script on each object a WORKER releases (collision, manifold, edges, grid, profile), keeps one shared error console, and sends each FAIL straight to the owner and the MANAGER. **Its FAIL can be waived only by Adam in his own words, never by the MANAGER.** UNVERIFIABLE counts as FAIL. **Non-obstructive (Adam, 19-Nov-2026: "Dont wait for him as its more stuff to go wrong, he just jump in if an error is found"):** nobody waits for it, it takes no claim and pauses no one; its checks are short, between writes, and it speaks only when it finds an error. Mandatory on every job with more than one WORKER, started with the first wave (Adam, 19-Nov-2026, after the Vero MANAGER accepted the collision check's FAILs and a 0.834 m3 entablature block shipped buried in a wall: "this should never have been ignored"; "The Validator is critical") | A `fresh` session on Sonnet at `medium` effort, titled `VALIDATOR__<WhatItChecks>__QualityControl`, with a full brief: the console path, the owners and their session ids, the checks |
-
-- **Handover:** each session's prompt states:
-  - its piece and what done looks like;
-  - what it owns and must not touch;
-  - the shared-state rules;
-  - the rhythm below.
-- **Rhythm:**
-  - Each session ends its turn at every milestone with a two- or three-line status.
-  - The MANAGER checks every claim itself (a note is not proof), replies with `SendMessage` to the session's id,
-    and gives Adam one line.
-  - Sessions send their lessons and Adam's decisions in their notes. They don't write lessons files themselves.
-    The MANAGER writes them into the skills at once, so each file has one writer (Adam: "Ensure the Manager Agent
-    knows to update the skills").
-  - Never quiet, never polling.
-  - One final report, with every question in one numbered list at the end.
-  - The sessions stay open for Adam.
-- **Ledger:** `D:\08__Cloud__Repo__AgentSkills__Private\MANAGER__Ledger.md`. The MANAGER reads it before starting
-  sessions. For each session it records the times, complexity, model, effort and result, good or bad.
-- **Playbook:** the MANAGER's method is the 3D skill's manager playbook, at
+Adam, 18-Nov-2026: "THIS MUST BE ADHERED TO". By "sub agents" he always means sessions he can see in his sidebar,
+started with `start_session`: **never background subagents** (the Agent tool, Task or workflow fan-outs, "far too
+opaque").
+- **Names by role:** `ROLE__<Piece>__<Specialism>`, such as `WORKER__ValeOrangery__3dTechnician`.
+- **MANAGER:** Adam's session. It sizes each piece and sets its effort, hands over, checks every claim itself,
+  writes every lesson into the skills and keeps `MANAGER__Ledger.md`.
+- **WORKER:** a fork that does the work: `high` for an isolated piece, `xhigh` a whole facade or mass, `max` the
+  whole job (set with `set_session_effort` at once).
+- **ASSISTANT:** research only. **VALIDATOR:** checks only, mandatory with more than one WORKER, and only Adam
+  waives its FAIL. Both are `fresh` sessions on Sonnet at `medium`.
+- **Rhythm:** a short status at every milestone; the MANAGER replies by `SendMessage` and gives Adam one line; one
+  final report with every question last; the sessions stay open.
+- **Before splitting any work, read the full rule:** "The Full Rule" in
+  `D:\08__Cloud__Repo__AgentSkills__Private\SKILLS__DelegationRule.md`, and the MANAGER playbook at
   `D:\08__Cloud__Repo__AgentSkills__Private\10-mcp-sketchup-3d-modeling-expert\mcp-sketchup-3d-modeling-expert\references\manager-playbook.md`.
-  It has:
-  - the first five minutes;
-  - the brief template;
-  - milestones sent by SendMessage;
-  - the fair claim queue and the guards;
-  - recovering a hung SketchUp from its autosave;
-  - the checks, the benchmarks, and the mistakes already paid for.
-
-  Read it before forking, and add to it after every job. (Only the absolute path is given here: each skill's checker
-  reads a relative `references/...` path as one of its own files.)
 <!-- /NA-DELEGATION-RULE -->
 
 ## Paths
 
-| What | Where |
-|---|---|
-| This skill | `D:\08__Cloud__Repo__AgentSkills__Private\20-na-admin-system-skills\noble-email\` |
-| Job folders (2026) | `D:\02__NobleArchitecture__MasterLibrary\02__Projects\NA_Projects__2026\{CODE}__{Site}__{Client}\` |
-| Where an email lives | the job's `06__Correspodance\` folder (the folder's own spelling) |
-| Attachments to check against | the job's `10__ContentDelivered\{NN}__{Pack}__Rev-X__{date}\` folder |
-| Website / TrueVision repo | `D:\WE10_--_Public-Repo_--_Live-Website` (TrueVision at `na-apps\30__TrueVision__CoreAppCode`) |
-| Project statements (DAS, pre-app) | `<website>\na-project-portal\{YY}-Projects\{CODE}__{Name}\30__TrueVision__AppContent\10__StatementDocs\` |
-| Builder | `scripts/build_email.py` |
-| Templates | `assets/templates/` |
-| Worked examples / gold standards | `assets/examples/` |
-| House style | `references/house-style.md` |
-| Email type playbooks | `references/email-types.md` |
-| Formal-letter HTML components (LDC style) | `references/html-components.md` |
+**In full:** `references/paths.md`.
 
 ## Every email follows this loop
 
@@ -208,36 +161,7 @@ passing them through. The older `EmailHeader` / `Signature` marker form
 The hub and the schedule reuse the TrueVision Statement Writer's marker grammar, so
 a schedule copied from a statement works unchanged.
 
-| Section | Marker `data-na-standard-section` | What the `.md` holds |
-|---|---|---|
-| TrueVision 3D Project Hub | `TrueVisionHub` | The marker, with one line of text inside it saying the hub is drawn here (the draft shows it; the build ignores it). `data-na-std-name="7 Ashness Close"` names the project; `data-na-std-statement="the pre-application statement"` when it is not a DAS; `data-na-std-code` only if the filename does not start with the code; `data-na-qr-src="https://…png"` only once a hosted QR image exists. |
-| Drawing Schedule | `DrawingSchedule` | A `###` heading, paragraph lines and a pipe table, as in the statement. **A blank line after the opening tag and before `</div>`**, or Typora and Marked show the table as raw pipes. This is the opposite of the statement rule (no blank line inside a marker), which exists only so TrueVision can draw the section itself. Copy it from the DAS, or `data-na-from="<relative path to the statement .md>"` with an empty body. |
-
-**The hub's words are TrueVision's.** The builder reads them live from
-`Na__LayoutEditor__Statement__Standard__Config__.json`, so a sentence improved
-there reaches every email. Only two statement-only phrases and the no-QR access
-words are swapped, in `assets/truevision-hub__email-overrides.json`. If
-TrueVision rewords one of those phrases, the build stops with an error naming
-it. Update the override; never patch the words in the HTML. If the TrueVision
-repo is not on disk, the build falls back to `assets/truevision-hub__config-snapshot.json`
-and warns.
-
-**The link** is `https://www.noble-architecture.com/q/?{CODE}`, the same
-resolver the QR codes on the drawings use. The build errors if the code is not
-in `q/index.json`, because the link would open nothing. A new project is
-missing until the index is rebuilt; `na_new_project.py` does not add it. Fix:
-
-```bash
-python "D:/WE10_--_Public-Repo_--_Live-Website/na-apps/05__ProjectVision__CoreAppCode/ProjectVision__BuildScript__.py" --qr-index-only
-```
-
-Then commit and push `q/index.json` with Adam's say-so, and confirm the Pages
-deploy finished before sending. Every other website repo script, and who may
-run it, is in noble-admin's `references/website-scripts.md`.
-
-**No QR code in emails yet.** Outlook strips the inline SVG the statement draws.
-Without a hosted PNG the hub drops the "scan" words and keeps the button, as
-TrueVision itself does when there is no code.
+**In full:** `references/standard-sections.md`.
 
 ## Filename convention
 

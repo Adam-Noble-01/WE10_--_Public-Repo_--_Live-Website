@@ -156,24 +156,62 @@
     // ---------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Filter Category Snapshot When Storey Cut Owns Doll's House
+    // ---------------------------------------------------------------
+    // When a Doll's House scene uses the 3D Storey Cut Slider instead of legacy
+    // tag-hiding, upper storeys and the active model's roofs MUST remain visible
+    // so the section plane can slice cleanly and clients can drag the slider up
+    // to Roof Level. Phase hides (e.g. Existing* on a Proposed scene) and 2D
+    // linetypes (DoorSwings, ElementsForRemoval) are still honoured verbatim.
+    // ---------------------------------------------------------------
+    function Na__PmVisibility__FilterCategoriesForStoreyCut(categories, snapshot) {
+        const filtered    = {};
+        const roofHidden  = snapshot[Na__PmVisibility__Key__RoofVisible] === false;
+
+        Object.keys(categories).forEach((key) => {
+            const visible = categories[key];
+            if (visible === false) {
+                if (/^Storey__/i.test(key)) return;                              // <-- Let the 3D section plane slice storeys instead of hiding GLBs
+                if (roofHidden && /Roofs$/i.test(key)) {
+                    const phasePrefix = key.replace(/Roofs$/i, '');
+                    const wallsHidden = categories[phasePrefix + 'Walls'] === false;
+                    if (!wallsHidden) return;                                     // <-- Keep active phase's roof visible (ExistingRoofs stays hidden when ExistingWalls is hidden)
+                }
+            }
+            filtered[key] = visible;
+        });
+
+        return filtered;
+    }
+    // ---------------------------------------------------------------
+
+
     // FUNCTION | Re-Apply a Saved Model Visibility Block
     // ------------------------------------------------------------
     // SketchUp-style: each scene is an authoritative, complete visibility state.
     // 1) Reset to a fully-visible baseline (so prior-scene hides never linger).
-    // 2) Apply coarse storey + roof state.
+    // 2) Apply coarse storey + roof state (skipped when options.storeyCutActive
+    //    is true so the 3D Storey Cut Slider owns the Doll's House slice).
     // 3) Apply fine per-category state LAST (wins, immune to roof side-effects).
     // A scene with no block therefore shows the entire model.
     // ------------------------------------------------------------
-    function Na__PmVisibility__ApplyState(snapshot) {
+    function Na__PmVisibility__ApplyState(snapshot, options) {
         Na__PmVisibility__ResetToFullVisibility();                           // <-- 0) Clean baseline (always)
 
         if (!snapshot || typeof snapshot !== 'object') return;               // <-- No block: full model shown
 
-        Na__PmVisibility__ApplyStoreyState(snapshot);                        // <-- 1) Coarse storey + roof sync
+        const storeyCutActive = Boolean(options && options.storeyCutActive === true);
+
+        if (!storeyCutActive) {
+            Na__PmVisibility__ApplyStoreyState(snapshot);                    // <-- 1) Coarse storey + roof sync
+        }
 
         const categories = snapshot[Na__PmVisibility__Key__Categories];
         if (categories && typeof categories === 'object') {
-            Na__ModelToggle__ApplyVisibilityState(categories);               // <-- 2) Fine per-category truth (wins, runs last)
+            const toApply = storeyCutActive
+                ? Na__PmVisibility__FilterCategoriesForStoreyCut(categories, snapshot)
+                : categories;
+            Na__ModelToggle__ApplyVisibilityState(toApply);                  // <-- 2) Fine per-category truth (wins, runs last)
         }
     }
     // ------------------------------------------------------------

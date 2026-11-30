@@ -590,5 +590,107 @@ import { tmpdir } from 'node:os';
 // endregion -------------------------------------------------------------------
 
 
+// -----------------------------------------------------------------------------
+// REGION | Presentation Tour Scene Sync (v2.190.0 / GLB Builder 2.17.0)
+// -----------------------------------------------------------------------------
+
+    console.log('\n  Presentation Tour Scene Sync (5 groups, Fly default on interiors, storey visibility, thumbnails)');
+    const tourBaseRow = clone(rowNamed('Garden View'));
+    const mkTourRow = (id, name, desc, pres, layers, extra) => Object.assign(clone(tourBaseRow), {
+        Scene__Id          : id,
+        Scene__Name        : name,
+        Scene__Description : desc || '',
+        Scene__State       : 'synced',
+        Scene__Type        : (extra && extra.type) || 'view3d',
+        Drawing            : (extra && extra.drawing) || null,
+        ModelLayers        : layers || { Hidden : [] },
+        Presentation       : pres,
+        Thumbnail          : (extra && extra.thumb) || { RelUrl : 'SceneSync__SketchUpSceneData/Thumbnails/' + id + '.jpg' }
+    });
+    const tourManifest = Rec.Na__SceneSync__ReadManifest({
+        SceneSyncData__Schema          : 'TrueVision__SceneSyncData__Manifest',
+        SceneSyncData__SchemaVersion   : 1,
+        SceneSyncData__ExportedIso     : '2026-11-30T11:00:00+0000',
+        SceneSyncData__ExporterVersion : '2.17.0',
+        SceneSyncData__Scenes          : [
+            mkTourRow('sus_aa000001', 'TV01__EXT__FrontThreeQuarter', 'Front View',
+                { Enabled : true, GroupKey : 'exterior', GroupId : 'Group_Sync_Exterior', GroupName : 'Exterior 3D Views', GroupOrder : 1, SceneOrder : 1, Label : 'Front View' }),
+            mkTourRow('sus_aa000002', 'TV02__GF__KitchenIsland', 'Kitchen Island',
+                { Enabled : true, GroupKey : 'ground_floor', GroupId : 'Group_Sync_GroundFloor', GroupName : 'Ground Floor 3D Views', GroupOrder : 2, SceneOrder : 1, Label : 'Kitchen Island' }),
+            mkTourRow('sus_aa000003', 'TV03__FF__MasterBedroom', 'Master Bedroom',
+                { Enabled : true, GroupKey : 'first_floor', GroupId : 'Group_Sync_FirstFloor', GroupName : 'First Floor 3D Views', GroupOrder : 3, SceneOrder : 1, Label : 'Master Bedroom', NavMode : 'fly' }),
+            mkTourRow('sus_aa000004', 'TV04__DH__GroundFloor', 'GF Dollhouse',
+                { Enabled : true, GroupKey : 'dollhouse', GroupId : 'Group_Sync_Dollhouse', GroupName : 'Dollhouse View', GroupOrder : 5, SceneOrder : 1, Label : 'GF Dollhouse' },
+                { Hidden : [ 'Storey__GroundFloor__ProposedRoofs' ], Storeys : { GroundFloor : true, FirstFloor : false, SecondFloor : false }, RoofVisible : false }),
+            mkTourRow('sus_aa000005', 'TV05__PLAN__GroundFloor', 'Ground Plan',
+                { Enabled : true, GroupKey : 'plan', GroupId : 'Group_Sync_Plans', GroupName : 'Plan Views', GroupOrder : 6, SceneOrder : 1, Label : 'Ground Plan' },
+                { Hidden : [] },
+                { type : 'plan', drawing : { Kind : 'plan', CutHeightMm : 1200, FrameCentreMm : { X : 15000, Y : -15000 }, FrameSizeMm : { Width : 20000, Height : 15000 } } })
+        ]
+    });
+    const tourBuilt = Rec.Na__SceneSync__Build(tourManifest, OPTIONS);
+    check('all five presentation groups built in playback order',
+        tourBuilt.groups.map((g) => g.PresentationMode__Group__Name),
+        [ 'Exterior 3D Views', 'Ground Floor 3D Views', 'First Floor 3D Views', 'Dollhouse View', 'Plan Views' ]);
+    check('every presentation synced scene is visible to the carousel (not LayoutEditorOnly)',
+        tourBuilt.scenes.every((s) => s.PresentationMode__Scene__LayoutEditorOnly !== true), true);
+    const sExt  = tourBuilt.scenes.find((s) => s.PresentationMode__Scene__Id === 'sus_aa000001');
+    const sGf   = tourBuilt.scenes.find((s) => s.PresentationMode__Scene__Id === 'sus_aa000002');
+    const sFf   = tourBuilt.scenes.find((s) => s.PresentationMode__Scene__Id === 'sus_aa000003');
+    const sDh   = tourBuilt.scenes.find((s) => s.PresentationMode__Scene__Id === 'sus_aa000004');
+    const sPlan = tourBuilt.scenes.find((s) => s.PresentationMode__Scene__Id === 'sus_aa000005');
+    check('internal ground floor scene defaults to Fly mode even when NavMode is omitted', sGf.PresentationMode__Scene__NavigationMode, 'fly');
+    check('internal first floor scene uses Fly mode', sFf.PresentationMode__Scene__NavigationMode, 'fly');
+    check('exterior, dollhouse and plan scenes omit NavigationMode (default Orbit)',
+        [ sExt.PresentationMode__Scene__NavigationMode, sDh.PresentationMode__Scene__NavigationMode, sPlan.PresentationMode__Scene__NavigationMode ],
+        [ undefined, undefined, undefined ]);
+    check('dollhouse scene carries storey visibility, RoofVisible false, and Storey__* hidden category',
+        sDh.PresentationMode__Scene__Visibility, {
+            PresentationMode__Scene__Visibility__Categories  : { Storey__GroundFloor__ProposedRoofs : false },
+            PresentationMode__Scene__Visibility__HasStoreys  : true,
+            PresentationMode__Scene__Visibility__Storeys     : { FirstFloor : false, GroundFloor : true, SecondFloor : false },
+            PresentationMode__Scene__Visibility__RoofVisible : false
+        });
+    check('plan tour scene links its synced FloorPlanId and carries its synced thumbnail URL',
+        [ sPlan.PresentationMode__Scene__FloorPlanId, sPlan.PresentationMode__Scene__ThumbnailUrl ],
+        [ 'sus_aa000005', 'SceneSync__SketchUpSceneData/Thumbnails/sus_aa000005.jpg' ]);
+
+    // Live injection into a project with zero authored scenes (like SK02), then StripDoc
+    Live.Na__SsLive__Use(tourManifest, OPTIONS, {});
+    check('HasPresentationScenes and NeedsNavigationMode(\'fly\') both report true',
+        [ Live.Na__SsLive__HasPresentationScenes(), Live.Na__SsLive__NeedsNavigationMode('fly'), Live.Na__SsLive__NeedsNavigationMode('walk') ],
+        [ true, true, false ]);
+    const tourContainer = Live.Na__SsLive__NewContainerConfig(true);
+    Live.Na__SsLive__ApplyToConfig(tourContainer);
+    check('enabled synthetic container holds all 5 synced groups and 5 viewer scenes',
+        [ tourContainer.PresentationMode__SavedCameraScenes__Enabled, tourContainer.PresentationMode__SavedCameraScenes__Groups.length, tourContainer[SCENES].length ],
+        [ true, 5, 5 ]);
+    const tourDoc = { projectCode : 'SK02', PresentationMode__SavedCameraScenes : tourContainer };
+    const tourStripped = Rec.Na__SceneSync__StrippedCopy(tourDoc);
+    check('StripDoc removes the entire synthetic presentation container (groups + scenes) before save',
+        Object.prototype.hasOwnProperty.call(tourStripped, 'PresentationMode__SavedCameraScenes'), false);
+
+    // Mixed project: authored Exterior 3D Views group is reused without duplicating
+    const mixedCfg = {
+        PresentationMode__SavedCameraScenes__Enabled : true,
+        PresentationMode__SavedCameraScenes__Groups  : [
+            { PresentationMode__Group__Id : 'Group_001', PresentationMode__Group__Name : 'Exterior 3D Views', PresentationMode__Group__Order : 1, PresentationMode__Group__Enabled : true }
+        ],
+        [SCENES] : [ clone(authored) ]
+    };
+    Live.Na__SsLive__ApplyToConfig(mixedCfg);
+    const mixedExt = mixedCfg[SCENES].find((s) => s.PresentationMode__Scene__Id === 'sus_aa000001');
+    check('synced exterior scene reuses existing enabled Exterior 3D Views group without duplicating it',
+        [ mixedCfg.PresentationMode__SavedCameraScenes__Groups.length, mixedExt.PresentationMode__Scene__GroupId ],
+        [ 5, 'Group_001' ]);
+    const mixedStripped = Rec.Na__SceneSync__StrippedCopy({ PresentationMode__SavedCameraScenes : mixedCfg });
+    check('StripDoc keeps authored group and scene, strips only synced groups and scenes',
+        [ mixedStripped.PresentationMode__SavedCameraScenes.PresentationMode__SavedCameraScenes__Groups.length,
+          mixedStripped.PresentationMode__SavedCameraScenes[SCENES].length ],
+        [ 1, 1 ]);
+
+// endregion -------------------------------------------------------------------
+
+
     console.log('\n' + passes + ' passed, ' + failures + ' failed');
     process.exit(failures ? 1 : 0);

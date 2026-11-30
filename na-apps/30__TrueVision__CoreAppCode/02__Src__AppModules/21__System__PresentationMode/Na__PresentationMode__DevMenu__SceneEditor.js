@@ -283,6 +283,18 @@
     } from './Na__PresentationMode__Visibility__StateCapture.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | 3D Storey Cut Slider State Capture & Binding (Doll's House scenes)
+    // @delegate: ../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js
+    // ------------------------------------------------------------
+    import {
+        Na__StoreyCut__SCENE_KEY,
+        Na__StoreyCutSlider__GetState,
+        Na__StoreyCutSlider__BuildBindingForStop,
+        Na__StoreyCutSlider__CaptureSceneState,
+        Na__StoreyCutSlider__ApplySceneState
+    } from '../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js';
+    // ------------------------------------------------------------
+
     // MODULE IMPORTS | Thumbnail Renderer
     // ------------------------------------------------------------
     import { Na__PresentationMode__Thumbnail__CaptureAndUpload } from './Na__PresentationMode__Thumbnail__Renderer.js';
@@ -1154,6 +1166,81 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Build the Per-Scene 3D Storey Cut Binding Row
+    // ------------------------------------------------------------
+    // Lets an author bind any 3D Doll's House scene directly to a configured
+    // Floor Plan storey stop (Ground Floor, First Floor, Second Floor, Third
+    // Floor, Basement Level), or capture it live via Update Scene / Add Scene.
+    // Hidden on projects with no configured floor plans unless the scene
+    // already carries a binding.
+    // ------------------------------------------------------------
+    function Na__PmDev__BuildStoreyCutRow(scene, onChange) {
+        const sliderState  = Na__StoreyCutSlider__GetState();
+        const cuttingStops = (sliderState && Array.isArray(sliderState.stops))
+            ? sliderState.stops.filter((s) => s && !s.isUncut)
+            : [];
+        const savedBinding = scene[Na__StoreyCut__SCENE_KEY];
+        const hasBinding   = Boolean(savedBinding && savedBinding.StoreyCut__Enabled === true);
+        if (cuttingStops.length === 0 && !hasBinding) return null;
+
+        let selectedValue = '';
+        if (hasBinding) {
+            const matched = cuttingStops.find((s) =>
+                (savedBinding.StoreyCut__StopId && s.id === savedBinding.StoreyCut__StopId)
+                || (savedBinding.StoreyCut__PlanId && s.planId === savedBinding.StoreyCut__PlanId)
+                || (savedBinding.StoreyCut__StoreyKey && s.storeyKey === savedBinding.StoreyCut__StoreyKey)
+            );
+            selectedValue = matched ? matched.id : (savedBinding.StoreyCut__StopId || savedBinding.StoreyCut__StoreyKey || '');
+        }
+
+        const row = document.createElement('div');
+        row.className = 'na-pm-dev__row';
+
+        const label = document.createElement('label');
+        label.className   = 'na-pm-dev__label';
+        label.textContent = 'Storey Cut';
+
+        const select = document.createElement('select');
+        select.className = 'na-pm-dev__select';
+        select.title     = 'Bind this scene to a live 3D Storey Cut Slider level (for Doll\'s House views)';
+
+        const noneOpt = document.createElement('option');
+        noneOpt.value       = '';
+        noneOpt.textContent = 'None (Full Building)';
+        if (selectedValue === '') noneOpt.selected = true;
+        select.appendChild(noneOpt);
+
+        let foundInList = (selectedValue === '');
+        cuttingStops.forEach((stop) => {
+            const option = document.createElement('option');
+            option.value       = stop.id;
+            option.textContent = stop.label;
+            if (stop.id === selectedValue) {
+                option.selected = true;
+                foundInList     = true;
+            }
+            select.appendChild(option);
+        });
+
+        if (!foundInList && hasBinding) {
+            const customOpt = document.createElement('option');
+            customOpt.value       = selectedValue;
+            customOpt.textContent = savedBinding.StoreyCut__StoreyKey
+                ? (savedBinding.StoreyCut__StoreyKey + ' (saved)')
+                : 'Saved cut';
+            customOpt.selected = true;
+            select.appendChild(customOpt);
+        }
+
+        select.addEventListener('change', () => onChange(select.value));
+
+        row.appendChild(label);
+        row.appendChild(select);
+        return row;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Build the Per-Scene Navigation Mode Toggle Row
     // ------------------------------------------------------------
     // Rendered as a segmented button group rather than a dropdown so the three
@@ -1562,6 +1649,24 @@
             onMutate('navmode', scene);                                     // <-- The editor saves it and, on screen, switches the view
         }));
 
+        // STOREY CUT BINDING | Lets Doll's House scenes bind directly to a floor stop
+        const is2dDrawingScene = Boolean(scene[Na__FpData__SCENE_PLAN_ID_KEY] || scene[Na__ElevData__SCENE_ELEV_ID]);
+        if (!is2dDrawingScene) {
+            const storeyCutRow = Na__PmDev__BuildStoreyCutRow(scene, (stopId) => {
+                if (stopId) {
+                    const binding = Na__StoreyCutSlider__BuildBindingForStop(stopId);
+                    if (binding) scene[Na__StoreyCut__SCENE_KEY] = binding;
+                } else {
+                    delete scene[Na__StoreyCut__SCENE_KEY];                  // <-- Clear binding -> full uncut building
+                }
+                if (Na__PresentationMode__ProjectJson__GetActiveSceneId() === sceneId) {
+                    Na__StoreyCutSlider__ApplySceneState(scene[Na__StoreyCut__SCENE_KEY] || null, { instant : false });
+                }
+                onMutate('edit', scene);
+            });
+            if (storeyCutRow) body.appendChild(storeyCutRow);
+        }
+
         // FOV SLIDER | With the move speed value box on the same line
         body.appendChild(Na__PmDev__BuildFovRow(
             scene,
@@ -1923,6 +2028,10 @@
         const visibility = Na__PmVisibility__CaptureState();                 // <-- Live model element on/off state
         if (visibility) scene.PresentationMode__Scene__Visibility = visibility;
 
+        const storeyCut = Na__StoreyCutSlider__CaptureSceneState();          // <-- Active 3D Storey Cut Slider stop (Doll's House)
+        if (storeyCut) scene[Na__StoreyCut__SCENE_KEY] = storeyCut;
+        else           delete scene[Na__StoreyCut__SCENE_KEY];
+
         Na__PmDev__CaptureLiveNavigationMode(scene);                         // <-- A view framed in fly is a fly scene
         Na__SceneLighting__CaptureIntoScene(scene);                          // <-- The light the thumbnail is about to be rendered in; no block when it is the default
 
@@ -2018,6 +2127,13 @@
         let words = (liveMode === savedMode)
             ? ' It will still open in ' + liveLabel + '.'
             : ' It will open in ' + liveLabel + ', not ' + Na__PmDev__GetModeLabel(savedMode) + ' as it does now.';
+
+        const liveCut = Na__StoreyCutSlider__CaptureSceneState();
+        if (liveCut) {
+            const cutState = Na__StoreyCutSlider__GetState();
+            const cutLabel = (cutState && cutState.activeStop && cutState.activeStop.label) || liveCut.StoreyCut__StoreyKey || 'active storey';
+            words += ' It will bind the ' + cutLabel + ' storey cut.';
+        }
 
         const activeId = Na__PresentationMode__ProjectJson__GetActiveSceneId();
         if (activeId && activeId !== scene.PresentationMode__Scene__Id) {

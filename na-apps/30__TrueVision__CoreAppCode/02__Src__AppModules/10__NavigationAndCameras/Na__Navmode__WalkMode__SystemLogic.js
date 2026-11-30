@@ -34,6 +34,12 @@
 // - Added Na__WalkMode__CollisionExemptNames and Na__WalkMode__IsCollisionExempt.
 // - Dev__DefaultCube and OrbitHelperCube are permanently ghostable in walk mode.
 //
+// 30-Nov-2026 - Version 1.0.2
+// - Added fallback ground datum so stepping into Walk outside the site plinth
+//   never free-falls into empty space, wall-clamped forward nudges, in-place
+//   deactivation and camera sync for Walk/Fly handoffs and scene arrivals,
+//   optional target/FOV overrides on Deactivate, and lens UI sync events.
+//
 // =============================================================================
 
 
@@ -127,14 +133,17 @@
         cameraPosition   : new THREE.Vector3(),                          // <-- Camera position before walk mode
         cameraQuaternion : new THREE.Quaternion(),                       // <-- Camera quaternion before walk mode
         cameraFov        : 45,                                           // <-- Camera FOV before walk mode
-        orbitTarget      : new THREE.Vector3()                           // <-- Orbit target before walk mode
+        orbitTarget      : new THREE.Vector3(),                          // <-- Orbit target before walk mode
+        focalPoint       : null                                          // <-- Optional 3D focal point used on entry
     };
     // ------------------------------------------------------------
 
 
     // MODULE VARIABLES | Collision Data
     // ------------------------------------------------------------
-    let Na__WalkMode__CollisionMeshes                      = [];         // <-- Array of meshes for collision raycasting (excludes linework + exempt helpers)
+    let Na__WalkMode__CollisionMeshes                      = [];         // <-- Horizontal obstacle meshes (excludes linework + exempt helpers)
+    let Na__WalkMode__GroundMeshes                         = [];         // <-- Downward floor/stair/ground meshes (also excludes furniture/fixtures/decor)
+    let Na__WalkMode__FallbackGroundY                      = 0;          // <-- Safe datum height used when player is outside finite site plinth
     const Na__WalkMode__Raycaster                          = new THREE.Raycaster();  // <-- Reusable raycaster
     const Na__WalkMode__RayDirection__Down                 = new THREE.Vector3(0, -1, 0);  // <-- Downward ray direction
     // ------------------------------------------------------------
@@ -213,6 +222,16 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Notify Camera Lens UI of Live FOV Update
+    // ------------------------------------------------------------
+    function Na__WalkMode__NotifyFovChanged() {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('na-camera-fov-changed'));
+        }
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Override Walk Mode FOV (Per-Project Dev Setting)
     // ------------------------------------------------------------
     // Applied next time Walk mode activates. If Walk mode is already active the
@@ -225,6 +244,7 @@
         if (Na__WalkMode__IsActive() && Na__WalkMode__Camera) {
             Na__WalkMode__Camera.fov = fovDeg;                          // <-- Live update while walking
             Na__WalkMode__Camera.updateProjectionMatrix();
+            Na__WalkMode__NotifyFovChanged();
         }
     }
     // ------------------------------------------------------------
@@ -280,6 +300,31 @@
         'OrbitHelperCube',     // <-- GLB orbit helper cube (handles project-prefixed names)
         'Linetype__'           // <-- Linetype linework: 2D drawing annotation, not rendered in 3D at all
     ];
+
+    const Na__WalkMode__NonFloorSurfaceKeywords = [
+        'Furniture',           // <-- Sofas, chairs, tables, beds (block horizontal walk, never stand on top)
+        'Decor',               // <-- Rugs/cushions/ornaments
+        'Fixtures',            // <-- Sanitaryware, appliances, kitchen units, light fittings
+        'Vegetation',          // <-- Plant pots and foliage
+        'Entourage'            // <-- Scale figures
+    ];
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Check Whether a Mesh Belongs to Non-Floor Props/Furniture
+    // ------------------------------------------------------------
+    function Na__WalkMode__IsNonFloorProp(object) {
+        let current = object;
+        while (current) {
+            if (typeof current.name === 'string' && current.name.length > 0) {
+                for (const keyword of Na__WalkMode__NonFloorSurfaceKeywords) {
+                    if (current.name.includes(keyword)) return true;
+                }
+            }
+            current = current.parent;
+        }
+        return false;
+    }
     // ------------------------------------------------------------
 
 
@@ -329,6 +374,7 @@
     // ------------------------------------------------------------
     function Na__WalkMode__SetCollisionMeshes(modelGroupRoot) {
         Na__WalkMode__CollisionMeshes = [];
+        Na__WalkMode__GroundMeshes    = [];
 
         if (!modelGroupRoot) return;
 
@@ -342,7 +388,20 @@
             if (Na__WalkMode__IsInsideLineworkGroup(child)) { rejectedLineworkGrp++; return; } // <-- Defensive: any mesh nested inside a linework GLB root
             if (Na__WalkMode__IsCollisionExempt(child)) { rejectedExempt++; return; }      // <-- Skip exempted helper objects (Dev cube, OrbitHelperCube)
             Na__WalkMode__CollisionMeshes.push(child);
+            if (!Na__WalkMode__IsNonFloorProp(child)) {
+                Na__WalkMode__GroundMeshes.push(child);
+            }
         });
+
+        if (Na__WalkMode__GroundMeshes.length === 0 && Na__WalkMode__CollisionMeshes.length > 0) {
+            Na__WalkMode__GroundMeshes = Na__WalkMode__CollisionMeshes;
+        }
+
+        // Probe ground near model origin for safe fallback outside finite site plinths
+        const originGroundY = Na__WalkMode__RaycastGround(0, 0, 2.2);
+        Na__WalkMode__FallbackGroundY = (originGroundY !== null && originGroundY >= -3 && originGroundY <= 3)
+            ? originGroundY
+            : 0;
 
         console.log(
             `[WalkMode] Collision meshes set: ${Na__WalkMode__CollisionMeshes.length} meshes `
@@ -361,13 +420,16 @@
     // HELPER FUNCTION | Raycast Downward to Find Ground Height
     // ------------------------------------------------------------
     function Na__WalkMode__RaycastGround(positionX, positionZ, startHeight) {
-        if (Na__WalkMode__CollisionMeshes.length === 0) return null;
+        const groundTargets = Na__WalkMode__GroundMeshes.length > 0
+            ? Na__WalkMode__GroundMeshes
+            : Na__WalkMode__CollisionMeshes;
+        if (groundTargets.length === 0) return null;
 
         Na__WalkMode__Scratch__RayOrigin.set(positionX, startHeight, positionZ);                         // <-- Reused scratch (no allocation)
         Na__WalkMode__Raycaster.set(Na__WalkMode__Scratch__RayOrigin, Na__WalkMode__RayDirection__Down); // <-- Raycaster internally copies origin/direction
-        Na__WalkMode__Raycaster.far = startHeight + Na__WalkMode__Units__CapsuleHeight * 2;
+        Na__WalkMode__Raycaster.far = Math.max(50, Math.abs(startHeight) + 50);
 
-        const intersections = Na__WalkMode__Raycaster.intersectObjects(Na__WalkMode__CollisionMeshes, false);
+        const intersections = Na__WalkMode__Raycaster.intersectObjects(groundTargets, false);
 
         if (intersections.length > 0) {
             return intersections[0].point.y;
@@ -390,7 +452,13 @@
 
     // HELPER FUNCTION | Multi-Ray Ground Detection (Cross Pattern for Stability)
     // ------------------------------------------------------------
-    function Na__WalkMode__DetectGroundHeight(capsuleX, capsuleZ, currentFootY) {
+    // When centerOnly is true (stationary entry / pose sync), probes directly
+    // beneath the camera first so adjacent furniture, window boards, or doorway
+    // jambs within half a capsule radius cannot pop the viewer upward into a
+    // door head or wall cavity. During locomotion, peripheral probes are capped
+    // to MaxStepHeight above the centre floor hit for the same reason.
+    // ------------------------------------------------------------
+    function Na__WalkMode__DetectGroundHeight(capsuleX, capsuleZ, currentFootY, centerOnly = false) {
         if (Na__WalkMode__GroundProbeOffsetsX === null) {
             const r = Na__WalkMode__Units__CapsuleRadius * 0.5;
             Na__WalkMode__GroundProbeOffsetsX = [ 0,  r, -r,  0,  0 ];                                   // <-- Cross pattern: center + 4 cardinals
@@ -398,15 +466,28 @@
         }
 
         const rayStartY = currentFootY + Na__WalkMode__Units__CapsuleHeight + Na__WalkMode__RAYCAST_DOWN_OFFSET;
+        const centerY   = Na__WalkMode__RaycastGround(capsuleX, capsuleZ, rayStartY);
+
+        if (centerOnly && centerY !== null) {
+            return centerY;
+        }
+
         const offsetsX  = Na__WalkMode__GroundProbeOffsetsX;
         const offsetsZ  = Na__WalkMode__GroundProbeOffsetsZ;
-        let bestGroundY = null;
+        const maxPeripheralY = (centerY !== null)
+            ? centerY + Na__WalkMode__Units__MaxStepHeight
+            : Infinity;
+        let bestGroundY = centerY;
 
-        for (let i = 0; i < 5; i++) {
+        for (let i = 1; i < 5; i++) {
             const groundY = Na__WalkMode__RaycastGround(capsuleX + offsetsX[i], capsuleZ + offsetsZ[i], rayStartY);
-            if (groundY !== null && (bestGroundY === null || groundY > bestGroundY)) {
+            if (groundY !== null && groundY <= maxPeripheralY && (bestGroundY === null || groundY > bestGroundY)) {
                 bestGroundY = groundY;
             }
+        }
+
+        if (bestGroundY === null && Na__WalkMode__CollisionMeshes.length > 0) {
+            return Na__WalkMode__FallbackGroundY;                                                        // <-- Prevent void free-fall outside site plinth
         }
 
         return bestGroundY;
@@ -438,7 +519,8 @@
         const groundY = Na__WalkMode__DetectGroundHeight(
             Na__WalkMode__CapsulePosition.x,
             Na__WalkMode__CapsulePosition.z,
-            Na__WalkMode__CapsulePosition.y
+            Na__WalkMode__CapsulePosition.y,
+            false
         );
 
         if (groundY !== null) {
@@ -697,6 +779,7 @@
 
         Na__WalkMode__Camera.fov = Na__WalkMode__Config__HorizontalFovDeg;
         Na__WalkMode__Camera.updateProjectionMatrix();
+        Na__WalkMode__NotifyFovChanged();
 
         Na__WalkMode__CapsulePosition.set(
             Na__WalkMode__Camera.position.x,
@@ -707,7 +790,8 @@
         const groundY = Na__WalkMode__DetectGroundHeight(
             Na__WalkMode__CapsulePosition.x,
             Na__WalkMode__CapsulePosition.z,
-            Na__WalkMode__CapsulePosition.y
+            Na__WalkMode__CapsulePosition.y,
+            true
         );
 
         if (groundY !== null) {
@@ -716,16 +800,21 @@
 
         const euler = new THREE.Euler().setFromQuaternion(Na__WalkMode__Camera.quaternion, 'YXZ');
         Na__WalkMode__CameraYaw   = euler.y;
-        Na__WalkMode__CameraPitch = euler.x;
+        Na__WalkMode__CameraPitch = Math.max(
+            -Na__WalkMode__PITCH_CLAMP_RAD,
+            Math.min(Na__WalkMode__PITCH_CLAMP_RAD, euler.x)
+        );
 
         Na__WalkMode__VelocityY  = 0;
-        Na__WalkMode__IsGrounded = false;
+        Na__WalkMode__IsGrounded = (groundY !== null);
 
         Na__WalkMode__InputForward    = 0;
         Na__WalkMode__InputStrafe     = 0;
         Na__WalkMode__InputSprint     = false;
         Na__WalkMode__InputYawDelta   = 0;
         Na__WalkMode__InputPitchDelta = 0;
+
+        Na__WalkMode__UpdateCameraFromCapsule();
 
         Na__WalkMode__Active = true;
         console.log('[WalkMode] Walk mode activated');
@@ -736,32 +825,149 @@
 
     // FUNCTION | Deactivate Walk Mode (Switch Back to Orbit)
     // ------------------------------------------------------------
-    // overrideCameraPosition (optional Vector3): when provided the orbit
-    // camera is placed here instead of at the pre-walk snapshot position.
-    // The orbit target and FOV are always restored from the saved state.
+    // overrideCameraPosition (optional Vector3): places the orbit camera here
+    // instead of at the pre-walk snapshot position.
+    // overrideFovDeg (optional number): restores this FOV instead of saved FOV
+    // (for example when indoor wall-clamp keeps a wider lens).
+    // overrideTarget (optional Vector3): sets controls.target here instead of
+    // snapping back to the historical OrbitHelperCube target.
     // ------------------------------------------------------------
-    function Na__WalkMode__Deactivate(orbitControls, overrideCameraPosition) {
+    function Na__WalkMode__Deactivate(orbitControls, overrideCameraPosition, overrideFovDeg, overrideTarget) {
         if (!Na__WalkMode__Active) return false;
 
         const restorePos = (overrideCameraPosition && overrideCameraPosition.isVector3)
             ? overrideCameraPosition
             : Na__WalkMode__SavedOrbitState.cameraPosition;
 
+        const restoreFov = (Number.isFinite(overrideFovDeg) && overrideFovDeg > 0)
+            ? overrideFovDeg
+            : Na__WalkMode__SavedOrbitState.cameraFov;
+
+        const restoreTarget = (overrideTarget && overrideTarget.isVector3)
+            ? overrideTarget
+            : Na__WalkMode__SavedOrbitState.orbitTarget;
+
         Na__WalkMode__Camera.position.copy(restorePos);
-        Na__WalkMode__Camera.fov = Na__WalkMode__SavedOrbitState.cameraFov;
+        Na__WalkMode__Camera.fov = restoreFov;
         Na__WalkMode__Camera.updateProjectionMatrix();
+        Na__WalkMode__NotifyFovChanged();
 
         if (orbitControls) {
             if (orbitControls.target) {
-                orbitControls.target.copy(Na__WalkMode__SavedOrbitState.orbitTarget);
+                orbitControls.target.copy(restoreTarget);
             }
             orbitControls.enabled = true;
             orbitControls.update();
         }
 
+        Na__WalkMode__InputForward    = 0;
+        Na__WalkMode__InputStrafe     = 0;
+        Na__WalkMode__InputSprint     = false;
+        Na__WalkMode__InputYawDelta   = 0;
+        Na__WalkMode__InputPitchDelta = 0;
+        Na__WalkMode__VelocityY       = 0;
+
         Na__WalkMode__Active = false;
         console.log('[WalkMode] Walk mode deactivated, orbit restored');
         return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Deactivate Walk Mode In Place (For Walk-to-Fly Handoff or Scene Flight)
+    // ------------------------------------------------------------
+    // Releases Walk ownership without altering camera position, rotation, FOV,
+    // or OrbitControls state, and returns a copy of the saved Orbit state so
+    // the receiving mode can inherit the original pre-free-look Orbit lens.
+    // ------------------------------------------------------------
+    function Na__WalkMode__DeactivateInPlace() {
+        if (!Na__WalkMode__Active) return null;
+
+        const savedCopy = Na__WalkMode__GetSavedOrbitState();
+
+        Na__WalkMode__InputForward    = 0;
+        Na__WalkMode__InputStrafe     = 0;
+        Na__WalkMode__InputSprint     = false;
+        Na__WalkMode__InputYawDelta   = 0;
+        Na__WalkMode__InputPitchDelta = 0;
+        Na__WalkMode__VelocityY       = 0;
+
+        Na__WalkMode__Active = false;
+        return savedCopy;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Override Saved Orbit State (Inherited Across Walk/Fly Handoffs)
+    // ------------------------------------------------------------
+    function Na__WalkMode__SetSavedOrbitState(savedState) {
+        if (!savedState) return;
+        if (savedState.cameraPosition && savedState.cameraPosition.isVector3) {
+            Na__WalkMode__SavedOrbitState.cameraPosition.copy(savedState.cameraPosition);
+        }
+        if (savedState.cameraQuaternion && savedState.cameraQuaternion.isQuaternion) {
+            Na__WalkMode__SavedOrbitState.cameraQuaternion.copy(savedState.cameraQuaternion);
+        }
+        if (Number.isFinite(savedState.cameraFov) && savedState.cameraFov > 0) {
+            Na__WalkMode__SavedOrbitState.cameraFov = savedState.cameraFov;
+        }
+        if (savedState.orbitTarget && savedState.orbitTarget.isVector3) {
+            Na__WalkMode__SavedOrbitState.orbitTarget.copy(savedState.orbitTarget);
+        }
+        Na__WalkMode__SavedOrbitState.focalPoint = (savedState.focalPoint && savedState.focalPoint.isVector3)
+            ? savedState.focalPoint.clone()
+            : null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Sync Capsule and Yaw/Pitch From Current Camera Pose
+    // ------------------------------------------------------------
+    function Na__WalkMode__SyncFromCamera(options = {}) {
+        if (!Na__WalkMode__Camera) return;
+
+        if (Number.isFinite(options.fovDeg) && options.fovDeg > 0) {
+            Na__WalkMode__Camera.fov = options.fovDeg;
+            Na__WalkMode__Camera.updateProjectionMatrix();
+            Na__WalkMode__NotifyFovChanged();
+        }
+
+        Na__WalkMode__CapsulePosition.set(
+            Na__WalkMode__Camera.position.x,
+            Na__WalkMode__Camera.position.y - Na__WalkMode__Units__EyeHeight,
+            Na__WalkMode__Camera.position.z
+        );
+
+        if (options.keepEyeHeight !== true) {
+            const probeFootY = Number.isFinite(options.probeFootY)
+                ? options.probeFootY
+                : Na__WalkMode__CapsulePosition.y;
+            const groundY = Na__WalkMode__DetectGroundHeight(
+                Na__WalkMode__CapsulePosition.x,
+                Na__WalkMode__CapsulePosition.z,
+                probeFootY,
+                true
+            );
+            if (groundY !== null) {
+                Na__WalkMode__CapsulePosition.y = groundY;
+                Na__WalkMode__IsGrounded = true;
+            }
+        }
+
+        const euler = new THREE.Euler().setFromQuaternion(Na__WalkMode__Camera.quaternion, 'YXZ');
+        Na__WalkMode__CameraYaw   = euler.y;
+        Na__WalkMode__CameraPitch = Math.max(
+            -Na__WalkMode__PITCH_CLAMP_RAD,
+            Math.min(Na__WalkMode__PITCH_CLAMP_RAD, euler.x)
+        );
+
+        Na__WalkMode__VelocityY       = 0;
+        Na__WalkMode__InputForward    = 0;
+        Na__WalkMode__InputStrafe     = 0;
+        Na__WalkMode__InputYawDelta   = 0;
+        Na__WalkMode__InputPitchDelta = 0;
+
+        Na__WalkMode__UpdateCameraFromCapsule();
     }
     // ------------------------------------------------------------
 
@@ -839,9 +1045,8 @@
     // FUNCTION | Nudge Capsule Forward After Activation
     // ------------------------------------------------------------
     // Pushes the capsule forward along the current yaw direction by
-    // distanceUnits (Three.js world units).  Re-detects the ground at
-    // the new position and updates the camera so the first rendered
-    // frame reflects the nudged location.
+    // distanceUnits (Three.js world units), clamped against horizontal
+    // collision meshes so a nudge can never pass through an interior wall.
     // ------------------------------------------------------------
     function Na__WalkMode__NudgeCapsuleForward(distanceUnits) {
         if (!Na__WalkMode__Active || !Na__WalkMode__Camera || distanceUnits <= 0) return;
@@ -849,13 +1054,37 @@
         const forward = new THREE.Vector3(0, 0, -1);
         forward.applyAxisAngle(new THREE.Vector3(0, 1, 0), Na__WalkMode__CameraYaw);
 
-        Na__WalkMode__CapsulePosition.x += forward.x * distanceUnits;
-        Na__WalkMode__CapsulePosition.z += forward.z * distanceUnits;
+        let safeDistance = distanceUnits;
+        if (Na__WalkMode__CollisionMeshes.length > 0) {
+            const clearance = Na__WalkMode__Units__CapsuleRadius + 0.15;
+            const heights = [
+                Na__WalkMode__CapsulePosition.y + 0.15,
+                Na__WalkMode__CapsulePosition.y + Na__WalkMode__Units__CapsuleHeight * 0.5,
+                Na__WalkMode__CapsulePosition.y + Na__WalkMode__Units__EyeHeight
+            ];
+            const rayOrigin = new THREE.Vector3();
+            for (let i = 0; i < heights.length; i++) {
+                rayOrigin.set(Na__WalkMode__CapsulePosition.x, heights[i], Na__WalkMode__CapsulePosition.z);
+                const hit = Na__WalkMode__RaycastHorizontal(rayOrigin, forward, safeDistance + clearance);
+                if (hit && hit.distance < safeDistance + clearance) {
+                    safeDistance = Math.max(0, hit.distance - clearance);
+                }
+            }
+        }
+
+        if (safeDistance <= 0.0001) {
+            Na__WalkMode__UpdateCameraFromCapsule();
+            return;
+        }
+
+        Na__WalkMode__CapsulePosition.x += forward.x * safeDistance;
+        Na__WalkMode__CapsulePosition.z += forward.z * safeDistance;
 
         const groundY = Na__WalkMode__DetectGroundHeight(
             Na__WalkMode__CapsulePosition.x,
             Na__WalkMode__CapsulePosition.z,
-            Na__WalkMode__CapsulePosition.y
+            Na__WalkMode__CapsulePosition.y,
+            true
         );
 
         if (groundY !== null) {
@@ -875,10 +1104,20 @@
     // ------------------------------------------------------------
     function Na__WalkMode__GetSavedOrbitState() {
         return {
-            cameraPosition : Na__WalkMode__SavedOrbitState.cameraPosition.clone(),
-            cameraFov      : Na__WalkMode__SavedOrbitState.cameraFov,
-            orbitTarget    : Na__WalkMode__SavedOrbitState.orbitTarget.clone()
+            cameraPosition   : Na__WalkMode__SavedOrbitState.cameraPosition.clone(),
+            cameraQuaternion : Na__WalkMode__SavedOrbitState.cameraQuaternion.clone(),
+            cameraFov        : Na__WalkMode__SavedOrbitState.cameraFov,
+            orbitTarget      : Na__WalkMode__SavedOrbitState.orbitTarget.clone(),
+            focalPoint       : Na__WalkMode__SavedOrbitState.focalPoint ? Na__WalkMode__SavedOrbitState.focalPoint.clone() : null
         };
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Get Fallback Ground Height (Units)
+    // ------------------------------------------------------------
+    function Na__WalkMode__GetFallbackGroundY() {
+        return Na__WalkMode__FallbackGroundY;
     }
     // ------------------------------------------------------------
 
@@ -930,9 +1169,13 @@
         Na__WalkMode__SetCollisionMeshes,
         Na__WalkMode__Activate,
         Na__WalkMode__Deactivate,
+        Na__WalkMode__DeactivateInPlace,
+        Na__WalkMode__SetSavedOrbitState,
+        Na__WalkMode__SyncFromCamera,
         Na__WalkMode__Update,
         Na__WalkMode__IsActive,
         Na__WalkMode__GetCapsulePosition,
+        Na__WalkMode__GetFallbackGroundY,
         Na__WalkMode__GetConfig,
         Na__WalkMode__SetMovementInput,
         Na__WalkMode__AccumulateLookInput,

@@ -65,6 +65,21 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.1.0 (v2.190.0)
+// - Presentation Tour Scene Sync (GLB Builder 2.17.0): a row carrying
+//   Presentation.Enabled true now builds a viewer-visible carousel scene in
+//   its presentation scene group (Exterior, Ground Floor, First Floor, Second
+//   Floor, Interior, Dollhouse, Plan Views, Elevations), with its card label,
+//   per-group order, lens in mm, synced thumbnail URL, and NavigationMode
+//   (internal groups ALWAYS default to 'fly'; exteriors/dollhouse/plans to
+//   'orbit'). Rows without Presentation stay LayoutEditorOnly, byte-identical
+//   to 1.0.2.
+// - Storey and roof visibility: reads ModelLayers.Storeys and RoofVisible into
+//   PresentationMode__Scene__Visibility (HasStoreys, Storeys, RoofVisible) and
+//   accepts Storey__* category keys alongside TrueVision__* keys.
+// - StripDoc now removes synced presentation groups (Sync__Source 'sketchup')
+//   as well as synced scenes before any save.
+//
 // 19-Oct-2026 - Version 1.0.2
 // - FIXED: a synced elevation's drawing title read the SketchUp scene name
 //   (JW02 D01: EXISTING ELEVATION__NORTH__FRONT) where it should read
@@ -113,7 +128,21 @@
     const Na__SceneSync__ID_RE            = /^sus_[0-9a-f]{8,32}$/;
     const Na__SceneSync__STATES           = [ 'synced', 'off', 'missing', 'detached' ];
     const Na__SceneSync__TYPES            = [ 'plan', 'elevation', 'section', 'view3d' ];
-    const Na__SceneSync__CATEGORY_RE      = /^TrueVision__[A-Za-z0-9_]{1,96}$/;
+    const Na__SceneSync__CATEGORY_RE      = /^(TrueVision|Storey)__[A-Za-z0-9_]{1,96}$/;
+    const Na__SceneSync__STOREY_RE        = /^[A-Za-z][A-Za-z0-9]{1,47}$/;
+    const Na__SceneSync__NAV_MODES        = [ 'orbit', 'fly', 'walk' ];
+    const Na__SceneSync__INTERNAL_GROUPS  = [ 'ground_floor', 'first_floor', 'second_floor', 'interior' ];
+    const Na__SceneSync__THUMB_URL_RE     = /^SceneSync__SketchUpSceneData\/Thumbnails\/sus_[0-9a-f]{8,32}\.(jpg|jpeg|webp|png)$/i;
+    const Na__SceneSync__PRES_GROUPS      = Object.freeze({
+        exterior     : Object.freeze({ id : 'Group_Sync_Exterior',    name : 'Exterior 3D Views',     order : 1, navMode : 'orbit' }),
+        ground_floor : Object.freeze({ id : 'Group_Sync_GroundFloor', name : 'Ground Floor 3D Views', order : 2, navMode : 'fly'   }),
+        first_floor  : Object.freeze({ id : 'Group_Sync_FirstFloor',  name : 'First Floor 3D Views',  order : 3, navMode : 'fly'   }),
+        second_floor : Object.freeze({ id : 'Group_Sync_SecondFloor', name : 'Second Floor 3D Views', order : 4, navMode : 'fly'   }),
+        interior     : Object.freeze({ id : 'Group_Sync_Interior',    name : 'Interior 3D Views',     order : 2, navMode : 'fly'   }),
+        dollhouse    : Object.freeze({ id : 'Group_Sync_Dollhouse',   name : 'Dollhouse View',        order : 5, navMode : 'orbit' }),
+        plan         : Object.freeze({ id : 'Group_Sync_Plans',       name : 'Plan Views',            order : 6, navMode : 'orbit' }),
+        elevation    : Object.freeze({ id : 'Group_Sync_Elevations',  name : 'Elevations',            order : 7, navMode : 'orbit' })
+    });
     // ------------------------------------------------------------
 
     // MODULE CONSTANTS | Project Document Keys
@@ -122,6 +151,7 @@
     const Na__SceneSync__PLANS_KEY         = 'LayoutEditor__DrawingsData__FloorPlans';
     const Na__SceneSync__ELEVATIONS_KEY    = 'LayoutEditor__DrawingsData__Elevations';
     const Na__SceneSync__PRESENTATION_KEY  = 'PresentationMode__SavedCameraScenes';
+    const Na__SceneSync__GROUPS_KEY        = 'PresentationMode__SavedCameraScenes__Groups';
     const Na__SceneSync__SCENES_KEY        = 'PresentationMode__SavedCameraScenes__Scenes';
     const Na__SceneSync__DEFAULT_SCENE_KEY = 'PresentationMode__SavedCameraScenes__DefaultSceneId';
     const Na__SceneSync__ENABLED_KEY       = 'PresentationMode__SavedCameraScenes__Enabled';
@@ -238,6 +268,9 @@
                 config[Na__SceneSync__SCENES_KEY] = keep(scenes);
                 if (gone.has(config[Na__SceneSync__DEFAULT_SCENE_KEY])) delete config[Na__SceneSync__DEFAULT_SCENE_KEY];
             }
+            if (Array.isArray(config[Na__SceneSync__GROUPS_KEY])) {
+                config[Na__SceneSync__GROUPS_KEY] = keep(config[Na__SceneSync__GROUPS_KEY]);
+            }
             Na__SceneSync__LEGACY_KEYS.forEach((key) => { if (Array.isArray(config[key])) config[key] = keep(config[key]); });
             if (config[Na__SceneSync__CONTAINER_KEY] === true) {
                 const real = Array.isArray(config[Na__SceneSync__SCENES_KEY]) ? config[Na__SceneSync__SCENES_KEY].length : 0;
@@ -276,15 +309,17 @@
     // FUNCTION | A Presentation Block Made Only to Hold Synced Scenes
     // ------------------------------------------------------------
     // For a project with no presentation scenes at all. It is never saved as
-    // it stands (see StripDoc), and it is not enabled, so the viewer's
-    // carousel reads it exactly as it read no block at all.
+    // it stands (see StripDoc). Pass enabled = true when synced presentation
+    // tour scenes are present so the viewer carousel displays them at load.
     // ------------------------------------------------------------
-    function Na__SceneSync__ContainerConfig() {
-        return {
+    function Na__SceneSync__ContainerConfig(enabled) {
+        const block = {
             [Na__SceneSync__CONTAINER_KEY]                      : true,
-            [Na__SceneSync__ENABLED_KEY]                        : false,
+            [Na__SceneSync__ENABLED_KEY]                        : enabled === true,
             [Na__SceneSync__SCENES_KEY]                         : []
         };
+        if (enabled === true) block[Na__SceneSync__GROUPS_KEY] = [];
+        return block;
     }
     // ------------------------------------------------------------
 
@@ -473,11 +508,137 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Storey And Category Visibility Block For A Scene (null when full model shown)
+    // ------------------------------------------------------------
+    function Na__SceneSync__VisibilityFor(row, hidden) {
+        const layers = row && row.ModelLayers && typeof row.ModelLayers === 'object' ? row.ModelLayers : null;
+        const rawStoreys = layers && layers.Storeys && typeof layers.Storeys === 'object' && !Array.isArray(layers.Storeys) ? layers.Storeys : null;
+        const storeys = {};
+        if (rawStoreys) {
+            Object.keys(rawStoreys).sort().forEach((key) => {
+                if (Na__SceneSync__STOREY_RE.test(key) && typeof rawStoreys[key] === 'boolean') {
+                    storeys[key] = rawStoreys[key];
+                }
+            });
+        }
+        const hasStoreys = Object.keys(storeys).length > 0;
+        if (!hidden.length && !hasStoreys) return null;
+
+        const vis = {};
+        if (hidden.length) {
+            const categories = {};
+            hidden.forEach((key) => { categories[key] = false; });
+            vis.PresentationMode__Scene__Visibility__Categories = categories;
+        }
+        if (hasStoreys) {
+            vis.PresentationMode__Scene__Visibility__HasStoreys  = true;
+            vis.PresentationMode__Scene__Visibility__Storeys     = storeys;
+            vis.PresentationMode__Scene__Visibility__RoofVisible = layers.RoofVisible !== false;
+        }
+        return vis;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Presentation Carousel Metadata For A Row (null = Layout Editor only)
+    // ------------------------------------------------------------
+    // Internal groups (ground_floor, first_floor, second_floor, interior)
+    // ALWAYS default to 'fly' mode unless explicitly overridden in SketchUp.
+    // ------------------------------------------------------------
+    function Na__SceneSync__PresentationFor(row, index) {
+        const raw = row && row.Presentation && typeof row.Presentation === 'object' ? row.Presentation : null;
+        if (!raw || raw.Enabled !== true) return null;
+        const key        = Na__SceneSync__Text(raw.GroupKey) ? raw.GroupKey.trim().toLowerCase() : 'exterior';
+        const fallback   = Na__SceneSync__PRES_GROUPS[key] || Na__SceneSync__PRES_GROUPS.exterior;
+        const groupId    = Na__SceneSync__Text(raw.GroupId) || fallback.id;
+        const groupName  = Na__SceneSync__Text(raw.GroupName) || fallback.name;
+        const groupOrder = Na__SceneSync__Finite(raw.GroupOrder) && raw.GroupOrder > 0 ? Math.round(raw.GroupOrder) : fallback.order;
+        const sceneOrder = Na__SceneSync__Finite(raw.SceneOrder) && raw.SceneOrder > 0 ? Math.round(raw.SceneOrder) : (index + 1);
+        const label      = Na__SceneSync__Text(raw.Label) || Na__SceneSync__Text(row.Scene__Description) || Na__SceneSync__Text(row.Scene__Name);
+        const rawMode    = Na__SceneSync__Text(raw.NavMode) ? raw.NavMode.trim().toLowerCase() : null;
+        const defaultNav = Na__SceneSync__INTERNAL_GROUPS.includes(key) ? 'fly' : fallback.navMode;
+        const navMode    = rawMode && Na__SceneSync__NAV_MODES.includes(rawMode) ? rawMode : defaultNav;
+        const rawThumb   = row.Thumbnail && typeof row.Thumbnail === 'object' ? Na__SceneSync__Text(row.Thumbnail.RelUrl) : null;
+        const thumbUrl   = rawThumb && Na__SceneSync__THUMB_URL_RE.test(rawThumb) ? rawThumb : null;
+        return {
+            groupKey   : key,
+            groupId    : groupId,
+            groupName  : groupName,
+            groupOrder : groupOrder,
+            sceneOrder : sceneOrder,
+            label      : label,
+            navMode    : navMode,
+            thumbUrl   : thumbUrl
+        };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Derive 3D Storey Cut Binding for a Synced Doll's House Scene
+    // ------------------------------------------------------------
+    // Synced Doll's House scenes (Presentation.GroupKey === 'dollhouse') list
+    // which storeys are visible in ModelLayers.Storeys (e.g. GroundFloor true /
+    // FirstFloor false -> 'ground'; GroundFloor true / FirstFloor true -> 'first').
+    // Binding PresentationMode__Scene__StoreyCut lets TrueVision drive those
+    // Doll's House views through the live 3D Storey Cut Slider (with wall caps
+    // and full upward drag to Roof Level) while keeping Scene__Visibility as
+    // automatic fallback on projects without configured floor plans.
+    // FUTURE BASEMENT SUPPORT: includes Basement / LowerGround below GroundFloor.
+    // ------------------------------------------------------------
+    function Na__SceneSync__DollhouseStoreyCutFor(row, pres) {
+        if (!pres || pres.groupKey !== 'dollhouse') return null;
+
+        const layers     = (row && row.ModelLayers && typeof row.ModelLayers === 'object') ? row.ModelLayers : null;
+        const rawStoreys = (layers && layers.Storeys && typeof layers.Storeys === 'object' && !Array.isArray(layers.Storeys))
+            ? layers.Storeys
+            : null;
+
+        // Ordered bottom-to-top so the highest visible storey determines the cut level.
+        const ladder = [
+            { key : 'basement', names : [ 'Basement', 'BasementLevel', 'LowerGround', 'LowerGroundFloor' ] },
+            { key : 'ground',   names : [ 'GroundFloor', 'Ground' ] },
+            { key : 'first',    names : [ 'FirstFloor', 'First' ] },
+            { key : 'second',   names : [ 'SecondFloor', 'Second' ] },
+            { key : 'third',    names : [ 'ThirdFloor', 'Third' ] }
+        ];
+
+        let resolvedKey = null;
+        if (rawStoreys) {
+            for (let i = 0; i < ladder.length; i++) {
+                const step = ladder[i];
+                for (let j = 0; j < step.names.length; j++) {
+                    if (rawStoreys[step.names[j]] === true) {
+                        resolvedKey = step.key;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!resolvedKey) {
+            const hint = ((Na__SceneSync__Text(row && row.Scene__Name) || '') + ' ' + (pres.label || '')).toLowerCase();
+            if (/basement|lower\s*ground|cellar/.test(hint))  resolvedKey = 'basement';
+            else if (/third|3rd/.test(hint))                  resolvedKey = 'third';
+            else if (/second|2nd/.test(hint))                 resolvedKey = 'second';
+            else if (/first|1st/.test(hint))                  resolvedKey = 'first';
+            else if (/ground/.test(hint))                     resolvedKey = 'ground';
+        }
+
+        if (!resolvedKey) return null;
+        return {
+            StoreyCut__Enabled   : true,
+            StoreyCut__StoreyKey : resolvedKey
+        };
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Build Every Record a Manifest Describes
     // ------------------------------------------------------------
     // manifest: from Na__SceneSync__ReadManifest. options: see DEFAULTS.
-    // Returns { plans, elevations, scenes, entries }: the records to put in
-    // the live arrays, and one plain entry per row for the panels to list.
+    // Returns { plans, elevations, scenes, groups, entries }: the records to
+    // put in the live arrays, synced presentation groups, and one plain entry
+    // per row for the panels to list.
     // ------------------------------------------------------------
     function Na__SceneSync__Build(manifest, optionsIn) {
         const options = Object.assign({}, Na__SceneSync__DEFAULTS);
@@ -487,7 +648,8 @@
             if (typeof Na__SceneSync__DEFAULTS[key] === 'number' && !(Na__SceneSync__Finite(value) && value > 0)) return;
             options[key] = value;
         });
-        const out = { plans : [], elevations : [], scenes : [], entries : [] };
+        const out      = { plans : [], elevations : [], scenes : [], groups : [], entries : [] };
+        const groupMap = new Map();
         if (!manifest || !Array.isArray(manifest.rows)) return out;
 
         manifest.rows.forEach((row, index) => {
@@ -500,6 +662,8 @@
             const hidden  = Na__SceneSync__HiddenKeys(row);
             const frame   = Na__SceneSync__Frame(drawing);
             const camera  = Na__SceneSync__CameraFor(row, options);
+            const pres    = Na__SceneSync__PresentationFor(row, index);
+            const vis     = Na__SceneSync__VisibilityFor(row, hidden);
             const warnings = (Array.isArray(row.Scene__Warnings) ? row.Scene__Warnings : []).filter((text) => typeof text === 'string' && text.trim() !== '');
             const marks   = {
                 [Na__SceneSync__SOURCE_KEY] : Na__SceneSync__SOURCE_SKETCHUP,
@@ -559,22 +723,46 @@
                 }));
             }
 
-            const scene = {
-                PresentationMode__Scene__Id                      : id,
-                PresentationMode__Scene__Name                    : name,
-                PresentationMode__Scene__Order                   : order,
-                PresentationMode__Scene__GroupId                 : Na__SceneSync__GROUP_ID,
-                PresentationMode__Scene__LayoutEditorOnly        : true,
-                PresentationMode__Scene__CameraPosition          : camera.position,
-                PresentationMode__Scene__OrbitHelperCubePosition : camera.orbit
-            };
+            let scene;
+            if (pres) {
+                scene = {
+                    PresentationMode__Scene__Id                          : id,
+                    PresentationMode__Scene__Name                        : pres.label,
+                    PresentationMode__Scene__Order                       : pres.sceneOrder,
+                    PresentationMode__Scene__GroupId                     : pres.groupId,
+                    PresentationMode__Scene__TransitionTimeToNextSceneMs : 1800,
+                    PresentationMode__Scene__TransitionEasing            : 'easeInOutCubic',
+                    PresentationMode__Scene__CameraPosition              : camera.position,
+                    PresentationMode__Scene__OrbitHelperCubePosition     : camera.orbit,
+                    PresentationMode__Scene__LensMm                      : Math.round(24 / (2 * Math.tan(camera.fovDeg * Math.PI / 360)))
+                };
+                if (pres.thumbUrl)            scene.PresentationMode__Scene__ThumbnailUrl   = pres.thumbUrl;
+                if (pres.navMode !== 'orbit') scene.PresentationMode__Scene__NavigationMode = pres.navMode;   // <-- Internal scenes default to 'fly'; orbit is stored as no key
+                if (!groupMap.has(pres.groupId)) {
+                    groupMap.set(pres.groupId, {
+                        PresentationMode__Group__Id      : pres.groupId,
+                        PresentationMode__Group__Name    : pres.groupName,
+                        PresentationMode__Group__Order   : pres.groupOrder,
+                        PresentationMode__Group__Enabled : true,
+                        [Na__SceneSync__SOURCE_KEY]      : Na__SceneSync__SOURCE_SKETCHUP
+                    });
+                }
+            } else {
+                scene = {
+                    PresentationMode__Scene__Id                      : id,
+                    PresentationMode__Scene__Name                    : name,
+                    PresentationMode__Scene__Order                   : order,
+                    PresentationMode__Scene__GroupId                 : Na__SceneSync__GROUP_ID,
+                    PresentationMode__Scene__LayoutEditorOnly        : true,
+                    PresentationMode__Scene__CameraPosition          : camera.position,
+                    PresentationMode__Scene__OrbitHelperCubePosition : camera.orbit
+                };
+            }
             if (kind === 'plan')      scene.PresentationMode__Scene__FloorPlanId = id;
             if (kind === 'elevation') scene.PresentationMode__Scene__ElevationId = id;
-            if (hidden.length) {
-                const categories = {};
-                hidden.forEach((key) => { categories[key] = false; });
-                scene.PresentationMode__Scene__Visibility = { PresentationMode__Scene__Visibility__Categories : categories };
-            }
+            if (vis)                  scene.PresentationMode__Scene__Visibility  = vis;
+            const storeyCut = Na__SceneSync__DollhouseStoreyCutFor(row, pres);
+            if (storeyCut)            scene.PresentationMode__Scene__StoreyCut   = storeyCut;
             out.scenes.push(Object.assign(scene, marks, { Sync__Projection : camera.parallel ? 'parallel' : 'perspective' }));
 
             const notes = warnings.slice();
@@ -595,9 +783,11 @@
                 frameCentreMm     : frame.centre,
                 frameSizeMm       : frame.size,
                 hidden            : hidden,
+                presentation      : pres,
                 warnings          : notes
             });
         });
+        out.groups = Array.from(groupMap.values()).sort((a, b) => a.PresentationMode__Group__Order - b.PresentationMode__Group__Order);
         return out;
     }
     // ------------------------------------------------------------

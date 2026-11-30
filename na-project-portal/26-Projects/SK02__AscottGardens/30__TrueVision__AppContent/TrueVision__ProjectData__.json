@@ -90,6 +90,10 @@
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedFixtures__MeshModel__.glb",
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedRoofs__LineworkModel__.glb",
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedRoofs__MeshModel__.glb",
+                "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedWalls__LineworkModel__.glb",
+                "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedWalls__MeshModel__.glb",
+                "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__LandscapeEnvironment__LineworkModel__.glb",
+                "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__LandscapeEnvironment__MeshModel__.glb",
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__Linetype__DoorSwings__LineworkModel__.glb",
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__Linetype__ElementsForRemoval__LineworkModel__.glb",
                 "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__MainBuildingModel__Proposed__LineworkModel__.glb",
@@ -114,6 +118,13 @@
             "Camera__DefaultMisc__Fov": 45
         }
     },
+    "SceneSync__DataStore": {
+        "SceneSync__FolderName": "SceneSync__SketchUpSceneData",
+        "SceneSync__BaseUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData",
+        "SceneSync__ManifestUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData/TrueVision__SceneSyncData__Manifest__.json",
+        "SceneSync__ExportedIso": "2026-11-30T11:34:58+0000",
+        "SceneSync__SceneCount": 33
+    },
     "Navmode__EnabledModes": {
         "Navmode__EnabledModes__Walk": true,
         "Navmode__EnabledModes__Fly": true
@@ -122,7 +133,7 @@
         "Vegetation__SceneData__SchemaVersion": 1,
         "Vegetation__SceneData__Enabled": true,
         "Vegetation__SceneData__ShowByDefault": true,
-        "Vegetation__SceneData__DefaultTransparencyPercent": 0,
+        "Vegetation__SceneData__DefaultTransparencyPercent": 60,
         "Vegetation__SceneData__ShowOnLiveDrawings": false,
         "Vegetation__SceneData__LineRules": {
             "Vegetation__LineRules__LineWeightPx": 0.8,

@@ -104,6 +104,15 @@
     import { Na__PmVisibility__CaptureState } from './Na__PresentationMode__Visibility__StateCapture.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | 3D Storey Cut Slider State Capture (snapshot / restore)
+    // @delegate: ../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js
+    // ------------------------------------------------------------
+    import {
+        Na__StoreyCut__SCENE_KEY,
+        Na__StoreyCutSlider__CaptureSceneState
+    } from '../41__System__SectionCutEngine/Na__UiFeature__StoreyCutSlider__.js';
+    // ------------------------------------------------------------
+
     // MODULE IMPORTS | Per-Scene Lighting (snapshot / restore)
     // ------------------------------------------------------------
     // @delegate: ../06__Scene__LightingEffects/Na__Scene__PerSceneLighting__.js
@@ -249,6 +258,9 @@
 
         const visibility = Na__PmVisibility__CaptureState();
         if (visibility) snapshot.PresentationMode__Scene__Visibility = visibility;
+
+        const storeyCut = Na__StoreyCutSlider__CaptureSceneState();
+        if (storeyCut) snapshot[Na__StoreyCut__SCENE_KEY] = storeyCut;
 
         const liveMode = Na__NavigationModes__GetActiveMode();
         if (liveMode === 'walk' || liveMode === 'fly') {

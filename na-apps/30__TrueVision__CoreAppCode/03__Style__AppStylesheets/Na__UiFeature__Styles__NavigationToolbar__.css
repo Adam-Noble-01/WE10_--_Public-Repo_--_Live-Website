@@ -483,3 +483,116 @@
     /* ------------------------------------------------------------ */
 
 /* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Navigation Mode Confirmation Pill
+ * ----------------------------------------------------------------------------- */
+
+    /* CONFIRMATION PILL | Secondary floating confirmation when switching modes */
+    /* ------------------------------------------------------------ */
+    /* Default placement sits just above the bottom-centre navigation toolbar.
+       When Presentation Mode is active (toolbar at top, scene carousel at
+       bottom), the pill moves cleanly below the top toolbar so neither bar is
+       ever obscured. Pointer-events stay off so drags and clicks pass straight
+       through to the 3D canvas. */
+    .na-nav-mode-toast {
+        position                           : fixed;
+        bottom                             : 92px;
+        left                               : 50%;
+        transform                          : translateX(-50%) translateY(6px);
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 12px;
+        padding                            : 10px 18px 10px 12px;
+        max-width                          : calc(100vw - 32px);
+        background-color                   : rgba(255, 255, 255, 0.96);
+        border                             : 1px solid rgba(23, 43, 58, 0.12);
+        border-radius                      : 12px;
+        box-shadow                         : 0 6px 22px rgba(23, 43, 58, 0.16);
+        backdrop-filter                    : blur(8px);
+        -webkit-backdrop-filter            : blur(8px);
+        pointer-events                     : none;
+        user-select                        : none;
+        opacity                            : 0;
+        visibility                         : hidden;
+        transition                         : opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        z-index                            : 1005;
+    }
+
+    .na-nav-mode-toast.na-nav-mode-toast--visible {
+        opacity                            : 1;
+        visibility                         : visible;
+        transform                          : translateX(-50%) translateY(0);
+    }
+
+    body.na-presentation-mode-active .na-nav-mode-toast {
+        bottom                             : auto;
+        top                                : calc(var(--Vale_HeaderHeight, 60px) + var(--Vale_LayoutTabStripHeight, 0px) + 78px);
+        transform                          : translateX(-50%) translateY(-6px);
+    }
+
+    body.na-presentation-mode-active .na-nav-mode-toast.na-nav-mode-toast--visible {
+        transform                          : translateX(-50%) translateY(0);
+    }
+
+    html.na-phone-ui .na-nav-mode-toast,
+    html.na-phone-ui body.na-presentation-mode-active .na-nav-mode-toast {
+        bottom                             : auto;
+        top                                : calc(var(--Vale_HeaderHeight, 52px) + var(--Vale_LayoutTabStripHeight, 0px) + 68px);
+        padding                            : 8px 14px 8px 10px;
+    }
+
+    .na-nav-mode-toast__badge {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : center;
+        width                              : 36px;
+        height                             : 36px;
+        border-radius                      : 9px;
+        background-color                   : #dbe9f7;
+        flex-shrink                        : 0;
+    }
+
+    .na-nav-mode-toast__icon {
+        width                              : 20px;
+        height                             : 20px;
+        object-fit                         : contain;
+    }
+
+    .na-nav-mode-toast__body {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 2px;
+        min-width                          : 0;
+    }
+
+    .na-nav-mode-toast__title {
+        font-family                        : 'Open Sans', sans-serif;
+        font-size                          : 0.94rem;
+        font-weight                        : 600;
+        line-height                        : 1.25;
+        color                              : #172b3a;
+        white-space                        : nowrap;
+    }
+
+    .na-nav-mode-toast__hint {
+        font-family                        : 'Open Sans', sans-serif;
+        font-size                          : 0.80rem;
+        font-weight                        : 400;
+        line-height                        : 1.3;
+        color                              : rgba(23, 43, 58, 0.72);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    @media (max-width: 560px) {
+        .na-nav-mode-toast__hint {
+            white-space                    : normal;
+            font-size                      : 0.75rem;
+        }
+    }
+    /* ------------------------------------------------------------ */
+
+/* endregion ------------------------------------------------------------------- */

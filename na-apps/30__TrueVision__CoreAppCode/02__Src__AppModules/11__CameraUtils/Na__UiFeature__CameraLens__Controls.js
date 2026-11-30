@@ -81,6 +81,14 @@
             const focalLength = parseFloat(event.target.value);
             applyLens(focalLength);
         });
+
+        window.addEventListener('na-camera-fov-changed', () => {
+            if (!Number.isFinite(camera.fov) || camera.fov <= 0) return;
+            const liveFocal = Na__UiFeature__LensFovToFocal(camera.fov, lensConfig.sensorHeightMM);
+            const sliderFocal = Na__UiFeature__ClampLensValue(liveFocal, lensConfig.minFocalLengthMM, lensConfig.maxFocalLengthMM);
+            slider.value = Math.round(sliderFocal);
+            valueLabel.textContent = `${Math.round(liveFocal)} mm`;
+        });
         
         if (toggleButton) {
             toggleButton.addEventListener('click', () => {

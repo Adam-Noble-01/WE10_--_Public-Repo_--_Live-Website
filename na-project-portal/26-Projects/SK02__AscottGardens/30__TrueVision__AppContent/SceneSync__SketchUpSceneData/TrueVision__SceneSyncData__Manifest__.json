@@ -1,0 +1,3965 @@
+{
+  "SceneSyncData__Schema": "TrueVision__SceneSyncData__Manifest",
+  "SceneSyncData__SchemaVersion": 1,
+  "SceneSyncData__ExportedIso": "2026-11-30T11:48:39+0000",
+  "SceneSyncData__ExporterVersion": "2.12.0",
+  "SceneSyncData__CoordinateSystem": {
+    "Units": "metres (camera, section), millimetres (drawing)",
+    "UpAxis": "Y",
+    "FromSketchUp": "SketchUp inches (x, y, z), Z up, become (x, z, -y) x 0.0254 metres, with no offset: the same as the GLB Builder models."
+  },
+  "SceneSyncData__Scenes": [
+    {
+      "Scene__Id": "sus_54a0be39",
+      "Scene__PagePid": 47642271,
+      "Scene__Name": "TV01__EXT__FrontElevation",
+      "Scene__Description": "Front Elevation",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            406.574803,
+            -277.086614,
+            71.299213
+          ],
+          "Target": [
+            521.023622,
+            43.031496,
+            66.496063
+          ],
+          "Up": [
+            0.004755908,
+            0.013302472,
+            0.999900208
+          ],
+          "Direction": [
+            0.33661824,
+            0.941535228,
+            -0.014127081
+          ],
+          "Perspective": true,
+          "FovDeg": 48.5,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            10.327,
+            1.811,
+            7.038
+          ],
+          "Target": [
+            13.234,
+            1.689,
+            -1.093
+          ],
+          "Up": [
+            0.004755908,
+            0.999900208,
+            -0.013302472
+          ],
+          "Direction": [
+            0.33661824,
+            -0.014127081,
+            -0.941535228
+          ],
+          "Right": [
+            0.941629196,
+            0.0,
+            0.336651835
+          ],
+          "FovVerticalDeg": 48.5,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 1,
+        "Label": "Front Elevation",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "75b65b73b1",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_54a0be39.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "75b65b73b1"
+      }
+    },
+    {
+      "Scene__Id": "sus_e277783f",
+      "Scene__PagePid": 47642272,
+      "Scene__Name": "TV02__EXT__FrontLeftApproach",
+      "Scene__Description": "Front Left",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            110.07874,
+            -161.062992,
+            96.299213
+          ],
+          "Target": [
+            297.204724,
+            122.637795,
+            86.102362
+          ],
+          "Up": [
+            0.016512553,
+            0.025034601,
+            0.999550201
+          ],
+          "Direction": [
+            0.550355673,
+            0.834391537,
+            -0.029989926
+          ],
+          "Perspective": true,
+          "FovDeg": 48.5,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            2.796,
+            2.446,
+            4.091
+          ],
+          "Target": [
+            7.549,
+            2.187,
+            -3.115
+          ],
+          "Up": [
+            0.016512553,
+            0.999550201,
+            -0.025034601
+          ],
+          "Direction": [
+            0.550355673,
+            -0.029989926,
+            -0.834391537
+          ],
+          "Right": [
+            0.834767015,
+            0.0,
+            0.550603334
+          ],
+          "FovVerticalDeg": 48.5,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 2,
+        "Label": "Front Left",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "35b244a4c9",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_e277783f.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "35b244a4c9"
+      }
+    },
+    {
+      "Scene__Id": "sus_abe7bdf8",
+      "Scene__PagePid": 47642273,
+      "Scene__Name": "TV03__EXT__FrontRightAngle",
+      "Scene__Description": "Front Right",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            1015.748031,
+            -137.795276,
+            102.362205
+          ],
+          "Target": [
+            598.425197,
+            464.566929,
+            125.984252
+          ],
+          "Up": [
+            0.018348097,
+            -0.026483574,
+            0.999480849
+          ],
+          "Direction": [
+            -0.569193667,
+            0.821571991,
+            0.032218509
+          ],
+          "Perspective": true,
+          "FovDeg": 43.6,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            25.8,
+            2.6,
+            3.5
+          ],
+          "Target": [
+            15.2,
+            3.2,
+            -11.8
+          ],
+          "Up": [
+            0.018348097,
+            0.999480849,
+            0.026483574
+          ],
+          "Direction": [
+            -0.569193667,
+            0.032218509,
+            -0.821571991
+          ],
+          "Right": [
+            0.821998733,
+            0.0,
+            -0.569489318
+          ],
+          "FovVerticalDeg": 43.6,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 3,
+        "Label": "Front Right",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "7d075b8771",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_abe7bdf8.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "7d075b8771"
+      }
+    },
+    {
+      "Scene__Id": "sus_2f1ce9ff",
+      "Scene__PagePid": 47642274,
+      "Scene__Name": "TV04__EXT__RearExtension",
+      "Scene__Description": "Rear Extension",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            803.897638,
+            1295.03937,
+            84.448819
+          ],
+          "Target": [
+            641.141732,
+            996.535433,
+            87.440945
+          ],
+          "Up": [
+            0.004212736,
+            0.007726406,
+            0.999961277
+          ],
+          "Direction": [
+            -0.47868755,
+            -0.87794122,
+            0.008800255
+          ],
+          "Perspective": true,
+          "FovDeg": 54.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            20.419,
+            2.145,
+            -32.894
+          ],
+          "Target": [
+            16.285,
+            2.221,
+            -25.312
+          ],
+          "Up": [
+            0.004212736,
+            0.999961277,
+            -0.007726406
+          ],
+          "Direction": [
+            -0.47868755,
+            0.008800255,
+            0.87794122
+          ],
+          "Right": [
+            -0.877975218,
+            0.0,
+            -0.478706087
+          ],
+          "FovVerticalDeg": 54.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 4,
+        "Label": "Rear Extension",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "c7e2a55100",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_2f1ce9ff.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "c7e2a55100"
+      }
+    },
+    {
+      "Scene__Id": "sus_5da26065",
+      "Scene__PagePid": 47642275,
+      "Scene__Name": "TV05__EXT__RearGardenLeft",
+      "Scene__Description": "Rear Left",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            137.795276,
+            1397.637795,
+            125.984252
+          ],
+          "Target": [
+            570.866142,
+            767.716535,
+            102.362205
+          ],
+          "Up": [
+            0.017498279,
+            -0.025452042,
+            0.999522888
+          ],
+          "Direction": [
+            0.566258525,
+            -0.823648764,
+            -0.030886829
+          ],
+          "Perspective": true,
+          "FovDeg": 46.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            3.5,
+            3.2,
+            -35.5
+          ],
+          "Target": [
+            14.5,
+            2.6,
+            -19.5
+          ],
+          "Up": [
+            0.017498279,
+            0.999522888,
+            0.025452042
+          ],
+          "Direction": [
+            0.566258525,
+            -0.030886829,
+            0.823648764
+          ],
+          "Right": [
+            -0.824041924,
+            0.0,
+            0.566528823
+          ],
+          "FovVerticalDeg": 46.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 5,
+        "Label": "Rear Left",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "4756d045ac",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_5da26065.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "4756d045ac"
+      }
+    },
+    {
+      "Scene__Id": "sus_ebea7580",
+      "Scene__PagePid": 47642276,
+      "Scene__Name": "TV06__EXT__GardenVeranda",
+      "Scene__Description": "Garden Veranda",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            570.866142,
+            944.88189,
+            72.834646
+          ],
+          "Target": [
+            807.086614,
+            1200.787402,
+            57.086614
+          ],
+          "Up": [
+            0.030639618,
+            0.033192919,
+            0.998979201
+          ],
+          "Direction": [
+            0.677587715,
+            0.734053358,
+            -0.045172514
+          ],
+          "Perspective": true,
+          "FovDeg": 46.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            14.5,
+            1.85,
+            -24.0
+          ],
+          "Target": [
+            20.5,
+            1.45,
+            -30.5
+          ],
+          "Up": [
+            0.030639618,
+            0.998979201,
+            -0.033192919
+          ],
+          "Direction": [
+            0.677587715,
+            -0.045172514,
+            -0.734053358
+          ],
+          "Right": [
+            0.734803445,
+            0.0,
+            0.678280103
+          ],
+          "FovVerticalDeg": 46.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 6,
+        "Label": "Garden Veranda",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "3f345e55aa",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_ebea7580.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "3f345e55aa"
+      }
+    },
+    {
+      "Scene__Id": "sus_b4c4968e",
+      "Scene__PagePid": 47642277,
+      "Scene__Name": "TV07__EXT__AerialOverview",
+      "Scene__Description": "Aerial View",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            98.425197,
+            -216.535433,
+            807.086614
+          ],
+          "Target": [
+            586.614173,
+            661.417323,
+            78.740157
+          ],
+          "Up": [
+            0.28526338,
+            0.513013982,
+            0.80959339
+          ],
+          "Direction": [
+            0.393442678,
+            0.707562235,
+            -0.586991092
+          ],
+          "Perspective": true,
+          "FovDeg": 37.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            2.5,
+            20.5,
+            5.5
+          ],
+          "Target": [
+            14.9,
+            2.0,
+            -16.8
+          ],
+          "Up": [
+            0.28526338,
+            0.80959339,
+            -0.513013982
+          ],
+          "Direction": [
+            0.393442678,
+            -0.586991092,
+            -0.707562235
+          ],
+          "Right": [
+            0.873972347,
+            0.0,
+            0.485975655
+          ],
+          "FovVerticalDeg": 37.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "exterior",
+        "GroupId": "Group_Sync_Exterior",
+        "GroupName": "Exterior 3D Views",
+        "GroupOrder": 1,
+        "SceneOrder": 7,
+        "Label": "Aerial View",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "55bfc40899",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_b4c4968e.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "55bfc40899"
+      }
+    },
+    {
+      "Scene__Id": "sus_0cb920b4",
+      "Scene__PagePid": 47642278,
+      "Scene__Name": "TV08__GF__AtriumEntrance",
+      "Scene__Description": "Atrium Hall",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            574.80315,
+            401.574803,
+            59.055118
+          ],
+          "Target": [
+            602.362205,
+            606.299213,
+            64.96063
+          ],
+          "Up": [
+            -0.003812463,
+            -0.028321157,
+            0.999591605
+          ],
+          "Direction": [
+            0.133357527,
+            0.990655918,
+            0.028576613
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            14.6,
+            1.5,
+            -10.2
+          ],
+          "Target": [
+            15.3,
+            1.65,
+            -15.4
+          ],
+          "Up": [
+            -0.003812463,
+            0.999591605,
+            0.028321157
+          ],
+          "Direction": [
+            0.133357527,
+            0.028576613,
+            -0.990655918
+          ],
+          "Right": [
+            0.991060662,
+            0.0,
+            0.133412012
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 8,
+        "Label": "Atrium Hall",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "8beecc1b4e",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_0cb920b4.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "8beecc1b4e"
+      }
+    },
+    {
+      "Scene__Id": "sus_8c9f13e1",
+      "Scene__PagePid": 47642279,
+      "Scene__Name": "TV09__GF__MainLounge",
+      "Scene__Description": "Main Lounge",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            816.929134,
+            407.480315,
+            61.023622
+          ],
+          "Target": [
+            669.291339,
+            527.559055,
+            43.307087
+          ],
+          "Up": [
+            -0.071912458,
+            0.058488799,
+            0.995694561
+          ],
+          "Direction": [
+            -0.77245735,
+            0.628265311,
+            -0.092694882
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            20.75,
+            1.55,
+            -10.35
+          ],
+          "Target": [
+            17.0,
+            1.1,
+            -13.4
+          ],
+          "Up": [
+            -0.071912458,
+            0.995694561,
+            -0.058488799
+          ],
+          "Direction": [
+            -0.77245735,
+            -0.092694882,
+            -0.628265311
+          ],
+          "Right": [
+            0.630981966,
+            0.0,
+            -0.775797499
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 9,
+        "Label": "Main Lounge",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "03045d3660",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_8c9f13e1.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "03045d3660"
+      }
+    },
+    {
+      "Scene__Id": "sus_b06f796a",
+      "Scene__PagePid": 47642280,
+      "Scene__Name": "TV10__GF__KitchenIsland",
+      "Scene__Description": "Kitchen Island",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            679.488189,
+            865.275591,
+            55.11811
+          ],
+          "Target": [
+            501.653543,
+            626.141732,
+            48.385827
+          ],
+          "Up": [
+            -0.013477375,
+            -0.018122996,
+            0.999744926
+          ],
+          "Direction": [
+            -0.596587635,
+            -0.802230086,
+            -0.022585009
+          ],
+          "Perspective": true,
+          "FovDeg": 55.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            17.259,
+            1.4,
+            -21.978
+          ],
+          "Target": [
+            12.742,
+            1.229,
+            -15.904
+          ],
+          "Up": [
+            -0.013477375,
+            0.999744926,
+            0.018122996
+          ],
+          "Direction": [
+            -0.596587635,
+            -0.022585009,
+            0.802230086
+          ],
+          "Right": [
+            -0.802434766,
+            0.0,
+            -0.596739848
+          ],
+          "FovVerticalDeg": 55.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 10,
+        "Label": "Kitchen Island",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "dcc81aaa77",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_b06f796a.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "dcc81aaa77"
+      }
+    },
+    {
+      "Scene__Id": "sus_d0cb651a",
+      "Scene__PagePid": 47642281,
+      "Scene__Name": "TV11__GF__KitchenView",
+      "Scene__Description": "Kitchen View",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            835.629921,
+            849.80315,
+            52.322835
+          ],
+          "Target": [
+            628.031496,
+            580.511811,
+            52.165354
+          ],
+          "Up": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Direction": [
+            -0.61054411,
+            -0.791982118,
+            -0.000463147
+          ],
+          "Perspective": true,
+          "FovDeg": 58.7,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            21.225,
+            1.329,
+            -21.585
+          ],
+          "Target": [
+            15.952,
+            1.325,
+            -14.745
+          ],
+          "Up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Direction": [
+            -0.61054411,
+            -0.000463147,
+            0.791982118
+          ],
+          "Right": [
+            -0.791982203,
+            0.0,
+            -0.610544175
+          ],
+          "FovVerticalDeg": 58.7,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 11,
+        "Label": "Kitchen View",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "d100c7e4a3",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_d0cb651a.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "d100c7e4a3"
+      }
+    },
+    {
+      "Scene__Id": "sus_40b14df2",
+      "Scene__PagePid": 47642282,
+      "Scene__Name": "TV12__GF__DiningArea",
+      "Scene__Description": "Dining Area",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            619.448819,
+            865.984252,
+            50.629921
+          ],
+          "Target": [
+            805.03937,
+            581.574803,
+            34.094488
+          ],
+          "Up": [
+            0.026576955,
+            -0.040728027,
+            0.998816747
+          ],
+          "Direction": [
+            0.545840379,
+            -0.836476643,
+            -0.048632363
+          ],
+          "Perspective": true,
+          "FovDeg": 48.5,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            15.734,
+            1.286,
+            -21.996
+          ],
+          "Target": [
+            20.448,
+            0.866,
+            -14.772
+          ],
+          "Up": [
+            0.026576955,
+            0.998816747,
+            0.040728027
+          ],
+          "Direction": [
+            0.545840379,
+            -0.048632363,
+            0.836476643
+          ],
+          "Right": [
+            -0.837467579,
+            0.0,
+            0.546487011
+          ],
+          "FovVerticalDeg": 48.5,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 12,
+        "Label": "Dining Area",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "2ffe993a49",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_40b14df2.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "2ffe993a49"
+      }
+    },
+    {
+      "Scene__Id": "sus_085f1673",
+      "Scene__PagePid": 47642283,
+      "Scene__Name": "TV13__GF__TvLounge",
+      "Scene__Description": "TV Lounge",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            820.866142,
+            779.527559,
+            61.023622
+          ],
+          "Target": [
+            744.094488,
+            629.92126,
+            45.275591
+          ],
+          "Up": [
+            -0.042571016,
+            -0.082958902,
+            0.995643274
+          ],
+          "Direction": [
+            -0.454565214,
+            -0.885819392,
+            -0.093244147
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            20.85,
+            1.55,
+            -19.8
+          ],
+          "Target": [
+            18.9,
+            1.15,
+            -16.0
+          ],
+          "Up": [
+            -0.042571016,
+            0.995643274,
+            0.082958902
+          ],
+          "Direction": [
+            -0.454565214,
+            -0.093244147,
+            0.885819392
+          ],
+          "Right": [
+            -0.889695552,
+            0.0,
+            -0.456554296
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 13,
+        "Label": "TV Lounge",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "0c958e4d52",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_085f1673.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "0c958e4d52"
+      }
+    },
+    {
+      "Scene__Id": "sus_c3ce78df",
+      "Scene__PagePid": 47642284,
+      "Scene__Name": "TV14__GF__UtilityRoom",
+      "Scene__Description": "Utility Room",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            483.937008,
+            851.574803,
+            47.244094
+          ],
+          "Target": [
+            317.519685,
+            725.669291,
+            40.03937
+          ],
+          "Up": [
+            -0.027516915,
+            -0.020818333,
+            0.999404531
+          ],
+          "Direction": [
+            -0.797005113,
+            -0.602986125,
+            -0.034504835
+          ],
+          "Perspective": true,
+          "FovDeg": 61.9,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            12.292,
+            1.2,
+            -21.63
+          ],
+          "Target": [
+            8.065,
+            1.017,
+            -18.432
+          ],
+          "Up": [
+            -0.027516915,
+            0.999404531,
+            0.020818333
+          ],
+          "Direction": [
+            -0.797005113,
+            -0.034504835,
+            0.602986125
+          ],
+          "Right": [
+            -0.603345398,
+            0.0,
+            -0.797479987
+          ],
+          "FovVerticalDeg": 61.9,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 14,
+        "Label": "Utility Room",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "2e488dc1ec",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_c3ce78df.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "2e488dc1ec"
+      }
+    },
+    {
+      "Scene__Id": "sus_16f4aae1",
+      "Scene__PagePid": 47642285,
+      "Scene__Name": "TV15__GF__BootRoom",
+      "Scene__Description": "Boot Room",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            430.748031,
+            873.425197,
+            46.220472
+          ],
+          "Target": [
+            280.708661,
+            1018.464567,
+            38.622047
+          ],
+          "Up": [
+            -0.026161979,
+            0.025290142,
+            0.99933776
+          ],
+          "Direction": [
+            -0.718509093,
+            0.694565074,
+            -0.036387367
+          ],
+          "Perspective": true,
+          "FovDeg": 71.5,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            10.941,
+            1.174,
+            -22.185
+          ],
+          "Target": [
+            7.13,
+            0.981,
+            -25.869
+          ],
+          "Up": [
+            -0.026161979,
+            0.99933776,
+            -0.025290142
+          ],
+          "Direction": [
+            -0.718509093,
+            -0.036387367,
+            -0.694565074
+          ],
+          "Right": [
+            0.695025348,
+            0.0,
+            -0.718985234
+          ],
+          "FovVerticalDeg": 71.5,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 15,
+        "Label": "Boot Room",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "7f1ea9e553",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_16f4aae1.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "7f1ea9e553"
+      }
+    },
+    {
+      "Scene__Id": "sus_8f82f048",
+      "Scene__PagePid": 47642286,
+      "Scene__Name": "TV16__GF__DoggyShower",
+      "Scene__Description": "Doggy Shower",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            452.755906,
+            1049.212598,
+            59.055118
+          ],
+          "Target": [
+            340.168143,
+            1060.038345,
+            41.733924
+          ],
+          "Up": [
+            -0.150680168,
+            0.014488478,
+            0.988476389
+          ],
+          "Direction": [
+            -0.983938322,
+            0.094609454,
+            -0.151375127
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            11.5,
+            1.5,
+            -26.65
+          ],
+          "Target": [
+            8.640271,
+            1.060042,
+            -26.924974
+          ],
+          "Up": [
+            -0.150680168,
+            0.988476389,
+            -0.014488478
+          ],
+          "Direction": [
+            -0.983938322,
+            -0.151375127,
+            -0.094609454
+          ],
+          "Right": [
+            0.095712407,
+            0.0,
+            -0.995409029
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 16,
+        "Label": "Doggy Shower",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "cf123a7297",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_8f82f048.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "cf123a7297"
+      }
+    },
+    {
+      "Scene__Id": "sus_1c87a747",
+      "Scene__PagePid": 47642287,
+      "Scene__Name": "TV17__GF__GuestBedroom",
+      "Scene__Description": "Guest Bedroom",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            498.031496,
+            397.637795,
+            61.023622
+          ],
+          "Target": [
+            370.07874,
+            476.377953,
+            39.370079
+          ],
+          "Up": [
+            -0.121491425,
+            0.074763954,
+            0.989772795
+          ],
+          "Direction": [
+            -0.842948232,
+            0.518737374,
+            -0.142652778
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            12.65,
+            1.55,
+            -10.1
+          ],
+          "Target": [
+            9.4,
+            1.0,
+            -12.1
+          ],
+          "Up": [
+            -0.121491425,
+            0.989772795,
+            -0.074763954
+          ],
+          "Direction": [
+            -0.842948232,
+            -0.142652778,
+            -0.518737374
+          ],
+          "Right": [
+            0.524097426,
+            0.0,
+            -0.851658317
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 17,
+        "Label": "Guest Bedroom",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "9f781f608f",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_1c87a747.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "9f781f608f"
+      }
+    },
+    {
+      "Scene__Id": "sus_ff62a385",
+      "Scene__PagePid": 47642288,
+      "Scene__Name": "TV18__GF__GuestEnSuite",
+      "Scene__Description": "Guest En Suite",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            470.472441,
+            549.212598,
+            59.055118
+          ],
+          "Target": [
+            413.385827,
+            600.393701,
+            45.275591
+          ],
+          "Up": [
+            -0.131706548,
+            0.118081733,
+            0.984230709
+          ],
+          "Direction": [
+            -0.732828109,
+            0.657018304,
+            -0.176889544
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            11.95,
+            1.5,
+            -13.95
+          ],
+          "Target": [
+            10.5,
+            1.15,
+            -15.25
+          ],
+          "Up": [
+            -0.131706548,
+            0.984230709,
+            -0.118081733
+          ],
+          "Direction": [
+            -0.732828109,
+            -0.176889544,
+            -0.657018304
+          ],
+          "Right": [
+            0.667545016,
+            0.0,
+            -0.744569441
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "ground_floor",
+        "GroupId": "Group_Sync_GroundFloor",
+        "GroupName": "Ground Floor 3D Views",
+        "GroupOrder": 2,
+        "SceneOrder": 18,
+        "Label": "Guest En Suite",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "1585cdc157",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_ff62a385.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "1585cdc157"
+      }
+    },
+    {
+      "Scene__Id": "sus_c9120a2e",
+      "Scene__PagePid": 47642289,
+      "Scene__Name": "TV19__FF__LandingAtrium",
+      "Scene__Description": "Landing",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            635.354331,
+            613.110236,
+            154.88189
+          ],
+          "Target": [
+            560.590551,
+            418.110236,
+            154.88189
+          ],
+          "Up": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "Direction": [
+            -0.357993539,
+            -0.933724063,
+            0.0
+          ],
+          "Perspective": true,
+          "FovDeg": 84.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            16.138,
+            3.934,
+            -15.573
+          ],
+          "Target": [
+            14.239,
+            3.934,
+            -10.62
+          ],
+          "Up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Direction": [
+            -0.357993539,
+            0.0,
+            0.933724063
+          ],
+          "Right": [
+            -0.933724063,
+            0.0,
+            -0.357993539
+          ],
+          "FovVerticalDeg": 84.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 19,
+        "Label": "Landing",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "5e1b2d74c1",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_c9120a2e.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "5e1b2d74c1"
+      }
+    },
+    {
+      "Scene__Id": "sus_c14226fc",
+      "Scene__PagePid": 47642290,
+      "Scene__Name": "TV20__FF__MasterBedroom",
+      "Scene__Description": "Master Bed",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            683.070866,
+            397.637795,
+            166.929134
+          ],
+          "Target": [
+            799.212598,
+            472.440945,
+            143.700787
+          ],
+          "Up": [
+            0.139403527,
+            0.089785322,
+            0.986156809
+          ],
+          "Direction": [
+            0.829077009,
+            0.533981803,
+            -0.165815402
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            17.35,
+            4.24,
+            -10.1
+          ],
+          "Target": [
+            20.3,
+            3.65,
+            -12.0
+          ],
+          "Up": [
+            0.139403527,
+            0.986156809,
+            -0.089785322
+          ],
+          "Direction": [
+            0.829077009,
+            -0.165815402,
+            -0.533981803
+          ],
+          "Right": [
+            0.54147758,
+            0.0,
+            0.84071519
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 20,
+        "Label": "Master Bed",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "1d0ce970aa",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:24:45+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_c14226fc.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "1d0ce970aa"
+      }
+    },
+    {
+      "Scene__Id": "sus_bffa9216",
+      "Scene__PagePid": 47642291,
+      "Scene__Name": "TV21__FF__MasterDressing",
+      "Scene__Description": "Master Dressing",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            706.692913,
+            537.401575,
+            165.354331
+          ],
+          "Target": [
+            758.333029,
+            618.938599,
+            143.611124
+          ],
+          "Up": [
+            0.117592089,
+            0.185671719,
+            0.975550159
+          ],
+          "Direction": [
+            0.521970143,
+            0.824163384,
+            -0.219776902
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            17.95,
+            4.2,
+            -13.65
+          ],
+          "Target": [
+            19.261659,
+            3.647723,
+            -15.72104
+          ],
+          "Up": [
+            0.117592089,
+            0.975550159,
+            -0.185671719
+          ],
+          "Direction": [
+            0.521970143,
+            -0.219776902,
+            -0.824163384
+          ],
+          "Right": [
+            0.844819076,
+            0.0,
+            0.535052081
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 21,
+        "Label": "Master Dressing",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "6cf34be632",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_bffa9216.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "6cf34be632"
+      }
+    },
+    {
+      "Scene__Id": "sus_7d0ac695",
+      "Scene__PagePid": 47642292,
+      "Scene__Name": "TV22__FF__MasterEnSuite",
+      "Scene__Description": "Master En Suite",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            830.708661,
+            539.370079,
+            165.354331
+          ],
+          "Target": [
+            767.187944,
+            613.937877,
+            143.260168
+          ],
+          "Up": [
+            -0.142679564,
+            0.167493402,
+            0.975493979
+          ],
+          "Direction": [
+            -0.632575123,
+            0.742588188,
+            -0.22002613
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            21.1,
+            4.2,
+            -13.7
+          ],
+          "Target": [
+            19.486574,
+            3.638808,
+            -15.594022
+          ],
+          "Up": [
+            -0.142679564,
+            0.975493979,
+            -0.167493402
+          ],
+          "Direction": [
+            -0.632575123,
+            -0.22002613,
+            -0.742588188
+          ],
+          "Right": [
+            0.76124323,
+            0.0,
+            -0.648466456
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 22,
+        "Label": "Master En Suite",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "16008f481a",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_7d0ac695.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "16008f481a"
+      }
+    },
+    {
+      "Scene__Id": "sus_5652b857",
+      "Scene__PagePid": 47642293,
+      "Scene__Name": "TV23__FF__Bedroom4",
+      "Scene__Description": "Bedroom 4",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            673.228346,
+            661.417323,
+            166.929134
+          ],
+          "Target": [
+            799.212598,
+            720.472441,
+            143.700787
+          ],
+          "Up": [
+            0.149097511,
+            0.069889458,
+            0.98634953
+          ],
+          "Direction": [
+            0.893098996,
+            0.418640154,
+            -0.164665127
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            17.1,
+            4.24,
+            -16.8
+          ],
+          "Target": [
+            20.3,
+            3.65,
+            -18.3
+          ],
+          "Up": [
+            0.149097511,
+            0.98634953,
+            -0.069889458
+          ],
+          "Direction": [
+            0.893098996,
+            -0.164665127,
+            -0.418640154
+          ],
+          "Right": [
+            0.424433876,
+            0.0,
+            0.905458936
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 23,
+        "Label": "Bedroom 4",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "e5bcd25ffc",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_5652b857.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "e5bcd25ffc"
+      }
+    },
+    {
+      "Scene__Id": "sus_72e325bf",
+      "Scene__PagePid": 47642294,
+      "Scene__Name": "TV24__FF__FamilyBathroom",
+      "Scene__Description": "Family Bath",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            580.708661,
+            637.795276,
+            165.354331
+          ],
+          "Target": [
+            580.708661,
+            740.15748,
+            145.669291
+          ],
+          "Up": [
+            0.0,
+            0.188847394,
+            0.982006447
+          ],
+          "Direction": [
+            0.0,
+            0.982006447,
+            -0.188847394
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            14.75,
+            4.2,
+            -16.2
+          ],
+          "Target": [
+            14.75,
+            3.7,
+            -18.8
+          ],
+          "Up": [
+            0.0,
+            0.982006447,
+            -0.188847394
+          ],
+          "Direction": [
+            0.0,
+            -0.188847394,
+            -0.982006447
+          ],
+          "Right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 24,
+        "Label": "Family Bath",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "82eeeb4f91",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_72e325bf.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "82eeeb4f91"
+      }
+    },
+    {
+      "Scene__Id": "sus_7ee448b3",
+      "Scene__PagePid": 47642295,
+      "Scene__Name": "TV25__FF__Bedroom3",
+      "Scene__Description": "Bedroom 3",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            452.755906,
+            635.826772,
+            166.929134
+          ],
+          "Target": [
+            366.141732,
+            702.755906,
+            143.700787
+          ],
+          "Up": [
+            -0.164259438,
+            0.126927748,
+            0.978216839
+          ],
+          "Direction": [
+            -0.774048313,
+            0.598128242,
+            -0.207585684
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            11.5,
+            4.24,
+            -16.15
+          ],
+          "Target": [
+            9.3,
+            3.65,
+            -17.85
+          ],
+          "Up": [
+            -0.164259438,
+            0.978216839,
+            -0.126927748
+          ],
+          "Direction": [
+            -0.774048313,
+            -0.207585684,
+            -0.598128242
+          ],
+          "Right": [
+            0.611447501,
+            0.0,
+            -0.791285001
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 25,
+        "Label": "Bedroom 3",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "aa8e77d0cb",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_7ee448b3.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "aa8e77d0cb"
+      }
+    },
+    {
+      "Scene__Id": "sus_4f2392dd",
+      "Scene__PagePid": 47642296,
+      "Scene__Name": "TV26__FF__DaughtersBedroom",
+      "Scene__Description": "Daughters Bed",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            488.188976,
+            395.669291,
+            166.929134
+          ],
+          "Target": [
+            370.07874,
+            464.566929,
+            143.700787
+          ],
+          "Up": [
+            -0.144663249,
+            0.084386895,
+            0.985875954
+          ],
+          "Direction": [
+            -0.851578848,
+            0.496754328,
+            -0.167477173
+          ],
+          "Perspective": true,
+          "FovDeg": 62.0,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            12.4,
+            4.24,
+            -10.05
+          ],
+          "Target": [
+            9.4,
+            3.65,
+            -11.8
+          ],
+          "Up": [
+            -0.144663249,
+            0.985875954,
+            -0.084386895
+          ],
+          "Direction": [
+            -0.851578848,
+            -0.167477173,
+            -0.496754328
+          ],
+          "Right": [
+            0.503871026,
+            0.0,
+            -0.863778901
+          ],
+          "FovVerticalDeg": 62.0,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 26,
+        "Label": "Daughters Bed",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "62bca79e94",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_4f2392dd.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "62bca79e94"
+      }
+    },
+    {
+      "Scene__Id": "sus_263d124c",
+      "Scene__PagePid": 47642297,
+      "Scene__Name": "TV27__FF__DaughtersEnSuite",
+      "Scene__Description": "Daughters Bath",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            468.503937,
+            541.338583,
+            165.354331
+          ],
+          "Target": [
+            422.213525,
+            597.692128,
+            149.253318
+          ],
+          "Up": [
+            -0.136841709,
+            0.166589907,
+            0.976484587
+          ],
+          "Direction": [
+            -0.619813264,
+            0.754555278,
+            -0.215587222
+          ],
+          "Perspective": true,
+          "FovDeg": 67.4,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            11.9,
+            4.2,
+            -13.75
+          ],
+          "Target": [
+            10.724224,
+            3.791034,
+            -15.18138
+          ],
+          "Up": [
+            -0.136841709,
+            0.976484587,
+            -0.166589907
+          ],
+          "Direction": [
+            -0.619813264,
+            -0.215587222,
+            -0.754555278
+          ],
+          "Right": [
+            0.772726255,
+            0.0,
+            -0.634739423
+          ],
+          "FovVerticalDeg": 67.4,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": true
+        },
+        "RoofVisible": true
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "first_floor",
+        "GroupId": "Group_Sync_FirstFloor",
+        "GroupName": "First Floor 3D Views",
+        "GroupOrder": 3,
+        "SceneOrder": 27,
+        "Label": "Daughters Bath",
+        "NavMode": "fly"
+      },
+      "Scene__Revision": "8d0c11df4c",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_263d124c.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "8d0c11df4c"
+      }
+    },
+    {
+      "Scene__Id": "sus_96e27f98",
+      "Scene__PagePid": 47642298,
+      "Scene__Name": "TV28__DH__GroundFloorFront",
+      "Scene__Description": "Ground Front",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            39.370079,
+            -39.370079,
+            688.976378
+          ],
+          "Target": [
+            586.614173,
+            661.417323,
+            19.685039
+          ],
+          "Up": [
+            0.370143705,
+            0.473996975,
+            0.798949626
+          ],
+          "Direction": [
+            0.491731265,
+            0.62969903,
+            -0.60139795
+          ],
+          "Perspective": true,
+          "FovDeg": 37.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            1.0,
+            17.5,
+            1.0
+          ],
+          "Target": [
+            14.9,
+            0.5,
+            -16.8
+          ],
+          "Up": [
+            0.370143705,
+            0.798949626,
+            -0.473996975
+          ],
+          "Direction": [
+            0.491731265,
+            -0.60139795,
+            -0.62969903
+          ],
+          "Right": [
+            0.788158614,
+            0.0,
+            0.615472176
+          ],
+          "FovVerticalDeg": 37.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": false,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "dollhouse",
+        "GroupId": "Group_Sync_Dollhouse",
+        "GroupName": "Dollhouse View",
+        "GroupOrder": 5,
+        "SceneOrder": 28,
+        "Label": "Ground Front",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "0d757aa0fb",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_96e27f98.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "0d757aa0fb"
+      }
+    },
+    {
+      "Scene__Id": "sus_45b09da0",
+      "Scene__PagePid": 47642299,
+      "Scene__Name": "TV29__DH__GroundFloorRear",
+      "Scene__Description": "Ground Rear",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            1122.047244,
+            1358.267717,
+            688.976378
+          ],
+          "Target": [
+            570.866142,
+            688.976378,
+            19.685039
+          ],
+          "Up": [
+            -0.388450431,
+            -0.471689809,
+            0.791590164
+          ],
+          "Direction": [
+            -0.503219608,
+            -0.611052381,
+            -0.611052381
+          ],
+          "Perspective": true,
+          "FovDeg": 37.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            28.5,
+            17.5,
+            -34.5
+          ],
+          "Target": [
+            14.5,
+            0.5,
+            -17.5
+          ],
+          "Up": [
+            -0.388450431,
+            0.791590164,
+            0.471689809
+          ],
+          "Direction": [
+            -0.503219608,
+            -0.611052381,
+            0.611052381
+          ],
+          "Right": [
+            -0.771930236,
+            0.0,
+            -0.635707253
+          ],
+          "FovVerticalDeg": 37.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": false,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "dollhouse",
+        "GroupId": "Group_Sync_Dollhouse",
+        "GroupName": "Dollhouse View",
+        "GroupOrder": 5,
+        "SceneOrder": 29,
+        "Label": "Ground Rear",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "dd7a26cb80",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_45b09da0.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "dd7a26cb80"
+      }
+    },
+    {
+      "Scene__Id": "sus_71df54fc",
+      "Scene__PagePid": 47642300,
+      "Scene__Name": "TV30__DH__FirstFloorFront",
+      "Scene__Description": "First Front",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            59.055118,
+            -98.425197,
+            728.346457
+          ],
+          "Target": [
+            586.614173,
+            582.677165,
+            118.110236
+          ],
+          "Up": [
+            0.353950155,
+            0.456965498,
+            0.816028077
+          ],
+          "Direction": [
+            0.499700926,
+            0.64513627,
+            -0.578012265
+          ],
+          "Perspective": true,
+          "FovDeg": 37.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            1.5,
+            18.5,
+            2.5
+          ],
+          "Target": [
+            14.9,
+            3.0,
+            -14.8
+          ],
+          "Up": [
+            0.353950155,
+            0.816028077,
+            -0.456965498
+          ],
+          "Direction": [
+            0.499700926,
+            -0.578012265,
+            -0.64513627
+          ],
+          "Right": [
+            0.790580972,
+            0.0,
+            0.612357516
+          ],
+          "FovVerticalDeg": 37.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "dollhouse",
+        "GroupId": "Group_Sync_Dollhouse",
+        "GroupName": "Dollhouse View",
+        "GroupOrder": 5,
+        "SceneOrder": 30,
+        "Label": "First Front",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "ca5277f254",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_71df54fc.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "ca5277f254"
+      }
+    },
+    {
+      "Scene__Id": "sus_6277d5b4",
+      "Scene__PagePid": 47642301,
+      "Scene__Name": "TV31__DH__FirstFloorRear",
+      "Scene__Description": "First Rear",
+      "Scene__Type": "view3d",
+      "Scene__TypeLabel": "3D View",
+      "Scene__TypeSuggested": "view3d",
+      "Camera": {
+        "Projection": "perspective",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            1102.362205,
+            1259.84252,
+            728.346457
+          ],
+          "Target": [
+            586.614173,
+            582.677165,
+            118.110236
+          ],
+          "Up": [
+            -0.353029351,
+            -0.463519453,
+            0.812723812
+          ],
+          "Direction": [
+            -0.492432488,
+            -0.64655258,
+            -0.582649127
+          ],
+          "Perspective": true,
+          "FovDeg": 37.8,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": null
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            28.0,
+            18.5,
+            -32.0
+          ],
+          "Target": [
+            14.9,
+            3.0,
+            -14.8
+          ],
+          "Up": [
+            -0.353029351,
+            0.812723812,
+            0.463519453
+          ],
+          "Direction": [
+            -0.492432488,
+            -0.582649127,
+            0.64655258
+          ],
+          "Right": [
+            -0.795537882,
+            0.0,
+            -0.605903852
+          ],
+          "FovVerticalDeg": 37.8,
+          "Aspect": null,
+          "OrthoHeightM": null
+        }
+      },
+      "Section": null,
+      "Drawing": null,
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__DoorSwings",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "dollhouse",
+        "GroupId": "Group_Sync_Dollhouse",
+        "GroupName": "Dollhouse View",
+        "GroupOrder": 5,
+        "SceneOrder": 31,
+        "Label": "First Rear",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "61504d30cc",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:20:02+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_6277d5b4.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "61504d30cc"
+      }
+    },
+    {
+      "Scene__Id": "sus_9726c08f",
+      "Scene__PagePid": 47642302,
+      "Scene__Name": "TV32__PLAN__GroundFloor",
+      "Scene__Description": "Ground Plan",
+      "Scene__Type": "plan",
+      "Scene__TypeLabel": "Plan",
+      "Scene__TypeSuggested": "plan",
+      "Camera": {
+        "Projection": "orthographic",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            587.322835,
+            724.409449,
+            1181.102362
+          ],
+          "Target": [
+            587.322835,
+            724.409449,
+            0.0
+          ],
+          "Up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "Perspective": false,
+          "FovDeg": null,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": 866.141732
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            14.918,
+            30.0,
+            -18.4
+          ],
+          "Target": [
+            14.918,
+            0.0,
+            -18.4
+          ],
+          "Up": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "Right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "FovVerticalDeg": null,
+          "Aspect": null,
+          "OrthoHeightM": 22.0
+        }
+      },
+      "Section": {
+        "Name": "Section__GroundFloorPlan",
+        "PointM": [
+          0.0,
+          1.8,
+          0.0
+        ],
+        "NormalM": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "OffSquareDeg": 0.0
+      },
+      "Drawing": {
+        "Kind": "plan",
+        "CutHeightMm": 1800.0,
+        "FrameCentreMm": {
+          "X": 14918.0,
+          "Y": -18400.0
+        },
+        "FrameSizeMm": {
+          "Height": 22000.0,
+          "Width": null
+        }
+      },
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": false,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "plan",
+        "GroupId": "Group_Sync_Plans",
+        "GroupName": "Plan Views",
+        "GroupOrder": 6,
+        "SceneOrder": 32,
+        "Label": "Ground Plan",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "c3ac16001a",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_9726c08f.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "c3ac16001a"
+      }
+    },
+    {
+      "Scene__Id": "sus_de02f1bd",
+      "Scene__PagePid": 47642303,
+      "Scene__Name": "TV33__PLAN__FirstFloor",
+      "Scene__Description": "First Plan",
+      "Scene__Type": "plan",
+      "Scene__TypeLabel": "Plan",
+      "Scene__TypeSuggested": "plan",
+      "Camera": {
+        "Projection": "orthographic",
+        "SketchUp": {
+          "Units": "inches",
+          "UpAxis": "Z",
+          "Eye": [
+            587.322835,
+            578.740157,
+            1181.102362
+          ],
+          "Target": [
+            587.322835,
+            578.740157,
+            105.905512
+          ],
+          "Up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "Direction": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "Perspective": false,
+          "FovDeg": null,
+          "FovIsHeight": true,
+          "AspectRatio": 0.0,
+          "OrthoHeight": 570.866142
+        },
+        "ThreeJs": {
+          "Units": "metres",
+          "UpAxis": "Y",
+          "Position": [
+            14.918,
+            30.0,
+            -14.7
+          ],
+          "Target": [
+            14.918,
+            2.69,
+            -14.7
+          ],
+          "Up": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "Direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "Right": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "FovVerticalDeg": null,
+          "Aspect": null,
+          "OrthoHeightM": 14.5
+        }
+      },
+      "Section": {
+        "Name": "Section__FirstFloorPlan",
+        "PointM": [
+          0.0,
+          4.49,
+          0.0
+        ],
+        "NormalM": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "OffSquareDeg": 0.0
+      },
+      "Drawing": {
+        "Kind": "plan",
+        "CutHeightMm": 4490.0,
+        "FrameCentreMm": {
+          "X": 14918.0,
+          "Y": -14700.0
+        },
+        "FrameSizeMm": {
+          "Height": 14500.0,
+          "Width": null
+        }
+      },
+      "ModelLayers": {
+        "Hidden": [
+          "01__OrbitHelperCube",
+          "Storey__GroundFloor__ProposedRoofs",
+          "TrueVision__Linetype__ElementsForRemoval",
+          "TrueVision__MainBuildingModel__Existing",
+          "TrueVision__MainBuildingModel__ExistingDoors",
+          "TrueVision__MainBuildingModel__ExistingFixtures",
+          "TrueVision__MainBuildingModel__ExistingFloors",
+          "TrueVision__MainBuildingModel__ExistingRoofs",
+          "TrueVision__MainBuildingModel__ExistingStairs",
+          "TrueVision__MainBuildingModel__ExistingWalls",
+          "TrueVision__MainBuildingModel__ExistingWindows",
+          "TrueVision__MainBuildingModel__ProposedRoofs"
+        ],
+        "Storeys": {
+          "GroundFloor": true,
+          "FirstFloor": true,
+          "SecondFloor": false
+        },
+        "RoofVisible": false
+      },
+      "Presentation": {
+        "Enabled": true,
+        "GroupKey": "plan",
+        "GroupId": "Group_Sync_Plans",
+        "GroupName": "Plan Views",
+        "GroupOrder": 6,
+        "SceneOrder": 33,
+        "Label": "First Plan",
+        "NavMode": "orbit"
+      },
+      "Scene__Revision": "df2730e8f4",
+      "Scene__SourceStoreId": "suss_20c2717524f5",
+      "Scene__SourceModel": "SK02__AscottGardens__ConceptSketchModel__0.4.0__",
+      "Scene__PointCloudSceneId": null,
+      "Scene__State": "synced",
+      "Scene__SyncedIso": "2026-11-30T11:23:48+0000",
+      "Thumbnail": {
+        "RelUrl": "SceneSync__SketchUpSceneData/Thumbnails/sus_de02f1bd.jpg",
+        "Width": 480,
+        "Height": 270,
+        "Revision": "df2730e8f4"
+      }
+    }
+  ]
+}

@@ -32,6 +32,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.1.0 (v2.190.0)
+// - Presentation Tour Scene Sync: ApplyToConfig now injects synced
+//   presentation groups (reusing matching enabled authored groups by id or
+//   name without duplication), Detach promotes the scene's synced group if
+//   needed, NewContainerConfig accepts enabled = true for carousel tours, and
+//   HasPresentationScenes / NeedsNavigationMode let the loading sequence open
+//   the carousel and enable Fly mode for projects driven purely by Scene Sync.
+//
 // 19-Oct-2026 - Version 1.0.1
 // - FIXED: presentation scenes did not show at load (JW02). The placeholder
 //   block made for a project with synced scenes and no presentation scenes
@@ -110,7 +118,7 @@
 
     // MODULE VARIABLES | What This Load Built
     // ------------------------------------------------------------
-    let Na__SsLive__Built = { plans : [], elevations : [], scenes : [], entries : [] };
+    let Na__SsLive__Built = { plans : [], elevations : [], scenes : [], groups : [], entries : [] };
     let Na__SsLive__Info  = { exportedIso : null, url : null };
     let Na__SsLive__Hooked = false;
     // ------------------------------------------------------------
@@ -140,7 +148,7 @@
     // ------------------------------------------------------------
 
 
-    // FUNCTION | Synced Scenes Into a Presentation Config
+    // FUNCTION | Synced Scenes And Synced Presentation Groups Into a Presentation Config
     // ------------------------------------------------------------
     function Na__SsLive__ApplyToConfig(config) {
         if (!config || typeof config !== 'object') return;
@@ -149,7 +157,38 @@
             if (!Na__SsLive__Built.scenes.length) return;                        // <-- Nothing to add: a block without scenes stays as it came
             config[Na__SsLive__SCENES_KEY] = [];
         }
-        Na__SceneSync__ApplyToList(config[Na__SsLive__SCENES_KEY], Na__SsLive__Built.scenes, Na__SsLive__SCENE_ID);
+
+        // SYNCED PRESENTATION GROUPS | Reuse an enabled authored group with the same id or name;
+        // otherwise append the synced group (marked Sync__Source 'sketchup' so StripDoc drops it on save).
+        const syncedGroups = Array.isArray(Na__SsLive__Built.groups) ? Na__SsLive__Built.groups : [];
+        const groupRemap   = {};
+        if (syncedGroups.length) {
+            if (!Array.isArray(config[Na__SsLive__GROUPS_KEY])) config[Na__SsLive__GROUPS_KEY] = [];
+            const groups = config[Na__SsLive__GROUPS_KEY];
+            for (let i = groups.length - 1; i >= 0; i--) {
+                if (Na__SceneSync__IsSynced(groups[i])) groups.splice(i, 1);
+            }
+            syncedGroups.forEach((sg) => {
+                const sgId   = sg.PresentationMode__Group__Id;
+                const sgName = String(sg.PresentationMode__Group__Name || '').trim().toLowerCase();
+                const match  = groups.find((g) => g && g.PresentationMode__Group__Enabled !== false
+                    && (g.PresentationMode__Group__Id === sgId || String(g.PresentationMode__Group__Name || '').trim().toLowerCase() === sgName));
+                if (match) {
+                    groupRemap[sgId] = match.PresentationMode__Group__Id;
+                } else {
+                    groups.push(Object.assign({}, sg));
+                }
+            });
+        }
+
+        const mappedScenes = Object.keys(groupRemap).length
+            ? Na__SsLive__Built.scenes.map((scene) => {
+                const mapped = groupRemap[scene.PresentationMode__Scene__GroupId];
+                return mapped ? Object.assign({}, scene, { PresentationMode__Scene__GroupId : mapped }) : scene;
+            })
+            : Na__SsLive__Built.scenes;
+
+        Na__SceneSync__ApplyToList(config[Na__SsLive__SCENES_KEY], mappedScenes, Na__SsLive__SCENE_ID);
     }
     // ------------------------------------------------------------
 
@@ -243,9 +282,26 @@
     // ------------------------------------------------------------
 
 
+    // FUNCTION | Does This Load Have Viewer-Visible Synced Presentation Tour Scenes?
+    // ------------------------------------------------------------
+    function Na__SsLive__HasPresentationScenes() {
+        return Na__SsLive__Built.scenes.some((scene) => scene && scene.PresentationMode__Scene__LayoutEditorOnly !== true);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does Any Synced Presentation Scene Require a Navigation Mode (e.g. 'fly')?
+    // ------------------------------------------------------------
+    function Na__SsLive__NeedsNavigationMode(mode) {
+        return Na__SsLive__Built.scenes.some((scene) => scene && scene.PresentationMode__Scene__LayoutEditorOnly !== true
+            && scene.PresentationMode__Scene__NavigationMode === mode);
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | A Presentation Block to Hold the Synced Scenes (a project that has none)
     // ------------------------------------------------------------
-    function Na__SsLive__NewContainerConfig() { return Na__SceneSync__ContainerConfig(); }
+    function Na__SsLive__NewContainerConfig(enabled) { return Na__SceneSync__ContainerConfig(enabled === true); }
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -342,6 +398,12 @@
             swap(block[Na__DrawData__ELEVATIONS_KEY], Na__SsLive__ELEVATION_ID);
         }
         swap(scenes, Na__SsLive__SCENE_ID);
+        // If this scene belonged to a synced presentation group, promote that group so a save keeps it.
+        const groups = Array.isArray(config[Na__SsLive__GROUPS_KEY]) ? config[Na__SsLive__GROUPS_KEY] : null;
+        if (groups && scene.PresentationMode__Scene__GroupId) {
+            const gIdx = groups.findIndex((g) => g && g.PresentationMode__Group__Id === scene.PresentationMode__Scene__GroupId && Na__SceneSync__IsSynced(g));
+            if (gIdx >= 0) groups[gIdx] = Na__SceneSync__DetachedCopy(groups[gIdx], whenIso);
+        }
         Na__SceneSync__SetSyntheticIds(Na__SsLive__Built.entries.map((entry) => entry.id).filter((entryId) => entryId !== id));
         Na__SsLive__Dispatch('detached');
         return { ok : true, name : scene.PresentationMode__Scene__Name || id, message : '' };
@@ -363,6 +425,8 @@
         Na__SsLive__CHANGED_EVENT,
         Na__SsLive__Use,
         Na__SsLive__HasScenes,
+        Na__SsLive__HasPresentationScenes,
+        Na__SsLive__NeedsNavigationMode,
         Na__SsLive__NewContainerConfig,
         Na__SsLive__ApplyToBlock,
         Na__SsLive__ApplyToConfig,

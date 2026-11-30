@@ -272,7 +272,14 @@
     // @delegate: ../23__System__SceneSync/Na__SceneSync__Live__.js
     // ------------------------------------------------------------
     import { Na__SsStore__Load, Na__SsStore__Settle, Na__SsStore__GetUrl } from '../23__System__SceneSync/Na__SceneSync__Store__.js';
-    import { Na__SsLive__Use, Na__SsLive__HasScenes, Na__SsLive__NewContainerConfig, Na__SsLive__RepairPresentationBlock } from '../23__System__SceneSync/Na__SceneSync__Live__.js';
+    import {
+        Na__SsLive__Use,
+        Na__SsLive__HasScenes,
+        Na__SsLive__HasPresentationScenes,
+        Na__SsLive__NeedsNavigationMode,
+        Na__SsLive__NewContainerConfig,
+        Na__SsLive__RepairPresentationBlock
+    } from '../23__System__SceneSync/Na__SceneSync__Live__.js';
     import { Na__PlCfg__GetDefaultExclusionTokens } from '../50__System__ProjectedLinework/Na__ProjectedLinework__ConfigAccess__.js';
     // ------------------------------------------------------------
 
@@ -1263,15 +1270,26 @@
         Na__CameraStartState__CaptureStartState(Na__Camera__Main, Na__Controls__Orbit, Na__Saved__ProjectCameraConfig);
 
         // RESOLVE + BROADCAST NAVIGATION MODES (reveals Walk/Fly toolbar buttons)
-        const Na__EnabledModes__Config = (Na__ProjectData__Full && Na__ProjectData__Full.Navmode__EnabledModes) || null;
+        // If synced internal presentation scenes require Fly mode and the project has not explicitly
+        // configured Navmode__EnabledModes yet, enable Fly/Walk in memory so internal scenes enter Fly.
+        const Na__SavedEnabledModes = (Na__ProjectData__Full && Na__ProjectData__Full.Navmode__EnabledModes) || null;
+        const Na__EnabledModes__Config = Na__SavedEnabledModes
+            || (Na__SsLive__NeedsNavigationMode('fly') ? { Navmode__EnabledModes__Walk : true, Navmode__EnabledModes__Fly : true } : null);
         Na__NavigationModes__SetEnabledModes(Na__EnabledModes__Config);
         window.dispatchEvent(new CustomEvent('na-navigation-modes-loaded', {
             detail : { enabledModes: Na__EnabledModes__Config }              // <-- Toolbar + help panel + dev checkboxes listen
         }));
 
         // BROADCAST PRESENTATION MODE SCENES (reveals Views button + adaptive top toolbar)
-        if (Na__ProjectData__Full && Na__PresentationMode__ProjectJson__HasValidSavedScenes(Na__ProjectData__Full)) {
-            const Na__SceneConfig = Na__PresentationMode__ProjectJson__GetSavedCameraScenes(Na__ProjectData__Full);
+        const Na__HasAuthoredViewerScenes = Boolean(Na__ProjectData__Full) && Na__PresentationMode__ProjectJson__HasValidSavedScenes(Na__ProjectData__Full);
+        const Na__HasSyncedCarouselScenes = Na__SsLive__HasPresentationScenes();
+        if (Na__HasAuthoredViewerScenes || Na__HasSyncedCarouselScenes) {
+            const Na__RawSceneConfig = Na__ProjectData__Full ? Na__PresentationMode__ProjectJson__GetSavedCameraScenes(Na__ProjectData__Full) : null;
+            const Na__SceneConfig = Na__RawSceneConfig
+                ? (Na__RawSceneConfig.PresentationMode__SavedCameraScenes__Enabled === true
+                    ? Na__RawSceneConfig
+                    : Object.assign({}, Na__RawSceneConfig, { PresentationMode__SavedCameraScenes__Enabled : true }))
+                : Na__SsLive__NewContainerConfig(true);
             window.dispatchEvent(new CustomEvent('na-presentation-mode-scenes-loaded', {
                 detail : {
                     sceneConfig   : Na__SceneConfig,

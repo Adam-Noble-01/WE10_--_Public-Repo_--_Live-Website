@@ -34,6 +34,10 @@
 // 25-May-2026 - Version 1.0.0
 // - Initial implementation of free-flight navigation system.
 //
+// 30-Nov-2026 - Version 1.0.1
+// - Added in-place deactivation, saved-orbit-state inheritance, camera pose
+//   sync, optional target/FOV overrides on Deactivate, and lens UI sync events.
+//
 // =============================================================================
 
 
@@ -124,7 +128,8 @@
         cameraPosition   : new THREE.Vector3(),                             // <-- Camera position before fly mode
         cameraQuaternion : new THREE.Quaternion(),                          // <-- Camera quaternion before fly mode
         cameraFov        : 45,                                              // <-- Camera FOV before fly mode
-        orbitTarget      : new THREE.Vector3()                              // <-- Orbit target before fly mode
+        orbitTarget      : new THREE.Vector3(),                             // <-- Orbit target before fly mode
+        focalPoint       : null                                             // <-- Optional 3D focal point used on entry
     };
     // ------------------------------------------------------------
 
@@ -159,6 +164,16 @@
 // REGION | Configuration and Initialization
 // -----------------------------------------------------------------------------
 
+    // HELPER FUNCTION | Notify Camera Lens UI of Live FOV Update
+    // ------------------------------------------------------------
+    function Na__FlyMode__NotifyFovChanged() {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('na-camera-fov-changed'));
+        }
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Override Fly Mode FOV (Per-Project Dev Setting)
     // ------------------------------------------------------------
     // Applied next time Fly mode activates. If Fly mode is already active the
@@ -171,6 +186,7 @@
         if (Na__FlyMode__IsActive() && Na__FlyMode__Camera) {
             Na__FlyMode__Camera.fov = fovDeg;                          // <-- Live update while flying
             Na__FlyMode__Camera.updateProjectionMatrix();
+            Na__FlyMode__NotifyFovChanged();
         }
     }
     // ------------------------------------------------------------
@@ -402,6 +418,7 @@
 
         Na__FlyMode__Camera.fov = Na__FlyMode__Config__HorizontalFovDeg;
         Na__FlyMode__Camera.updateProjectionMatrix();
+        Na__FlyMode__NotifyFovChanged();
 
         const euler = new THREE.Euler().setFromQuaternion(Na__FlyMode__Camera.quaternion, 'YXZ');
         Na__FlyMode__CameraYaw   = euler.y;
@@ -422,24 +439,36 @@
 
     // FUNCTION | Deactivate Fly Mode (Switch Back to Orbit)
     // ------------------------------------------------------------
-    // overrideCameraPosition (optional Vector3): when provided the orbit
-    // camera is placed here instead of at the pre-fly snapshot position.
-    // The orbit target and FOV are always restored from the saved state.
+    // overrideCameraPosition (optional Vector3): places the orbit camera here
+    // instead of at the pre-fly snapshot position.
+    // overrideFovDeg (optional number): restores this FOV instead of saved FOV
+    // (for example when indoor wall-clamp keeps a wider lens).
+    // overrideTarget (optional Vector3): sets controls.target here instead of
+    // snapping back to the historical OrbitHelperCube target.
     // ------------------------------------------------------------
-    function Na__FlyMode__Deactivate(orbitControls, overrideCameraPosition) {
+    function Na__FlyMode__Deactivate(orbitControls, overrideCameraPosition, overrideFovDeg, overrideTarget) {
         if (!Na__FlyMode__Active) return false;
 
         const restorePos = (overrideCameraPosition && overrideCameraPosition.isVector3)
             ? overrideCameraPosition
             : Na__FlyMode__SavedOrbitState.cameraPosition;
 
+        const restoreFov = (Number.isFinite(overrideFovDeg) && overrideFovDeg > 0)
+            ? overrideFovDeg
+            : Na__FlyMode__SavedOrbitState.cameraFov;
+
+        const restoreTarget = (overrideTarget && overrideTarget.isVector3)
+            ? overrideTarget
+            : Na__FlyMode__SavedOrbitState.orbitTarget;
+
         Na__FlyMode__Camera.position.copy(restorePos);
-        Na__FlyMode__Camera.fov = Na__FlyMode__SavedOrbitState.cameraFov;
+        Na__FlyMode__Camera.fov = restoreFov;
         Na__FlyMode__Camera.updateProjectionMatrix();
+        Na__FlyMode__NotifyFovChanged();
 
         if (orbitControls) {
             if (orbitControls.target) {
-                orbitControls.target.copy(Na__FlyMode__SavedOrbitState.orbitTarget);
+                orbitControls.target.copy(restoreTarget);
             }
             orbitControls.enabled = true;
             orbitControls.update();
@@ -449,6 +478,66 @@
         Na__FlyMode__Active = false;
         console.log('[FlyMode] Fly mode deactivated, orbit restored');
         return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Deactivate Fly Mode In Place (For Fly-to-Walk Handoff or Scene Flight)
+    // ------------------------------------------------------------
+    function Na__FlyMode__DeactivateInPlace() {
+        if (!Na__FlyMode__Active) return null;
+
+        const savedCopy = Na__FlyMode__GetSavedOrbitState();
+        Na__FlyMode__ResetInputs();
+        Na__FlyMode__Active = false;
+        return savedCopy;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Override Saved Orbit State (Inherited Across Walk/Fly Handoffs)
+    // ------------------------------------------------------------
+    function Na__FlyMode__SetSavedOrbitState(savedState) {
+        if (!savedState) return;
+        if (savedState.cameraPosition && savedState.cameraPosition.isVector3) {
+            Na__FlyMode__SavedOrbitState.cameraPosition.copy(savedState.cameraPosition);
+        }
+        if (savedState.cameraQuaternion && savedState.cameraQuaternion.isQuaternion) {
+            Na__FlyMode__SavedOrbitState.cameraQuaternion.copy(savedState.cameraQuaternion);
+        }
+        if (Number.isFinite(savedState.cameraFov) && savedState.cameraFov > 0) {
+            Na__FlyMode__SavedOrbitState.cameraFov = savedState.cameraFov;
+        }
+        if (savedState.orbitTarget && savedState.orbitTarget.isVector3) {
+            Na__FlyMode__SavedOrbitState.orbitTarget.copy(savedState.orbitTarget);
+        }
+        Na__FlyMode__SavedOrbitState.focalPoint = (savedState.focalPoint && savedState.focalPoint.isVector3)
+            ? savedState.focalPoint.clone()
+            : null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Sync Fly Yaw/Pitch and Optional FOV From Current Camera Pose
+    // ------------------------------------------------------------
+    function Na__FlyMode__SyncFromCamera(options = {}) {
+        if (!Na__FlyMode__Camera) return;
+
+        if (Number.isFinite(options.fovDeg) && options.fovDeg > 0) {
+            Na__FlyMode__Camera.fov = options.fovDeg;
+            Na__FlyMode__Camera.updateProjectionMatrix();
+            Na__FlyMode__NotifyFovChanged();
+        }
+
+        const euler = new THREE.Euler().setFromQuaternion(Na__FlyMode__Camera.quaternion, 'YXZ');
+        Na__FlyMode__CameraYaw   = euler.y;
+        Na__FlyMode__CameraPitch = Math.max(
+            -Na__FlyMode__PITCH_CLAMP_RAD,
+            Math.min(Na__FlyMode__PITCH_CLAMP_RAD, euler.x)
+        );
+
+        Na__FlyMode__ResetInputs();
+        Na__FlyMode__UpdateCameraOrientation();
     }
     // ------------------------------------------------------------
 
@@ -546,9 +635,11 @@
     // ------------------------------------------------------------
     function Na__FlyMode__GetSavedOrbitState() {
         return {
-            cameraPosition : Na__FlyMode__SavedOrbitState.cameraPosition.clone(),
-            cameraFov      : Na__FlyMode__SavedOrbitState.cameraFov,
-            orbitTarget    : Na__FlyMode__SavedOrbitState.orbitTarget.clone()
+            cameraPosition   : Na__FlyMode__SavedOrbitState.cameraPosition.clone(),
+            cameraQuaternion : Na__FlyMode__SavedOrbitState.cameraQuaternion.clone(),
+            cameraFov        : Na__FlyMode__SavedOrbitState.cameraFov,
+            orbitTarget      : Na__FlyMode__SavedOrbitState.orbitTarget.clone(),
+            focalPoint       : Na__FlyMode__SavedOrbitState.focalPoint ? Na__FlyMode__SavedOrbitState.focalPoint.clone() : null
         };
     }
     // ------------------------------------------------------------
@@ -584,6 +675,9 @@
         Na__FlyMode__Initialize,
         Na__FlyMode__Activate,
         Na__FlyMode__Deactivate,
+        Na__FlyMode__DeactivateInPlace,
+        Na__FlyMode__SetSavedOrbitState,
+        Na__FlyMode__SyncFromCamera,
         Na__FlyMode__Update,
         Na__FlyMode__IsActive,
         Na__FlyMode__GetCameraPosition,

@@ -3,6 +3,8 @@
 // -----------------------------------------------------------------------------
 //
 // FILE       : Na__Navmode__OrbitMode__SystemLogic.js
+// STATUS     : RETIRED / UNIMPORTED (superseded by Na__DefaultNavmode__MouseControls.js
+//              and Na__DefaultNavmode__IpadControls.js - do not edit expecting an effect)
 // PURPOSE    : Orbit mode system logic - OrbitControls + optional WASD
 //
 // -----------------------------------------------------------------------------
