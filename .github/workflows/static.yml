@@ -14,8 +14,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  # Read this run's artifact list (the "Wait for the artifact" step)
-  actions: read
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -28,7 +26,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment_retry_2.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -178,35 +176,45 @@ jobs:
           path: '.'
           name: github-pages-${{ github.run_attempt }}
 
-      # GitHub can take a moment to list an artifact that has just finished uploading. Deploy
-      # asked 0.3 s after the upload and got "Found 0 artifact(s)" (runs #760, #761 on
-      # 29-Nov-2026 and #762 on 30-Nov-2026), though the artifact was there. Wait for it here,
-      # checking every 5 seconds for up to 2 minutes.
-      - name: Wait for the artifact to be listed
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NAME: github-pages-${{ github.run_attempt }}
-        run: |
-          set -euo pipefail
-          for i in $(seq 1 24); do
-            COUNT=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=${NAME}" --jq '.total_count' || echo 0)
-            if [ "${COUNT}" -ge 1 ]; then
-              echo "Artifact ${NAME} is listed (check ${i})."
-              exit 0
-            fi
-            echo "Artifact ${NAME} not listed yet (check ${i}), waiting 5 s."
-            sleep 5
-          done
-          echo "::error::Artifact ${NAME} was still not listed after 2 minutes."
-          exit 1
-
       # The site is ~3.5 GB, well over Pages' stated 1 GB. deploy-pages caps its timeout at
       # 10 minutes whatever is asked for (a 30 minute setting only gave a warning), so this is
       # the most it gets. A good deploy took 9 min 25 s on 30-Nov-2026: shrink the upload
       # before it grows much more, or deploys will end with "Timeout reached, aborting!".
+      #
+      # deploy-pages finds the artifact through GitHub's internal artifact service, which can
+      # lag behind the upload: "Found 0 artifact(s)" 0.3 s after a good upload (runs #760,
+      # #761, #762, #764 on 29 and 30-Nov-2026), while the public artifact list already showed
+      # it (#764 checked that, so waiting on the public list does not help). That failure comes
+      # before any deployment is made, so the deploy is simply tried again, up to twice more.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+          timeout: 600000
+
+      - name: Wait before the first deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry 1)
+        id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+          timeout: 600000
+
+      - name: Wait before the second deploy retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
+        run: sleep 90
+
+      # The last try has no continue-on-error, so the run still fails if all three do.
+      - name: Deploy to GitHub Pages (retry 2)
+        id: deployment_retry_2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
