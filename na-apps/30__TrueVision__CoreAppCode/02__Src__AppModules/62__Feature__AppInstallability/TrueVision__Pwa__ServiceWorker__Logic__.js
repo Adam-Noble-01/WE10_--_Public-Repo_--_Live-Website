@@ -34,6 +34,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.22.13
+// - Token BUMPED to 2026-11-30-07 for v2.190.5 (SketchUp duplicate material
+//   suffix normalisation in Na__MaterialsSystem__MaterialSwap.js 1.1.4).
+//   Ensures installed clients immediately receive the updated material swapper
+//   so suffixed materials in existing R2 GLBs (e.g. MAT101__Glass__ClearDefault1)
+//   resolve transparently on first load.
+//
 // 30-Nov-2026 - Version 1.22.12
 // - Token BUMPED to 2026-11-30-05 for v2.190.3 (Section Cut cap geometry
 //   Clipper2 2D boolean union and simple-loop chaining). Na__SectionCut__CapGeometry__.js
@@ -894,7 +901,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-30-06';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-11-30-07';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

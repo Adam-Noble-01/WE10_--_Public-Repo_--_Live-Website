@@ -2,6 +2,86 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.5  -  30-Nov-2026
+### SketchUp Duplicate Material Suffix Normalisation (Opaque Internal Glass Fix)
+
+**What Adam asked for** (30-Nov-2026)
+- "Next, investigate why the glass for all of the internal items, such as the shower screen glass and internal glass items, is just not being shown in TrueVision 3D... The glass seems to be showing in TrueVision as a glass material, but it's completely opaque."
+- "Yes, fix everything and do your suggestions. Let's do everything right."
+
+**What was wrong**
+1. When SketchUp imports a library asset whose `MAT###__` material differs from the host model's existing copy by any SketchUp 2026 PBR flag, colour, alpha, or `MaterialUtils` attribute dictionary, SketchUp silently creates a duplicate with a trailing digit (`MAT101__Glass__ClearDefault1` on all six SK02 walk-in shower screens, `MAT101__Glass__ClearDefault2` on the kitchen island pendant bulbs, `MAT617__Metal__Ironmongery__SatinChrome1` on shower metalwork, `MAT160__Generic__PlantFoliage1` on vanity and vase foliage).
+2. In `Na__MaterialsSystem__MaterialSwap.js`, `Na__MaterialsSystem__IsIndexedName` matched those suffixed names, but `lookupMap.get(materialName)` missed them completely and returned the un-enriched GLB material untouched (opaque `alpha: 1.0`, `roughness: 1.0`, `metalness: 0.0`, single-sided, and skipped by glass/mirror/metal environment overrides and AO exclusion).
+
+**Now**
+- **Suffix-Normalising SSOT Lookup** (`Na__MaterialsSystem__MaterialSwap.js` 1.1.4): added `Na__MaterialsSystem__ResolveCanonicalName(materialName, lookupMap)`, which always honours an exact SSOT lookup match first and falls back to stripping trailing digits only when that stripped base name exists in `lookupMap` (or matches built-in water / flower-petal fallback patterns).
+- `Na__MaterialsSystem__ResolveMaterialConfig` and `Na__MaterialsSystem__ApplyMaterials` now resolve and cache swapped materials under their canonical SSOT `SketchUpName`, so previously exported R2 GLBs carrying suffixed duplicates automatically receive full SSOT transparency, double-sided rendering, AO exclusion, and downstream `ApplyGlassEnvironmentOverrides` / `ApplyMirrorEnvironmentOverrides` / `ApplyMetalEnvironmentOverrides` without waiting for a re-export. Logs `Normalised=<n>` in the `[MaterialsSystem]` summary.
+- Paired with GLB Builder Utility `v2.16.3` (`MaterialLookupSystem` 1.2.1, `MaterialHandling` 3.2.1) which normalises suffixed names at export time and preserves SketchUp opacity on genuinely uncatalogued translucent `MAT###__` materials.
+- Service worker token: `2026-11-30-07` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.13).
+
+**Files**
+- New: `80__Testing__PrototypeEnvironment/Na__Test__MaterialSuffixNormalise__.test.mjs` (1.0.0).
+- Changed: `20__System__MaterialsSystem/Na__MaterialsSystem__MaterialSwap.js` (1.1.4),
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.13).
+
+**Tested**
+- `Na__Test__MaterialSuffixNormalise__.test.mjs` against vendored Three.js r184 (20 passed, 0 failed): `MAT101...1`, `MAT101...2`, `MAT617...1`, `MAT160...1`, `MAT165...1`, exact-match precedence for digit-ending SSOT keys, shared material caching, AO exclusion on layer 1, and downstream glass/metal environment overrides.
+- `Na__Verify__Exports__.mjs` (PASS across 624 files).
+
+**Not tested**
+- Live browser visual verification on SK02 after Adam pushes to R2.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.4  -  30-Nov-2026
+### A Text Item's Field Has a Caret You Can See, Goes Where It Is Asked, and Says When It Opens and Closes
+
+**What Adam asked for** (30-Nov-2026, of the text boxes IdeaSpace draws with this Layout Editor)
+- "The system of editing text is clunky as hell. If you single-click, it enters the text box, and when you're in the
+  text box, there's no cursor. Make it so that you have to double-click text boxes to enter them, and then there's a
+  proper cursor and editing environment inside of them."
+
+**What was wrong**
+1. `OpenOnLetters` (v2.189.12) laid the field out with 240 px lines and shrank it onto the paper: at 4 mm and a board
+   zoom of 100 %, the field's own `scale(0.064)` and the paper's zoom of 1.18 drew the browser's one-pixel caret about
+   0.08 of a screen pixel wide. Typing had no cursor at all.
+2. `BeginEdit` always selected every letter, so a double-click on the words could not put the caret there.
+3. A host drawing the editor inside its own page (IdeaSpace's board) could not tell when a field opened or closed, so
+   its own tools went on taking every press under it.
+
+**Now**
+- **The field is laid out at the size it shows on screen** (TextTool `LookFor`): a line is a whole number of screen
+  pixels tall, which keeps v2.189.12's cure for a rounded line height, and the field's shrink and the paper's zoom
+  come to one screen pixel a pixel. The browser's own caret is one pixel wide and its selection crisp, at any zoom.
+  `Dress` puts the face, size and spacing on. A settled zoom (`ZOOM_SETTLED_EVENT`) lays the open field out again,
+  its caret and selection kept.
+- **`BeginEdit(itemId, options)`**: `options.caret` is `'all'` (the default, as before: every letter selected), `'end'`,
+  or `{ clientX, clientY }`, which puts the caret between the letters at that point on screen (the browser's own
+  `caretPositionFromPoint`, read once the field is laid out; the end when it cannot say). `PlaceCaret`.
+- **`Na__LeText__FIELD_EVENT`** (`'na-layouteditor-text-field'`, on window): `{ open, onLetters, annotationId,
+  committed }` as any field (`OpenField` or `OpenOnLetters`) opens, commits or is cancelled. `Announce`.
+- Unchanged: where the field sits (its letters on the painted ones), Enter, Shift+Enter, Escape (still cancels in
+  TrueVision; IdeaSpace's TextEditing mode keeps the typing instead), a blur commits, `OpenField` for leaders, bubbles
+  and dimension values.
+
+**Files**
+- Changed: `51__System__LayoutEditor/35__System__DrawingTools/Na__LayoutEditor__TextTool__.js` 1.5.1 -> 1.5.2
+  (`LookFor`, `Dress`, `PlaceCaret`, `Announce`, `FIELD_EVENT`; `OpenOnLetters`, `BeginEdit`, `OpenField`, `Commit`
+  and `Cancel` use them). It imports `Na__LeSurface__GetZoom` and `Na__LeSurface__ZOOM_SETTLED_EVENT`, which the sheet
+  surface already exports, so no service worker token was bumped: the first load after a deploy may still run the
+  old text tool once.
+
+**Tested** (synced into IdeaSpace v0.0.59 and driven there with a real mouse and keyboard in headless Edge)
+- The open field against the painted letters at board zooms of 50 %, 100 % and 300 %: best shift 0, 0 (mean
+  difference 0.0 to 0.2 of 255); its shrink times the paper's zoom 1.008 each time; the caret drawn (a pixel change
+  of 205 of 255 in a screenshot that keeps the caret). After a wheel zoom while typing: 1.012.
+- A double-click put the caret at index 6, "Front |Elevation 2", and in a second line inside "bif|old".
+- `Na__Verify__Exports__` PASS across 624 files; `Na__Verify__ModuleGraph__` only its known false FAIL (a string in
+  the scene editor's dev menu).
+
+**Not checked:** TrueVision itself in a browser (its localhost on 8090 holds real projects); Firefox and Safari,
+whose `caretPositionFromPoint` on a text area was not tried (the caret then goes to the end); a phone or a pen.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.3  -  30-Nov-2026
 ### Section Cut Cap Triangulation Fix: Clean 2D Boolean Union and Simple-Loop Chaining
 

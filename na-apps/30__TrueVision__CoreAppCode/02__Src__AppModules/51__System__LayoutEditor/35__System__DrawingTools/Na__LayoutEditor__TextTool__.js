@@ -21,6 +21,14 @@
 //   face, size and spacing, growing with the text from its alignment point.
 //   The painted letters stand aside while it is open, so nothing jumps when
 //   typing starts or ends. Fill Block (justify) is spread as it is painted.
+//   It is laid out at the size it shows on screen, so the browser's own
+//   caret (one pixel) and selection show at any zoom, and it is laid out
+//   again when a zoom settles while it is open.
+// - BeginEdit takes where the caret goes: every letter selected (the
+//   default), the end, or a point on screen (a double-click on the words:
+//   the caret goes between the letters there).
+// - Every field says when it opens and closes (FIELD_EVENT on window), so a
+//   host can stand its own keys and presses aside while one is open.
 // - Text placement creates the annotation from the panel's defaults and
 //   opens the field on it at once, so a new label is typed, not dragged.
 // - The dimension tool borrows OpenField for its value override, and the
@@ -50,6 +58,29 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.5.2 (TrueVision3D v2.190.4)
+// - A caret you can see. OpenOnLetters laid the field out with 240 px lines
+//   and shrank it onto the paper, fifteen times at 4 mm and a board zoom of
+//   100 %, so the browser drew its one-pixel caret a fifteenth of a pixel
+//   wide: typing had no cursor at all. The field is now laid out at the size
+//   it shows on screen (its lines a whole number of screen pixels, which
+//   keeps 1.5.1's cure for a rounded line height), so the field's own shrink
+//   and the paper's zoom come to one screen pixel a pixel. LookFor works the
+//   sizes out from the zoom; Dress puts them on; a settled zoom lays the
+//   field out again (ZOOM_SETTLED_EVENT), the caret and selection kept.
+// - BeginEdit(itemId, options): options.caret is 'all' (as before: every
+//   letter selected), 'end', or { clientX, clientY }, where the caret goes
+//   between the letters at that point (the browser's caretPositionFromPoint;
+//   the end when it cannot say). PlaceCaret.
+// - FIELD_EVENT ('na-layouteditor-text-field', on window): { open,
+//   onLetters, annotationId, committed } as any field opens, commits or is
+//   cancelled. Announce.
+// - Asked for from IdeaSpace (Adam, 30-Nov-2026): "If you single-click, it
+//   enters the text box, and when you're in the text box, there's no
+//   cursor. Make it so that you have to double-click text boxes to enter
+//   them, and then there's a proper cursor and editing environment inside
+//   of them."
+//
 // 27-Nov-2026 - Version 1.5.1 (TrueVision3D v2.189.12)
 // - BeginEdit opens OpenOnLetters instead of OpenField: the field sits on
 //   the painted letters. Before, its top was the box's top, so the first
@@ -121,7 +152,7 @@
     } from '../07__Core__SheetData/Na__LayoutEditor__SheetModel__.js';
     import { Na__LeCfg__GetTextSetup } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     import { Na__LeGrid__SnapPoint } from '../27__System__DrawingGrid/Na__LayoutEditor__DrawingGrid__State__.js';   // <-- Grid Snap (F7): a leaf, the nearest grid point
-    import { Na__LeSurface__GetElements, Na__LeSurface__GetPixelsPerMm, Na__LeSurface__Refresh } from '../10__Core__SheetSurface/Na__LayoutEditor__SheetSurface__.js';
+    import { Na__LeSurface__GetElements, Na__LeSurface__GetPixelsPerMm, Na__LeSurface__GetZoom, Na__LeSurface__Refresh, Na__LeSurface__ZOOM_SETTLED_EVENT } from '../10__Core__SheetSurface/Na__LayoutEditor__SheetSurface__.js';
     import { Na__LeMarkup__AnnotationBox, Na__LeMarkup__AnnotationRotationDeg, Na__LeMarkup__AnnotationCentre, Na__LeMarkup__AnnotationLineMm, Na__LeMarkup__AnnotationFamily, Na__LeMarkup__AnnotationTrackingMm, Na__LeMarkup__SetTypingAnnotation } from '../15__Core__Markup/Na__LayoutEditor__MarkupBridge__.js';
     // ------------------------------------------------------------
 
@@ -140,14 +171,18 @@
     // MODULE CONSTANTS | The Field Laid on a Text Item's Letters
     // ------------------------------------------------------------
     const Na__LeText__CARET_ROOM_EM = 0.6;    // <-- Room past the longest line for the caret, in ems: the next letter has somewhere to go
-    const Na__LeText__LAYOUT_LINE_PX = 240;   // <-- The field is laid out with lines this tall, a whole pixel, and shrunk onto the paper: a browser rounds a small line height (15.36 px to 15), which drifted each line 0.36 paper px
     const Na__LeText__SPACES        = /[  ]/g;
     const Na__LeText__TRAILING      = /[  ]+$/;
     // ------------------------------------------------------------
 
+    // MODULE CONSTANTS | The Field's Event
+    // ------------------------------------------------------------
+    const Na__LeText__FIELD_EVENT = 'na-layouteditor-text-field';   // <-- On window as a field opens or closes: { open, onLetters, annotationId, committed }
+    // ------------------------------------------------------------
+
     // MODULE VARIABLES | The Open Field
     // ------------------------------------------------------------
-    let Na__LeText__Field = null;     // <-- { input, onCommit, onCancel, hides }
+    let Na__LeText__Field = null;     // <-- { input, onCommit, onCancel, hides, onLetters, annotationId, offZoom }
     let Na__LeText__Pen   = null;     // <-- A canvas context that measures a line in the field's own face
     // ------------------------------------------------------------
 
@@ -212,9 +247,10 @@
         });
         input.addEventListener('blur', () => Na__LeText__Commit());
         layer.appendChild(input);
-        Na__LeText__Field = { input : input, onCommit : spec.onCommit, onCancel : spec.onCancel };
+        Na__LeText__Field = { input : input, onCommit : spec.onCommit, onCancel : spec.onCancel, onLetters : false };
         input.focus();
         input.select();
+        Na__LeText__Announce(true, Na__LeText__Field, false);
         return true;
     }
     // ------------------------------------------------------------
@@ -226,20 +262,39 @@
         const field = Na__LeText__Field;
         if (!field) return false;
         Na__LeText__Field = null;
+        if (field.offZoom) field.offZoom();
         const text = field.input.value.trim();
         if (field.input.parentNode) field.input.parentNode.removeChild(field.input);
         Na__LeText__ShowLetters(field);                                          // <-- Before the commit's own redraw, so the new words are painted at once
         if (typeof field.onCommit === 'function') field.onCommit(text);
+        Na__LeText__Announce(false, field, true);                                // <-- After the commit, so a listener finds the words already written
         return true;
     }
     function Na__LeText__Cancel() {
         const field = Na__LeText__Field;
         if (!field) return false;
         Na__LeText__Field = null;
+        if (field.offZoom) field.offZoom();
         if (field.input.parentNode) field.input.parentNode.removeChild(field.input);
         Na__LeText__ShowLetters(field);
         if (typeof field.onCancel === 'function') field.onCancel();
+        Na__LeText__Announce(false, field, false);
         return true;
+    }
+
+    // HELPER FUNCTION | Say a Field Opened or Closed (FIELD_EVENT, on window)
+    // ------------------------------------------------------------
+    // A host that draws the editor inside its own page (IdeaSpace's board)
+    // stands its own keys and presses aside while a field is open, and takes
+    // them back when it closes.
+    // ------------------------------------------------------------
+    function Na__LeText__Announce(open, field, committed) {
+        window.dispatchEvent(new CustomEvent(Na__LeText__FIELD_EVENT, { detail : {
+            open         : open === true,
+            onLetters    : field.onLetters === true,
+            annotationId : field.annotationId || null,
+            committed    : committed === true
+        } }));
     }
 
     // HELPER FUNCTION | Paint Again the Letters a Field Was Laid Over
@@ -305,11 +360,83 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | The Field's Look at the Paper's Zoom Now (Sizes in Layout Pixels, the Anchor in Paper Pixels)
+    // ------------------------------------------------------------
+    // Laid out at the size it shows on screen: a line is a whole number of
+    // screen pixels tall (a browser rounds a fractional line height, 15.36 px
+    // to 15, and each line drifted by the rest), and the field is shrunk onto
+    // the paper by look.scale, which is the paper's zoom near enough. Shrink
+    // and zoom together come to one screen pixel a pixel, so the browser's
+    // own caret is one pixel wide and its selection crisp, at any zoom. 1.5.1
+    // laid it out with 240 px lines and shrank it about fifteen times at 4 mm
+    // and a board zoom of 100 %: the caret was a fifteenth of a pixel, unseen.
+    // ------------------------------------------------------------
+    function Na__LeText__LookFor(spec) {
+        const ppm    = Na__LeSurface__GetPixelsPerMm();
+        const zoom   = Na__LeSurface__GetZoom() || 1;
+        const lineMm = (Number.isFinite(spec.lineMm) && spec.lineMm > 0) ? spec.lineMm : spec.fontMm * 1.2;
+        const linePx = Math.max(1, Math.round(lineMm * ppm * zoom));            // <-- A line as tall as it shows, to the whole pixel
+        const scale  = linePx / (lineMm * ppm);                                  // <-- Layout pixels per paper pixel
+        const look = {
+            scale      : scale,
+            fontPx     : spec.fontMm * ppm * scale,
+            linePx     : linePx,
+            weight     : spec.weight || 400,
+            family     : spec.fontFamily || Na__LeCfg__GetTextSetup().fontFamily || "'Open Sans', Helvetica, Arial, sans-serif",
+            trackingPx : (Number.isFinite(spec.trackingMm) && spec.trackingMm > 0) ? spec.trackingMm * ppm * scale : 0,
+            align      : spec.align || 'left',
+            rotateDeg  : Number.isFinite(spec.rotateDeg) ? spec.rotateDeg : 0,
+            anchorX    : spec.anchorXMm * ppm,
+            anchorY    : spec.anchorYMm * ppm
+        };
+        look.baselinePx = Na__LeText__BaselinePx(look);
+        return look;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Dress the Field in a Look (Face, Size, Line and Letter Spacing), Then Fit It
+    // ------------------------------------------------------------
+    function Na__LeText__Dress(input, look) {
+        const style = input.style;
+        style.fontFamily    = look.family;
+        style.fontWeight    = String(look.weight);
+        style.fontSize      = look.fontPx + 'px';
+        style.lineHeight    = look.linePx + 'px';
+        style.letterSpacing = look.trackingPx + 'px';
+        Na__LeText__FitOnLetters(input, look);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Put the Caret Where It Was Asked For
+    // ------------------------------------------------------------
+    // caret: 'all' or nothing (every letter selected: typing replaces them),
+    // 'end', or { clientX, clientY } - a point on screen, where a double-click
+    // landed: the caret goes between the letters there, by the browser's own
+    // caretPositionFromPoint (the field is laid out and on top by now). A
+    // point it cannot read leaves the caret at the end.
+    // ------------------------------------------------------------
+    function Na__LeText__PlaceCaret(input, caret) {
+        const end = input.value.length;
+        if (caret && typeof caret === 'object' && Number.isFinite(caret.clientX) && Number.isFinite(caret.clientY)) {
+            const at    = typeof document.caretPositionFromPoint === 'function' ? document.caretPositionFromPoint(caret.clientX, caret.clientY) : null;
+            const index = (at && at.offsetNode === input && Number.isFinite(at.offset)) ? Math.max(0, Math.min(end, at.offset)) : end;
+            input.setSelectionRange(index, index);
+            return;
+        }
+        if (caret === 'end') { input.setSelectionRange(end, end); return; }
+        input.select();
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Fit the Field to What Is Typed, Its First Baseline on the Anchor
     // ------------------------------------------------------------
-    // The field is laid out look.scale times the paper's size (lines exactly
-    // LAYOUT_LINE_PX tall) and shrunk by the same about the anchor, turned
-    // there too, so it lands on the paper with no rounding of its own.
+    // The field is laid out look.scale times the paper's size (LookFor: its
+    // lines a whole number of screen pixels tall) and shrunk by the same
+    // about the anchor, turned there too, so it lands on the paper with no
+    // rounding of its own.
     // Width: the longest line, and caret room past it, set out from the anchor
     // the way the painted text is - growing right from a left anchor, both
     // ways from a centre, left from a right. Fill Block is exactly as wide as
@@ -343,51 +470,33 @@
     // ------------------------------------------------------------
     // spec: { anchorXMm, anchorYMm, fontMm, lineMm, weight, colour, align,
     //         fontFamily, trackingMm, rotateDeg, value, hideAnnotationId,
-    //         onCommit(text), onCancel() }
+    //         caret, onCommit(text), onCancel() }
     // anchorXMm, anchorYMm is the record's anchor: the first line's baseline
     // at its alignment point. The field has no frame and no fill: the item's
     // painted letters stand aside while it is open (hideAnnotationId), and
     // the field's own letters are drawn in the same face, size, spacing and
     // place, so nothing moves when typing starts or ends. It grows with the
-    // text. Enter commits, Shift+Enter starts a new line, Ctrl+Enter commits,
-    // Escape cancels, a blur commits.
+    // text, and is laid out again when a zoom settles (LookFor), so its caret
+    // stays one pixel. caret is where the caret goes (PlaceCaret). Enter
+    // commits, Shift+Enter starts a new line, Ctrl+Enter commits, Escape
+    // cancels, a blur commits.
     // ------------------------------------------------------------
     function Na__LeText__OpenOnLetters(spec) {
         const layer = Na__LeSurface__GetElements().handles;
         if (!layer || !spec) return false;
         Na__LeText__Commit();
-        const ppm    = Na__LeSurface__GetPixelsPerMm();
-        const lineMm = (Number.isFinite(spec.lineMm) && spec.lineMm > 0) ? spec.lineMm : spec.fontMm * 1.2;
-        const scale  = Na__LeText__LAYOUT_LINE_PX / (lineMm * ppm);               // <-- Layout pixels per paper pixel
-        const look = {                                                           // <-- Sizes in layout pixels; the anchor in paper pixels
-            scale      : scale,
-            fontPx     : spec.fontMm * ppm * scale,
-            linePx     : Na__LeText__LAYOUT_LINE_PX,
-            weight     : spec.weight || 400,
-            family     : spec.fontFamily || Na__LeCfg__GetTextSetup().fontFamily || "'Open Sans', Helvetica, Arial, sans-serif",
-            trackingPx : (Number.isFinite(spec.trackingMm) && spec.trackingMm > 0) ? spec.trackingMm * ppm * scale : 0,
-            align      : spec.align || 'left',
-            rotateDeg  : Number.isFinite(spec.rotateDeg) ? spec.rotateDeg : 0,
-            anchorX    : spec.anchorXMm * ppm,
-            anchorY    : spec.anchorYMm * ppm
-        };
-        look.baselinePx = Na__LeText__BaselinePx(look);
+        let look = Na__LeText__LookFor(spec);
         const input = document.createElement('textarea');
         input.className = 'na-le-text-editor na-le-text-editor--multiline na-le-text-editor--on-letters';
         input.value     = spec.value || '';
         input.wrap      = 'off';                                                 // <-- A line breaks where a new line was typed, never where the box ends
         input.setAttribute('data-na-le-role', 'text-on-letters');
         const style = input.style;
-        style.fontFamily    = look.family;
-        style.fontWeight    = String(look.weight);
-        style.fontSize      = look.fontPx + 'px';
-        style.lineHeight    = look.linePx + 'px';
-        style.letterSpacing = look.trackingPx + 'px';
         style.color         = spec.colour || '';
         style.caretColor    = spec.colour || '';
         style.textAlign     = look.align === 'justify' ? 'justify' : look.align;
         if (look.align === 'justify') style.textAlignLast = 'justify';          // <-- Fill Block spreads every line, the last one too
-        Na__LeText__FitOnLetters(input, look);
+        Na__LeText__Dress(input, look);
         input.addEventListener('input', () => Na__LeText__FitOnLetters(input, look));
         input.addEventListener('scroll', () => { if (input.scrollTop || input.scrollLeft) { input.scrollTop = 0; input.scrollLeft = 0; } });   // <-- Never scrolled: a scroll moves the words off the paint
         input.addEventListener('keydown', (e) => {
@@ -398,14 +507,19 @@
         input.addEventListener('blur', () => Na__LeText__Commit());
         input.addEventListener('pointerdown', (e) => e.stopPropagation());       // <-- A click in the words places the caret: it is not a click on the sheet
         layer.appendChild(input);
-        const hides = typeof spec.hideAnnotationId === 'string' && spec.hideAnnotationId !== '';
-        Na__LeText__Field = { input : input, onCommit : spec.onCommit, onCancel : spec.onCancel, hides : hides };
+        const hides  = typeof spec.hideAnnotationId === 'string' && spec.hideAnnotationId !== '';
+        const onZoom = () => { look = Na__LeText__LookFor(spec); Na__LeText__Dress(input, look); };   // <-- Zoomed while typing: laid out again at the new size, the caret and selection kept
+        window.addEventListener(Na__LeSurface__ZOOM_SETTLED_EVENT, onZoom);
+        Na__LeText__Field = { input : input, onCommit : spec.onCommit, onCancel : spec.onCancel, hides : hides, onLetters : true,
+                              annotationId : hides ? spec.hideAnnotationId : null,
+                              offZoom : () => window.removeEventListener(Na__LeSurface__ZOOM_SETTLED_EVENT, onZoom) };
         if (hides) {
             Na__LeMarkup__SetTypingAnnotation(spec.hideAnnotationId);
             Na__LeSurface__Refresh('markup');
         }
         input.focus({ preventScroll : true });
-        input.select();
+        Na__LeText__PlaceCaret(input, spec.caret);
+        Na__LeText__Announce(true, Na__LeText__Field, false);
         return true;
     }
     // ------------------------------------------------------------
@@ -419,7 +533,11 @@
 
     // FUNCTION | Open the Field Over a Sheet Annotation
     // ------------------------------------------------------------
-    function Na__LeText__BeginEdit(itemId) {
+    // options.caret: 'all' (the default: every letter selected, so typing
+    // replaces them), 'end', or { clientX, clientY }: the caret between the
+    // letters at that point on screen (a double-click on the words).
+    // ------------------------------------------------------------
+    function Na__LeText__BeginEdit(itemId, options) {
         const sheet = Na__LeModel__GetActiveSheet();
         const item  = sheet ? sheet.Sheet__Annotations.find((a) => a.Annotation__Id === itemId) : null;
         if (!item) return false;
@@ -430,6 +548,7 @@
             weight : item.Annotation__FontWeight, colour : item.Annotation__Colour, align : item.Annotation__Align, value : item.Annotation__Text,
             fontFamily : Na__LeMarkup__AnnotationFamily(item), trackingMm : Na__LeMarkup__AnnotationTrackingMm(item),
             rotateDeg : Na__LeMarkup__AnnotationRotationDeg(item), hideAnnotationId : itemId,
+            caret : options && options.caret,
             onCommit : (text) => {
                 const live = Na__LeModel__GetActiveSheet();
                 if (!live) return;
@@ -555,6 +674,7 @@
     // MODULE EXPORTS | Layout Editor Text Tool API
     // ------------------------------------------------------------
     export {
+        Na__LeText__FIELD_EVENT,
         Na__LeText__OpenField,
         Na__LeText__OpenOnLetters,
         Na__LeText__Commit,

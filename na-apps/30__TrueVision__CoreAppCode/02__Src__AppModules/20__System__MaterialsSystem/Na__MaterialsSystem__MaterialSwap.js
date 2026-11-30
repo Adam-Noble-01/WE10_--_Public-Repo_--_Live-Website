@@ -43,6 +43,19 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.1.4 (v2.190.5)
+// - SketchUp duplicate material suffix normalisation (Adam, 30-Nov-2026,
+//   SK02 internal shower screens and pendant glass bulbs rendering opaque):
+//   added Na__MaterialsSystem__ResolveCanonicalName so indexed material names
+//   suffixed with trailing digits by SketchUp on component import (such as
+//   MAT101__Glass__ClearDefault1, MAT101__Glass__ClearDefault2,
+//   MAT617__Metal__Ironmongery__SatinChrome1, MAT160__Generic__PlantFoliage1)
+//   resolve back to their canonical SSOT entry when an exact lookup misses.
+//   Exact SSOT matches always take priority. Swapped materials carry their
+//   canonical SketchUpName, so ApplyGlassEnvironmentOverrides,
+//   ApplyMirrorEnvironmentOverrides, ApplyMetalEnvironmentOverrides and AO
+//   exclusion all apply cleanly even to previously exported R2 GLBs.
+//
 // 29-Nov-2026 - Version 1.1.3 (v2.189.16)
 // - Flower petals (Adam, 29-Nov-2026, Vanity Unit Library hydrangea blooms):
 //   added built-in fallback handling (Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS)
@@ -487,18 +500,52 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Resolve Canonical SSOT Material Name
+    // ------------------------------------------------------------
+    // SketchUp appends a trailing integer (e.g. MAT101__Glass__ClearDefault1,
+    // MAT617__Metal__Ironmongery__SatinChrome1) whenever an imported component
+    // carries an SSOT material whose PBR flags, colour, opacity or attribute
+    // dictionaries differ from an existing model material of the same name.
+    // Exact SSOT match always wins; only when the exact name is absent from
+    // lookupMap do we strip trailing digits and resolve to that base name if
+    // the SSOT (or built-in flower-petal / water patterns) recognises it.
+    // ------------------------------------------------------------
+    function Na__MaterialsSystem__ResolveCanonicalName(materialName, lookupMap) {
+        if (!materialName || typeof materialName !== 'string') return materialName;
+        if (lookupMap && lookupMap.has(materialName)) return materialName;
+
+        if (Na__MaterialsSystem__IsIndexedName(materialName)) {
+            const stripped = materialName.replace(/\d+$/, '');
+            if (stripped !== materialName) {
+                if (lookupMap && lookupMap.has(stripped)) {
+                    return stripped;
+                }
+                if (Na__MaterialsSystem__FLOWER_PETAL_NAME_PATTERN.test(stripped)
+                    || Na__MaterialsSystem__WATER_NAME_PATTERN.test(stripped)) {
+                    return stripped;
+                }
+            }
+        }
+        return materialName;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Resolve Material Config From SSOT or Built-In Defaults
     // ------------------------------------------------------------
-    // The SSOT lookup map always wins when it holds the entry. If the fetched
-    // SSOT copy predates MAT165__Generic__FlowerPetals (SSOT 1.13.0), fall back
-    // to Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS so translucent petals render
-    // double-sided and AO-excluded without waiting on a GitHub push.
+    // The SSOT lookup map always wins when it holds the entry (exact name
+    // first, then suffix-normalised canonical name for SketchUp import
+    // duplicates). If the fetched SSOT copy predates MAT165__Generic__FlowerPetals
+    // (SSOT 1.13.0), fall back to Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS so
+    // translucent petals render double-sided and AO-excluded without waiting on
+    // a GitHub push.
     // ------------------------------------------------------------
     function Na__MaterialsSystem__ResolveMaterialConfig(materialName, lookupMap) {
-        const ssotConfig = lookupMap ? lookupMap.get(materialName) : null;
+        const canonicalName = Na__MaterialsSystem__ResolveCanonicalName(materialName, lookupMap);
+        const ssotConfig    = lookupMap ? lookupMap.get(canonicalName) : null;
         if (ssotConfig) return ssotConfig;
-        if (materialName && Na__MaterialsSystem__FLOWER_PETAL_NAME_PATTERN.test(materialName)) {
-            return Object.assign({}, Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS, { SketchUpName: materialName });
+        if (canonicalName && Na__MaterialsSystem__FLOWER_PETAL_NAME_PATTERN.test(canonicalName)) {
+            return Object.assign({}, Na__MaterialsSystem__FLOWER_PETAL_DEFAULTS, { SketchUpName: canonicalName });
         }
         return null;
     }
@@ -861,6 +908,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         let   swapCount       = 0;                                            // <-- Counter for logging
         let   indexedSeen     = 0;                                            // <-- Indexed material names encountered
         let   indexedMissing  = 0;                                            // <-- Indexed names not found in lookup map
+        let   normalisedCount = 0;                                            // <-- SketchUp suffixed duplicates normalised to canonical SSOT name
         let   mirrorSeen      = 0;                                            // <-- Number of mirror materials encountered in traversal
         let   mirrorSwapped   = 0;                                            // <-- Number of mirror materials swapped from library
         let   aoExcludedCount = 0;                                            // <-- Meshes assigned to AO-excluded layer 1
@@ -876,15 +924,20 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
                 return sourceMaterial;                                         // <-- No indexed name, keep original material
             }
             indexedSeen++;
-            if (materialName === mirrorDebugName) {
+
+            const canonicalName = Na__MaterialsSystem__ResolveCanonicalName(materialName, lookupMap);
+            if (canonicalName !== materialName) {
+                normalisedCount++;
+            }
+            if (canonicalName === mirrorDebugName) {
                 mirrorSeen++;
             }
 
-            const config = Na__MaterialsSystem__ResolveMaterialConfig(materialName, lookupMap);  // <-- SSOT first, flower-petal fallback if SSOT predates 1.13.0
-            const water  = Na__MaterialsSystem__WaterSettings(materialName, config, sourceMaterial);   // <-- Water, by the SSOT, the GLB or the name
+            const config = Na__MaterialsSystem__ResolveMaterialConfig(canonicalName, lookupMap);  // <-- SSOT first, flower-petal fallback if SSOT predates 1.13.0
+            const water  = Na__MaterialsSystem__WaterSettings(canonicalName, config, sourceMaterial);   // <-- Water, by the SSOT, the GLB or the name
             if (!config && !water) {
                 indexedMissing++;
-                if (materialName === mirrorDebugName) {
+                if (canonicalName === mirrorDebugName) {
                     console.warn('[MaterialsSystem] Mirror material indexed but missing in lookup map:', materialName);
                 }
                 return sourceMaterial;                                         // <-- Not in library, keep existing material
@@ -892,17 +945,17 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
 
             let pbrMaterial;
 
-            if (materialCache.has(materialName)) {
-                pbrMaterial = materialCache.get(materialName);                 // <-- Reuse cached material instance
+            if (materialCache.has(canonicalName)) {
+                pbrMaterial = materialCache.get(canonicalName);                // <-- Reuse cached canonical material instance
             } else if (water) {
                 pbrMaterial = Na__MaterialsSystem__CreateWaterMaterial(water, polygonOffsetConfig, waterLook);
-                pbrMaterial.name = materialName;                               // <-- Its own name, not the defaults'
-                materialCache.set(materialName, pbrMaterial);
+                pbrMaterial.name = canonicalName;                              // <-- Canonical name, not a suffixed duplicate
+                materialCache.set(canonicalName, pbrMaterial);
                 texturePromises.push(Na__MaterialsSystem__ApplyWaterNormalMap(pbrMaterial, config));
                 waterCount++;
             } else {
                 pbrMaterial = Na__MaterialsSystem__CreatePbrMaterial(config, polygonOffsetConfig);
-                materialCache.set(materialName, pbrMaterial);                  // <-- Cache for reuse
+                materialCache.set(canonicalName, pbrMaterial);                 // <-- Cache for reuse under canonical SSOT name
 
                 const hasTextures = config.TextureMaps && Object.values(config.TextureMaps).some((url) => url !== null);
                 if (hasTextures) {
@@ -913,7 +966,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
             }
 
             swapCount++;
-            if (materialName === mirrorDebugName) {
+            if (canonicalName === mirrorDebugName) {
                 mirrorSwapped++;
             }
             return pbrMaterial;
@@ -965,7 +1018,7 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         }
 
         console.log(
-            `[MaterialsSystem] IndexedSeen=${indexedSeen}, Swapped=${swapCount}, IndexedMissing=${indexedMissing}, UniqueSwapped=${materialCache.size}, MirrorSeen=${mirrorSeen}, MirrorSwapped=${mirrorSwapped}, AoExcluded=${aoExcludedCount}, Water=${waterCount}`
+            `[MaterialsSystem] IndexedSeen=${indexedSeen}, Swapped=${swapCount}, Normalised=${normalisedCount}, IndexedMissing=${indexedMissing}, UniqueSwapped=${materialCache.size}, MirrorSeen=${mirrorSeen}, MirrorSwapped=${mirrorSwapped}, AoExcluded=${aoExcludedCount}, Water=${waterCount}`
         );
     }
     // ------------------------------------------------------------
@@ -1156,7 +1209,9 @@ import { Na__DataLib__GetPipelineExclusions } from '../01__AppCore/AppCore__Data
         Na__MaterialsSystem__ApplyGlassEnvironmentOverrides,
         Na__MaterialsSystem__ApplyMetalEnvironmentOverrides,
         Na__MaterialsSystem__ApplyWaterEnvironmentOverrides,
-        Na__MaterialsSystem__IsWaterMaterial
+        Na__MaterialsSystem__IsWaterMaterial,
+        Na__MaterialsSystem__ResolveCanonicalName,
+        Na__MaterialsSystem__ResolveMaterialConfig
     };
     // ------------------------------------------------------------
 
