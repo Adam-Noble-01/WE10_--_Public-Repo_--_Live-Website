@@ -22,6 +22,12 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.5.1 (v2.190.9)
+// - Embedded GLB texture anisotropy (anisotropy = 8) on map and emissiveMap in
+//   Na__ModelLoader__CloneAndPrepareMaterial, plus whitecard base colour parity
+//   on MAT000E__BakedPattern__ bespoke textures so baked roof/wall linework
+//   stays sharp at grazing camera angles and matches whitecard faces.
+//
 // 15-Nov-2026 - Version 1.5.0 (v2.186.0)
 // - STAGED LOAD. A phase's files are fetched in tiers - the building (walls,
 //   roofs, landscape, doors, floors, windows, stairs), then fixtures, then
@@ -448,8 +454,10 @@
         const meshRoot = gltf.scene;                               // <-- Extract scene graph
         Na__ModelStamp__Stamp(meshRoot);                           // <-- What this file holds, read before anything below alters it: the model fingerprint's content half
 
-        const indexedNameRegex  = /^MAT\d{3}__/;                  // <-- Indexed materials that survive to swap pass
-        const mirrorDebugName   = 'MAT140__Mirror__ClearDefault';
+        const indexedNameRegex      = /^MAT\d{3}__/;               // <-- Indexed materials that survive to swap pass
+        const bakedPatternNameRegex = /^MAT000E__BakedPattern__/i; // <-- Baked vector pattern textures (whitecard albedo parity)
+        const embeddedTexAnisotropy = 8;                           // <-- Keeps pitched roof / oblique wall linework sharp at grazing angles
+        const mirrorDebugName       = 'MAT140__Mirror__ClearDefault';
 
         const Na__Material__WhiteMat = new THREE.MeshStandardMaterial({
             color              : baseMeshConfig.BaseMesh__DefaultMaterial__WhitecardColor,
@@ -490,10 +498,19 @@
 
             const isIndexedMaterial = indexedNameRegex.test(preparedMaterial.name || '');
             if (preparedMaterial.map || preparedMaterial.emissiveMap) {
+                if (preparedMaterial.map) {
+                    preparedMaterial.map.anisotropy = Math.max(preparedMaterial.map.anisotropy || 1, embeddedTexAnisotropy);
+                }
+                if (preparedMaterial.emissiveMap && preparedMaterial.emissiveMap !== preparedMaterial.map) {
+                    preparedMaterial.emissiveMap.anisotropy = Math.max(preparedMaterial.emissiveMap.anisotropy || 1, embeddedTexAnisotropy);
+                }
                 if (isIndexedMaterial) {
                     return preparedMaterial;
                 }
 
+                if (bakedPatternNameRegex.test(preparedMaterial.name || '') && preparedMaterial.color) {
+                    preparedMaterial.color.setHex(baseMeshConfig.BaseMesh__DefaultMaterial__WhitecardColor);
+                }
                 if ('emissive' in preparedMaterial) {
                     preparedMaterial.emissive = new THREE.Color(baseMeshConfig.BaseMesh__DefaultMaterial__TexturedMesh__EmissiveColor);
                 }

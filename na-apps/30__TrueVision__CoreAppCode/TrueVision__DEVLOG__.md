@@ -2,6 +2,19 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.9  -  01-Dec-2026
+### Embedded GLB Texture Anisotropy and MAT000E Baked Pattern Whitecard Parity
+
+**What Adam asked for** (01-Dec-2026, Telfer-Smith 64481 Rosemary roof bake)
+- Optional final step in Noble 3D Tools / SketchUp MCP to bake heavy 3D vector patterns onto roof/wall faces as `MAT000E__` bespoke textures, rendered sharply in ValeVision 3D and TrueVision 3D.
+
+**Now**
+- `Na__ModelLoader__MultiModel.js` 1.5.1 (mirrored with ValeVision 3D v2.99.22 and GLB Builder 2.16.4): embedded GLB `map` and `emissiveMap` textures set `anisotropy = 8` so baked pitched-roof courses stay sharp at low grazing camera angles, and `MAT000E__BakedPattern__*` materials pin base colour to `BaseMesh__DefaultMaterial__WhitecardColor` (`0xffffff`) so `#FFFFFF` pixels match adjacent whitecard faces.
+
+**Tested**
+- Offline syntax and check suite (`node --check`, `tv3d_check`). Not yet viewed on a live baked TrueVision project.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.8  -  30-Nov-2026
 ### A Glazed Door Leaf Can Be Pointed At (the Door Raycaster Tests Render Layer 1)
 
