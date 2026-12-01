@@ -1,7 +1,7 @@
 {
   "SceneSyncData__Schema": "TrueVision__SceneSyncData__Manifest",
   "SceneSyncData__SchemaVersion": 1,
-  "SceneSyncData__ExportedIso": "2026-12-01T20:07:52+0000",
+  "SceneSyncData__ExportedIso": "2026-12-01T23:40:21+0000",
   "SceneSyncData__ExporterVersion": "2.17.0",
   "SceneSyncData__CoordinateSystem": {
     "Units": "metres (camera, section), millimetres (drawing)",

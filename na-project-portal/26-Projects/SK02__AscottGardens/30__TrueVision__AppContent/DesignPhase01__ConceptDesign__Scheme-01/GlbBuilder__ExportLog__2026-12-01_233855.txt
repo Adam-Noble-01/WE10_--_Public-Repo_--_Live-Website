@@ -4615,3 +4615,173 @@ Exporting storey series: SK02__Storey__SecondFloor__ProposedRoofs...
     [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0003__F03
     [MaterialEngine] indexed-only mode: 3 material(s) exported
     Building mesh: 23__ProposedBuilding__Roofs::Default (670 verts, 418 tris)
+    Building mesh: 23__ProposedBuilding__Roofs::MAT000E__BakedPattern__NPB0003__F01 (3 verts, 1 tris)
+    Building mesh: 23__ProposedBuilding__Roofs::MAT000E__BakedPattern__NPB0003__F02 (3 verts, 1 tris)
+    Building mesh: 23__ProposedBuilding__Roofs::MAT000E__BakedPattern__NPB0003__F03 (14 verts, 12 tris)
+    Total meshes built: 4
+
+    [Instancing] Building 1 shared mesh(es)...
+      [Instancing] Built shared mesh: Na__SolarPanel__Mono__HalfCut108__1722x1134x30__ (72 verts, 44 tris)
+      [Instancing] Na__SolarPanel__Mono__HalfCut108__1722x1134x30__: 1 mesh -> 18 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedRoofs__MeshModel__.glb (264168 bytes, BIN: 250560 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 264168 bytes
+    Chunk 1: "JSON", Length: 13580 bytes
+    Chunk 2: "BIN\x00", Length: 250560 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 18 instanced placements across 1 definition(s) (1 mesh group(s))
+    Traversing linework: SUB__ProposedDwelling__Roof_ID38769293...
+    Traversing linework: SUB__ProposedDwelling__Gutter__Back__01_ID55646761...
+    Traversing linework: SUB__ProposedDwelling__Gutter__Left__01_ID55646880...
+    Traversing linework: SUB__ProposedDwelling__Gutter__Right__01_ID55781331...
+    Linework traversal complete: 4 entities -> 307 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: Na__SolarPanel__Mono__HalfCut108__1722x1134x30__ (62 edges)
+      [Instancing/Linework] Na__SolarPanel__Mono__HalfCut108__1722x1134x30__: 18 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedRoofs__LineworkModel__.glb (28524 bytes, BIN: 20664 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 28524 bytes
+    Chunk 1: "JSON", Length: 7832 bytes
+    Chunk 2: "BIN\x00", Length: 20664 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__SecondFloor__ProposedFixtures...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 30 instanced placements across 2 definition(s) (2 mesh group(s))
+    Traversing: SUB__ProposedDwelling__AtriumPendantLight__Top__01_ID46130599...
+    Traversal complete: 1 entities -> 3 buckets, 20124 vertices, 12200 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT612__Metal__Ironmongery__Brass
+    [MaterialEngine] Enriched: MAT614__Metal__Ironmongery__SatinNickel
+    [MaterialEngine] Enriched: MAT170__Emissive__WarmWhiteLed
+    [MaterialEngine] indexed-only mode: 3 material(s) exported
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT612__Metal__Ironmongery__Brass (12864 verts, 7868 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT614__Metal__Ironmongery__SatinNickel (540 verts, 300 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT170__Emissive__WarmWhiteLed (6720 verts, 4032 tris)
+    Total meshes built: 3
+
+    [Instancing] Building 2 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__AtriumPendant__CableCollet__ (168 verts, 92 tris)
+      [Instancing] SK02__AtriumPendant__CableCollet__: 1 mesh -> 15 nodes
+      [Instancing] Built shared mesh: SK02__AtriumPendant__RingLug__ (168 verts, 92 tris)
+      [Instancing] SK02__AtriumPendant__RingLug__: 1 mesh -> 15 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedFixtures__MeshModel__.glb (743196 bytes, BIN: 729024 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 743196 bytes
+    Chunk 1: "JSON", Length: 14144 bytes
+    Chunk 2: "BIN\x00", Length: 729024 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 30 instanced placements across 2 definition(s) (2 mesh group(s))
+    Traversing linework: SUB__ProposedDwelling__AtriumPendantLight__Top__01_ID46130599...
+    Linework traversal complete: 1 entities -> 6132 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__AtriumPendant__CableCollet__ (48 edges)
+      [Instancing/Linework] SK02__AtriumPendant__CableCollet__: 15 nodes
+      [Instancing] Built shared linework: SK02__AtriumPendant__RingLug__ (48 edges)
+      [Instancing/Linework] SK02__AtriumPendant__RingLug__: 15 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedFixtures__LineworkModel__.glb (358236 bytes, BIN: 348768 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 358236 bytes
+    Chunk 1: "JSON", Length: 9440 bytes
+    Chunk 2: "BIN\x00", Length: 348768 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__SecondFloor__ProposedWalls...
+  Using virtual flattening for non-destructive world-space export...
+    Traversing: SUB__ProposedDwelling__StandingSeamCladding__Front__CentralBay__SecondFloor_ID47579738...
+    Traversal complete: 1 entities -> 1 buckets, 204 vertices, 108 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 21__ProposedBuilding__Walls::Default (204 verts, 108 tris)
+    Total meshes built: 1
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedWalls__MeshModel__.glb (8612 bytes, BIN: 7176 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 8612 bytes
+    Chunk 1: "JSON", Length: 1408 bytes
+    Chunk 2: "BIN\x00", Length: 7176 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamCladding__Front__CentralBay__SecondFloor_ID47579738...
+    Linework traversal complete: 1 entities -> 86 edges
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__SecondFloor__ProposedWalls__LineworkModel__.glb (5536 bytes, BIN: 4816 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 5536 bytes
+    Chunk 1: "JSON", Length: 692 bytes
+    Chunk 2: "BIN\x00", Length: 4816 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+=== End Storey Export ===
+
+=== Exporting Linetype Linework ===
+    01__ModelFlag__BuildingJoins__IndicatorLines: no linework
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__Linetype__ElementsForRemoval__LineworkModel__.glb (12408 bytes, BIN: 11424 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 12408 bytes
+    Chunk 1: "JSON", Length: 956 bytes
+    Chunk 2: "BIN\x00", Length: 11424 bytes
+  ✓ GLB validation passed
+    OK SK02__TrueVision__Linetype__ElementsForRemoval__LineworkModel__.glb - 204 edges, line type 'dashed'
+    01__ModelFlag__OverheadObjects__IndicatorLines: no linework
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__Linetype__DoorSwings__LineworkModel__.glb (40268 bytes, BIN: 39312 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 40268 bytes
+    Chunk 1: "JSON", Length: 928 bytes
+    Chunk 2: "BIN\x00", Length: 39312 bytes
+  ✓ GLB validation passed
+    OK SK02__TrueVision__Linetype__DoorSwings__LineworkModel__.glb - 702 edges, line type 'solid'
+    02__Linetype__DashedLines: no linework
+    02__Linetype__CentreLines: no linework
+    02__Linetype__DottedLines: no linework
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__Linetype__ClearanceLines__LineworkModel__.glb (2116 bytes, BIN: 1120 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 2116 bytes
+    Chunk 1: "JSON", Length: 968 bytes
+    Chunk 2: "BIN\x00", Length: 1120 bytes
+  ✓ GLB validation passed
+    OK SK02__TrueVision__Linetype__ClearanceLines__LineworkModel__.glb - 20 edges, line type 'dashed-fine'
+=== 3 linetype file(s), 926 edges ===
+      Cleaned up texture cache folder
+-------------------------------------------------------------------------------
+ Export complete. Elapsed: 86.19s
+===============================================================================
