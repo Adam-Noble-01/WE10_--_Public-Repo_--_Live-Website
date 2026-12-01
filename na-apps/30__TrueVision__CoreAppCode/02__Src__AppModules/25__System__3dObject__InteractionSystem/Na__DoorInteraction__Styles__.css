@@ -1,0 +1,210 @@
+/* =============================================================================
+   TRUEVISION3D - DOOR INTERACTION - STYLES
+   =============================================================================
+
+   FILE       : Na__DoorInteraction__Styles__.css
+   NAMESPACE  : Na__DoorHints
+   MODULE     : 3D Object Interactions - Door Interaction (Hints)
+   AUTHOR     : Adam Noble - Noble Architecture
+   PURPOSE    : The door tip, the blue light-up round a door's leaf, and the
+                pointer over a door
+   CREATED    : 30-Nov-2026
+
+   DESCRIPTION:
+   - The tip is the navigation mode banner in small (#naNavModeToast, in
+     Na__UiFeature__Styles__NavigationToolbar__.css): white, a pale blue badge
+     with the icon, a title and one line. It is placed by a transform, so moving
+     it with the pointer never lays the page out again.
+   - The light-up is an SVG laid over the canvas, just after it in the page, so
+     every panel and bar that comes later still paints over it.
+   - The first prompt wears the mode banner's own classes and needs nothing here.
+   - Nothing here takes a pointer event.
+
+   DEVELOPMENT LOG:
+   30-Nov-2026 - Version 1.0.0 (v2.190.6)
+   - Initial release with double-click doors in Walk and Fly.
+
+   ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Door Tip
+ * ----------------------------------------------------------------------------- */
+
+    /* TIP | A small card beside the pointer, or above a finger */
+    /* ------------------------------------------------------------ */
+    .na-door-tip {
+        position                           : fixed;
+        left                               : 0;
+        top                                : 0;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 10px;
+        padding                            : 7px 14px 7px 8px;
+        max-width                          : min(340px, calc(100vw - 16px));
+        background-color                   : rgba(255, 255, 255, 0.96);
+        border                             : 1px solid rgba(23, 43, 58, 0.12);
+        border-radius                      : 11px;
+        box-shadow                         : 0 6px 22px rgba(23, 43, 58, 0.16);
+        backdrop-filter                    : blur(8px);
+        -webkit-backdrop-filter            : blur(8px);
+        pointer-events                     : none;
+        user-select                        : none;
+        opacity                            : 0;
+        visibility                         : hidden;
+        transition                         : opacity 0.14s ease, visibility 0.14s ease;
+        will-change                        : transform, opacity;
+        z-index                            : 1004;                        /* <-- Under the mode banner (1005) and the context menu (2500) */
+    }
+
+    .na-door-tip.na-door-tip--visible {
+        opacity                            : 1;
+        visibility                         : visible;
+    }
+
+    .na-door-tip__badge {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : center;
+        width                              : 30px;
+        height                             : 30px;
+        border-radius                      : 8px;
+        background-color                   : #dbe9f7;                     /* <-- The toolbar's pale blue */
+        flex-shrink                        : 0;
+    }
+
+    .na-door-tip__icon {
+        width                              : 18px;
+        height                             : 18px;
+        object-fit                         : contain;
+    }
+
+    .na-door-tip__body {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 1px;
+        min-width                          : 0;
+    }
+
+    .na-door-tip__title {
+        font-family                        : 'Open Sans', sans-serif;
+        font-size                          : 0.86rem;
+        font-weight                        : 600;
+        line-height                        : 1.25;
+        color                              : #172b3a;
+        white-space                        : nowrap;
+    }
+
+    .na-door-tip__hint {
+        font-family                        : 'Open Sans', sans-serif;
+        font-size                          : 0.76rem;
+        font-weight                        : 400;
+        line-height                        : 1.3;
+        color                              : rgba(23, 43, 58, 0.72);
+        white-space                        : nowrap;
+    }
+    /* ------------------------------------------------------------ */
+
+
+    /* TIP FOR A FINGER | A little larger, read at arm's length */
+    /* ------------------------------------------------------------ */
+    .na-door-tip[data-pointer="touch"] {
+        padding                            : 9px 16px 9px 10px;
+        gap                                : 11px;
+    }
+
+    .na-door-tip[data-pointer="touch"] .na-door-tip__badge {
+        width                              : 34px;
+        height                             : 34px;
+    }
+
+    .na-door-tip[data-pointer="touch"] .na-door-tip__title {
+        font-size                          : 0.92rem;
+    }
+
+    .na-door-tip[data-pointer="touch"] .na-door-tip__hint {
+        font-size                          : 0.82rem;
+    }
+    /* ------------------------------------------------------------ */
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Light-Up
+ * ----------------------------------------------------------------------------- */
+
+    /* OUTLINE LAYER | Over the canvas, sized to it by the hint module */
+    /* ------------------------------------------------------------ */
+    .na-door-outline {
+        position                           : fixed;
+        left                               : 0;
+        top                                : 0;
+        width                              : 0;
+        height                             : 0;
+        overflow                           : hidden;                      /* <-- A leaf beside the viewer reaches off the 3D view: never over the bars */
+        pointer-events                     : none;
+        opacity                            : 0;
+        transition                         : opacity 0.14s ease;
+    }
+
+    .na-door-outline.na-door-outline--visible {
+        opacity                            : 1;
+    }
+
+    .na-door-outline path {
+        fill                               : rgba(42, 123, 212, 0.10);
+        stroke                             : #2a7bd4;
+        stroke-width                       : 2px;
+        stroke-linejoin                    : round;
+        filter                             : drop-shadow(0 0 3px rgba(42, 123, 212, 0.55));
+    }
+    /* ------------------------------------------------------------ */
+
+
+    /* PULSE | Once, when a press opens or shuts the door */
+    /* ------------------------------------------------------------ */
+    .na-door-outline.na-door-outline--pulse path {
+        animation                          : na-door-outline-pulse 0.5s ease-out 1;
+    }
+
+    @keyframes na-door-outline-pulse {
+        0%   { stroke-width : 6px; fill : rgba(42, 123, 212, 0.28); }
+        100% { stroke-width : 2px; fill : rgba(42, 123, 212, 0.10); }
+    }
+    /* ------------------------------------------------------------ */
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Pointer Over a Door
+ * ----------------------------------------------------------------------------- */
+
+    /* CURSOR | A hand while a mouse rests on a door its tip names. An inline
+       cursor a tool sets still wins. */
+    /* ------------------------------------------------------------ */
+    #renderCanvas.na-door-hover {
+        cursor                             : pointer;
+    }
+    /* ------------------------------------------------------------ */
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Reduced Motion
+ * ----------------------------------------------------------------------------- */
+
+    @media (prefers-reduced-motion: reduce) {
+        .na-door-tip,
+        .na-door-outline {
+            transition                     : none;
+        }
+
+        .na-door-outline.na-door-outline--pulse path {
+            animation                      : none;
+        }
+    }
+
+/* endregion ------------------------------------------------------------------- */

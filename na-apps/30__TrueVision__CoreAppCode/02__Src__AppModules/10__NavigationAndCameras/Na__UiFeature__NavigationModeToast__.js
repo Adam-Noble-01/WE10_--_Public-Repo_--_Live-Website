@@ -28,6 +28,18 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 0.0.2 (v2.190.7)
+// - The hints say what the controls really do. Walk and Fly look by DRAGGING
+//   (the default since 14-Aug-2026), not "Click view to look"; on a touch screen
+//   one finger moves and two fingers look (Na__Navmode__*__TouchScreenControls),
+//   not "Left side drag ... Right side drag". Checked with a real mouse and real
+//   touch in the sandbox (TV05). Fly's pinch is not offered: a real pinch moved
+//   the camera 0 mm (its input is scaled by 0.02 x 0.004 per touch move).
+// - Touch or mouse is the device decision the navigation controls were built
+//   from (Index.html marks <html data-na-controls="touch|mouse">), so the hint
+//   always describes the controls a person has; the pointer media query is only
+//   the fallback where the mark is missing.
+//
 // 30-Nov-2026 - Version 0.0.1
 // - Initial release of the navigation mode confirmation pill.
 //
@@ -58,14 +70,14 @@
         walk : {
             title       : 'You are now in Walk mode',
             icon        : `${Na__NavModeToast__ICON_BASE}Icon__NavigationMenu__WalkMode__.svg`,
-            desktopHint : 'W A S D or Arrows to walk  \u00b7  Click view to look around',
-            touchHint   : 'Left side drag to walk  \u00b7  Right side drag to look'
+            desktopHint : 'W A S D or Arrows to walk  \u00b7  Drag to look around',
+            touchHint   : '1 finger to walk  \u00b7  2 fingers to look around'
         },
         fly : {
             title       : 'You are now in Fly mode',
             icon        : `${Na__NavModeToast__ICON_BASE}Icon__NavigationMenu__FlyMode__.svg`,
-            desktopHint : 'W A S D to fly  \u00b7  Q and E down or up  \u00b7  Click view to look',
-            touchHint   : 'Left side drag to fly  \u00b7  Right side drag to look'
+            desktopHint : 'W A S D to fly  \u00b7  Q and E down or up  \u00b7  Drag to look',
+            touchHint   : '1 finger to fly  \u00b7  2 fingers to look'
         }
     };
     // ------------------------------------------------------------
@@ -88,7 +100,16 @@
 
     // HELPER FUNCTION | Detect Touch-Primary Input Device
     // ------------------------------------------------------------
+    // The controls running decide: Index.html marks <html data-na-controls>
+    // with the device decision the navigation controls were built from. The
+    // pointer media query is the fallback where nothing has marked it.
+    // ------------------------------------------------------------
     function Na__NavModeToast__IsTouchPrimary() {
+        const root     = (typeof document !== 'undefined') ? document.documentElement : null;
+        const controls = (root && typeof root.getAttribute === 'function') ? root.getAttribute('data-na-controls') : null;
+        if (controls === 'touch') return true;
+        if (controls === 'mouse') return false;
+
         if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
             return false;
         }

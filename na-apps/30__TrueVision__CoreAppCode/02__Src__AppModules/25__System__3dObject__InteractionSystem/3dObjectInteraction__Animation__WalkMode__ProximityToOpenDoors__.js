@@ -17,6 +17,9 @@
 // - Closes doors when the player moves beyond the proximity threshold.
 // - ExteriorDoubleDoor pairs with no FIXED leaf open/close both leaves together.
 // - Orbit-mode clicks remain independently coupled in ClickToOpenDoors.
+// - A door a person has opened or shut in Walk or Fly (doorRecord.isManual, a
+//   double-click or double-tap) is left exactly as they set it; every other door
+//   keeps opening as you approach and shutting behind you.
 // - Designed for fluid architectural walkthroughs with naturally opening doors.
 //
 // INTEGRATION:
@@ -28,6 +31,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.3.0 (v2.190.6)
+// - A door set by hand (doorRecord.isManual, from a double-click or double-tap in
+//   Walk or Fly) is skipped: "I want this door open or closed" stays true as you
+//   walk past it. Every toggle this module asks for names its source
+//   ('proximity'), so the hint module can tell a door that opened by itself.
+//
 // 10-Jul-2026 - Version 1.2.0
 // - Added ExteriorDoubleDoor proximity handling. Distance is measured to each
 //   panel's paired ROT marker. Unfixed two-leaf pairs open together; assemblies
@@ -81,6 +90,7 @@
     const Na__DoorProximity__STATE_OPENING                 = 'OPENING';  // <-- Door is animating open
     const Na__DoorProximity__STATE_CLOSING                 = 'CLOSING';  // <-- Door is animating closed
     const Na__DoorProximity__MOD_TYPE_FIXED                = 'FIXED';    // <-- Static panel; never proximity animated
+    const Na__DoorProximity__SOURCE                        = 'proximity'; // <-- Named on every toggle this module asks for
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -224,14 +234,14 @@
         if (shouldBeNear) {
             if (panel.state === Na__DoorProximity__STATE_CLOSED
                 || panel.state === Na__DoorProximity__STATE_CLOSING) {
-                Na__DoorAnim__TogglePanel(doorRecord, panel);
+                Na__DoorAnim__TogglePanel(doorRecord, panel, Na__DoorProximity__SOURCE);
             }
             return;
         }
 
         if (panel.state === Na__DoorProximity__STATE_OPEN
             || panel.state === Na__DoorProximity__STATE_OPENING) {
-            Na__DoorAnim__TogglePanel(doorRecord, panel);
+            Na__DoorAnim__TogglePanel(doorRecord, panel, Na__DoorProximity__SOURCE);
         }
     }
     // ------------------------------------------------------------
@@ -287,6 +297,8 @@
         const threshold = Na__DoorProximity__ThresholdUnits;
 
         Na__DoorAnim__DoorRegistry.forEach((doorRecord) => {
+            if (doorRecord.isManual === true) return;                         // <-- Set by hand in Walk or Fly: left exactly as it was set
+
             if (doorRecord.isIndependentPanels === true) {
                 if (Na__DoorProximity__IsUnfixedPair(doorRecord)) {
                     Na__DoorProximity__UpdateUnfixedPair(doorRecord, capsulePositionUnits, threshold);
@@ -303,15 +315,15 @@
 
             if (distance < threshold) {
                 if (doorRecord.state === Na__DoorProximity__STATE_CLOSED) {
-                    Na__DoorAnim__ToggleDoor(doorRecord);
+                    Na__DoorAnim__ToggleDoor(doorRecord, Na__DoorProximity__SOURCE);
                 } else if (doorRecord.state === Na__DoorProximity__STATE_CLOSING) {
-                    Na__DoorAnim__ToggleDoor(doorRecord);
+                    Na__DoorAnim__ToggleDoor(doorRecord, Na__DoorProximity__SOURCE);
                 }
             } else {
                 if (doorRecord.state === Na__DoorProximity__STATE_OPEN) {
-                    Na__DoorAnim__ToggleDoor(doorRecord);
+                    Na__DoorAnim__ToggleDoor(doorRecord, Na__DoorProximity__SOURCE);
                 } else if (doorRecord.state === Na__DoorProximity__STATE_OPENING) {
-                    Na__DoorAnim__ToggleDoor(doorRecord);
+                    Na__DoorAnim__ToggleDoor(doorRecord, Na__DoorProximity__SOURCE);
                 }
             }
         });

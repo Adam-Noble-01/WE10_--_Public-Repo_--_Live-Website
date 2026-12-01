@@ -36,6 +36,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.1.0 (v2.190.6)
+// - A door a person set in Walk or Fly (a double-click or double-tap keeps it
+//   open or shut as they pass) gets a second row, "Let It Open as You Approach",
+//   which hands it back to the proximity trigger (Na__DoorAnim__SetManual false).
+//   The Open / Close row names its source ('menu') to the door system.
+//
 // 30-Aug-2026 - Version 1.0.0
 // - Initial implementation.
 //
@@ -54,7 +60,9 @@
         Na__DoorAnim__TogglePanel,
         Na__DoorAnim__FindAdrAncestor,
         Na__DoorAnim__ResolveHitPanel,
-        Na__DoorAnim__IsDoorOpen
+        Na__DoorAnim__IsDoorOpen,
+        Na__DoorAnim__IsManual,
+        Na__DoorAnim__SetManual
     } from '../25__System__3dObject__InteractionSystem/3dObjectIInteraction__Animation__ClickToOpenDoors__.js';
     // ------------------------------------------------------------
 
@@ -146,19 +154,30 @@
             ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseDoor', 'Close Door')
             : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenDoor',  'Open Door');
 
+        const rows = [{
+            group  : 'doorInteraction',
+            label  : label,
+            action : () => {
+                if (resolved.panel) {
+                    Na__DoorAnim__TogglePanel(resolved.doorRecord, resolved.panel, 'menu');
+                } else {
+                    Na__DoorAnim__ToggleDoor(resolved.doorRecord, 'menu');
+                }
+            }
+        }];
+
+        // SET BY HAND IN WALK OR FLY | Offer to hand it back to opening as you approach
+        if (Na__DoorAnim__IsManual(resolved.doorRecord)) {
+            rows.push({
+                group  : 'doorInteraction',
+                label  : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__DoorAutomatic', 'Let It Open as You Approach'),
+                action : () => { Na__DoorAnim__SetManual(resolved.doorRecord, false); }
+            });
+        }
+
         return {
             id   : Na__CtxDoor__SectionId,
-            rows : [{
-                group  : 'doorInteraction',
-                label  : label,
-                action : () => {
-                    if (resolved.panel) {
-                        Na__DoorAnim__TogglePanel(resolved.doorRecord, resolved.panel);
-                    } else {
-                        Na__DoorAnim__ToggleDoor(resolved.doorRecord);
-                    }
-                }
-            }]
+            rows : rows
         };
     }
     // ------------------------------------------------------------

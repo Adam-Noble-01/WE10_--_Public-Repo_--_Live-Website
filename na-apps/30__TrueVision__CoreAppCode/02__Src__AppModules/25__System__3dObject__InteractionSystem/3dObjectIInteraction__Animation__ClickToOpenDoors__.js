@@ -18,7 +18,12 @@
 //   (one ROT marker per rotating MOD, paired by index for bifold cascades).
 // - Resolves MVE axis (X/Y/Z) and signed mm magnitude to a local axis-aligned
 //   translation vector for sliding panels and bifold slave panels.
-// - Registers pointer event handlers for click detection (with orbit drag filtering).
+// - Registers pointer event handlers that tell a deliberate press from navigation:
+//   in Orbit a mouse click opens or shuts a door; in Walk and Fly a double-click
+//   does, and the door then stays as it was set (manual) until handed back; on a
+//   touch screen, in every mode, a tap shows the door and a double-tap acts.
+// - Picks the door a person can SEE (Na__DoorInteraction__Picking__.js): never one
+//   behind a wall, always one behind glass, never through a section's cut.
 // - Smoothly animates every lockstep door using a unified [0..1] progress value
 //   while explicitly configured ExteriorDoubleDoor ADRs use per-panel progress.
 // - Supports mid-animation reversal at door or independent-panel level.
@@ -45,6 +50,40 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.11.1 (v2.190.8)
+// - The press raycaster sees layer 1 too: MaterialSwap moves AO-excluded meshes
+//   (glass, water) there, and a default raycaster tests layer 0 only, so a
+//   glazed door's pane could not be pointed at. The occlusion test calls each
+//   mesh's raycast directly and already met them (glass counts as see-through).
+//
+// 30-Nov-2026 - Version 1.11.0 (v2.190.6)
+// - Doors answer a deliberate press in every mode, and a press is told apart from
+//   navigation (Adam: double-press a door in Walk and Fly to open and close it,
+//   without taking anything from how smooth the navigation feels):
+//   * Orbit, mouse or pen: one click opens or shuts a door at once, as before.
+//     The second click of a double-click no longer swings it straight back.
+//   * Walk and Fly, mouse or pen: a DOUBLE-CLICK opens or shuts a door. A single
+//     click is left to the look drag (before, it swung the door and the proximity
+//     trigger swung it back the next frame, so nothing a person did stuck).
+//   * A touch screen, every mode: a TAP shows the door (the hint module lights it
+//     up and says what to do) and a DOUBLE-TAP acts.
+//   * A press that travels, is held, or meets a second finger is navigation.
+//     Nothing here stops an event or captures a pointer.
+// - A door opened or shut in Walk or Fly becomes MANUAL (doorRecord.isManual): the
+//   proximity trigger leaves it as it was set, and every other door goes on opening
+//   as you approach. SetManual / IsManual; the right-click menu hands one back.
+// - PickDoorAt: the door a person can SEE under the pointer (Picking module): a click
+//   on a wall no longer swings the door behind it, glass still lets one through, a
+//   face a section has cut away never hides one, and linework is no longer raycast.
+// - OnInteraction (taps, toggles from any source, manual changes, a new registry)
+//   and OnFrame (each 3D frame, after the doors move) for the hint module. The
+//   registry announces itself on window ('na-door-registry-changed') and on
+//   <html data-na-door-count>. ToggleDoor and TogglePanel take an optional source.
+// - Doors swing in Orbit rather than snap: the frame that wakes an idle view brought the
+//   whole idle gap as its delta, so a 600 ms swing ended in one frame (measured:
+//   "Opening" then "Opened" 1 ms later). Each animation's first step is capped
+//   at one frame (FIRST_STEP_MAX_MS); Walk and Fly, drawn every frame, see no change.
+//
 // 15-Nov-2026 - Version 1.10.0 (v2.185.0)
 // - Na__DoorAnim__SetClickHold, from ValeVision 3D v2.85.0: a tool taking clicks on
 //   the model holds door clicks by name, so a click meant for it no longer swings the
@@ -155,6 +194,32 @@
     import { Na__Math__ConvertMmToUnits } from '../04__MathUtils/Na__Math__Units.js';
     // ------------------------------------------------------------
 
+
+    // MODULE IMPORTS | Which Way the Viewer Is Moving (Walk and Fly ask for a double press)
+    // ------------------------------------------------------------
+    import { Na__WalkMode__IsActive } from '../10__NavigationAndCameras/Na__Navmode__WalkMode__SystemLogic.js';
+    import { Na__FlyMode__IsActive }  from '../10__NavigationAndCameras/Na__Navmode__FlyMode__SystemLogic.js';
+    // ------------------------------------------------------------
+
+
+    // MODULE IMPORTS | A 2D Drawing Owns the View (no door under a plan's press)
+    // ------------------------------------------------------------
+    import { Na__DrawView__GetCamera } from '../40__System__DrawingViewCore/Na__DrawView__ActiveView__.js';
+    // ------------------------------------------------------------
+
+
+    // MODULE IMPORTS | The Door a Person Can See
+    // @delegate: ./Na__DoorInteraction__Picking__.js
+    // ------------------------------------------------------------
+    import {
+        Na__DoorPick__CollectDoorMeshes,
+        Na__DoorPick__FindModelRoot,
+        Na__DoorPick__FirstDoorHit,
+        Na__DoorPick__IsOccluded,
+        Na__DoorPick__ForgetSurfaces
+    } from './Na__DoorInteraction__Picking__.js';
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -210,6 +275,23 @@
     // ------------------------------------------------------------
 
 
+    // MODULE VARIABLES | What Makes a Press, and a Double Press (overridden by config, v1.11.0)
+    // ------------------------------------------------------------
+    let Na__DoorAnim__Config__DoublePressMs        = 450;                       // <-- The second press must land within this of the first
+    let Na__DoorAnim__Config__DoublePressMaxPx     = 12;                        // <-- Mouse or pen: and this close to it
+    let Na__DoorAnim__Config__DoubleTapMaxPx       = 40;                        // <-- A finger lands less exactly
+    let Na__DoorAnim__Config__TouchSlopPx          = 8;                         // <-- A finger that travels further is walking or looking (the walk and fly touch dead zone)
+    let Na__DoorAnim__Config__PressMaxMs           = 600;                       // <-- A tap, or a click in Walk or Fly, held longer is not one
+    // ------------------------------------------------------------
+
+
+    // MODULE CONSTANTS | The Occlusion Margin
+    // ------------------------------------------------------------
+    const Na__DoorAnim__OCCLUSION_MARGIN_UNITS     = 0.005;                     // <-- 5 mm: a face this close in front of the door's own hit is the door's surround
+    const Na__DoorAnim__FIRST_STEP_MAX_MS          = 17;                        // <-- One 60 fps frame: an idle gap never ends a swing in one frame
+    // ------------------------------------------------------------
+
+
     // MODULE CONSTANTS | Interior Door Name Token (for rotation-inversion targeting)
     // ------------------------------------------------------------
     // The interior door system (Element Assembly Studio) predates the bifold
@@ -247,10 +329,27 @@
     // MODULE VARIABLES | Raycaster and Pointer State
     // ------------------------------------------------------------
     const Na__DoorAnim__Raycaster        = new THREE.Raycaster();                // <-- Reusable raycaster
+    Na__DoorAnim__Raycaster.layers.enable(1);                                    // <-- Layer 1 = AO-excluded meshes (glass, water: MaterialSwap): a glazed door's pane is still the door
     const Na__DoorAnim__PointerNDC       = new THREE.Vector2();                  // <-- Normalized device coordinates
-    let Na__DoorAnim__PointerDownX       = 0;                                    // <-- Pointer X at pointerdown
-    let Na__DoorAnim__PointerDownY       = 0;                                    // <-- Pointer Y at pointerdown
-    let Na__DoorAnim__PointerIsDown      = false;                                // <-- Pointer currently pressed
+    let Na__DoorAnim__Press              = null;                                 // <-- The press under way: { id, type, x, y, t, travel, multi }
+    let Na__DoorAnim__LastPress          = null;                                 // <-- The last press that stayed still: { type, x, y, t, hit }
+    const Na__DoorAnim__TouchPointers    = new Set();                            // <-- Fingers on the glass: a second one is a pinch or a look
+    // ------------------------------------------------------------
+
+
+    // MODULE VARIABLES | What Can Be Pointed At (rebuilt with the registry)
+    // ------------------------------------------------------------
+    let Na__DoorAnim__RegistryGeneration = 0;                                    // <-- Bumped on every scan
+    let Na__DoorAnim__PickMeshes         = [];                                   // <-- Every mesh of every registered door
+    let Na__DoorAnim__PickMeshesFor      = -1;                                   // <-- The generation PickMeshes was built for
+    let Na__DoorAnim__ModelRoot          = null;                                 // <-- The whole model, for "is anything in front?"
+    // ------------------------------------------------------------
+
+
+    // MODULE VARIABLES | Who Listens (the hint module)
+    // ------------------------------------------------------------
+    const Na__DoorAnim__Listeners        = new Set();                            // <-- (detail) => void: taps, toggles, manual changes, a new registry
+    const Na__DoorAnim__FrameHooks       = new Set();                            // <-- (deltaMs) => void: each 3D frame, after the doors move
     // ------------------------------------------------------------
 
 
@@ -718,6 +817,7 @@
                     couplingMode       : couplingMode,                           // <-- LOCKSTEP unless explicit configured ADR token matches
                     isIndependentPanels: isIndependentPanels,                   // <-- Compatibility-friendly boolean alias
                     legacyPrimaryPanel : primaryRotPanel || panels[0],           // <-- Source for ADR-level compatibility state aliases
+                    isManual           : false,                                  // <-- v1.11.0: set in Walk or Fly by a person; proximity leaves it alone
 
                     // Backward-compat fields (legacy single-door consumers)
                     modObjectMesh      : primaryRotPanel ? primaryRotPanel.modObjectMesh : panels[0].modObjectMesh,
@@ -799,12 +899,41 @@
 
         if (Na__DoorAnim__ModelGroupsMesh.length === 0 && Na__DoorAnim__ModelGroupsLinework.length === 0) {
             console.warn('[DoorAnimation] No model groups set, cannot scan for doors');
+            Na__DoorAnim__AnnounceRegistry();
             return;
         }
 
         Na__DoorAnim__ScanGroupsInto(Na__DoorAnim__DoorRegistry, Na__DoorAnim__ModelGroupsMesh, Na__DoorAnim__ModelGroupsLinework, null);
 
         console.log(`[DoorAnimation] Scan complete. ${Na__DoorAnim__DoorRegistry.size} door(s) found.`);
+        Na__DoorAnim__AnnounceRegistry();
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Tell Everyone the Doors Have Changed
+    // ------------------------------------------------------------
+    // A new registry is new door records: whatever was pointed at, pressed or set
+    // by hand belonged to the old ones. The help panel shows its Interactive
+    // Features section by the count on <html data-na-door-count>.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__AnnounceRegistry() {
+        Na__DoorAnim__RegistryGeneration++;
+        Na__DoorAnim__Press     = null;
+        Na__DoorAnim__LastPress = null;
+        Na__DoorPick__ForgetSurfaces();
+
+        const firstRecord = Na__DoorAnim__DoorRegistry.values().next().value;
+        Na__DoorAnim__ModelRoot = firstRecord ? Na__DoorPick__FindModelRoot(firstRecord.adrObjectMesh) : null;
+
+        const count = Na__DoorAnim__DoorRegistry.size;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.naDoorCount = String(count);
+        }
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('na-door-registry-changed', { detail : { count : count } }));
+        }
+        Na__DoorAnim__Notify({ kind : 'registry', count : count });
     }
     // ------------------------------------------------------------
 
@@ -918,49 +1047,194 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Collect All Meshes from Both Mesh and Linework Door Models
+    // HELPER FUNCTION | Is the Viewer Walking or Flying?
     // ------------------------------------------------------------
-    function Na__DoorAnim__CollectDoorMeshes() {
-        const meshes = [];                                                       // <-- Array of intersectable meshes
+    function Na__DoorAnim__IsFreeMode() {
+        return Na__WalkMode__IsActive() || Na__FlyMode__IsActive();
+    }
+    // ------------------------------------------------------------
 
-        Na__DoorAnim__DoorRegistry.forEach((doorRecord) => {
-            // Multi-panel door: walk every panel's mesh + linework MOD subtree.
-            // Includes FIXED panels so the user can click any leaf to toggle.
-            for (const panel of doorRecord.panels) {
-                if (panel.modObjectMesh) {
-                    panel.modObjectMesh.traverse((child) => {
-                        if (child.isMesh) meshes.push(child);
-                    });
-                }
-                if (panel.modObjectLinework) {
-                    panel.modObjectLinework.traverse((child) => {
-                        if (child.isMesh) meshes.push(child);
-                    });
-                }
+
+    // FUNCTION | Listen to What People Do With Doors
+    // ------------------------------------------------------------
+    // listener(detail), detail.kind one of:
+    //   'tap'      a finger tapped once: { hit (or null), clientX, clientY, pointerType, freeMode }
+    //   'toggled'  a person opened or shut a door: { hit, gesture, clientX, clientY, pointerType, freeMode, manual }
+    //   'animated' any door was set moving: { doorRecord, panel, opening, source }
+    //   'manual'   a door was set by hand or handed back: { doorRecord, manual }
+    //   'registry' the doors were scanned again: { count }
+    // Returns a function that stops listening.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__OnInteraction(listener) {
+        if (typeof listener !== 'function') return () => {};
+        Na__DoorAnim__Listeners.add(listener);
+        return () => { Na__DoorAnim__Listeners.delete(listener); };
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Be Called Each 3D Frame, After the Doors Move
+    // ------------------------------------------------------------
+    // Called from Na__DoorAnimation__Update, which the render loop runs on every
+    // interactive 3D frame (never under a 2D drawing). Returns a function that
+    // stops it.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__OnFrame(hook) {
+        if (typeof hook !== 'function') return () => {};
+        Na__DoorAnim__FrameHooks.add(hook);
+        return () => { Na__DoorAnim__FrameHooks.delete(hook); };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Tell the Listeners
+    // ------------------------------------------------------------
+    function Na__DoorAnim__Notify(detail) {
+        if (Na__DoorAnim__Listeners.size === 0) return;
+        Na__DoorAnim__Listeners.forEach((listener) => {
+            try {
+                listener(detail);
+            } catch (error) {
+                console.warn('[DoorAnimation] A door interaction listener failed:', error);
             }
         });
+    }
+    // ------------------------------------------------------------
 
-        return meshes;                                                           // <-- Return all door meshes
+
+    // HELPER FUNCTION | Every Mesh a Door Is Made Of, Built Once per Scan
+    // ------------------------------------------------------------
+    // Frames, leaves and handles of the mesh model, FIXED leaves included, so a
+    // press on any part of a door is a press on the door. Linework is left out:
+    // a fat line is isMesh, and an edge must never beat the face it outlines.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__GetPickMeshes() {
+        if (Na__DoorAnim__PickMeshesFor !== Na__DoorAnim__RegistryGeneration) {
+            Na__DoorAnim__PickMeshes    = Na__DoorPick__CollectDoorMeshes(Na__DoorAnim__DoorRegistry);
+            Na__DoorAnim__PickMeshesFor = Na__DoorAnim__RegistryGeneration;
+        }
+        return Na__DoorAnim__PickMeshes;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Door a Person Is Pointing At, or Null
+    // ------------------------------------------------------------
+    // The door they can SEE at that point of the canvas: the nearest door face
+    // that is switched on and not cut away by a section, with nothing solid in
+    // front of it (glass does not count). Picks what was last drawn: the camera
+    // is read as the last frame left it.
+    //
+    // options.skipOcclusion true asks the door meshes alone (a hundredth of a
+    // millisecond): the hover tip's quick "still over a door?" between rests.
+    //
+    // Returns { doorRecord, panel, distance, point, occlusionChecked }. panel is
+    // the leaf that was hit on an independently coupled door, otherwise null.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__PickDoorAt(clientX, clientY, options) {
+        if (!Na__DoorAnim__Initialized || !Na__DoorAnim__Camera || !Na__DoorAnim__RendererDomElement) return null;
+        if (Na__DoorAnim__DoorRegistry.size === 0) return null;
+        if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+
+        const rect = Na__DoorAnim__RendererDomElement.getBoundingClientRect();   // <-- Canvas bounds
+        if (!rect.width || !rect.height) return null;
+
+        Na__DoorAnim__PointerNDC.x =  ((clientX - rect.left) / rect.width)  * 2 - 1;    // <-- NDC X [-1, 1]
+        Na__DoorAnim__PointerNDC.y = -((clientY - rect.top)  / rect.height) * 2 + 1;    // <-- NDC Y [-1, 1]
+        Na__DoorAnim__Raycaster.setFromCamera(Na__DoorAnim__PointerNDC, Na__DoorAnim__Camera);
+        Na__DoorAnim__Raycaster.near = 0;
+        Na__DoorAnim__Raycaster.far  = Infinity;
+
+        // DOOR FIRST | The door meshes alone
+        const doorHit = Na__DoorPick__FirstDoorHit(Na__DoorAnim__Raycaster, Na__DoorAnim__GetPickMeshes());
+        if (!doorHit) return null;
+
+        const adrObject  = Na__DoorAnim__FindAdrAncestor(doorHit.object);
+        const doorRecord = adrObject ? Na__DoorAnim__DoorRegistry.get(adrObject.name) : null;
+        if (!doorRecord) return null;                                            // <-- Not a registered door
+
+        // NOTHING IN FRONT | A wall, a sofa, a door frame that is not this door's
+        const skipOcclusion = !!(options && options.skipOcclusion === true);
+        if (!skipOcclusion) {
+            const reach = doorHit.distance - Na__DoorAnim__OCCLUSION_MARGIN_UNITS;
+            if (Na__DoorPick__IsOccluded(Na__DoorAnim__Raycaster, Na__DoorAnim__ModelRoot, reach)) return null;
+        }
+
+        const panel = doorRecord.isIndependentPanels === true
+            ? Na__DoorAnim__ResolveHitPanel(doorRecord, doorHit.object)
+            : null;
+
+        return {
+            doorRecord       : doorRecord,
+            panel            : panel,
+            distance         : doorHit.distance,
+            point            : doorHit.point.clone(),
+            occlusionChecked : !skipOcclusion
+        };
     }
     // ------------------------------------------------------------
 
 
     // SUB FUNCTION | Handle Pointer Down Event
     // ------------------------------------------------------------
-    // LEFT BUTTON ONLY (v1.5.0). The right button is the Orbit pan gesture and
-    // is owned by the Context Menu System, which offers Open/Close Door as a
-    // menu row instead. Without this gate a stationary right-click would both
-    // toggle the door AND open a menu already labelled for the opposite state.
+    // LEFT BUTTON ONLY for a mouse or pen (v1.5.0). The right button is the Orbit
+    // pan gesture and is owned by the Context Menu System, which offers Open/Close
+    // Door as a menu row instead. Without this gate a stationary right-click would
+    // both toggle the door AND open a menu already labelled for the opposite state.
+    // A finger is any touch; a second finger on the glass is a pinch or a look, so
+    // it ends any tap. Nothing here stops the event or captures the pointer:
+    // navigation sees every press exactly as it did.
     // ------------------------------------------------------------
     function Na__DoorAnim__OnPointerDown(event) {
-        if (event.button !== 0) {                                                // <-- Non-left press cancels any pending click
-            Na__DoorAnim__PointerIsDown = false;
+        const isTouch = event.pointerType === 'touch';
+
+        if (isTouch) {
+            if (event.isPrimary) Na__DoorAnim__TouchPointers.clear();            // <-- A new first finger: any old ones have gone
+            Na__DoorAnim__TouchPointers.add(event.pointerId);
+            if (Na__DoorAnim__TouchPointers.size > 1) {                          // <-- A second finger: never a tap
+                if (Na__DoorAnim__Press) Na__DoorAnim__Press.multi = true;
+                Na__DoorAnim__LastPress = null;
+                return;
+            }
+        } else if (event.button !== 0) {                                         // <-- Non-left press cancels any pending click
+            Na__DoorAnim__Press     = null;
+            Na__DoorAnim__LastPress = null;
             return;
         }
 
-        Na__DoorAnim__PointerDownX = event.clientX;                              // <-- Record pointer X
-        Na__DoorAnim__PointerDownY = event.clientY;                              // <-- Record pointer Y
-        Na__DoorAnim__PointerIsDown = true;                                      // <-- Mark pointer as pressed
+        Na__DoorAnim__Press = {
+            id     : event.pointerId,
+            type   : isTouch ? 'touch' : 'mouse',                                // <-- A pen presses like a mouse
+            x      : event.clientX,
+            y      : event.clientY,
+            t      : performance.now(),
+            travel : 0,                                                          // <-- Furthest the pointer has been from where it went down
+            multi  : false
+        };
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Handle Pointer Move Event (How Far a Press Has Travelled)
+    // ------------------------------------------------------------
+    // A drag that comes back to where it began is still a drag: the look or the
+    // orbit moved the view on the way.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__OnPointerMove(event) {
+        const press = Na__DoorAnim__Press;
+        if (!press || press.id !== event.pointerId) return;
+        const travel = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+        if (travel > press.travel) press.travel = travel;
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Handle Pointer Cancel Event
+    // ------------------------------------------------------------
+    function Na__DoorAnim__OnPointerCancel(event) {
+        if (event.pointerType === 'touch') Na__DoorAnim__TouchPointers.delete(event.pointerId);
+        if (Na__DoorAnim__Press && Na__DoorAnim__Press.id === event.pointerId) Na__DoorAnim__Press = null;
+        Na__DoorAnim__LastPress = null;
     }
     // ------------------------------------------------------------
 
@@ -978,57 +1252,166 @@
     // ------------------------------------------------------------
 
 
-    // SUB FUNCTION | Handle Pointer Up Event (Click Detection)
+    // FUNCTION | Is a Tool Taking Clicks on the Model?
+    // ------------------------------------------------------------
+    // The hint module stays quiet while one is: a tip offering to open a door
+    // under a planting brush would be a lie.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__IsClickHeld() {
+        return Na__DoorAnim__Holds.size > 0;
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Handle Pointer Up Event (Click, Double-Click, Tap, Double-Tap)
+    // ------------------------------------------------------------
+    // A press counts only if it stayed still (ClickThresholdPx for a mouse,
+    // TouchSlopPx for a finger), had one finger, and - for a tap, or a click in
+    // Walk or Fly - was not held past PressMaxMs. Then:
+    //   Orbit, mouse or pen  one click opens or shuts the door at once, as it
+    //                        always has; the second click of a double-click is
+    //                        swallowed, so a double-click is one swing.
+    //   Walk or Fly, mouse   a single click is the look's; a double-click opens or
+    //                        shuts the door and keeps it that way (manual).
+    //   Touch, any mode      a tap shows the door (the hint module); a double-tap
+    //                        opens or shuts it, and in Walk or Fly keeps it so.
     // ------------------------------------------------------------
     function Na__DoorAnim__OnPointerUp(event) {
-        if (event.button !== 0) return;                                          // <-- Left button only (see OnPointerDown)
-        if (!Na__DoorAnim__PointerIsDown) return;                                // <-- Ignore if no prior pointerdown
-        Na__DoorAnim__PointerIsDown = false;                                     // <-- Reset pointer state
-        if (Na__DoorAnim__Holds.size > 0) return;                                // <-- A tool is taking clicks on the model: a door behind one must not swing
+        const isTouch = event.pointerType === 'touch';
+        if (isTouch) Na__DoorAnim__TouchPointers.delete(event.pointerId);
+        else if (event.button !== 0) return;                                     // <-- Left button only (see OnPointerDown)
 
-        // Check pointer movement to distinguish click from orbit drag
-        const deltaX = Math.abs(event.clientX - Na__DoorAnim__PointerDownX);    // <-- Horizontal movement
-        const deltaY = Math.abs(event.clientY - Na__DoorAnim__PointerDownY);    // <-- Vertical movement
+        const press = Na__DoorAnim__Press;
+        if (!press || press.id !== event.pointerId) return;                      // <-- Ignore if no prior pointerdown
+        Na__DoorAnim__Press = null;                                              // <-- Reset pointer state
 
-        if (deltaX > Na__DoorAnim__Config__ClickThresholdPx ||
-            deltaY > Na__DoorAnim__Config__ClickThresholdPx) {
-            return;                                                              // <-- Too much movement, not a click
+        // A PRESS, NOT NAVIGATION | Still, one finger, and (where it matters) short
+        const now      = performance.now();
+        const travel   = Math.max(press.travel, Math.hypot(event.clientX - press.x, event.clientY - press.y));
+        const slopPx   = isTouch ? Na__DoorAnim__Config__TouchSlopPx : Na__DoorAnim__Config__ClickThresholdPx;
+        const freeMode = Na__DoorAnim__IsFreeMode();
+        const timed    = isTouch || freeMode;                                    // <-- An Orbit click was never timed, and still is not
+        if (press.multi || travel > slopPx || (timed && (now - press.t) > Na__DoorAnim__Config__PressMaxMs)) {
+            Na__DoorAnim__LastPress = null;                                      // <-- A drag between two presses is never a double press
+            return;
+        }
+        if (Na__DoorAnim__Holds.size > 0 || Na__DrawView__GetCamera()) {        // <-- A tool is taking clicks on the model, or a 2D drawing owns the view
+            Na__DoorAnim__LastPress = null;
+            return;
         }
 
-        // Calculate NDC from pointer position
-        const rect = Na__DoorAnim__RendererDomElement.getBoundingClientRect();   // <-- Canvas bounds
-        Na__DoorAnim__PointerNDC.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;   // <-- NDC X [-1, 1]
-        Na__DoorAnim__PointerNDC.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;  // <-- NDC Y [-1, 1]
+        const pointer  = { type : press.type, x : event.clientX, y : event.clientY };
+        const last     = Na__DoorAnim__LastPress;
+        const reachPx  = isTouch ? Na__DoorAnim__Config__DoubleTapMaxPx : Na__DoorAnim__Config__DoublePressMaxPx;
+        const isSecond = !!(last
+            && last.type === press.type
+            && (now - last.t) <= Na__DoorAnim__Config__DoublePressMs
+            && Math.hypot(pointer.x - last.x, pointer.y - last.y) <= reachPx);
 
-        // Perform raycast against door meshes
-        Na__DoorAnim__Raycaster.setFromCamera(Na__DoorAnim__PointerNDC, Na__DoorAnim__Camera);
-
-        const doorMeshes = Na__DoorAnim__CollectDoorMeshes();                    // <-- Get all door meshes
-        if (doorMeshes.length === 0) return;                                     // <-- No doors to check
-
-        const intersections = Na__DoorAnim__Raycaster.intersectObjects(doorMeshes, false);
-
-        if (intersections.length === 0) return;                                  // <-- No intersection
-
-        // Walk up from the hit mesh to find the ADR ancestor
-        const hitObject = intersections[0].object;                               // <-- First intersection
-        const adrObject = Na__DoorAnim__FindAdrAncestor(hitObject);
-
-        if (!adrObject) return;                                                  // <-- Not part of a registered door
-
-        // Look up door record and toggle
-        const doorRecord = Na__DoorAnim__DoorRegistry.get(adrObject.name);
-        if (!doorRecord) return;                                                 // <-- Not in registry
-
-        if (doorRecord.isIndependentPanels === true) {
-            const hitPanel = Na__DoorAnim__ResolveHitPanel(doorRecord, hitObject);
-            if (hitPanel) {
-                Na__DoorAnim__TogglePanel(doorRecord, hitPanel);                  // <-- Exterior double: only clicked MOD
+        // ORBIT WITH A MOUSE OR PEN | One click acts at once
+        if (!isTouch && !freeMode) {
+            if (isSecond && last.hit) {                                          // <-- The first click already swung the door: do not swing it back
+                Na__DoorAnim__LastPress = null;
                 return;
             }
+            const hit = Na__DoorAnim__PickDoorAt(pointer.x, pointer.y);
+            Na__DoorAnim__LastPress = { type : press.type, x : pointer.x, y : pointer.y, t : now, hit : hit };
+            if (hit) Na__DoorAnim__ToggleHit(hit, 'click', pointer);
+            return;
         }
 
-        Na__DoorAnim__ToggleDoor(doorRecord);                                    // <-- Lockstep fallback / legacy toggle
+        // WALK OR FLY, OR A FINGER | The second press of a double press acts
+        if (isSecond) {
+            Na__DoorAnim__LastPress = null;
+            let hit = Na__DoorAnim__PickDoorAt(pointer.x, pointer.y);
+            if (!hit && last.hit && Na__DoorAnim__DoorRegistry.get(last.hit.doorRecord.adrName) === last.hit.doorRecord) {
+                hit = last.hit;                                                  // <-- The second tap landed on the frame's edge: the first one's door
+            }
+            if (hit) Na__DoorAnim__ToggleHit(hit, isTouch ? 'double-tap' : 'double-click', pointer);
+            return;
+        }
+
+        // THE FIRST PRESS | A tap shows the door; a single click in Walk or Fly is the look's
+        const hit = isTouch ? Na__DoorAnim__PickDoorAt(pointer.x, pointer.y) : null;
+        Na__DoorAnim__LastPress = { type : press.type, x : pointer.x, y : pointer.y, t : now, hit : hit };
+        if (isTouch) {
+            Na__DoorAnim__Notify({
+                kind        : 'tap',
+                hit         : hit,
+                clientX     : pointer.x,
+                clientY     : pointer.y,
+                pointerType : 'touch',
+                freeMode    : freeMode
+            });
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Open or Shut the Door a Press Landed On
+    // ------------------------------------------------------------
+    // In Walk and Fly the door then stays as it was set (MANUAL): the proximity
+    // trigger leaves it alone while every other door goes on opening as you
+    // approach. In Orbit a door stays automatic, as it always was, so walking in
+    // later still opens it. The manual flag is set BEFORE the toggle, so the
+    // 'animated' notice the toggle sends already reads it.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__ToggleHit(hit, gesture, pointer) {
+        if (!hit || !hit.doorRecord) return false;
+
+        const doorRecord = hit.doorRecord;
+        const freeMode   = Na__DoorAnim__IsFreeMode();
+        if (freeMode) doorRecord.isManual = true;
+
+        let toggled = false;
+        if (doorRecord.isIndependentPanels === true && hit.panel) {
+            toggled = Na__DoorAnim__TogglePanel(doorRecord, hit.panel, gesture); // <-- Exterior double: only the pressed leaf
+        }
+        if (!toggled) {
+            Na__DoorAnim__ToggleDoor(doorRecord, gesture);                       // <-- Lockstep fallback / legacy toggle
+        }
+
+        Na__DoorAnim__Notify({
+            kind        : 'toggled',
+            hit         : hit,
+            gesture     : gesture,
+            clientX     : pointer ? pointer.x : NaN,
+            clientY     : pointer ? pointer.y : NaN,
+            pointerType : pointer ? pointer.type : 'mouse',
+            freeMode    : freeMode,
+            manual      : doorRecord.isManual === true
+        });
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Set Whether a Door Stays as a Person Set It
+    // ------------------------------------------------------------
+    // manual true: the Walk and Fly proximity trigger leaves the door alone.
+    // manual false: it goes back to opening as you approach and shutting behind
+    // you (the right-click menu's "Let It Open as You Approach"). Returns true
+    // when anything changed.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__SetManual(doorRecord, manual) {
+        if (!doorRecord || Na__DoorAnim__DoorRegistry.get(doorRecord.adrName) !== doorRecord) return false;
+
+        const next = manual === true;
+        if ((doorRecord.isManual === true) === next) return false;
+
+        doorRecord.isManual = next;
+        Na__RenderLoop__RequestRender();                                         // <-- Walk and Fly pick it up on their next frame
+        Na__DoorAnim__Notify({ kind : 'manual', doorRecord : doorRecord, manual : next });
+        console.log(`[DoorAnimation] ${next ? 'Kept as set' : 'Opens as you approach again'}: "${doorRecord.adrName}"`);
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does a Door Stay as a Person Set It?
+    // ------------------------------------------------------------
+    function Na__DoorAnim__IsManual(doorRecord) {
+        return !!(doorRecord && doorRecord.isManual === true);
     }
     // ------------------------------------------------------------
 
@@ -1080,6 +1463,7 @@
         animationTarget.animStartProgress = startProgress;
         animationTarget.animEndProgress   = endProgress;
         animationTarget.animElapsedMs     = 0;
+        animationTarget.animFreshStart    = true;                                // <-- v1.11.0: the first frame's step is capped (see AdvanceAnimationState)
         animationTarget.animDurationMs    = baseDurationMs * remainingTravel;
         animationTarget.state             = endProgress === 1
             ? Na__DoorAnim__STATE_OPENING
@@ -1129,11 +1513,15 @@
     // V1.3.0: bifolds use `doorRecord.effectiveDurationMs` (the base duration
     // multiplied by `BifoldDurationMultiplier`) so the cascade reads as a slow
     // accordion fold; everything else uses the base AnimationDurationMs.
-    function Na__DoorAnim__ToggleDoor(doorRecord) {
+    //
+    // V1.11.0: source (optional) says who asked - 'proximity', 'menu', 'click',
+    // 'double-click', 'double-tap' - and reaches the listeners with the door.
+    function Na__DoorAnim__ToggleDoor(doorRecord, source) {
         const baseDurationMs = Number.isFinite(doorRecord.effectiveDurationMs) && doorRecord.effectiveDurationMs > 0
             ? doorRecord.effectiveDurationMs
             : Na__DoorAnim__Config__AnimationDurationMs;
 
+        let opening = false;
         if (doorRecord.isIndependentPanels === true) {
             const endProgress = Na__DoorAnim__ResolveToggleEndProgress(doorRecord);
             doorRecord.panels.forEach((panel) => {
@@ -1142,6 +1530,7 @@
                 }
             });
             Na__DoorAnim__SyncLegacyDoorState(doorRecord);
+            opening = endProgress === 1;
             console.log(`[DoorAnimation] ${endProgress === 1 ? 'Opening' : 'Closing'} all independent panels: "${doorRecord.adrName}"`);
         } else {
             const wasAnimating = Na__DoorAnim__IsAnimatingState(doorRecord.state);
@@ -1149,17 +1538,19 @@
             const actionLabel  = wasAnimating
                 ? 'Reversed mid-animation'
                 : (endProgress === 1 ? 'Opening' : 'Closing');
+            opening = endProgress === 1;
             console.log(`[DoorAnimation] ${actionLabel}: "${doorRecord.adrName}" (${baseDurationMs}ms)`);
         }
 
         Na__RenderLoop__RequestRender();                                         // <-- Wake render loop so door animation can begin
+        Na__DoorAnim__Notify({ kind : 'animated', doorRecord : doorRecord, panel : null, opening : opening, source : source || 'api' });
     }
     // ------------------------------------------------------------
 
 
     // FUNCTION | Toggle One Independently Coupled Door Panel
     // ------------------------------------------------------------
-    function Na__DoorAnim__TogglePanel(doorRecord, panel) {
+    function Na__DoorAnim__TogglePanel(doorRecord, panel, source) {
         if (!doorRecord || !panel || doorRecord.isIndependentPanels !== true) return false;
         if (!doorRecord.panels.includes(panel) || panel.type === Na__DoorAnim__MOD_TYPE_FIXED) return false;
 
@@ -1175,6 +1566,7 @@
         Na__DoorAnim__SyncLegacyDoorState(doorRecord);
         Na__RenderLoop__RequestRender();
         console.log(`[DoorAnimation] ${actionLabel}: "${doorRecord.adrName}" / "${panel.modObjectMesh.name}"`);
+        Na__DoorAnim__Notify({ kind : 'animated', doorRecord : doorRecord, panel : panel, opening : endProgress === 1, source : source || 'api' });
         return true;
     }
     // ------------------------------------------------------------
@@ -1264,8 +1656,17 @@
 
     // HELPER FUNCTION | Advance One Animation State by a Frame Delta
     // ------------------------------------------------------------
+    // v1.11.0: an Orbit view at rest draws no frames, so the frame that wakes for
+    // a door brings the whole idle gap as its delta, and the 600 ms swing ended in
+    // that one frame: doors snapped open in Orbit. The first step of each
+    // animation is capped at one frame; every later step is real time, so a slow
+    // device still swings a door in its proper time.
     function Na__DoorAnim__AdvanceAnimationState(animationTarget, deltaMs) {
-        animationTarget.animElapsedMs += deltaMs;
+        const elapsedStep = Math.max(0, Number.isFinite(deltaMs) ? deltaMs : 0);
+        animationTarget.animElapsedMs += animationTarget.animFreshStart === true
+            ? Math.min(elapsedStep, Na__DoorAnim__FIRST_STEP_MAX_MS)
+            : elapsedStep;
+        animationTarget.animFreshStart = false;
 
         const durationMs = Number.isFinite(animationTarget.animDurationMs) && animationTarget.animDurationMs > 0
             ? animationTarget.animDurationMs
@@ -1351,6 +1752,17 @@
                 console.log(`[DoorAnimation] ${doorRecord.state === Na__DoorAnim__STATE_OPEN ? 'Opened' : 'Closed'}: "${doorRecord.adrName}"`);
             }
         });
+
+        // FRAME HOOKS | After every door has moved this frame (the hint outline follows a swinging leaf)
+        if (Na__DoorAnim__FrameHooks.size > 0) {
+            Na__DoorAnim__FrameHooks.forEach((hook) => {
+                try {
+                    hook(deltaMs);
+                } catch (error) {
+                    console.warn('[DoorAnimation] A door frame hook failed:', error);
+                }
+            });
+        }
     }
     // ------------------------------------------------------------
 
@@ -1437,16 +1849,33 @@
                     Na__DoorAnim__Config__IndependentPanelAdrNameTokens = normalizedTokens;
                 }
             }
+
+            // v1.11.0 | What makes a press, and a double press
+            const readPositive = (key, fallback) => {
+                const value = config[key];
+                return (Number.isFinite(value) && value > 0) ? value : fallback;
+            };
+            Na__DoorAnim__Config__DoublePressMs    = readPositive('3dObject__Interaction__DoorAnimation__DoublePressMs',    Na__DoorAnim__Config__DoublePressMs);
+            Na__DoorAnim__Config__DoublePressMaxPx = readPositive('3dObject__Interaction__DoorAnimation__DoublePressMaxPx', Na__DoorAnim__Config__DoublePressMaxPx);
+            Na__DoorAnim__Config__DoubleTapMaxPx   = readPositive('3dObject__Interaction__DoorAnimation__DoubleTapMaxPx',   Na__DoorAnim__Config__DoubleTapMaxPx);
+            Na__DoorAnim__Config__TouchSlopPx      = readPositive('3dObject__Interaction__DoorAnimation__TouchSlopPx',      Na__DoorAnim__Config__TouchSlopPx);
+            Na__DoorAnim__Config__PressMaxMs       = readPositive('3dObject__Interaction__DoorAnimation__PressMaxMs',       Na__DoorAnim__Config__PressMaxMs);
         }
+
+        // Initialized first: the scan's announcement reaches listeners that ask for a pick at once
+        Na__DoorAnim__Initialized = true;                                        // <-- Mark as initialized
 
         // Scan scene graph for door assemblies (both mesh and linework)
         Na__DoorAnimation__ScanForDoors();                                       // <-- Build door registry
 
-        // Register pointer event handlers for click detection
-        rendererDomElement.addEventListener('pointerdown', Na__DoorAnim__OnPointerDown);  // <-- Pointer down
-        rendererDomElement.addEventListener('pointerup',   Na__DoorAnim__OnPointerUp);    // <-- Pointer up
+        // Register pointer event handlers for press detection. Passive and never
+        // captured: navigation sees every event as before.
+        const passive = { passive : true };
+        rendererDomElement.addEventListener('pointerdown',   Na__DoorAnim__OnPointerDown,   passive);  // <-- Pointer down
+        rendererDomElement.addEventListener('pointermove',   Na__DoorAnim__OnPointerMove,   passive);  // <-- How far a press travels
+        rendererDomElement.addEventListener('pointerup',     Na__DoorAnim__OnPointerUp,     passive);  // <-- Pointer up
+        rendererDomElement.addEventListener('pointercancel', Na__DoorAnim__OnPointerCancel, passive);  // <-- A browser took the pointer
 
-        Na__DoorAnim__Initialized = true;                                        // <-- Mark as initialized
         Na__RenderLoop__RequestRender();                                         // <-- Ensure first door-ready frame is shown
         console.log('[DoorAnimation] Door animation system initialized');
     }
@@ -1488,8 +1917,15 @@
         Na__DoorAnimation__ScanForDoors,                                         // <-- Re-scan scene graph
         Na__DoorAnim__DoorRegistry,                                              // <-- Door registry Map (for proximity system)
         Na__DoorAnim__SetClickHold,                                              // <-- A tool takes clicks on the model (vegetation and entourage tools)
+        Na__DoorAnim__IsClickHeld,                                               // <-- Is a tool taking clicks? (the hint module stays quiet)
         Na__DoorAnim__ToggleDoor,                                                // <-- Toggle whole door open/close (legacy + external callers)
         Na__DoorAnim__TogglePanel,                                               // <-- Toggle one panel on explicitly independent ADRs
+        Na__DoorAnim__ToggleHit,                                                 // <-- Open or shut a picked door as a person's press would (v1.11.0)
+        Na__DoorAnim__PickDoorAt,                                                // <-- The door a person can see at a point on the canvas (v1.11.0)
+        Na__DoorAnim__SetManual,                                                 // <-- Keep a door as set, or hand it back to proximity (v1.11.0)
+        Na__DoorAnim__IsManual,                                                  // <-- Does a door stay as a person set it? (v1.11.0)
+        Na__DoorAnim__OnInteraction,                                             // <-- Taps, toggles, manual changes, a new registry (v1.11.0)
+        Na__DoorAnim__OnFrame,                                                   // <-- Each 3D frame after the doors move (v1.11.0)
         Na__DoorAnim__FindAdrAncestor,                                           // <-- Walk a raycast hit up to its ADR (Context Menu System)
         Na__DoorAnim__ResolveHitPanel,                                           // <-- Resolve a raycast hit to one panel (Context Menu System)
         Na__DoorAnim__IsDoorOpen,                                                // <-- Read-only open/closed query for menu labelling

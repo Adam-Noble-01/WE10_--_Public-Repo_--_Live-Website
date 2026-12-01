@@ -31,6 +31,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.7.3 (v2.190.6)
+// - Na__ReinitializeModelBoundSystems starts the door hints
+//   (Na__DoorHints__Initialize: the tip on a door, the light-up, the first
+//   prompt) beside the door animation. Once; a rebind needs nothing more.
+//
 // 29-Nov-2026 - Version 1.7.2 (v2.189.14)
 // - Satin chrome: Na__ApplyLibraryMaterials calls
 //   Na__MaterialsSystem__ApplyMetalEnvironmentOverrides beside the mirror and
@@ -394,6 +399,12 @@
         Na__DoorAnim__DoorRegistry,
         Na__DoorAnim__ApplyPanelTransform
     } from '../25__System__3dObject__InteractionSystem/3dObjectIInteraction__Animation__ClickToOpenDoors__.js';
+    // ------------------------------------------------------------
+
+    // MODULE IMPORTS | Door Hints (the tip on a door, the light-up, the first prompt)
+    // @delegate: ../25__System__3dObject__InteractionSystem/Na__DoorInteraction__Hints__.js
+    // ------------------------------------------------------------
+    import { Na__DoorHints__Initialize } from '../25__System__3dObject__InteractionSystem/Na__DoorInteraction__Hints__.js';
     // ------------------------------------------------------------
 
     // MODULE IMPORTS | Camera Follow Billboard System
@@ -899,6 +910,7 @@
                             Na__Config__DoorAnimation
                         );
                     }
+                    Na__DoorHints__Initialize(Na__Camera__Main, Na__Renderer__Main.domElement, Na__Config__DoorAnimation); // <-- Once; later calls do nothing
                     console.log(`[TrueVision3D] Door animation ready (${doorMeshGroups.length} mesh, ${doorLineworkGroups.length} linework)`);
                 } else {
                     console.log('[TrueVision3D] Door animation enabled but no door model groups found');

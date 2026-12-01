@@ -17,6 +17,9 @@
 // - Closes via the close button, clicking the backdrop, or pressing Escape.
 // - Walk and Fly instruction sections show only when those modes are enabled
 //   for the current model (Navmode__EnabledModes).
+// - The Interactive Features section shows only when the model has doors (the
+//   door system's 'na-door-registry-changed', or <html data-na-door-count> when
+//   the panel opens); its Walk and Fly rows only when one of those modes is on.
 //
 // INTEGRATION:
 // - Call Na__UiFeature__InitializeNavigationHelpPanel() from Index.html.
@@ -26,6 +29,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.1.0 (v2.190.6)
+// - Interactive Features: a section on opening and closing doors (hover or tap,
+//   click in Orbit, double-click or double-tap in Walk and Fly, walking past,
+//   the right-click menu), shown when the model has doors. Its Walk and Fly
+//   rows ([data-na-nav-help-freemode]) follow the model's enabled modes.
+//
 // 21-Jun-2026 - Version 1.0.0
 // - Ported from ValeVision3D as part of the navigation toolbar transplant.
 //
@@ -43,6 +52,8 @@
     const Na__NavHelp__CloseBtnId     = 'naNavHelpCloseBtn';        // <-- Close (X) button
     const Na__NavHelp__WalkSectionId  = 'naNavHelpWalkSection';     // <-- Walk instructions section
     const Na__NavHelp__FlySectionId   = 'naNavHelpFlySection';      // <-- Fly instructions section
+    const Na__NavHelp__InteractiveSectionId = 'naNavHelpInteractiveSection';  // <-- Interactive Features (doors) section
+    const Na__NavHelp__FreeModeRowSelector  = '[data-na-nav-help-freemode]';  // <-- Rows about Walk and Fly only
     // ------------------------------------------------------------
 
     // MODULE CONSTANTS | CSS Classes
@@ -63,6 +74,7 @@
     function Na__UiFeature__OpenNavigationHelpPanel() {
         const panel = document.getElementById(Na__NavHelp__PanelId);
         if (!panel) return;
+        Na__NavHelp__RevealInteractiveSection(Number(document.documentElement.dataset.naDoorCount || 0));  // <-- Doors counted before this panel was ready
         panel.classList.add(Na__NavHelp__OpenClass);                         // <-- Reveal modal overlay
         panel.setAttribute('aria-hidden', 'false');
     }
@@ -138,6 +150,20 @@
 
         if (walkSection) walkSection.style.display = walkEnabled ? '' : 'none';   // <-- Walk instructions only when relevant
         if (flySection)  flySection.style.display  = flyEnabled  ? '' : 'none';   // <-- Fly instructions only when relevant
+
+        const freeModeRows = document.querySelectorAll(`#${Na__NavHelp__PanelId} ${Na__NavHelp__FreeModeRowSelector}`);
+        freeModeRows.forEach((row) => {
+            row.style.display = (walkEnabled || flyEnabled) ? '' : 'none';         // <-- Double-click doors and walking past: Walk and Fly only
+        });
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Show the Interactive Features Section When the Model Has Doors
+    // ------------------------------------------------------------
+    function Na__NavHelp__RevealInteractiveSection(doorCount) {
+        const section = document.getElementById(Na__NavHelp__InteractiveSectionId);
+        if (section) section.style.display = (Number.isFinite(doorCount) && doorCount > 0) ? '' : 'none';
     }
     // ------------------------------------------------------------
 
@@ -175,6 +201,13 @@
                 Boolean(modes.Navmode__EnabledModes__Fly)                    // <-- Fly enabled for this model
             );
         }, { once: true });
+
+        // SHOW INTERACTIVE FEATURES WHEN THE MODEL HAS DOORS (every scan: a design phase may have none)
+        window.addEventListener('na-door-registry-changed', (event) => {
+            const count = event.detail && Number(event.detail.count);
+            Na__NavHelp__RevealInteractiveSection(Number.isFinite(count) ? count : 0);
+        });
+        Na__NavHelp__RevealInteractiveSection(Number(document.documentElement.dataset.naDoorCount || 0));
     }
     // ------------------------------------------------------------
 

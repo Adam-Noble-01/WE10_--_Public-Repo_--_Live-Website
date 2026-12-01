@@ -2,6 +2,202 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.8  -  30-Nov-2026
+### A Glazed Door Leaf Can Be Pointed At (the Door Raycaster Tests Render Layer 1)
+
+**What Adam asked for** (30-Nov-2026)
+- "Reflect on all of the updates and mirror them to ValeVision 3D." Reading v2.190.6 and v2.190.7 back before the
+  port found one gap, mended here first so both apps carry the same door module.
+
+**What was wrong**
+- The materials system (`Na__MaterialsSystem__MaterialSwap`, the same in ValeVision) moves AO-excluded meshes (glass,
+  water) to render layer 1 alone (`layers.set(1)`). The door picker's first raycast (`Na__DoorPick__FirstDoorHit`, through `intersectObjects`) meets only the
+  layers its raycaster tests, layer 0 by default, so a door leaf on layer 1 alone (a fully glazed leaf) could not be
+  clicked, tapped or hovered. The occlusion test was never affected: it calls each mesh's own `raycast`, which does not
+  look at layers.
+
+**Now**
+- `3dObjectIInteraction__Animation__ClickToOpenDoors__.js` 1.11.1: the door raycaster also tests layer 1
+  (`Na__DoorAnim__Raycaster.layers.enable(1)`). Nothing else changes; no export changes, so the service worker token
+  stays at v2.190.6's `2026-11-30-08`. The door README carries the line.
+
+**Tested**
+- `Na__Test__DoorInteraction__` 21 passed.
+- The same line in ValeVision's real page (its v2.99.19 port, sandbox): a door leaf moved to layer 1 alone is picked
+  at the same spot as on layer 0.
+
+**Not tested**
+- A real glazed door in a TrueVision model: none of the sandbox models has one.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.7  -  30-Nov-2026
+### The Walk and Fly Hints Say What the Controls Really Do (Banner, Help Panel, User Guide)
+
+**What Adam asked for** (30-Nov-2026, on the stale hints found while building v2.190.6)
+- "Yes, fix them."
+
+**What was wrong** (each checked with real input in the sandbox, TV05)
+1. The mode banner told touch users "Left side drag to walk · Right side drag to look": the touch controls move with
+   ONE finger anywhere and look with TWO (a two-finger drag turned the view 24 degrees, a one-finger drag flew 0.7 m).
+2. The banner, the toolbar Help panel and the User Guide described pointer lock ("Click view to look", "click the view
+   to capture the mouse", "Esc: Release the mouse"): Walk and Fly have looked by dragging since 14-Aug-2026. A plain
+   mouse move did nothing, a 300 px left-drag turned 34 degrees, and Esc left Walk on with the view unchanged.
+3. The banner chose its touch or mouse words by the pointer media query, not by the controls the app runs (decided once
+   at boot from the device in Index.html), so the two could disagree.
+
+**Now**
+- Banner (`Na__UiFeature__NavigationModeToast__.js` 0.0.2): Walk "W A S D or Arrows to walk · Drag to look around" /
+  "1 finger to walk · 2 fingers to look around"; Fly "W A S D to fly · Q and E down or up · Drag to look" /
+  "1 finger to fly · 2 fingers to look". Touch or mouse is read from `<html data-na-controls="touch|mouse">`, which
+  `Index.html` now sets from `Na__Device__UseTouchControls`; the media query is only the fallback. The door prompt
+  (`Na__DoorInteraction__Hints__.js` 1.0.1) reads the same mark.
+- Help panel (`Index.html`): Walk and Fly rows as Orbit's, keys beside fingers: "W A S D / 1 Finger", "Left Drag /
+  2 Fingers: Look around", Shift, and the mode key; the pointer-capture and Esc rows are gone.
+- User Guide (`Na__UserInstructions__Content__.html` 2.6.1): the Walk and Fly mouse groups read "Left Button + Drag"
+  and "Let Go: the view holds still and the pointer is free for the menus".
+
+**Found, not changed**
+- Fly's pinch does not move the camera: a real two-finger spread of 220 px left the height at 1600 mm, because its input
+  is scaled by 0.02 x 0.004 per touch move (`Na__Navmode__FlyMode__TouchScreenControls.js`). So no hint offers it; the
+  User Guide's older "2 Finger Pinch: Vertical movement" row still does.
+- In Fly, Page Up and Page Down also fire the next and previous scene hotkeys (`Na__Hotkeys__Manager.js` does not yield
+  to Fly), so no hint offers them for height either.
+
+**Files**
+- Changed: `10__NavigationAndCameras/Na__UiFeature__NavigationModeToast__.js` (0.0.2), `Index.html` (the
+  `data-na-controls` mark; the Help panel's Walk and Fly rows),
+  `75__System__UserInstructionsSystem/Na__UserInstructions__Content__.html` (2.6.1),
+  `25__System__3dObject__InteractionSystem/Na__DoorInteraction__Hints__.js` (1.0.1). No new export, so the service worker
+  token stays at v2.190.6's `2026-11-30-08`.
+
+**Tested** (TV05 sandbox, real mouse, real touch through `tv3d_touch` on a phone page)
+- Desktop: `data-na-controls` "mouse"; the Walk and Fly banners and the Help panel's Walk and Fly sections read as above;
+  the User Guide's mouse groups read as above.
+- Phone (844 x 390): `data-na-controls` "touch"; the Walk and Fly banners show the finger hints, and still do after a
+  real two-finger gesture; the door prompt says "Double-tap".
+- `tv3d_check`: `Na__Verify__Exports__` PASS (626 files), `Na__Verify__ModuleGraph__` only its known false FAIL;
+  `Na__Test__NavigationModeTransitions__` (it drives the banner without an `<html>` element: the fallback) and
+  `Na__Test__DoorInteraction__` pass.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.6  -  30-Nov-2026
+### Double-Click a Door in Walk and Fly to Open or Shut It (It Stays That Way), With a Tip, a Light-Up and a Help Section
+
+**What Adam asked for** (30-Nov-2026)
+- "Update TrueVision 3D so that, in walk mode and fly mode, if you double-press on a door, it will open and close it."
+- "If a user interacts to open and shut them, it overrides the automatic aspect when you're in walk and fly mode, so
+  you can deliberately say, 'I want this door open or closed,' but not be impeded, just navigating around the rest of
+  the model normally."
+- "On a touchscreen, it'll be double-tap on doors, and single-tap on them highlights."
+- "Add a tooltip for hover-over in the style of the ones that we added earlier in the nav menu... This applies to all
+  modes." "In the help menu as well, add a new interactive features dropdown and explain things in there too."
+- "The navigation system at the moment is really smooth... don't compromise that."
+
+**What was wrong** (seen first in the sandbox, TV05, a real mouse in Walk mode)
+1. A click on a door in Walk or Fly swung it, and the proximity trigger swung it straight back on the next frame
+   (logged: "Closing" then "Reversed mid-animation" 10 ms later), so nothing a person did to a door ever stuck. A
+   double-click did the same twice.
+2. The click raycast only the door meshes, so a click on a wall swung the door hidden behind it; it also raycast the
+   doors' linework (fat lines are isMesh).
+3. Nothing said a door could be opened at all.
+4. In Orbit a door snapped rather than swung: the frame that wakes an idle view carried the whole idle gap as its
+   delta, so the 600 ms animation ended in one frame (measured on the untouched ToggleDoor: "Opening", then "Opened"
+   1 ms later).
+
+**Now**
+- **Presses told apart from navigation** (`3dObjectIInteraction__Animation__ClickToOpenDoors__.js` 1.11.0):
+  - Orbit, mouse or pen: one click opens or shuts a door at once, as before. The second click of a double-click is
+    swallowed, so a double-click is one swing, not two.
+  - Walk and Fly, mouse or pen: a DOUBLE-CLICK (two still presses within 450 ms and 12 px) opens or shuts a door. A
+    single click is left to the look drag.
+  - Touch screen, every mode: a TAP lights the door up and shows its tip; a DOUBLE-TAP (450 ms, 40 px) acts.
+  - A press that travels (4 px mouse, 8 px finger: the Walk and Fly touch dead zone), is held past 600 ms (taps,
+    and clicks in Walk and Fly), or meets a second finger is navigation. Every listener is passive and none captures
+    a pointer or stops an event.
+- **Kept as set**: a door opened or shut in Walk or Fly becomes manual (`doorRecord.isManual`). The proximity trigger
+  (`3dObjectInteraction__Animation__WalkMode__ProximityToOpenDoors__.js` 1.3.0) leaves it exactly as it was set, through
+  Walk to Fly hand-offs and back from Orbit, while every other door keeps opening as you approach and closing behind
+  you. The right-click menu (Orbit) offers "Let It Open as You Approach" on a manual door
+  (`Na__ContextMenuSystem__Section__DoorInteraction__.js` 1.1.0). A design phase switch starts every door automatic.
+- **The door a person can see** (`Na__DoorInteraction__Picking__.js` 1.0.0, new): door meshes first, then an any-hit
+  test against the visible model for something solid in front. Glass (opacity under 0.9, or transmission), a storey
+  switched off and a face a section has cut away never hide a door; linework is never raycast.
+- **The tip and the light-up** (`Na__DoorInteraction__Hints__.js` 1.0.0, new; `Na__DoorInteraction__Styles__.css`):
+  - Rest the mouse on a door for 0.45 s and a small card in the navigation mode banner's style (white, pale blue
+    badge, new door icon) says what it is and what a press does. Orbit: "Click to open". Walk and Fly: "Double-click
+    to open and keep it open", or "Kept shut · double-click to open" once set. Touch says "Double-tap", above the
+    finger, for 2.8 s.
+  - The leaf (or leaves) that would move are outlined in blue: an SVG laid over the canvas, never a change to the
+    scene, its materials or its render passes. It follows a swinging leaf, pulses once when a press acts, is clipped
+    at the camera's near plane so a leaf beside the viewer still lights up, and never draws over the bars. The
+    pointer becomes a hand over a door.
+  - No full pick runs while a button is held, while the view moves or while a tool or a 2D drawing has the view: it
+    waits for the pointer and the camera to rest (0.26 s after a move). Between rests a door-only check, at most 30 a
+    second, puts the card away the moment the pointer leaves a door.
+- **The first prompt**: the first time a door opens by itself in Walk or Fly, a banner in the mode banner's place and
+  style says "Doors open as you approach · Double-click a door to keep it open or shut" (double-tap on a touch device),
+  after the mode banner has gone, for 5 s. Once a visit, on at most three visits a device, never again once a person
+  has set a door; it steps aside as soon as a door's own tip shows.
+- **Help**: the toolbar Help panel has an "Interactive Features" section (shown when the model has doors; its Walk and
+  Fly rows only where those modes are on) (`Index.html`, `Na__UiFeature__NavigationHelpPanel__Controls.js` 1.1.0), and
+  the User Guide an "Interactive Features" section after Fly Mode (`Na__UserInstructions__Content__.html` 2.6.0).
+- **Doors swing in Orbit**: each animation's first step is capped at one frame (`FIRST_STEP_MAX_MS`); later steps are
+  real time. Walk and Fly, drawn every frame, see no change.
+- Config: `Na__AppConfig__Main.json` door block gains `DoublePressMs`, `DoublePressMaxPx`, `DoubleTapMaxPx`,
+  `TouchSlopPx`, `PressMaxMs` and the `3dObject__Interaction__DoorHints__*` keys (README beside the door module).
+- Service worker token: `2026-11-30-08` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.14).
+
+**Files**
+- New: `25__System__3dObject__InteractionSystem/Na__DoorInteraction__Picking__.js` (1.0.0),
+  `Na__DoorInteraction__Hints__.js` (1.0.0), `Na__DoorInteraction__Styles__.css` (1.0.0);
+  `01__AppAssets__TrueVision/UiIcons__MenuIcons__NavigationMenu/Icon__NavigationMenu__InteractiveDoor__.svg`;
+  `80__Testing__PrototypeEnvironment/Na__Test__DoorInteraction__.test.mjs` (1.0.0).
+- Changed: `25__System__3dObject__InteractionSystem/3dObjectIInteraction__Animation__ClickToOpenDoors__.js` (1.11.0)
+  and its README, `3dObjectInteraction__Animation__WalkMode__ProximityToOpenDoors__.js` (1.3.0);
+  `27__System__ContextMenuSystem/Na__ContextMenuSystem__Section__DoorInteraction__.js` (1.1.0) and
+  `Na__ContextMenuSystem__AppConfig__.json`; `10__NavigationAndCameras/Na__UiFeature__NavigationHelpPanel__Controls.js`
+  (1.1.0); `75__System__UserInstructionsSystem/Na__UserInstructions__Content__.html` (2.6.0);
+  `01__AppCore/Na__AppFlow__LoadingSequence.js` (1.7.3: starts the hints); `02__AppData/Na__AppConfig__Main.json`;
+  `03__Style__AppStylesheets/Na__CoreUi__Styles__Index__.css`; `Index.html`;
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.14).
+
+**Tested** (TV05 in the MCP sandbox, GPU, a real mouse through `tv3d_mouse` and real touch through the new
+`tv3d_touch`, CDP `Input.dispatchTouchEvent`, on a phone page)
+- Walk, mouse: hover on the open Store door shows "Door / Double-click to close and keep it shut", the blue outline
+  and the hand; a single click does nothing (no log line); a double-click closes it in 620 ms and it stays shut;
+  walking past it to 0.77 m it stays shut while the living room door opens as approached and the WC and front doors
+  close behind past 3 m. Walk to Fly hand-off: still shut, the WC still automatic. Fly: a double-click opens it,
+  "Kept open · double-click to close".
+- Orbit, mouse: hover shows "Click to open"; a click opens it over 588 ms (was 1 ms); a double-click gives one swing
+  (592 ms, no reversal) and sets nothing manual; the right-click menu shows "Close Door" and "Let It Open as You
+  Approach", which hands the door back.
+- Occlusion: from the front, the WC door behind the front wall is found by the door-only test but not by the full
+  pick (no tip, no hand); the front door itself shows "Click to open".
+- Touch (phone, landscape): pointer events arrive as touch beside the Walk touch controls; one tap shows "Double-tap
+  to close and keep it shut" and swings nothing; a double-tap closes the door under the finger in 597 ms and keeps
+  it; a one-finger drag walks 0.35 m and a two-finger drag looks, neither touching a door; in Orbit a tap shows
+  "Double-tap to close", a double-tap swings once (596 ms), an orbit drag puts the tip away.
+- Smoothness: walking 1.2 s with the mouse resting on a door, the hints made 0 raycasts (stack-attributed); after the
+  view rested, one pick of 60 door meshes (about 0 ms). Frames while walking with the tip up: median 16.7 ms, 95th
+  percentile 16.8 ms. A full pick: 2.3 ms on a visible door, 0.36 ms on a hidden one, 0.006 ms off every door.
+- `Na__Test__DoorInteraction__.test.mjs` 21 passed (vendored three.js r184: wall, glass, physical glass, a storey off,
+  a section's cut, linework, model root; proximity with a stub door system: manual doors skipped, every toggle named
+  'proximity', handed back opens again). `Na__Test__NavigationModeTransitions__`, `Na__Test__SheetPagingWalkExit__`
+  pass. `tv3d_check`: `Na__Verify__Exports__` PASS across 626 files, `Na__Verify__ModuleGraph__` only its known false FAIL.
+
+**Not tested**
+- A real iPad or phone in the hand, a pen, and Safari or Firefox; the live web build (nothing is pushed).
+- SK02 and the bigger models (RB05) for pick cost: TV05 is 775k triangles.
+
+**Port note (ValeVision 3D)**: the door modules, the picker, the hints and their CSS are self-contained in
+`25__System__3dObject__InteractionSystem`; ValeVision needs the same three door-module changes (press handling,
+`isManual`, the first-step cap), the proximity skip, the loading-sequence call, the help panel section and its guide.
+Held until Adam has tested TrueVision.
+- 30-Nov-2026: ported, with v2.190.7 and v2.190.8, to ValeVision3D v2.99.19 (Adam: "Reflect on all of the updates and
+  mirror them to ValeVision 3D."). ValeVision has no right-click menu on the model, so its hand-back is
+  `Na__DoorAnim__ClearAllManual`, called by a Video Studio session; see its DEVLOG.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.5  -  30-Nov-2026
 ### SketchUp Duplicate Material Suffix Normalisation (Opaque Internal Glass Fix)
 

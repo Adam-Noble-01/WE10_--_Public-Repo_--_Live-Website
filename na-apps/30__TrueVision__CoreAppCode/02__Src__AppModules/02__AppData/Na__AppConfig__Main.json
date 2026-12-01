@@ -342,7 +342,7 @@
     },
     "3dObject__InteractionsSystem": {
         "3dObject__Interaction__DoorAnimation": {
-            "3dObject__Interaction__DoorAnimation__Description"               : "Interactive door animation settings for click and Walk/Fly proximity. Explicitly token-matched exterior-double ADRs click per leaf; Walk/Fly couples unfixed pairs and retains nearest-eligible behavior for FIXED assemblies. Interior, bifold, sliding, and unknown ADRs retain the unified lockstep pipeline.",
+            "3dObject__Interaction__DoorAnimation__Description"               : "Interactive door animation settings for click and Walk/Fly proximity. Explicitly token-matched exterior-double ADRs click per leaf; Walk/Fly couples unfixed pairs and retains nearest-eligible behavior for FIXED assemblies. Interior, bifold, sliding, and unknown ADRs retain the unified lockstep pipeline. v2.190.6: Orbit opens a door on one click; Walk and Fly on a double-click (DoublePressMs, DoublePressMaxPx), after which proximity leaves that door as it was set; a touch screen taps to light a door up and double-taps to open or shut it (DoubleTapMaxPx, TouchSlopPx, PressMaxMs). The DoorHints keys time the hover tip, the tap light-up and the first prompt.",
             "3dObject__Interaction__DoorAnimation__Enabled"                   : true,
             "3dObject__Interaction__DoorAnimation__AnimationDurationMs"       : 600,
             "3dObject__Interaction__DoorAnimation__BifoldDurationMultiplier"  : 3.0,
@@ -354,6 +354,18 @@
             "3dObject__Interaction__DoorAnimation__IndependentPanelAdrNameTokens": [
                 "ExteriorDoubleDoor"
             ],
+            "3dObject__Interaction__DoorAnimation__DoublePressMs"             : 450,
+            "3dObject__Interaction__DoorAnimation__DoublePressMaxPx"          : 12,
+            "3dObject__Interaction__DoorAnimation__DoubleTapMaxPx"            : 40,
+            "3dObject__Interaction__DoorAnimation__TouchSlopPx"               : 8,
+            "3dObject__Interaction__DoorAnimation__PressMaxMs"                : 600,
+            "3dObject__Interaction__DoorHints__Enabled"                       : true,
+            "3dObject__Interaction__DoorHints__HoverDelayMs"                  : 450,
+            "3dObject__Interaction__DoorHints__HoverWarmMs"                   : 120,
+            "3dObject__Interaction__DoorHints__TapHoldMs"                     : 2800,
+            "3dObject__Interaction__DoorHints__RestAfterMotionMs"             : 260,
+            "3dObject__Interaction__DoorHints__PromptHoldMs"                  : 5000,
+            "3dObject__Interaction__DoorHints__PromptMaxShows"                : 3,
             "3dObject__Interaction__DoorAnimation__CategoryNameTokens"        : [
                 "ProposedDoors",
                 "ExistingDoors"

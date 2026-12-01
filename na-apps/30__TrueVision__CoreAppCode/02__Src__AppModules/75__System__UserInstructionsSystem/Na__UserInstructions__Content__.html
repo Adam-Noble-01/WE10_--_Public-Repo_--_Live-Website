@@ -13,12 +13,23 @@
      - Standalone HTML fragment loaded by Na__UserInstructions__SystemLogic.js.
      - No <html>, <head>, or <body> tags — injected directly into the modal.
      - All classes are defined in Na__UiFeature__Styles__UserInstructions__.css.
-     - Accordion sections: Orbit Mode, Walk Mode, Fly Mode, Global Hotkeys,
-       Model Isolation Tools, Full Screen. All sections start expanded.
+     - Accordion sections: Orbit Mode, Walk Mode, Fly Mode, Interactive Features,
+       Global Hotkeys, Model Isolation Tools, Before and After, Full Screen.
+       All sections start expanded.
      - Accordion toggle logic wired by Na__UserInstructions__SystemLogic.js
        after injection via [data-na-accordion-toggle] attribute.
 
      DEVELOPMENT LOG:
+     30-Nov-2026 - Version 2.6.1 (v2.190.7)
+     - Walk and Fly look by dragging with the left button (the default since
+       14-Aug-2026): the pointer-lock rows (Left Click Canvas, Move Mouse, Esc)
+       are replaced by Left Button + Drag and Let Go.
+
+     30-Nov-2026 - Version 2.6.0 (v2.190.6)
+     - Added the Interactive Features section after Fly Mode: pointing at or
+       tapping a door, a click in Orbit, a double-click or double-tap in Walk
+       and Fly (the door then stays as set), and the right-click menu.
+
      15-Nov-2026 - Version 2.5.0 (v2.186.0)
      - Added the Before and After section: the Before / After button, dragging
        the line, looking around with it on, and that the storey tools apply to
@@ -194,16 +205,12 @@
                     <div class="na-instructions-group__label">PC — Mouse</div>
                     <ul class="na-instructions-list">
                         <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Left Click Canvas</span>
-                            <span class="na-instructions-item__desc">Lock pointer to activate mouse look</span>
+                            <span class="na-instructions-item__key">Left Button + Drag</span>
+                            <span class="na-instructions-item__desc">Look around</span>
                         </li>
                         <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Move Mouse</span>
-                            <span class="na-instructions-item__desc">Look around (no button held)</span>
-                        </li>
-                        <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Esc</span>
-                            <span class="na-instructions-item__desc">Release pointer lock / stop mouse look</span>
+                            <span class="na-instructions-item__key">Let Go</span>
+                            <span class="na-instructions-item__desc">The view holds still and the pointer is free for the menus</span>
                         </li>
                     </ul>
                 </div>
@@ -309,16 +316,12 @@
                     <div class="na-instructions-group__label">PC — Mouse</div>
                     <ul class="na-instructions-list">
                         <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Left Click Canvas</span>
-                            <span class="na-instructions-item__desc">Lock pointer to activate mouse look</span>
-                        </li>
-                        <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Move Mouse</span>
+                            <span class="na-instructions-item__key">Left Button + Drag</span>
                             <span class="na-instructions-item__desc">Aim direction (yaw and pitch)</span>
                         </li>
                         <li class="na-instructions-item">
-                            <span class="na-instructions-item__key">Esc</span>
-                            <span class="na-instructions-item__desc">Release pointer lock / stop mouse look</span>
+                            <span class="na-instructions-item__key">Let Go</span>
+                            <span class="na-instructions-item__desc">The view holds still and the pointer is free for the menus</span>
                         </li>
                     </ul>
                 </div>
@@ -340,6 +343,81 @@
                         <li class="na-instructions-item">
                             <span class="na-instructions-item__key">2 Finger Pinch</span>
                             <span class="na-instructions-item__desc">Vertical movement (spread = ascend, pinch = descend)</span>
+                        </li>
+                    </ul>
+                </div>
+                <!-- ------------------------------------------------------------ -->
+
+            </div>
+        </div>
+
+    </div>
+    <!-- ============================================================ -->
+
+
+    <!-- ============================================================ -->
+    <!-- SECTION | Interactive Features (v2.190.6)                    -->
+    <!-- ============================================================ -->
+    <div class="na-instructions-section">
+
+        <button class="na-instructions-section__toggle" aria-expanded="true" data-na-accordion-toggle>
+            <div class="na-instructions-section__title-group">
+                <svg class="na-instructions-section__mode-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M10.8 3.3H13.3A1.7 1.7 0 0 1 15 5V16.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1.7 16.7H4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M10.8 16.7H18.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M10.8 3.8V17.3A0.8 0.8 0 0 1 9.8 18.1L4.2 16.7V4.6A1.7 1.7 0 0 1 5.4 3L8.8 2.2A1.7 1.7 0 0 1 10.8 3.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <circle cx="8.3" cy="10" r="0.9" fill="currentColor"/>
+                </svg>
+                <span class="na-instructions-section__title-text">Interactive Features</span>
+            </div>
+            <svg class="na-instructions-section__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <polyline points="4,7 10,13 16,7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+
+        <div class="na-instructions-section__body" data-na-accordion-body>
+            <div class="na-instructions-section__body-inner">
+
+                <p class="na-instructions-section__intro">Doors in the model open and close. Point at a door, or tap it, and it lights up with a note saying what to do. In Walk and Fly mode doors also open by themselves as you approach and close behind you; open or close one yourself and it stays that way while you walk past.</p>
+
+                <!-- MOUSE | Interactive Features -->
+                <!-- ------------------------------------------------------------ -->
+                <div class="na-instructions-group">
+                    <div class="na-instructions-group__label">Mouse</div>
+                    <ul class="na-instructions-list">
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Point at a Door</span>
+                            <span class="na-instructions-item__desc">The door lights up and says what a click does</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Click (Orbit)</span>
+                            <span class="na-instructions-item__desc">Open or close the door</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Double-Click (Walk / Fly)</span>
+                            <span class="na-instructions-item__desc">Open or close the door and keep it that way</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Right-Click (Orbit)</span>
+                            <span class="na-instructions-item__desc">Open or close, or let a door you set open by itself again</span>
+                        </li>
+                    </ul>
+                </div>
+                <!-- ------------------------------------------------------------ -->
+
+                <!-- TOUCHSCREEN | Interactive Features -->
+                <!-- ------------------------------------------------------------ -->
+                <div class="na-instructions-group">
+                    <div class="na-instructions-group__label">Touchscreen</div>
+                    <ul class="na-instructions-list">
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Tap a Door</span>
+                            <span class="na-instructions-item__desc">The door lights up and says what to do</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Double-Tap a Door</span>
+                            <span class="na-instructions-item__desc">Open or close it; in Walk and Fly it then stays that way</span>
                         </li>
                     </ul>
                 </div>

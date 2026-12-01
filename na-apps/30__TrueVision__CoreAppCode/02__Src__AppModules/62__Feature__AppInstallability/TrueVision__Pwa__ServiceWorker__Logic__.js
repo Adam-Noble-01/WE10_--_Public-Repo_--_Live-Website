@@ -34,6 +34,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 30-Nov-2026 - Version 1.22.14
+// - Token BUMPED to 2026-11-30-08 for v2.190.6 (double-click doors in Walk and
+//   Fly, the door tip and light-up). The door module gains exports the new
+//   Na__DoorInteraction__Hints__.js, the proximity trigger, the context menu's
+//   door section and the loading sequence import, and imports the new
+//   Na__DoorInteraction__Picking__.js: a warm client pairing a new importer with
+//   an old cached door module would fail to link (L097).
+//
 // 30-Nov-2026 - Version 1.22.13
 // - Token BUMPED to 2026-11-30-07 for v2.190.5 (SketchUp duplicate material
 //   suffix normalisation in Na__MaterialsSystem__MaterialSwap.js 1.1.4).
@@ -901,7 +909,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-30-07';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-11-30-08';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

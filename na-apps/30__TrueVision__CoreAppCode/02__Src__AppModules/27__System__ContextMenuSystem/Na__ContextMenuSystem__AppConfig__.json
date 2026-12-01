@@ -71,6 +71,7 @@
         "ContextMenu__Labels__HideElement"        : "Hide {element}",
         "ContextMenu__Labels__ScopeAllFloors"     : "All Floors",
         "ContextMenu__Labels__OpenDoor"           : "Open Door",
-        "ContextMenu__Labels__CloseDoor"          : "Close Door"
+        "ContextMenu__Labels__CloseDoor"          : "Close Door",
+        "ContextMenu__Labels__DoorAutomatic"      : "Let It Open as You Approach"
     }
 }
