@@ -29,6 +29,14 @@
 //   re-traversal, which is what keeps slider dragging smooth on a full house.
 // - The public API is deliberately plan-shaped: callers give a cut height in
 //   millimetres rather than constructing a THREE.Plane themselves.
+// - A SECOND MODEL CAN BE CUT IN TANDEM. While the Existing and Proposed
+//   comparison holds the other design phase beside the 3D view's own model
+//   (SetCompanionRoot), the active cut applies to both: the same live clip
+//   list goes on the companion's materials, and its caps are built from its
+//   own geometry into a second pair, which the render loop draws on that
+//   model's side of the line. They are rebuilt with the live caps on every
+//   settle and hidden with them while a cut glides. With no companion,
+//   nothing extra is cut, built or drawn.
 //
 // INTEGRATION:
 // - Na__SectionCut__Initialize() is called once from Index.html after the
@@ -36,11 +44,29 @@
 // - Na__FloorPlan__ModeController__ and Na__Elevation__ModeController__ drive
 //   Upsert / SetActive / Remove.
 // - The render loop calls Na__SectionCut__RenderOverlay(camera) each frame
-//   immediately after the composer (or the flat 2D drawing render).
+//   immediately after the composer (or the flat 2D drawing render), and,
+//   with a comparison on, Na__SectionCut__RenderCompanionOverlay(camera)
+//   confined to the other model's side of the line.
+// - Na__UiFeature__PhaseCompare__ calls SetCompanionRoot as its line comes
+//   on, and SetCompanionRoot(null) before the other phase leaves the scene.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.3.1 (v2.190.10)
+// - SetCompanionRoot, GetCompanionRoot and RenderCompanionOverlay: the cut
+//   carries across the Existing and Proposed line, so the Storeys slider
+//   slices the existing building and the proposal at the same height. The
+//   companion's materials take the live clip list (and give it up when it
+//   goes, so an off-scene phase is never left cut), and its caps are built
+//   beside the live ones from the companion shown for the slice (the
+//   comparison keeps it hidden between its own side's draws), after its
+//   prepare hook has matched its storeys to the 3D view's.
+// - A plane record remembers whether its caps are deferred (capsDeferred),
+//   so a companion arriving while a cut glides waits for the settle.
+// - ApplyClippingToRoot: the one traversal, for the model root and the
+//   companion alike.
+//
 // 30-Nov-2026 - Version 1.3.0 (3D Storey Cut Slider)
 // - Added liveDrag 'defer' mode on SetPlaneDistanceMm and options.deferCaps on
 //   SetActivePlane so the interactive 3D storey cut slider glides the clipping
@@ -110,11 +136,14 @@
         Na__SectMesh__EnsureOverlayScene,
         Na__SectMesh__BuildMeshes,
         Na__SectMesh__DisposeMeshes,
+        Na__SectMesh__DisposeCompanionMeshes,
         Na__SectMesh__HideMeshes,
         Na__SectMesh__RepaintAll,
         Na__SectMesh__HandleResize,
         Na__SectMesh__RecomputeCaps,
+        Na__SectMesh__RecomputeCompanionCaps,
         Na__SectMesh__RenderOverlay,
+        Na__SectMesh__RenderCompanionOverlay,
         Na__SectMesh__RenderDepthInto
     } from './Na__SectionCut__CapMeshes__.js';
     import {
@@ -167,6 +196,12 @@
     let Na__SectCut__Initialized  = false;  // <-- Guard so every public call is a safe no-op before init
     // ------------------------------------------------------------
 
+    // MODULE VARIABLES | The Model Cut in Tandem (null unless a comparison is on)
+    // ------------------------------------------------------------
+    let Na__SectCut__CompanionRoot    = null;   // <-- The other design phase's root, in the scene beside the model root
+    let Na__SectCut__CompanionPrepare = null;   // <-- Optional: shows its storeys as the 3D view's model shows its own, before each slice
+    // ------------------------------------------------------------
+
     // MODULE VARIABLES | Plane Registry and Live Clip List
     // ------------------------------------------------------------
     const Na__SectCut__Planes   = new Map();   // <-- id -> plane record
@@ -188,17 +223,12 @@
 // REGION | Clipping Plane Application
 // -----------------------------------------------------------------------------
 
-    // FUNCTION | Apply the Live Clip List to Every Model Material
+    // HELPER FUNCTION | Hand Every Material Under One Root a Clip List (null Clears It)
     // ------------------------------------------------------------
-    // Re-invoked whenever the model root changes (design phase switch) or a
-    // plane is activated, because a material swap replaces the instances that
-    // were holding the array reference.
-    // ------------------------------------------------------------
-    function Na__SectCut__ApplyClippingToModel() {
-        if (!Na__SectCut__ModelRoot) return;
-        const clipList = Na__SectCut__ClipList.length > 0 ? Na__SectCut__ClipList : null;
+    function Na__SectCut__ApplyClippingToRoot(root, clipList) {
+        if (!root) return;
 
-        Na__SectCut__ModelRoot.traverse((obj) => {
+        root.traverse((obj) => {
             if (!obj.material) return;
             if (obj.userData && obj.userData.naSectionCutHelper) return;         // <-- Defensive: never clip our own helpers
             const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -207,6 +237,21 @@
                 materials[i].clipShadows    = (clipList !== null);               // <-- Shadows follow the cut
             }
         });
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Apply the Live Clip List to Every Model Material
+    // ------------------------------------------------------------
+    // Re-invoked whenever the model root changes (design phase switch) or a
+    // plane is activated, because a material swap replaces the instances that
+    // were holding the array reference. The model cut in tandem, while a
+    // comparison holds one, takes the same list.
+    // ------------------------------------------------------------
+    function Na__SectCut__ApplyClippingToModel() {
+        const clipList = Na__SectCut__ClipList.length > 0 ? Na__SectCut__ClipList : null;
+        Na__SectCut__ApplyClippingToRoot(Na__SectCut__ModelRoot, clipList);
+        Na__SectCut__ApplyClippingToRoot(Na__SectCut__CompanionRoot, clipList);
     }
     // ------------------------------------------------------------
 
@@ -278,7 +323,48 @@
             Na__SectMesh__HideMeshes(record);
             return;
         }
+        record.capsDeferred = false;
         Na__SectMesh__RecomputeCaps(record, Na__SectCut__ModelRoot);
+        Na__SectCut__RecomputeCompanionCaps(record);                         // <-- Nothing without a comparison
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Rebuild the Companion's Caps for a Plane
+    // ------------------------------------------------------------
+    // The comparison keeps the companion's root hidden between its own side's
+    // draws, and a hidden branch slices to nothing, so the root is shown for
+    // the slice alone and put back as found; nothing is drawn in between.
+    // Its storeys are matched to the 3D view's first, as its side's draw will
+    // match them.
+    // ------------------------------------------------------------
+    function Na__SectCut__RecomputeCompanionCaps(record) {
+        const root = Na__SectCut__CompanionRoot;
+        if (!root || !record) return;
+
+        if (typeof Na__SectCut__CompanionPrepare === 'function') {
+            try { Na__SectCut__CompanionPrepare(); } catch (error) { console.warn('[TrueVision3D] Section cut companion prepare failed:', error); }
+        }
+
+        const wasVisible = root.visible;
+        root.visible = true;
+        try {
+            Na__SectMesh__RecomputeCompanionCaps(record, root);
+        } finally {
+            root.visible = wasVisible;
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Hide a Plane's Caps Until It Settles
+    // ------------------------------------------------------------
+    // Both models' caps, while the clip plane glides on ahead of them.
+    // ------------------------------------------------------------
+    function Na__SectCut__DeferCaps(record) {
+        if (!record) return;
+        record.capsDeferred = true;
+        Na__SectMesh__HideMeshes(record);
     }
     // ------------------------------------------------------------
 
@@ -341,13 +427,15 @@
         if (!record) {
             const meshes = Na__SectMesh__BuildMeshes(id);
             record = {
-                id          : id,
-                plane       : new THREE.Plane(new THREE.Vector3(normalX, normalY, normalZ), constantUnits),
-                backPlane   : null,
-                depthUnits  : depthUnits,
-                capMesh     : meshes.capMesh,
-                outlineMesh : meshes.outlineMesh,
-                enabled     : true
+                id           : id,
+                plane        : new THREE.Plane(new THREE.Vector3(normalX, normalY, normalZ), constantUnits),
+                backPlane    : null,
+                depthUnits   : depthUnits,
+                capMesh      : meshes.capMesh,
+                outlineMesh  : meshes.outlineMesh,
+                companion    : null,                                            // <-- The companion's cap and outline pair, built on first use
+                capsDeferred : false,                                           // <-- True while a glide has its caps hidden
+                enabled      : true
             };
             Na__SectCut__Planes.set(id, record);
         } else {
@@ -457,7 +545,7 @@
         if (id === Na__SectCut__ActiveId) {
             if (liveDrag === 'defer') {
                 Na__SectCut__ClearPendingThrottle(id);
-                Na__SectMesh__HideMeshes(record);                                // <-- No stale floating cap while gliding
+                Na__SectCut__DeferCaps(record);                                  // <-- No stale floating cap while gliding
             } else if (liveDrag === true) {
                 Na__SectCut__ThrottledRecompute(id);
             } else {
@@ -503,7 +591,7 @@
         if (id) {
             if (deferCaps) {
                 Na__SectCut__ClearPendingThrottle(id);
-                Na__SectMesh__HideMeshes(Na__SectCut__Planes.get(id));           // <-- Caps built once the opening glide settles
+                Na__SectCut__DeferCaps(Na__SectCut__Planes.get(id));             // <-- Caps built once the opening glide settles
             } else {
                 Na__SectCut__RecomputeCaps(id);
             }
@@ -560,14 +648,69 @@
 
 
 // -----------------------------------------------------------------------------
+// REGION | Public API - The Model Cut in Tandem
+// -----------------------------------------------------------------------------
+
+    // FUNCTION | Cut a Second Model in Tandem With the 3D View's Own (null Lets It Go)
+    // ------------------------------------------------------------
+    // For the Existing and Proposed comparison: root is the other design
+    // phase's root, in the scene beside the model root while the line is on.
+    // The active cut then applies to it as well - the same clip list on its
+    // materials, and caps built from its own geometry - so a storey cut
+    // slices both buildings at the same height. With no cut active it costs
+    // nothing until there is one. Letting it go takes the clip list off its
+    // materials, so a phase kept off-scene is never left cut.
+    //
+    // options.prepare is called before each slice of it: the comparison's
+    // way of showing its storeys as the 3D view's model shows its own.
+    // ------------------------------------------------------------
+    function Na__SectionCut__SetCompanionRoot(root, options) {
+        if (!Na__SectCut__Initialized) return false;
+
+        const next     = (root && root.isObject3D && root !== Na__SectCut__ModelRoot) ? root : null;
+        const previous = Na__SectCut__CompanionRoot;
+        Na__SectCut__CompanionPrepare = (next && options && typeof options.prepare === 'function') ? options.prepare : null;
+        if (next === previous) return true;
+
+
+        // THE ONE LEAVING | Uncut, as it came, with its caps given back
+        if (previous) Na__SectCut__ApplyClippingToRoot(previous, null);
+        Na__SectCut__Planes.forEach((record) => { Na__SectMesh__DisposeCompanionMeshes(record); });
+
+
+        // THE ONE ARRIVING | The live list (null while nothing cuts), then caps for a settled cut
+        Na__SectCut__CompanionRoot = next;
+        Na__SectCut__ApplyClippingToModel();
+
+        const record = Na__SectCut__ActiveId ? Na__SectCut__Planes.get(Na__SectCut__ActiveId) : null;
+        if (next && record && record.enabled && !record.capsDeferred) {
+            Na__SectCut__RecomputeCompanionCaps(record);                     // <-- A gliding cut builds them as it settles
+        }
+        Na__RenderLoop__RequestRender();
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Model Cut in Tandem (null Unless a Comparison Holds One)
+    // ------------------------------------------------------------
+    function Na__SectionCut__GetCompanionRoot() {
+        return Na__SectCut__CompanionRoot;
+    }
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
 // REGION | Public API - Render Integration
 // -----------------------------------------------------------------------------
 
-    // FUNCTION | Draw the Section Overlay After the Main Render
+    // HELPER FUNCTION | The Active Plane, When Its Overlay Belongs on This Frame
     // ------------------------------------------------------------
-    // No active cut means nothing to draw, so this costs nothing in the
+    // No active cut means nothing to draw, so the overlays cost nothing in the
     // ordinary 3D case where no floor plan is showing.
-    // The overlay clears depth so caps sit cleanly over the composited image.
+    // An overlay clears depth so caps sit cleanly over the composited image.
     // That is exact whenever the camera sits on the removed side of the cut
     // plane (distanceToPoint < 0: looking down onto a horizontal cut, or
     // looking onto a vertical section). When a 3D camera sits on the kept side
@@ -575,12 +718,37 @@
     // exterior walls), kept geometry lies in front of the plane, so skipping
     // the overlay avoids X-ray caps bleeding through facades.
     // ------------------------------------------------------------
-    function Na__SectionCut__RenderOverlay(camera) {
-        if (!Na__SectCut__ActiveId) return;
+    function Na__SectCut__OverlayRecord(camera) {
+        if (!Na__SectCut__ActiveId) return null;
         const record = Na__SectCut__Planes.get(Na__SectCut__ActiveId);
-        if (!record || !record.enabled) return;
-        if (camera && camera.position && record.plane.distanceToPoint(camera.position) >= 0) return;
+        if (!record || !record.enabled) return null;
+        if (camera && camera.position && record.plane.distanceToPoint(camera.position) >= 0) return null;
+        return record;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Draw the Section Overlay After the Main Render
+    // ------------------------------------------------------------
+    // The 3D view's own model's caps, and only those: a thumbnail, a still
+    // and a drawing call this and never show the companion's.
+    // ------------------------------------------------------------
+    function Na__SectionCut__RenderOverlay(camera) {
+        if (!Na__SectCut__OverlayRecord(camera)) return;
         Na__SectMesh__RenderOverlay(Na__SectCut__Renderer, camera);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Draw the Companion's Section Overlay After the Main Render
+    // ------------------------------------------------------------
+    // The caps of the model cut in tandem, by the same rules. The caller
+    // confines it to that model's side of the comparison's line. Nothing
+    // without a companion.
+    // ------------------------------------------------------------
+    function Na__SectionCut__RenderCompanionOverlay(camera) {
+        if (!Na__SectCut__CompanionRoot || !Na__SectCut__OverlayRecord(camera)) return;
+        Na__SectMesh__RenderCompanionOverlay(Na__SectCut__Renderer, camera);
     }
     // ------------------------------------------------------------
 
@@ -746,7 +914,10 @@
         Na__SectionCut__RemovePlane,
         Na__SectionCut__RemoveAllPlanes,
         Na__SectionCut__RecomputeActive,
+        Na__SectionCut__SetCompanionRoot,
+        Na__SectionCut__GetCompanionRoot,
         Na__SectionCut__RenderOverlay,
+        Na__SectionCut__RenderCompanionOverlay,
         Na__SectionCut__RenderDepthInto,
         Na__SectionCut__HandleResize,
         Na__SectionCut__SetModelRoot,

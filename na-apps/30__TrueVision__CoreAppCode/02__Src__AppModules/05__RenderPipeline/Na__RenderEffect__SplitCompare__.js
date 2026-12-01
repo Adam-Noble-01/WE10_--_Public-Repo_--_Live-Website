@@ -37,7 +37,8 @@
 // INTEGRATION:
 // - Na__AppFlow__LoadingSequence.js: its DrawEffectChain hands the chain to
 //   Draw while a comparison is on, and RequestRenderOnce calls
-//   NoteRenderRequest. The section cut overlay is drawn inside ScissorSide.
+//   NoteRenderRequest. The section cut overlays are drawn inside ScissorSide:
+//   the 3D view's own model's on its side, the other phase's on the other.
 // - Na__UiFeature__PhaseCompare__.js calls Begin, SetSplit and End.
 //
 // -----------------------------------------------------------------------------
@@ -49,6 +50,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.0.1 (v2.190.10)
+// - Notes only: ScissorSide now confines both phases' section cut fills, each
+//   to its own side (the engine cuts the other phase in tandem). No code change.
+//
 // 15-Nov-2026 - Version 1.0.0 (v2.186.0)
 // - Initial implementation, for the Existing and Proposed comparison.
 //
@@ -386,8 +391,8 @@
     // FUNCTION | Run a Draw Confined to One Side of the Line
     // ------------------------------------------------------------
     // For what is drawn straight onto the finished canvas and belongs to one
-    // phase only: the section cut fills are the 3D view's own model's. With no
-    // comparison on, draw runs unconfined.
+    // phase only: each phase's section cut fills, on that phase's side. With
+    // no comparison on, draw runs unconfined.
     // ------------------------------------------------------------
     function Na__SplitCompare__ScissorSide(renderer, side, draw) {
         if (typeof draw !== 'function') return;

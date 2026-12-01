@@ -2,6 +2,77 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.10  -  01-Dec-2026
+### With Before / After On, the Storeys Slider Cuts the Existing Building and the Proposal Together
+
+**What Adam asked for** (01-Dec-2026)
+- "When you do the before and after, it doesn't also cut through the existing model in tandem."
+- "It should control two separate sections, but only the section on the proposed if the before and after are
+  switched off, because it would be inefficient to run both all the time."
+- "If before and after are both switched on and the stories are slid up and down, it should cut both in tandem."
+
+**What was wrong**
+- The section cut engine clipped only the materials under the 3D view's own model root and built its caps from that
+  root alone. The comparison's other phase (the existing building, held beside the model root in the scene while the
+  line is on) kept its full height. The profile-line pre-passes, which apply the live clip list to everything they
+  draw, cut its outlines and depth but not its surfaces, and the cap overlay was confined to the 3D view's own side of
+  the line, so the existing side had no fills either.
+
+**Now**
+- **The engine holds a companion** (`Na__SectionCut__Engine__.js` 1.3.1): `Na__SectionCut__SetCompanionRoot(root,
+  { prepare })`, `Na__SectionCut__GetCompanionRoot()` and `Na__SectionCut__RenderCompanionOverlay(camera)`. While the
+  comparison holds the other phase, the one active cut applies to both models: the same live clip list on the
+  companion's materials (a drag moves both cuts at once, with no traversal), and caps sliced from its own geometry,
+  rebuilt with the live caps on every settle and hidden with them while a cut glides. A companion arriving mid-glide
+  waits for the settle (`record.capsDeferred`). Letting it go takes the list off its materials, so a phase kept
+  off-scene in the library is never left cut.
+- **Its caps are a second layer** (`Na__SectionCut__CapMeshes__.js` 1.1.2): the companion's cap and outline pair
+  (`record.companion`) live in an overlay scene of their own, so `RenderOverlay` and `RenderDepthInto` still draw the
+  3D view's own caps only, and thumbnails, stills, image exports and drawings never show them.
+- **The comparison sets it** (`Na__UiFeature__PhaseCompare__.js` 1.0.1): `Start` makes the other phase the companion,
+  with `MirrorStoreys` as its prepare hook (its storeys match the 3D view's before each slice, as its side's draw
+  matches them); `Detach` lets it go before the phase leaves the scene.
+- **Each side draws its own fills** (`Na__AppFlow__LoadingSequence.js` 1.7.4): the section overlay draws the 3D view's
+  caps on its side of the line, as before, then the companion's on the other side.
+- With Before / After off, nothing of the other phase is cut, built or drawn.
+- Service worker token: `2026-12-01-01` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.15).
+
+**Files**
+- New: `80__Testing__PrototypeEnvironment/Na__Test__SectionCutCompanion__.test.mjs` (0.0.1).
+- Changed: `41__System__SectionCutEngine/Na__SectionCut__Engine__.js` (1.3.1),
+  `41__System__SectionCutEngine/Na__SectionCut__CapMeshes__.js` (1.1.2),
+  `26__System__ToggleModelElements/Na__UiFeature__PhaseCompare__.js` (1.0.1),
+  `01__AppCore/Na__AppFlow__LoadingSequence.js` (1.7.4),
+  `05__RenderPipeline/Na__RenderEffect__SplitCompare__.js` (1.0.1, notes only),
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.15).
+
+**Tested**
+- `Na__Test__SectionCutCompanion__.test.mjs` (44 passed, 0 failed): the shipped engine, cap meshes, cap geometry and
+  polygon ops on the vendored three.js r184 and Clipper2, with two buildings in different places: no comparison, a
+  comparison with no cut, a settled cut, a glide and its settle, a cut above the existing building, the prepare hook,
+  letting it go (a material both share stays cut for the live model), the overlays from above and below, and the
+  slider opening with the comparison on.
+- `Na__Test__SectionCutCap__.test.mjs` and `Na__Test__StoreyCutSlider__.test.mjs` (all passed);
+  `Na__Verify__Exports__.mjs` (PASS across 626 files); `Na__Verify__ModuleGraph__.mjs` (only its known false FAIL).
+- SK02 on the MCP sandbox (GPU), as author and as a reader (web build, authoring off), with the real mouse:
+  - Before / After on, then Storeys: at First Floor all 615 of the existing building's materials carry the one cut;
+    the proposal's caps (1,547 triangles) draw inside the right-hand scissor and the existing building's own
+    (624 triangles, on its own footprint) inside the left, both at 4,490 mm. Ground Floor cuts both at 1,800 mm.
+  - A drag of the Storeys rail: no caps on either side while it moves, both back on the same frame after the snap.
+  - Before / After turned on over a settled cut builds the existing building's caps at once; turned off, the existing
+    building goes back off-scene with none of its 615 materials cut, and the proposal stays cut.
+  - A settle with Before / After on: Ground Floor 57 to 81 ms, First Floor 38 to 41 ms; off: 38 to 42 ms and 30 to
+    37 ms. The second set of caps is built only while the comparison is on.
+  - Frames while dragging the rail with Before / After on were about 50 ms (16.7 ms either side of the drag),
+    because the comparison draws both sides' whole effect chain for every frame in which anything moves. That cost is
+    the comparison's own, and the cut adds no CPU work to a drag; the old code was not measured beside it.
+  - Nothing written.
+
+**Not tested**
+- A real phone or tablet, Safari and Firefox; the live web build (nothing is pushed); a scene with a saved storey cut
+  opened from the carousel with Before / After on (the same engine path); EB03 and NP03 (the same code, other models).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.9  -  01-Dec-2026
 ### Embedded GLB Texture Anisotropy and MAT000E Baked Pattern Whitecard Parity
 

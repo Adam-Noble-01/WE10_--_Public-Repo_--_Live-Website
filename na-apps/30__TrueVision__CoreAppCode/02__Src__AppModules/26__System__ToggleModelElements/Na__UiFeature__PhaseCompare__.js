@@ -32,6 +32,11 @@
 //   landscape are shown or hidden to match, so a reader can isolate the ground
 //   floor and drag the line across the two layouts. Objects hidden one at a
 //   time from the context menu are that model's own and do not carry.
+// - THE STOREY CUT CARRIES ACROSS THE LINE. While the line is on, the other
+//   phase is the section cut engine's companion: a cut from the Storeys
+//   slider slices both buildings at the same height, each with its own caps
+//   on its own side of the line. With the comparison off only the 3D view's
+//   model is cut, and nothing of the other phase is cut, built or drawn.
 // - This module is the feature: the pair, the button, the line and the
 //   loading card. The drawing is Na__RenderEffect__SplitCompare__; the models
 //   are Na__ModelGroup__PhaseLibrary__'s.
@@ -43,6 +48,9 @@
 //   changes the phase in the 3D view.
 // - The Layout Editor (na-layouteditor-mode-changed) and a 2D drawing
 //   (na-drawing-view-changed) close it: the line belongs to the 3D view.
+// - Na__SectionCut__Engine__: Start makes the other phase its companion
+//   (SetCompanionRoot, with MirrorStoreys as the prepare hook) and Detach
+//   lets it go before the phase leaves the scene.
 //
 // -----------------------------------------------------------------------------
 //
@@ -53,6 +61,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.0.1 (v2.190.10)
+// - The storey cut carries across the line: the other phase is the section
+//   cut engine's companion from Start until Detach, so the Storeys slider
+//   cuts the existing building and the proposal in tandem.
+//
 // 15-Nov-2026 - Version 1.0.0 (v2.186.0)
 // - Initial implementation.
 //
@@ -97,6 +110,12 @@
         Na__DrawView__IsActive
     } from '../40__System__DrawingViewCore/Na__DrawView__ActiveView__.js';
     import { Na__ViewportSize__Watch } from '../01__AppCore/Na__AppCore__ViewportSize__.js';
+    // ------------------------------------------------------------
+
+    // MODULE IMPORTS | The Section Cut Engine: the Cut Carried Across the Line
+    // ------------------------------------------------------------
+    // @delegate: ../41__System__SectionCutEngine/Na__SectionCut__Engine__.js
+    import { Na__SectionCut__SetCompanionRoot } from '../41__System__SectionCutEngine/Na__SectionCut__Engine__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -608,6 +627,7 @@
             Na__PhaseCompare__Detach();
             return false;
         }
+        Na__SectionCut__SetCompanionRoot(entry.root, { prepare : Na__PhaseCompare__MirrorStoreys });   // <-- A storey cut slices this phase too, at the same height, with caps of its own
 
         Na__PhaseCompare__State = Na__PhaseCompare__STATE_ON;
         Na__PhaseCompare__SetWords(pair);
@@ -625,6 +645,7 @@
     function Na__PhaseCompare__Detach() {
         const context = Na__PhaseCompare__Context;
         const root    = Na__PhaseCompare__OtherRoot;
+        Na__SectionCut__SetCompanionRoot(null);                                // <-- The cut lets it go first: it leaves the scene uncut
         if (root) {
             if (root.parent) root.parent.remove(root);
             root.visible = true;                                               // <-- As the phase library holds every off-scene phase

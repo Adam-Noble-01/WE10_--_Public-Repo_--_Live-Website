@@ -34,6 +34,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.22.15
+// - Token BUMPED to 2026-12-01-01 for v2.190.10 (the Storeys slider cuts the
+//   existing building and the proposal in tandem with Before / After on). The
+//   section cut engine and its cap meshes gain exports that the comparison and
+//   the loading sequence now import: a warm client pairing a new importer with
+//   an old cached engine would fail to link (L097).
+//
 // 30-Nov-2026 - Version 1.22.14
 // - Token BUMPED to 2026-11-30-08 for v2.190.6 (double-click doors in Walk and
 //   Fly, the door tip and light-up). The door module gains exports the new
@@ -909,7 +916,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-11-30-08';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-01-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

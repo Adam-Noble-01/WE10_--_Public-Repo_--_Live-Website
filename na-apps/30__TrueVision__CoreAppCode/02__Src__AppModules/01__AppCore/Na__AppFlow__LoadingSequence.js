@@ -31,6 +31,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.7.4 (v2.190.10)
+// - The section cut overlay with the comparison on draws both models' fills,
+//   each on its own side of the line: the 3D view's own as before, and the
+//   other phase's (Na__SectionCut__RenderCompanionOverlay), which the engine
+//   now cuts in tandem with it.
+//
 // 30-Nov-2026 - Version 1.7.3 (v2.190.6)
 // - Na__ReinitializeModelBoundSystems starts the door hints
 //   (Na__DoorHints__Initialize: the tip on a door, the light-up, the first
@@ -205,6 +211,8 @@
     // @delegate: ../26__System__ToggleModelElements/Na__UiFeature__PhaseCompare__.js
     // @delegate: ./Na__AppFlow__ModelStreamStatus__.js
     import {
+        Na__SplitCompare__SIDE_BEFORE,
+        Na__SplitCompare__SIDE_AFTER,
         Na__SplitCompare__IsActive,
         Na__SplitCompare__GetLiveSide,
         Na__SplitCompare__NoteRenderRequest,
@@ -355,6 +363,7 @@
     // ------------------------------------------------------------
     import {
         Na__SectionCut__RenderOverlay,
+        Na__SectionCut__RenderCompanionOverlay,
         Na__SectionCut__HandleResize,
         Na__SectionCut__SetModelRoot
     } from '../41__System__SectionCutEngine/Na__SectionCut__Engine__.js';
@@ -1705,11 +1714,22 @@
         // Drawn AFTER post-processing so fog, SSAO and the Sobel never touch
         // the cut fills. It goes equally well on top of a composer frame or a
         // presented average - and a refinement present overwrites the whole
-        // canvas, so it has to go back on after each one.
+        // canvas, so it has to go back on after each one. With the Existing
+        // and Proposed comparison on, each model's fills keep to its own side
+        // of the line: the 3D view's own, and the other phase's, which the
+        // engine cuts in tandem.
+        // @delegate: ../41__System__SectionCutEngine/Na__SectionCut__Engine__.js
         // ---------------------------------------------------------------
         function Na__RenderLoop__DrawSectionOverlay() {
-            Na__SplitCompare__ScissorSide(Na__Renderer__Main, Na__SplitCompare__GetLiveSide(), () => {   // <-- The cut is the 3D view's own model's: with a comparison on it stays on that model's side of the line
+            const Na__Compare__LiveSide = Na__SplitCompare__GetLiveSide();
+            Na__SplitCompare__ScissorSide(Na__Renderer__Main, Na__Compare__LiveSide, () => {   // <-- The 3D view's own model's cut: with a comparison on it stays on that model's side of the line
                 Na__SectionCut__RenderOverlay(Na__Camera__Main);              // <-- Section fills sit on top, free of post-processing
+            });
+            if (!Na__SplitCompare__IsActive()) return;
+
+            const Na__Compare__OtherSide = (Na__Compare__LiveSide === Na__SplitCompare__SIDE_BEFORE) ? Na__SplitCompare__SIDE_AFTER : Na__SplitCompare__SIDE_BEFORE;
+            Na__SplitCompare__ScissorSide(Na__Renderer__Main, Na__Compare__OtherSide, () => {
+                Na__SectionCut__RenderCompanionOverlay(Na__Camera__Main);     // <-- The other phase's fills on its side; nothing while no cut is active
             });
         }
         // ---------------------------------------------------------------
