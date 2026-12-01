@@ -20,6 +20,11 @@
        after injection via [data-na-accordion-toggle] attribute.
 
      DEVELOPMENT LOG:
+     01-Dec-2026 - Version 2.6.2 (v2.190.11)
+     - Interactive Features names cupboards and drawers: they open on a click
+       (Orbit), a double-click (Walk / Fly) or a double-tap, and never by
+       themselves as you walk past.
+
      30-Nov-2026 - Version 2.6.1 (v2.190.7)
      - Walk and Fly look by dragging with the left button (the default since
        14-Aug-2026): the pointer-lock rows (Left Click Canvas, Move Mouse, Esc)
@@ -379,7 +384,7 @@
         <div class="na-instructions-section__body" data-na-accordion-body>
             <div class="na-instructions-section__body-inner">
 
-                <p class="na-instructions-section__intro">Doors in the model open and close. Point at a door, or tap it, and it lights up with a note saying what to do. In Walk and Fly mode doors also open by themselves as you approach and close behind you; open or close one yourself and it stays that way while you walk past.</p>
+                <p class="na-instructions-section__intro">Doors in the model open and close. Point at a door, or tap it, and it lights up with a note saying what to do. In Walk and Fly mode doors also open by themselves as you approach and close behind you; open or close one yourself and it stays that way while you walk past. Some cupboards and drawers open too: they open the same way, with a click in Orbit, a double-click in Walk and Fly or a double-tap, but never by themselves, and they stay as you leave them.</p>
 
                 <!-- MOUSE | Interactive Features -->
                 <!-- ------------------------------------------------------------ -->
@@ -397,6 +402,10 @@
                         <li class="na-instructions-item">
                             <span class="na-instructions-item__key">Double-Click (Walk / Fly)</span>
                             <span class="na-instructions-item__desc">Open or close the door and keep it that way</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Cupboards and Drawers</span>
+                            <span class="na-instructions-item__desc">Click (Orbit) or double-click (Walk / Fly) to open or close one</span>
                         </li>
                         <li class="na-instructions-item">
                             <span class="na-instructions-item__key">Right-Click (Orbit)</span>
@@ -418,6 +427,10 @@
                         <li class="na-instructions-item">
                             <span class="na-instructions-item__key">Double-Tap a Door</span>
                             <span class="na-instructions-item__desc">Open or close it; in Walk and Fly it then stays that way</span>
+                        </li>
+                        <li class="na-instructions-item">
+                            <span class="na-instructions-item__key">Double-Tap a Cupboard</span>
+                            <span class="na-instructions-item__desc">Open or close a cupboard door or a drawer</span>
                         </li>
                     </ul>
                 </div>

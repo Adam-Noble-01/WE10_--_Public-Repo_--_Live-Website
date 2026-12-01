@@ -943,7 +943,7 @@
                         <div class="na-nav-help__row" data-na-hotkey-row="TrueVision__NavMode__SetFlyMode"><span class="na-nav-help__key"></span><span class="na-nav-help__desc">Switch to Fly mode</span></div>
                     </div>
                 </div>
-                <!-- INTERACTIVE FEATURES | Shown once the model has doors (v2.190.6); the Walk / Fly rows only where those modes are on -->
+                <!-- INTERACTIVE FEATURES | Shown once the model has doors or openable cupboards (v2.190.6, v2.190.11); the Walk / Fly rows only where those modes are on, the door rows only with doors, the cupboard row only with cupboards -->
                 <!-- @delegate: ./02__Src__AppModules/10__NavigationAndCameras/Na__UiFeature__NavigationHelpPanel__Controls.js -->
                 <div class="na-nav-help__section na-nav-help__section--collapsed" id="naNavHelpInteractiveSection" style="display:none;">
                     <button class="na-nav-help__section-header" type="button" aria-expanded="false" data-nav-help-section>
@@ -952,11 +952,12 @@
                         <span class="na-nav-help__section-arrow" aria-hidden="true">&#9662;</span>
                     </button>
                     <div class="na-nav-help__section-body">
-                        <div class="na-nav-help__row"><span class="na-nav-help__key">Hover / Tap a Door</span><span class="na-nav-help__desc">It lights up and says what a press will do</span></div>
-                        <div class="na-nav-help__row"><span class="na-nav-help__key">Click / Double-Tap</span><span class="na-nav-help__desc">Open or close a door in Orbit mode</span></div>
-                        <div class="na-nav-help__row" data-na-nav-help-freemode><span class="na-nav-help__key">Double-Click / Double-Tap</span><span class="na-nav-help__desc">Open or close a door in Walk or Fly mode; it then stays that way as you pass</span></div>
-                        <div class="na-nav-help__row" data-na-nav-help-freemode><span class="na-nav-help__key">Walking Past</span><span class="na-nav-help__desc">Doors open as you approach and close behind you, unless you have set them</span></div>
-                        <div class="na-nav-help__row"><span class="na-nav-help__key">Right-Click (Orbit)</span><span class="na-nav-help__desc">Open or close a door, or let one you have set open by itself again</span></div>
+                        <div class="na-nav-help__row"><span class="na-nav-help__key">Hover / Tap</span><span class="na-nav-help__desc">A door, cupboard or drawer lights up and says what a press will do</span></div>
+                        <div class="na-nav-help__row" data-na-nav-help-doors><span class="na-nav-help__key">Click / Double-Tap</span><span class="na-nav-help__desc">Open or close a door in Orbit mode</span></div>
+                        <div class="na-nav-help__row" data-na-nav-help-freemode data-na-nav-help-doors><span class="na-nav-help__key">Double-Click / Double-Tap</span><span class="na-nav-help__desc">Open or close a door in Walk or Fly mode; it then stays that way as you pass</span></div>
+                        <div class="na-nav-help__row" data-na-nav-help-freemode data-na-nav-help-doors><span class="na-nav-help__key">Walking Past</span><span class="na-nav-help__desc">Doors open as you approach and close behind you, unless you have set them</span></div>
+                        <div class="na-nav-help__row" data-na-nav-help-fixtures style="display:none;"><span class="na-nav-help__key">Cupboards and Drawers</span><span class="na-nav-help__desc">Click in Orbit, double-click in Walk or Fly, or double-tap to open or close one; they never open as you walk past</span></div>
+                        <div class="na-nav-help__row"><span class="na-nav-help__key">Right-Click (Orbit)</span><span class="na-nav-help__desc">Open or close a door, cupboard or drawer, or let a door you have set open by itself again</span></div>
                     </div>
                 </div>
                 <div class="na-nav-help__section na-nav-help__section--collapsed" id="naNavHelpGeneralSection">

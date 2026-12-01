@@ -34,6 +34,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.22.16
+// - Token BUMPED to 2026-12-01-02 for v2.190.11 (cupboards and drawers that
+//   open in Entity Studio Pro open on a press, never as you walk past). The
+//   door module gains exports (RefreshFixtures, CollectFixtureCategories,
+//   IsFixture, RecordForObject, ListInteractive) that the loading sequence and
+//   the context menu's door section now import: a warm client pairing a new
+//   importer with an old cached door module would fail to link (L097).
+//
 // 01-Dec-2026 - Version 1.22.15
 // - Token BUMPED to 2026-12-01-01 for v2.190.10 (the Storeys slider cuts the
 //   existing building and the proposal in tandem with Before / After on). The
@@ -916,7 +924,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-01-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-01-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id

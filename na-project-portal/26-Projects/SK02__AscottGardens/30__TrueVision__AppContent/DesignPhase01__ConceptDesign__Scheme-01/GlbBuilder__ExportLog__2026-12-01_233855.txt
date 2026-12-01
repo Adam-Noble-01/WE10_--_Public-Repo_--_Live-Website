@@ -1,0 +1,2252 @@
+===============================================================================
+ TrueVision3D GLB Builder - Export Log
+===============================================================================
+ Model      : SK02__AscottGardens__ConceptSketchModel__0.4.4__.skp
+ Export dir : D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01
+ Timestamp  : 2026-12-01_233855
+ Console    : suppressed (OFF)
+-------------------------------------------------------------------------------
+  Project prefix detected: 'SK02__'
+
+=== Analyzing model layers ===
+  Skipping layer '00__Standards' (tag 0 is in ignored range)
+  Found entity on layer '01__OrbitHelperCube' -> 01__OrbitHelperCube.glb
+  Found entity on layer '08__Site__Boundaries' -> TrueVision__SiteBoundaries.glb
+  Found entity on layer '20__ProposedBuilding' -> TrueVision__MainBuildingModel__Proposed.glb
+  Found entity on layer '07__Landscape' -> TrueVision__LandscapeEnvironment.glb
+  Found entity on layer '07__Landscape' -> TrueVision__LandscapeEnvironment.glb
+  Found entity on layer '20__ProposedBuilding' -> TrueVision__MainBuildingModel__Proposed.glb
+  Found entity on layer '25__ProposedBuilding__Doors' -> TrueVision__MainBuildingModel__ProposedDoors.glb
+  Found entity on layer '25__ProposedBuilding__Doors' -> TrueVision__MainBuildingModel__ProposedDoors.glb
+  Found entity on layer '08__Site__Boundaries' -> TrueVision__SiteBoundaries.glb
+
+=== All layers in model ===
+  '00__Standards' (1 entities)
+  '01__OrbitHelperCube' (1 entities)
+  'Layer0' (8 entities)
+  '08__Site__Boundaries' (2 entities)
+  '90__Storey__GroundFloor' (1 entities)
+  '91__Storey__FirstFloor' (1 entities)
+  '92__Storey__SecondFloor' (1 entities)
+  '20__ProposedBuilding' (2 entities)
+  '07__Landscape' (2 entities)
+  '25__ProposedBuilding__Doors' (2 entities)
+=========================
+
+=== Scanning for Storey Containers ===
+  ✓ Storey container detected: 'Ground Floor' -> Storey__GroundFloor (1)
+  ✓ Storey container detected: 'First Floor' -> Storey__FirstFloor (1)
+  ✓ Storey container detected: 'Second Floor' -> Storey__SecondFloor (1)
+  Found 3 storey key(s), 3 container(s)
+=== End Storey Scan ===
+
+=== Storey Mode Active ===
+Storey containers will be exported per-element, not as flat groups.
+
+=== Export Plan ===
+  SK02__01__OrbitHelperCube__MeshModel__.glb - 1 top-level entities
+  SK02__TrueVision__SiteBoundaries__MeshModel__.glb - 2 top-level entities
+  SK02__TrueVision__SiteBoundaries__LineworkModel__.glb - 2 top-level entities
+  SK02__TrueVision__MainBuildingModel__Proposed__MeshModel__.glb - 2 top-level entities
+  SK02__TrueVision__MainBuildingModel__Proposed__LineworkModel__.glb - 2 top-level entities
+  SK02__TrueVision__LandscapeEnvironment__MeshModel__.glb - 2 top-level entities
+  SK02__TrueVision__LandscapeEnvironment__LineworkModel__.glb - 2 top-level entities
+  SK02__TrueVision__MainBuildingModel__ProposedDoors__MeshModel__.glb - 2 top-level entities
+  SK02__TrueVision__MainBuildingModel__ProposedDoors__LineworkModel__.glb - 2 top-level entities
+  Organizing children of Storey__GroundFloor (1 container(s))...
+    Container 1: Ground Floor
+    Found child on layer '26__ProposedBuilding__Staircase' -> Storey__GroundFloor__ProposedStairs
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '22__ProposedBuilding__Floors' -> Storey__GroundFloor__ProposedFloors
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__GroundFloor__ProposedWindows
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__GroundFloor__ProposedRoofs
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__GroundFloor__ProposedDoors
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__GroundFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__GroundFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__GroundFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__GroundFloor__ProposedFixtures
+  Storey__GroundFloor: 9 element group(s) found
+  SK02__Storey__GroundFloor__ProposedStairs__MeshModel__.glb - 1 entities
+  SK02__Storey__GroundFloor__ProposedStairs__LineworkModel__.glb - 1 entities
+  SK02__Storey__GroundFloor__ProposedWindows__MeshModel__.glb - 7 entities
+  SK02__Storey__GroundFloor__ProposedWindows__LineworkModel__.glb - 7 entities
+  SK02__Storey__GroundFloor__ProposedRoofs__MeshModel__.glb - 10 entities
+  SK02__Storey__GroundFloor__ProposedRoofs__LineworkModel__.glb - 10 entities
+  SK02__Storey__GroundFloor__ProposedWalls__MeshModel__.glb - 27 entities
+  SK02__Storey__GroundFloor__ProposedWalls__LineworkModel__.glb - 27 entities
+  SK02__Storey__GroundFloor__ProposedFixtures__MeshModel__.glb - 77 entities
+  SK02__Storey__GroundFloor__ProposedFixtures__LineworkModel__.glb - 77 entities
+  SK02__Storey__GroundFloor__ProposedDoors__MeshModel__.glb - 13 entities
+  SK02__Storey__GroundFloor__ProposedDoors__LineworkModel__.glb - 13 entities
+  SK02__Storey__GroundFloor__ProposedFloors__MeshModel__.glb - 1 entities
+  SK02__Storey__GroundFloor__ProposedFloors__LineworkModel__.glb - 1 entities
+  SK02__Storey__GroundFloor__ProposedFurniture__MeshModel__.glb - 34 entities
+  SK02__Storey__GroundFloor__ProposedFurniture__LineworkModel__.glb - 34 entities
+  SK02__Storey__GroundFloor__ProposedInteriorDecor__MeshModel__.glb - 70 entities
+  SK02__Storey__GroundFloor__ProposedInteriorDecor__LineworkModel__.glb - 70 entities
+  Organizing children of Storey__FirstFloor (1 container(s))...
+    Container 1: First Floor
+    Found child on layer '22__ProposedBuilding__Floors' -> Storey__FirstFloor__ProposedFloors
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '26__ProposedBuilding__Staircase' -> Storey__FirstFloor__ProposedStairs
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '24__ProposedBuilding__Windows' -> Storey__FirstFloor__ProposedWindows
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '22__ProposedBuilding__Floors' -> Storey__FirstFloor__ProposedFloors
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '28__ProposedBuilding__Furniture' -> Storey__FirstFloor__ProposedFurniture
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__FirstFloor__ProposedWalls
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '29__ProposedBuilding__InteriorDecor' -> Storey__FirstFloor__ProposedInteriorDecor
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__FirstFloor__ProposedFixtures
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+    Found child on layer '25__ProposedBuilding__Doors' -> Storey__FirstFloor__ProposedDoors
+  Storey__FirstFloor: 8 element group(s) found
+  SK02__Storey__FirstFloor__ProposedFloors__MeshModel__.glb - 2 entities
+  SK02__Storey__FirstFloor__ProposedFloors__LineworkModel__.glb - 2 entities
+  SK02__Storey__FirstFloor__ProposedWindows__MeshModel__.glb - 8 entities
+  SK02__Storey__FirstFloor__ProposedWindows__LineworkModel__.glb - 8 entities
+  SK02__Storey__FirstFloor__ProposedWalls__MeshModel__.glb - 28 entities
+  SK02__Storey__FirstFloor__ProposedWalls__LineworkModel__.glb - 28 entities
+  SK02__Storey__FirstFloor__ProposedDoors__MeshModel__.glb - 10 entities
+  SK02__Storey__FirstFloor__ProposedDoors__LineworkModel__.glb - 10 entities
+  SK02__Storey__FirstFloor__ProposedFurniture__MeshModel__.glb - 25 entities
+  SK02__Storey__FirstFloor__ProposedFurniture__LineworkModel__.glb - 25 entities
+  SK02__Storey__FirstFloor__ProposedFixtures__MeshModel__.glb - 53 entities
+  SK02__Storey__FirstFloor__ProposedFixtures__LineworkModel__.glb - 53 entities
+  SK02__Storey__FirstFloor__ProposedStairs__MeshModel__.glb - 1 entities
+  SK02__Storey__FirstFloor__ProposedStairs__LineworkModel__.glb - 1 entities
+  SK02__Storey__FirstFloor__ProposedInteriorDecor__MeshModel__.glb - 55 entities
+  SK02__Storey__FirstFloor__ProposedInteriorDecor__LineworkModel__.glb - 55 entities
+  Organizing children of Storey__SecondFloor (1 container(s))...
+    Container 1: Second Floor
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__SecondFloor__ProposedRoofs
+    Found child on layer '27__ProposedBuilding__Fixtures' -> Storey__SecondFloor__ProposedFixtures
+    Found child on layer '21__ProposedBuilding__Walls' -> Storey__SecondFloor__ProposedWalls
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__SecondFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__SecondFloor__ProposedRoofs
+    Found child on layer '23__ProposedBuilding__Roofs' -> Storey__SecondFloor__ProposedRoofs
+  Storey__SecondFloor: 3 element group(s) found
+  SK02__Storey__SecondFloor__ProposedRoofs__MeshModel__.glb - 4 entities
+  SK02__Storey__SecondFloor__ProposedRoofs__LineworkModel__.glb - 4 entities
+  SK02__Storey__SecondFloor__ProposedFixtures__MeshModel__.glb - 1 entities
+  SK02__Storey__SecondFloor__ProposedFixtures__LineworkModel__.glb - 1 entities
+  SK02__Storey__SecondFloor__ProposedWalls__MeshModel__.glb - 1 entities
+  SK02__Storey__SecondFloor__ProposedWalls__LineworkModel__.glb - 1 entities
+  --- Linetype linework ---
+  SK02__TrueVision__Linetype__ElementsForRemoval__LineworkModel__.glb - 204 edges, line type 'dashed' (01__ModelFlag__ElementsForRemoval)
+  SK02__TrueVision__Linetype__DoorSwings__LineworkModel__.glb - 702 edges, line type 'solid' (02__Linetype__DoorSwings)
+  SK02__TrueVision__Linetype__ClearanceLines__LineworkModel__.glb - 20 edges, line type 'dashed-fine' (02__ClearanceLines__IndicatorLines)
+=== End Export Plan ===
+
+Exporting series: SK02__01__OrbitHelperCube...
+  Using virtual flattening for non-destructive world-space export...
+    Traversing: 01__OrbitHelperCube_ID16615488...
+    Traversal complete: 1 entities -> 1 buckets, 24 vertices, 12 triangles
+    [TextureEngine] State reset
+    [MaterialLookup] Loading materials library via DataLib...
+    [MaterialLookup] Materials library loaded successfully via DataLib
+    [MaterialLookup] Index built: 75 indexed materials
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 01__OrbitHelperCube::Default (24 verts, 12 tris)
+    Total meshes built: 1
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__01__OrbitHelperCube__MeshModel__.glb (2276 bytes, BIN: 840 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 2276 bytes
+    Chunk 1: "JSON", Length: 1408 bytes
+    Chunk 2: "BIN\x00", Length: 840 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Skipping linework export for OrbitHelperCube (mesh only)
+
+Exporting series: SK02__TrueVision__SiteBoundaries...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 18 instanced placements across 3 definition(s) (3 mesh group(s))
+    Traversing: Boundaries__FencesAndGate___ID35882750...
+    Traversing: BOUNDARY_LINE_ID47690165...
+    Traversal complete: 2 entities -> 1 buckets, 1251 vertices, 657 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 08__Site__Boundaries::Default (1251 verts, 657 tris)
+    Total meshes built: 1
+
+    [Instancing] Building 3 shared mesh(es)...
+      [Instancing] Built shared mesh: Fence__Post__Concrete__Slotted__100x100x2400mm__ (24 verts, 12 tris)
+      [Instancing] Fence__Post__Concrete__Slotted__100x100x2400mm__: 1 mesh -> 10 nodes
+      [Instancing] Built shared mesh: SK02__RightFence__SlottedPost__100x100__h2350__#1 (72 verts, 44 tris)
+      [Instancing] SK02__RightFence__SlottedPost__100x100__h2350__#1: 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: SK02__RightFence__SlottedPost__100x100__h2400__#1 (72 verts, 44 tris)
+      [Instancing] SK02__RightFence__SlottedPost__100x100__h2400__#1: 1 mesh -> 2 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__SiteBoundaries__MeshModel__.glb (58864 bytes, BIN: 49952 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 58864 bytes
+    Chunk 1: "JSON", Length: 8884 bytes
+    Chunk 2: "BIN\x00", Length: 49952 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 18 instanced placements across 3 definition(s) (3 mesh group(s))
+    Traversing linework: Boundaries__FencesAndGate___ID35882750...
+    Traversing linework: BOUNDARY_LINE_ID47690165...
+    Linework traversal complete: 2 entities -> 699 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: Fence__Post__Concrete__Slotted__100x100x2400mm__ (12 edges)
+      [Instancing/Linework] Fence__Post__Concrete__Slotted__100x100x2400mm__: 10 nodes
+      [Instancing] Built shared linework: SK02__RightFence__SlottedPost__100x100__h2350__#1 (36 edges)
+      [Instancing/Linework] SK02__RightFence__SlottedPost__100x100__h2350__#1: 6 nodes
+      [Instancing] Built shared linework: SK02__RightFence__SlottedPost__100x100__h2400__#1 (36 edges)
+      [Instancing/Linework] SK02__RightFence__SlottedPost__100x100__h2400__#1: 2 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__SiteBoundaries__LineworkModel__.glb (50712 bytes, BIN: 43848 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 50712 bytes
+    Chunk 1: "JSON", Length: 6836 bytes
+    Chunk 2: "BIN\x00", Length: 43848 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting series: SK02__TrueVision__MainBuildingModel__Proposed...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 53 instanced placements across 9 definition(s) (9 mesh group(s))
+    Traversing: PROPOSED__SITE__HotTubVeranda_ID37013738...
+    Traversing: PROPOSED__BOUNDARY__GardenWalls_ID48479176...
+    Traversal complete: 2 entities -> 3 buckets, 14400 vertices, 9199 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT150__Water__ClearDefault
+    [MaterialEngine] Water material exported: MAT150__Water__ClearDefault (enriched=true)
+    [TextureEngine] Embedded texture for 'MAT150__Water__ClearDefault' (512x512, 350055 bytes)
+    [MaterialEngine] indexed-only mode: 1 material(s) exported
+    Building mesh: 20__ProposedBuilding::Default (7684 verts, 3925 tris)
+    Building mesh: 28__ProposedBuilding__Furniture::Default (6632 verts, 5192 tris)
+    Building mesh: 28__ProposedBuilding__Furniture::MAT150__Water__ClearDefault (84 verts, 82 tris)
+    Total meshes built: 3
+
+    [Instancing] Building 9 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Veranda__Pitch10__L3421__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamRib__Veranda__Pitch10__L3421__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Veranda__Pitch10__L2454__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamRib__Veranda__Pitch10__L2454__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Veranda__Pitch10__L1487__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamRib__Veranda__Pitch10__L1487__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Veranda__Pitch10__L519__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamRib__Veranda__Pitch10__L519__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Veranda__Pitch8p7__L1920__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamRib__Veranda__Pitch8p7__L1920__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__GardenWall__PierCap__520x520__t65__#1 (216 verts, 108 tris)
+      [Instancing] SK02__GardenWall__PierCap__520x520__t65__#1: 1 mesh -> 11 nodes
+      [Instancing] Built shared mesh: SK02__GardenWall__PierCap__410x410__t65__#1 (216 verts, 108 tris)
+      [Instancing] SK02__GardenWall__PierCap__410x410__t65__#1: 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: SK02__GardenWall__Pier__440x440__h1365__#1 (24 verts, 12 tris)
+      [Instancing] SK02__GardenWall__Pier__440x440__h1365__#1: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__GardenWall__BackingTimber__45x45__h580__#2 (24 verts, 12 tris)
+      [Instancing] SK02__GardenWall__BackingTimber__45x45__h580__#2: 1 mesh -> 24 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__MainBuildingModel__Proposed__MeshModel__.glb (915040 bytes, BIN: 887052 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 915040 bytes
+    Chunk 1: "JSON", Length: 27960 bytes
+    Chunk 2: "BIN\x00", Length: 887052 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 53 instanced placements across 9 definition(s) (9 mesh group(s))
+    Traversing linework: PROPOSED__SITE__HotTubVeranda_ID37013738...
+    Traversing linework: PROPOSED__BOUNDARY__GardenWalls_ID48479176...
+    Linework traversal complete: 2 entities -> 4058 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Veranda__Pitch10__L3421__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Veranda__Pitch10__L3421__: 2 nodes
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Veranda__Pitch10__L2454__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Veranda__Pitch10__L2454__: 2 nodes
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Veranda__Pitch10__L1487__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Veranda__Pitch10__L1487__: 2 nodes
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Veranda__Pitch10__L519__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Veranda__Pitch10__L519__: 2 nodes
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Veranda__Pitch8p7__L1920__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Veranda__Pitch8p7__L1920__: 2 nodes
+      [Instancing] Built shared linework: SK02__GardenWall__PierCap__520x520__t65__#1 (52 edges)
+      [Instancing/Linework] SK02__GardenWall__PierCap__520x520__t65__#1: 11 nodes
+      [Instancing] Built shared linework: SK02__GardenWall__PierCap__410x410__t65__#1 (52 edges)
+      [Instancing/Linework] SK02__GardenWall__PierCap__410x410__t65__#1: 6 nodes
+      [Instancing] Built shared linework: SK02__GardenWall__Pier__440x440__h1365__#1 (12 edges)
+      [Instancing/Linework] SK02__GardenWall__Pier__440x440__h1365__#1: 2 nodes
+      [Instancing] Built shared linework: SK02__GardenWall__BackingTimber__45x45__h580__#2 (12 edges)
+      [Instancing/Linework] SK02__GardenWall__BackingTimber__45x45__h580__#2: 24 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__MainBuildingModel__Proposed__LineworkModel__.glb (259412 bytes, BIN: 237776 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 259412 bytes
+    Chunk 1: "JSON", Length: 21608 bytes
+    Chunk 2: "BIN\x00", Length: 237776 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting series: SK02__TrueVision__LandscapeEnvironment...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 4 instanced placements across 1 definition(s) (1 mesh group(s))
+    Traversing: PROPOSED__SITE__Landscaping_ID37526559...
+    Traversing: PROPOSED__SITE__Ground_ID37531998...
+    Traversal complete: 2 entities -> 1 buckets, 12872 vertices, 6050 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 07__Landscape::Default (12872 verts, 6050 tris)
+    Total meshes built: 1
+
+    [Instancing] Building 1 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__SteppingSlab__Garden__905x354x50__ (24 verts, 12 tris)
+      [Instancing] SK02__SteppingSlab__Garden__905x354x50__: 1 mesh -> 4 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__LandscapeEnvironment__MeshModel__.glb (452560 bytes, BIN: 449044 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 452560 bytes
+    Chunk 1: "JSON", Length: 3488 bytes
+    Chunk 2: "BIN\x00", Length: 449044 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 4 instanced placements across 1 definition(s) (1 mesh group(s))
+    Traversing linework: PROPOSED__SITE__Landscaping_ID37526559...
+    Traversing linework: PROPOSED__SITE__Ground_ID37531998...
+    Linework traversal complete: 2 entities -> 4202 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__SteppingSlab__Garden__905x354x50__ (12 edges)
+      [Instancing/Linework] SK02__SteppingSlab__Garden__905x354x50__: 4 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__LandscapeEnvironment__LineworkModel__.glb (238440 bytes, BIN: 235984 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 238440 bytes
+    Chunk 1: "JSON", Length: 2428 bytes
+    Chunk 2: "BIN\x00", Length: 235984 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting series: SK02__TrueVision__MainBuildingModel__ProposedDoors...
+  Using virtual flattening for non-destructive world-space export...
+      [DoorHandler] Detected top-level door assembly: ADR044__SlidingGate__Front__Driveway_ID48496629
+      [DoorHandler] Detected top-level door assembly: ADR045__ExteriorSingleDoor__Right__SidePassageGate_ID48498466
+    Traversal complete: 0 entities -> 0 buckets, 0 vertices, 0 triangles
+    [DoorHandler] 2 door assembly(ies) detected — will export with hierarchy preservation
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Total meshes built: 0
+
+    [DoorHandler v2.2.2] Exporting 2 mesh door assembly(ies)... (closed runtime MOD guard active)
+      [DoorHandler/Mesh] Building door assembly: ADR044__SlidingGate__Front__Driveway
+        [DoorHandler/Mesh] KEEP  child='MOD001__MVE__X+4200-mm__SlidingGateLeadLeaf' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (416 verts, 216 tris)
+        [DoorHandler/Mesh] KEEP  child='MOD002__MVE__X+2100-mm__SlidingGateFollowLeaf' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (416 verts, 216 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__SlidingPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MVE001__MovementPoint__SlidingPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD003__FIXED__SlidingGateDualTrackAndHardware' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (490 verts, 276 tris)
+      [DoorHandler/Mesh] Door assembly complete: ADR044__SlidingGate__Front__Driveway
+      [DoorHandler/Mesh] Building door assembly: ADR045__ExteriorSingleDoor__Right__SidePassageGate
+        [DoorHandler/Mesh] KEEP  child='SUB__SidePassageGate__Posts' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 24 tris)
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (512 verts, 264 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorSingleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+      [DoorHandler/Mesh] Door assembly complete: ADR045__ExteriorSingleDoor__Right__SidePassageGate
+    [DoorHandler] Door assembly export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__MainBuildingModel__ProposedDoors__MeshModel__.glb (73592 bytes, BIN: 66200 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 73592 bytes
+    Chunk 1: "JSON", Length: 7364 bytes
+    Chunk 2: "BIN\x00", Length: 66200 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    Traversing linework: ADR044__SlidingGate__Front__Driveway_ID48496629...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR044__SlidingGate__Front__Driveway_ID48496629
+    Traversing linework: ADR045__ExteriorSingleDoor__Right__SidePassageGate_ID48498466...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR045__ExteriorSingleDoor__Right__SidePassageGate_ID48498466
+    Linework traversal complete: 2 entities -> 0 edges
+    [DoorHandler/Linework] 2 door assembly(ies) detected — will export with hierarchy preservation
+
+    [DoorHandler/Linework v2.2.2] Exporting 2 linework door assembly(ies)... (closed runtime MOD guard active)
+      [DoorHandler/Linework] Building door assembly: ADR044__SlidingGate__Front__Driveway
+        [DoorHandler/Linework] KEEP  child='MOD001__MVE__X+4200-mm__SlidingGateLeadLeaf' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 216 edges
+        [DoorHandler/Linework] KEEP  child='MOD002__MVE__X+2100-mm__SlidingGateFollowLeaf' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 216 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__SlidingPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MVE001__MovementPoint__SlidingPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD003__FIXED__SlidingGateDualTrackAndHardware' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 252 edges
+      [DoorHandler/Linework] Door assembly complete: ADR044__SlidingGate__Front__Driveway
+      [DoorHandler/Linework] Building door assembly: ADR045__ExteriorSingleDoor__Right__SidePassageGate
+        [DoorHandler/Linework] KEEP  child='SUB__SidePassageGate__Posts' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 264 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorSingleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+      [DoorHandler/Linework] Door assembly complete: ADR045__ExteriorSingleDoor__Right__SidePassageGate
+    [DoorHandler/Linework] Door assembly linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__TrueVision__MainBuildingModel__ProposedDoors__LineworkModel__.glb (59376 bytes, BIN: 54432 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 59376 bytes
+    Chunk 1: "JSON", Length: 4916 bytes
+    Chunk 2: "BIN\x00", Length: 54432 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+=== Exporting Storey-Based Models ===
+
+--- Storey__GroundFloor ---
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedStairs...
+  Using virtual flattening for non-destructive world-space export...
+    Traversing: SUB__ProposedDwelling__Staircase_ID36095371...
+    Traversal complete: 1 entities -> 2 buckets, 968 vertices, 568 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] indexed-only mode: 1 material(s) exported
+    Building mesh: 26__ProposedBuilding__Staircase::Default (896 verts, 532 tris)
+    Building mesh: 26__ProposedBuilding__Staircase::MAT101__Glass__ClearDefault (72 verts, 36 tris)
+    Total meshes built: 2
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedStairs__MeshModel__.glb (37236 bytes, BIN: 34384 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 37236 bytes
+    Chunk 1: "JSON", Length: 2824 bytes
+    Chunk 2: "BIN\x00", Length: 34384 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    Traversing linework: SUB__ProposedDwelling__Staircase_ID36095371...
+    Linework traversal complete: 1 entities -> 381 edges
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedStairs__LineworkModel__.glb (22064 bytes, BIN: 21336 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 22064 bytes
+    Chunk 1: "JSON", Length: 700 bytes
+    Chunk 2: "BIN\x00", Length: 21336 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedWindows...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 4 instanced placements across 2 definition(s) (2 mesh group(s))
+    Traversing: SUB__ProposedDwelling__BayWindow__Front__01_ID36257204...
+    Traversing: AWN018__Window__Front__GroundFloor__01_ID36888317...
+    Traversing: ARN001__AssemblyRun__BayWindow__Front__GroundFloor_ID36892974...
+    Traversing: AWN026__Window__Left__GroundFloor__01_ID37007213...
+    Traversing: AWN027__Window__Left__GroundFloor__02_ID37007214...
+    Traversing: AWN037__Window__Right__GroundFloor__02_ID37007215...
+    Traversing: SUB__ProposedDwelling__GlazedScreen__Front__Atrium_ID37039777...
+    Traversal complete: 7 entities -> 2 buckets, 3064 vertices, 1904 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] indexed-only mode: 1 material(s) exported
+    Building mesh: 24__ProposedBuilding__Windows::Default (2602 verts, 1672 tris)
+    Building mesh: 24__ProposedBuilding__Windows::MAT101__Glass__ClearDefault (462 verts, 232 tris)
+    Total meshes built: 2
+
+    [Instancing] Building 2 shared mesh(es)...
+      [Instancing] Built shared mesh: AWN022__Window__ARN001__Type-C (24 verts, 12 tris)
+      [Instancing] AWN022__Window__ARN001__Type-C: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: AWN020__Window__ARN001__Type-A (72 verts, 44 tris)
+      [Instancing] AWN020__Window__ARN001__Type-A: 1 mesh -> 2 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedWindows__MeshModel__.glb (119480 bytes, BIN: 112880 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 119480 bytes
+    Chunk 1: "JSON", Length: 6572 bytes
+    Chunk 2: "BIN\x00", Length: 112880 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 4 instanced placements across 2 definition(s) (2 mesh group(s))
+    Traversing linework: SUB__ProposedDwelling__BayWindow__Front__01_ID36257204...
+    Traversing linework: AWN018__Window__Front__GroundFloor__01_ID36888317...
+    Traversing linework: ARN001__AssemblyRun__BayWindow__Front__GroundFloor_ID36892974...
+    Traversing linework: AWN026__Window__Left__GroundFloor__01_ID37007213...
+    Traversing linework: AWN027__Window__Left__GroundFloor__02_ID37007214...
+    Traversing linework: AWN037__Window__Right__GroundFloor__02_ID37007215...
+    Traversing linework: SUB__ProposedDwelling__GlazedScreen__Front__Atrium_ID37039777...
+    Linework traversal complete: 7 entities -> 1297 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: AWN022__Window__ARN001__Type-C (12 edges)
+      [Instancing/Linework] AWN022__Window__ARN001__Type-C: 2 nodes
+      [Instancing] Built shared linework: AWN020__Window__ARN001__Type-A (36 edges)
+      [Instancing/Linework] AWN020__Window__ARN001__Type-A: 2 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedWindows__LineworkModel__.glb (78100 bytes, BIN: 75320 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 78100 bytes
+    Chunk 1: "JSON", Length: 2752 bytes
+    Chunk 2: "BIN\x00", Length: 75320 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedRoofs...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 14 instanced placements across 3 definition(s) (3 mesh group(s))
+    Traversing: SUB__ProposedDwelling__FlatRoof__Back_ID36693816...
+    Traversing: SUB__ProposedDwelling__StandingSeamRoof__Back_ID36836936...
+    Traversing: SUB__ProposedDwelling__StandingSeamRoof__Back__Seams_ID36837074...
+    Traversing: SUB__ProposedDwelling__RoofLightKerb__Top__01_ID37200936...
+    Traversing: SUB__ProposedDwelling__RoofLightKerb__Top__02_ID37201138...
+    Traversing: SUB__ProposedDwelling__RoofLightKerb__Top__03_ID44992257...
+    Traversal complete: 6 entities -> 1 buckets, 344 vertices, 240 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 23__ProposedBuilding__Roofs::Default (344 verts, 240 tris)
+    Total meshes built: 1
+
+    [Instancing] Building 3 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__StandingSeamRib__Pitch10__w20_h25__ (36 verts, 20 tris)
+      [Instancing] SK02__StandingSeamRib__Pitch10__w20_h25__: 1 mesh -> 10 nodes
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] Enriched: MAT705__Glass__BlackenedGlass
+      [Instancing] Built shared mesh: SK02__FlatRoofLight__5deg__Glass2080x1070__#1 (80 verts, 52 tris)
+      [Instancing] SK02__FlatRoofLight__5deg__Glass2080x1070__#1: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__FlatRoofLight__5deg__Glass1870x1070__#1 (80 verts, 52 tris)
+      [Instancing] SK02__FlatRoofLight__5deg__Glass1870x1070__#1: 1 mesh -> 2 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedRoofs__MeshModel__.glb (31180 bytes, BIN: 19464 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 31180 bytes
+    Chunk 1: "JSON", Length: 11688 bytes
+    Chunk 2: "BIN\x00", Length: 19464 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 14 instanced placements across 3 definition(s) (3 mesh group(s))
+    Traversing linework: SUB__ProposedDwelling__FlatRoof__Back_ID36693816...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamRoof__Back_ID36836936...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamRoof__Back__Seams_ID36837074...
+    Traversing linework: SUB__ProposedDwelling__RoofLightKerb__Top__01_ID37200936...
+    Traversing linework: SUB__ProposedDwelling__RoofLightKerb__Top__02_ID37201138...
+    Traversing linework: SUB__ProposedDwelling__FlatRoofLight__Top__01_ID37201325...
+    Traversing linework: SUB__ProposedDwelling__FlatRoofLight__Top__02_ID37201326...
+    Traversing linework: SUB__ProposedDwelling__FlatRoofLight__Top__03_ID37201393...
+    Traversing linework: SUB__ProposedDwelling__RoofLightKerb__Top__03_ID44992257...
+    Traversing linework: SUB__ProposedDwelling__FlatRoofLight__Top__04_ID44992492...
+    Linework traversal complete: 10 entities -> 133 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__StandingSeamRib__Pitch10__w20_h25__ (18 edges)
+      [Instancing/Linework] SK02__StandingSeamRib__Pitch10__w20_h25__: 10 nodes
+      [Instancing] Built shared linework: SK02__FlatRoofLight__5deg__Glass2080x1070__#1 (40 edges)
+      [Instancing/Linework] SK02__FlatRoofLight__5deg__Glass2080x1070__#1: 2 nodes
+      [Instancing] Built shared linework: SK02__FlatRoofLight__5deg__Glass1870x1070__#1 (40 edges)
+      [Instancing/Linework] SK02__FlatRoofLight__5deg__Glass1870x1070__#1: 2 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedRoofs__LineworkModel__.glb (18284 bytes, BIN: 12936 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 18284 bytes
+    Chunk 1: "JSON", Length: 5320 bytes
+    Chunk 2: "BIN\x00", Length: 12936 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedWalls...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 125 instanced placements across 4 definition(s) (4 mesh group(s))
+    Traversing: SUB__ProposedDwelling__ParapetWall__Capping_ID36837086...
+    Traversing: SUB__ProposedDwelling__SlattedPanelling__Right__01_ID36839715...
+    Traversing: SUB__ProposedDwelling__StandingSeamCladding__Right__01_ID36840388...
+    Traversing: SUB__ProposedDwelling__StandingSeamCladding__Front__01_ID36840486...
+    Traversing: SUB__ProposedDwelling__StandingSeamCladding__Back__01_ID36840521...
+    Traversing: SUB__ProposedDwelling__GroundFloorInternalWalls__Existing_ID37589922...
+    Traversing: SUB__ProposedDwelling__GroundFloorWalls__Existing_ID37804377...
+    Traversing: SUB__ProposedDwelling__GroundFloorWalls_ID37805196...
+    Traversing: SUB__ProposedDwelling__GroundFloorInternalWalls__Proposed_ID37883007...
+    Traversing: SUB__ProposedDwelling__Boxing__GuestEnSuite__HalfHeight_ID38122650...
+    Traversing: SUB__ProposedDwelling__Boxing__GuestEnSuite__FullHeight_ID38122682...
+    Traversing: SUB__ProposedDwelling__SlattedPanelling__TvRecess_ID38759866...
+    Traversing: SUB__ProposedDwelling__StandingSeamCladding__Front__CentralBay__GroundFloor_ID39180678...
+    Traversing: SUB__ProposedDwelling__Plinth__Front__CentralBay_ID39180944...
+    Traversing: SUB__ProposedDwelling__StudWall__OvenBank__TvSide_ID39250830...
+    Traversing: SUB__ProposedDwelling__StudWall__OvenBank__DoorSide_ID39250862...
+    Traversing: SUB__ProposedDwelling__Downstand__OvenBank_ID39250894...
+    Traversing: SUB__ProposedDwelling__Bulkhead__TvRecess_ID39250925...
+    Traversing: SUB__ProposedDwelling__MainLounge__TvWall__BuildOut_ID40027585...
+    Traversing: SUB__ProposedDwelling__MainLounge__TvWall__SlattedPanelling_ID40027774...
+    Traversing: SUB__ProposedDwelling__KitchenDiningDivider__Core_ID40258260...
+    Traversing: SUB__ProposedDwelling__Downstand__Kitchen__MainRun_ID40985871...
+    Traversing: SUB__ProposedDwelling__Downstand__Kitchen__OvenReturn_ID40985935...
+    Traversing: SUB__ProposedDwelling__StudWall__Kitchen__UtilityDoorSide_ID42082809...
+    Traversing: SUB__ProposedDwelling__SteelBeam__Back_ID36016636...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__BoxingsAndPiers_ID57678089...
+    Traversing: SUB__ProposedDwelling__PlantStorePelmet__DP03_ID57856474...
+    Traversal complete: 27 entities -> 9 buckets, 4620 vertices, 2692 triangles
+    [TextureEngine] State reset
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F05' (257x873, 13788 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F05
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F06' (2739x873, 132482 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F06
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F07' (133x873, 7311 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F07
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F01' (872x873, 19845 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F01
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F02' (933x962, 25895 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F02
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F03' (2634x873, 82943 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F03
+    [TextureEngine] Embedded texture for 'MAT000E__BakedPattern__NPB0001__F04' (4096x741, 113314 bytes)
+    [MaterialEngine] Exempt material exported: MAT000E__BakedPattern__NPB0001__F04
+    [MaterialEngine] Enriched: MAT170__Emissive__WarmWhiteLed
+    [MaterialEngine] indexed-only mode: 8 material(s) exported
+    Building mesh: 21__ProposedBuilding__Walls::Default (4542 verts, 2630 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F05 (4 verts, 2 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F06 (4 verts, 2 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F07 (4 verts, 2 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F01 (8 verts, 8 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F02 (6 verts, 4 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F03 (12 verts, 14 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT000E__BakedPattern__NPB0001__F04 (16 verts, 18 tris)
+    Building mesh: 21__ProposedBuilding__Walls::MAT170__Emissive__WarmWhiteLed (24 verts, 12 tris)
+    Total meshes built: 9
+
+    [Instancing] Building 4 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__PorchSlat__w25_d20_h2295__ (24 verts, 12 tris)
+      [Instancing] SK02__PorchSlat__w25_d20_h2295__: 1 mesh -> 37 nodes
+      [Instancing] Built shared mesh: SK02__PorchSlat__w25_d20_h145__ (24 verts, 12 tris)
+      [Instancing] SK02__PorchSlat__w25_d20_h145__: 1 mesh -> 33 nodes
+      [Instancing] Built shared mesh: SK02__StandingSeamWallRib__w20_d25_h2295__ (24 verts, 12 tris)
+      [Instancing] SK02__StandingSeamWallRib__w20_d25_h2295__: 1 mesh -> 5 nodes
+      [Instancing] Built shared mesh: SK02__MainLounge__SlatSection__60x30__Fluted__ (36 verts, 20 tris)
+      [Instancing] SK02__MainLounge__SlatSection__60x30__Fluted__: 1 mesh -> 50 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedWalls__MeshModel__.glb (612004 bytes, BIN: 563372 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 612004 bytes
+    Chunk 1: "JSON", Length: 48604 bytes
+    Chunk 2: "BIN\x00", Length: 563372 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 125 instanced placements across 4 definition(s) (4 mesh group(s))
+    Traversing linework: SUB__ProposedDwelling__ParapetWall__Capping_ID36837086...
+    Traversing linework: SUB__ProposedDwelling__SlattedPanelling__Right__01_ID36839715...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamCladding__Right__01_ID36840388...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamCladding__Front__01_ID36840486...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamCladding__Back__01_ID36840521...
+    Traversing linework: SUB__ProposedDwelling__GroundFloorInternalWalls__Existing_ID37589922...
+    Traversing linework: SUB__ProposedDwelling__GroundFloorWalls__Existing_ID37804377...
+    Traversing linework: SUB__ProposedDwelling__GroundFloorWalls_ID37805196...
+    Traversing linework: SUB__ProposedDwelling__GroundFloorInternalWalls__Proposed_ID37883007...
+    Traversing linework: SUB__ProposedDwelling__Boxing__GuestEnSuite__HalfHeight_ID38122650...
+    Traversing linework: SUB__ProposedDwelling__Boxing__GuestEnSuite__FullHeight_ID38122682...
+    Traversing linework: SUB__ProposedDwelling__SlattedPanelling__TvRecess_ID38759866...
+    Traversing linework: SUB__ProposedDwelling__StandingSeamCladding__Front__CentralBay__GroundFloor_ID39180678...
+    Traversing linework: SUB__ProposedDwelling__Plinth__Front__CentralBay_ID39180944...
+    Traversing linework: SUB__ProposedDwelling__StudWall__OvenBank__TvSide_ID39250830...
+    Traversing linework: SUB__ProposedDwelling__StudWall__OvenBank__DoorSide_ID39250862...
+    Traversing linework: SUB__ProposedDwelling__Downstand__OvenBank_ID39250894...
+    Traversing linework: SUB__ProposedDwelling__Bulkhead__TvRecess_ID39250925...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__TvWall__BuildOut_ID40027585...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__TvWall__SlattedPanelling_ID40027774...
+    Traversing linework: SUB__ProposedDwelling__KitchenDiningDivider__Core_ID40258260...
+    Traversing linework: SUB__ProposedDwelling__Downstand__Kitchen__MainRun_ID40985871...
+    Traversing linework: SUB__ProposedDwelling__Downstand__Kitchen__OvenReturn_ID40985935...
+    Traversing linework: SUB__ProposedDwelling__StudWall__Kitchen__UtilityDoorSide_ID42082809...
+    Traversing linework: SUB__ProposedDwelling__SteelBeam__Back_ID36016636...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__BoxingsAndPiers_ID57678089...
+    Traversing linework: SUB__ProposedDwelling__PlantStorePelmet__DP03_ID57856474...
+    Linework traversal complete: 27 entities -> 2258 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__PorchSlat__w25_d20_h2295__ (12 edges)
+      [Instancing/Linework] SK02__PorchSlat__w25_d20_h2295__: 37 nodes
+      [Instancing] Built shared linework: SK02__PorchSlat__w25_d20_h145__ (12 edges)
+      [Instancing/Linework] SK02__PorchSlat__w25_d20_h145__: 33 nodes
+      [Instancing] Built shared linework: SK02__StandingSeamWallRib__w20_d25_h2295__ (12 edges)
+      [Instancing/Linework] SK02__StandingSeamWallRib__w20_d25_h2295__: 5 nodes
+      [Instancing] Built shared linework: SK02__MainLounge__SlatSection__60x30__Fluted__ (18 edges)
+      [Instancing/Linework] SK02__MainLounge__SlatSection__60x30__Fluted__: 50 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedWalls__LineworkModel__.glb (163568 bytes, BIN: 129472 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 163568 bytes
+    Chunk 1: "JSON", Length: 34068 bytes
+    Chunk 2: "BIN\x00", Length: 129472 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedFixtures...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 354 instanced placements across 30 definition(s) (30 mesh group(s))
+    [Instancing] Mirrored fallback-to-unique count: 124 placement(s)
+    Traversing: ARN006__AssemblyRun__GroundFloor__Kitchen__Island_ID38281673...
+    Traversing: ARN011__AssemblyRun__GroundFloor__GuestDressingRoom__Wardrobes_ID38318302...
+    Traversing: SUB__ProposedDwelling__TvUnit__Floating__PushToOpen_ID39254374...
+    Traversing: SUB__ProposedDwelling__RoomDivider__Grille__OvenBank_ID39256171...
+    Traversing: SUB__ProposedDwelling__MainLounge__TvWall__TvUnit__Floating__PushToOpen_ID40027826...
+    Traversing: SUB__ProposedDwelling__MainLounge__TvWall__Niche_ID40028116...
+    Traversing: SUB__ProposedDwelling__MainLounge__Skirting__Perimeter_ID40028548...
+    Traversing: SUB__ProposedDwelling__KitchenDiningDivider__Fins_ID40258342...
+    Traversing: SUB__ProposedDwelling__KitchenDiningDivider__NicheLedStrip__KitchenFace_ID40258352...
+    Traversing: SUB__ProposedDwelling__KitchenDiningDivider__NicheLedStrip__DiningFace_ID40258413...
+    Traversing: SUB__ProposedDwelling__Kitchen__Backsplash__HobRun_ID40384454...
+    Traversing: SUB__ProposedDwelling__Kitchen__Upstand__MainRun__Right_ID40384518...
+    Traversing: SUB__ProposedDwelling__Kitchen__LiningBoard__OvenHousing__CappingStud_ID40985999...
+    Traversing: SUB__ProposedDwelling__Kitchen__Scribe__MainRun__TvWall_ID40986063...
+    Traversing: SUB__ProposedDwelling__Kitchen__Upstand__MainRun__Left_ID40986127...
+    Traversing: SUB__ProposedDwelling__Kitchen__Upstand__TvWall__Return_ID40986191...
+    Traversing: SUB__ProposedDwelling__Kitchen__LiningBoard__MainRun__UtilityDoorSide_ID42082873...
+    Traversing: SUB__ProposedDwelling__Kitchen__Island__BackPanel_ID42086136...
+    Traversing: ARN025__AssemblyRun__GroundFloor__Kitchen__MainRun__Handleless_ID42211797...
+    Traversing: ARN026__AssemblyRun__GroundFloor__Kitchen__WallUnits__Handleless_ID42212114...
+    Traversing: ARN027__AssemblyRun__GroundFloor__Kitchen__WallUnit__Returned__TvWall_ID42212425...
+    Traversing: ARN028__AssemblyRun__GroundFloor__Kitchen__OvenTower__Return_ID42292730...
+    Traversing: SUB__ProposedDwelling__Kitchen__FillerPanel__OvenTower__MainRunSide_ID42292764...
+    Traversing: SUB__ProposedDwelling__Kitchen__CookerHood__BoxChimney__MainRun_ID43312076...
+    Traversing: SUB__ProposedDwelling__Kitchen__InductionHob__5Zone__MainRun_ID43327335...
+    Traversing: ARN029__AssemblyRun__GroundFloor__Kitchen__WallUnit__OverFridge_ID44057863...
+    Traversing: SUB__ProposedDwelling__Kitchen__WallUnit__OverFridge__BackSpacer_ID44057897...
+    Traversing: SUB__ProposedDwelling__Kitchen__FillerPanel__Fridge__GlazedDoorSide_ID44057961...
+    Traversing: SUB__ProposedDwelling__Kitchen__FillerPanel__Fridge__GrilleSide_ID44058025...
+    Traversing: SUB__ProposedDwelling__Kitchen__FridgeFreezer__AmericanStyle__TvWall_ID44069051...
+    Traversing: ARN030__AssemblyRun__GroundFloor__Utility__BaseLRun_ID45091096...
+    Traversing: ARN031__AssemblyRun__GroundFloor__Utility__WallLRun_ID45091097...
+    Traversing: 17_2002__Laundry__TumbleDryer__Type-01__L600mmxW650mm___ID45097463...
+    Traversing: 17_2001__Laundry__WashingMachine__Type-01__L600mmxW650mm___ID45107897...
+    Traversing: 17_1202__Kitchen__Sink__Belfast__SingleBowl__Type-01__L595mmxW455mm___ID45113324...
+    Traversing: 17_1242__Kitchen__Tap__MonoblocMixer__TraditionalDualLever__Type-01___ID45118415...
+    Traversing: SUB__ProposedDwelling__Shower__WalkIn__GuestEnSuite_ID45946829...
+    Traversing: SUB__ProposedDwelling__Vanity__Type01__GuestEnSuite_ID46082055...
+    Traversing: SUB__ProposedDwelling__NicheWorktop__GuestEnSuite_ID46082070...
+    Traversing: SUB__ProposedDwelling__MirrorNiche__MirrorPanel__GuestEnSuite_ID46082102...
+    Traversing: SUB__ProposedDwelling__Kitchen__IslandPendant_ID47074345...
+    Traversing: ARN032__AssemblyRun__GroundFloor__DoggyRoom__TallCupboard_ID47328474...
+    Traversing: ACB058__BaseUnit__GroundFloor__DoggyRoom__BootBench_ID47329319...
+    Traversing: SUB__ProposedDwelling__DoggyRoom__Shelf_ID47329321...
+    Traversing: SUB__ProposedDwelling__DoggyRoom__HookRail_ID47329349...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__HybridVanity_1200_ID57678594...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__RightGroomingCubby_ID57678916...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__BacklitMirror_ID57679174...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__LinenCupboard_Contemporary_ID57679240...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__Shower_1600x1100_ID57679696...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__Basin_Rect_ID57679697...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__Tap_Wall_ID57679698...
+    Traversing: SUB__ProposedDwelling__DoggyShowerRoom__TowelRadiator_ID57679700...
+    Traversing: ARN009__AssemblyRun__GroundFloor__Utility__TallUnits_ID57856138...
+    Traversing: ARN010__AssemblyRun__GroundFloor__PlantStore__TallUnits_ID57856139...
+    Traversing: SUB__ProposedDwelling__PlantStorePlinthVent_ID57856283...
+    Traversing: SUB__ProposedDwelling__Boiler__PlantStoreRoom_ID57856704...
+    Traversing: SUB__ProposedDwelling__SolarInverterArray__PlantStoreRoom_ID57856705...
+    Traversing: SUB__ProposedDwelling__Kitchen__WallUnit__BlindCorner__TvWall_ID59299107...
+    Traversing: SUB__ProposedDwelling__Kitchen__WallUnit__CornerFiller__MainRun_ID59299139...
+    Traversing: SUB__ProposedDwelling__Kitchen__Island__WaterfallWorktop_ID59299235...
+    Traversing: SUB__ProposedDwelling__Kitchen__Island__UndermountSink__560x410_ID59299468...
+    Traversing: SUB__ProposedDwelling__Kitchen__Island__SwanNeckAndBoilingTap_ID59300170...
+    Traversal complete: 63 entities -> 15 buckets, 99061 vertices, 55527 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT615__Metal__Ironmongery__Chrome
+    [MaterialEngine] Opacity passthrough: MAT000E__Glass__WhitecardTranslucent alpha=0.2
+    [MaterialEngine] Exempt material exported: MAT000E__Glass__WhitecardTranslucent
+    [MaterialEngine] Enriched: MAT705__Glass__BlackenedGlass
+    [MaterialEngine] Enriched: MAT617__Metal__Ironmongery__SatinChrome
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] Enriched: MAT160__Generic__PlantFoliage
+    [MaterialEngine] Enriched: MAT541__Timber__Sapele
+    [MaterialEngine] Enriched: MAT161__Generic__PlantStem
+    [MaterialEngine] Enriched: MAT140__Mirror__ClearDefault
+    [TextureEngine] Embedded texture for 'MAT140__Mirror__ClearDefault' (1024x1024, 55990 bytes)
+    [MaterialEngine] Enriched: MAT170__Emissive__WarmWhiteLed
+    [MaterialEngine] Normalised SketchUp duplicate: MAT617__Metal__Ironmongery__SatinChrome1 -> MAT617__Metal__Ironmongery__SatinChrome
+    [MaterialEngine] Enriched: MAT617__Metal__Ironmongery__SatinChrome
+    [MaterialEngine] Normalised SketchUp duplicate: MAT101__Glass__ClearDefault1 -> MAT101__Glass__ClearDefault
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] Normalised SketchUp duplicate: MAT705__Glass__BlackenedGlass1 -> MAT705__Glass__BlackenedGlass
+    [MaterialEngine] Enriched: MAT705__Glass__BlackenedGlass
+    [MaterialEngine] indexed-only mode: 13 material(s) exported
+    Building mesh: 27__ProposedBuilding__Fixtures::Default (53720 verts, 33221 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT615__Metal__Ironmongery__Chrome (246 verts, 152 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT000E__Glass__WhitecardTranslucent (72 verts, 36 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT705__Glass__BlackenedGlass (1656 verts, 700 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT617__Metal__Ironmongery__SatinChrome (11942 verts, 6836 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::Default (8426 verts, 4794 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT160__Generic__PlantFoliage (6490 verts, 2200 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT541__Timber__Sapele (32 verts, 30 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT161__Generic__PlantStem (8375 verts, 2884 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT140__Mirror__ClearDefault (28 verts, 14 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT170__Emissive__WarmWhiteLed (72 verts, 36 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT617__Metal__Ironmongery__SatinChrome1 (7930 verts, 4588 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT101__Glass__ClearDefault1 (24 verts, 12 tris)
+    Building mesh: 27__ProposedBuilding__Fixtures::MAT705__Glass__BlackenedGlass1 (24 verts, 12 tris)
+    Total meshes built: 15
+
+    [Instancing] Building 30 shared mesh(es)...
+      [Instancing] Built shared mesh: SK02__Downlight__Recessed__D90__ (144 verts, 92 tris)
+      [Instancing] SK02__Downlight__Recessed__D90__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 17_4006__Bathroom__Toilet__WallHung__SoftSquare__Type-01__ (3104 verts, 2280 tris)
+      [Instancing] 17_4006__Bathroom__Toilet__WallHung__SoftSquare__Type-01__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: ACB041__BaseUnit__ARN006__Type-A (3576 verts, 2240 tris)
+      [Instancing] ACB041__BaseUnit__ARN006__Type-A: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h120 (838 verts, 528 tris)
+      [Instancing] Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h120: 1 mesh -> 62 nodes
+      [Instancing] Built shared mesh: ACB016__TowerUnit__ARN011__Type-W (4144 verts, 2592 tris)
+      [Instancing] ACB016__TowerUnit__ARN011__Type-W: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h150 (838 verts, 528 tris)
+      [Instancing] Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h150: 1 mesh -> 76 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-01__BarHandle__cc128mm (216 verts, 132 tris)
+      [Instancing] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-01__BarHandle__cc128mm: 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: SK02__RoomDivider__Fin__100x30x2450__ (24 verts, 12 tris)
+      [Instancing] SK02__RoomDivider__Fin__100x30x2450__: 1 mesh -> 12 nodes
+      [Instancing] Built shared mesh: ACB039__BaseUnit__ARN025__Type-A (3576 verts, 2240 tris)
+      [Instancing] ACB039__BaseUnit__ARN025__Type-A: 1 mesh -> 7 nodes
+      [Instancing] Built shared mesh: ACB042__WallUnit__ARN026__Type-W (244 verts, 140 tris)
+      [Instancing] ACB042__WallUnit__ARN026__Type-W: 1 mesh -> 8 nodes
+      [Instancing] Built shared mesh: 17_1001__KitchenAppliance__StandardOven__L595mmxW595mm__ (2278 verts, 1278 tris)
+      [Instancing] 17_1001__KitchenAppliance__StandardOven__L595mmxW595mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: ApplianceFoot__Levelling__H31mm__ (192 verts, 124 tris)
+      [Instancing] ApplianceFoot__Levelling__H31mm__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: ACB046__BaseUnit__ARN030__Type-A (3656 verts, 2292 tris)
+      [Instancing] ACB046__BaseUnit__ARN030__Type-A: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm (96 verts, 60 tris)
+      [Instancing] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm: 1 mesh -> 14 nodes
+      [Instancing] Built shared mesh: ACB047__BaseUnit__ARN030__Type-B (3656 verts, 2292 tris)
+      [Instancing] ACB047__BaseUnit__ARN030__Type-B: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-05__ShakerPull__cc128mm (96 verts, 60 tris)
+      [Instancing] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-05__ShakerPull__cc128mm: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: ACB051__WallUnit__ARN031__Type-WL (304 verts, 180 tris)
+      [Instancing] ACB051__WallUnit__ARN031__Type-WL: 1 mesh -> 5 nodes
+      [Instancing] Built shared mesh: ACB052__WallUnit__ARN031__Type-WR (304 verts, 180 tris)
+      [Instancing] ACB052__WallUnit__ARN031__Type-WR: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: ApplianceFeet (284 verts, 188 tris)
+      [Instancing] ApplianceFeet: 1 mesh -> 8 nodes
+      [Instancing] Built shared mesh: 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__ (59 verts, 20 tris)
+      [Instancing] 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__: 1 mesh -> 32 nodes
+      [Instancing] Built shared mesh: 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__ (59 verts, 20 tris)
+      [Instancing] 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__: 1 mesh -> 31 nodes
+      [Instancing] Built shared mesh: 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__ (59 verts, 20 tris)
+      [Instancing] 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__: 1 mesh -> 28 nodes
+      [Instancing] Built shared mesh: 17_7004_11__PendantChandelier__SubComp__StandoffKnuckle__ (156 verts, 92 tris)
+      [Instancing] 17_7004_11__PendantChandelier__SubComp__StandoffKnuckle__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 17_7004_10__PendantChandelier__SubComp__Arm__ (1568 verts, 1148 tris)
+      [Instancing] 17_7004_10__PendantChandelier__SubComp__Arm__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 17_7004_12__PendantChandelier__SubComp__GlassBulb__ (2076 verts, 990 tris)
+      [Instancing] 17_7004_12__PendantChandelier__SubComp__GlassBulb__: 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-06__LongDPull__cc320mm (744 verts, 380 tris)
+      [Instancing] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-06__LongDPull__cc320mm: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 17_2101__Utility__CoatHook__DoubleRobe__Type-01__ (2072 verts, 996 tris)
+      [Instancing] 17_2101__Utility__CoatHook__DoubleRobe__Type-01__: 1 mesh -> 9 nodes
+      [Instancing] Built shared mesh: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm__MAT615__Metal__Ironmongery__Chrome (96 verts, 60 tris)
+      [Instancing] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm__MAT615__Metal__Ironmongery__Chrome: 1 mesh -> 9 nodes
+      [Instancing] Built shared mesh: 17_8001_02__SolarInverter__Button__ (94 verts, 60 tris)
+      [Instancing] 17_8001_02__SolarInverter__Button__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 17_8001_01__SolarInverter__StatusLED__ (70 verts, 44 tris)
+      [Instancing] 17_8001_01__SolarInverter__StatusLED__: 1 mesh -> 3 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedFixtures__MeshModel__.glb (4940880 bytes, BIN: 4794652 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 4940880 bytes
+    Chunk 1: "JSON", Length: 146200 bytes
+    Chunk 2: "BIN\x00", Length: 4794652 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 354 instanced placements across 30 definition(s) (30 mesh group(s))
+    [Instancing] Mirrored fallback-to-unique count: 124 placement(s)
+    Traversing linework: SUB__ProposedDwelling__PorchDownlight__Right__01_ID36840218...
+    Traversing linework: SUB__ProposedDwelling__PorchDownlight__Right__02_ID36840219...
+    Traversing linework: SUB__ProposedDwelling__PorchDownlight__Right__03_ID36840220...
+    Traversing linework: SUB__ProposedDwelling__WC__WallHung__GuestEnSuite_ID38139182...
+    Traversing linework: ARN006__AssemblyRun__GroundFloor__Kitchen__Island_ID38281673...
+    Traversing linework: ARN011__AssemblyRun__GroundFloor__GuestDressingRoom__Wardrobes_ID38318302...
+    Traversing linework: SUB__ProposedDwelling__TvUnit__Floating__PushToOpen_ID39254374...
+    Traversing linework: SUB__ProposedDwelling__RoomDivider__Grille__OvenBank_ID39256171...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__TvWall__TvUnit__Floating__PushToOpen_ID40027826...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__TvWall__Niche_ID40028116...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Skirting__Perimeter_ID40028548...
+    Traversing linework: SUB__ProposedDwelling__KitchenDiningDivider__Fins_ID40258342...
+    Traversing linework: SUB__ProposedDwelling__KitchenDiningDivider__NicheLedStrip__KitchenFace_ID40258352...
+    Traversing linework: SUB__ProposedDwelling__KitchenDiningDivider__NicheLedStrip__DiningFace_ID40258413...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Backsplash__HobRun_ID40384454...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Upstand__MainRun__Right_ID40384518...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__LiningBoard__OvenHousing__CappingStud_ID40985999...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Scribe__MainRun__TvWall_ID40986063...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Upstand__MainRun__Left_ID40986127...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Upstand__TvWall__Return_ID40986191...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__LiningBoard__MainRun__UtilityDoorSide_ID42082873...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Island__BackPanel_ID42086136...
+    Traversing linework: ARN025__AssemblyRun__GroundFloor__Kitchen__MainRun__Handleless_ID42211797...
+    Traversing linework: ARN026__AssemblyRun__GroundFloor__Kitchen__WallUnits__Handleless_ID42212114...
+    Traversing linework: ARN027__AssemblyRun__GroundFloor__Kitchen__WallUnit__Returned__TvWall_ID42212425...
+    Traversing linework: ARN028__AssemblyRun__GroundFloor__Kitchen__OvenTower__Return_ID42292730...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__FillerPanel__OvenTower__MainRunSide_ID42292764...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__CookerHood__BoxChimney__MainRun_ID43312076...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__InductionHob__5Zone__MainRun_ID43327335...
+    Traversing linework: ARN029__AssemblyRun__GroundFloor__Kitchen__WallUnit__OverFridge_ID44057863...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__WallUnit__OverFridge__BackSpacer_ID44057897...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__FillerPanel__Fridge__GlazedDoorSide_ID44057961...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__FillerPanel__Fridge__GrilleSide_ID44058025...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__FridgeFreezer__AmericanStyle__TvWall_ID44069051...
+    Traversing linework: ARN030__AssemblyRun__GroundFloor__Utility__BaseLRun_ID45091096...
+    Traversing linework: ARN031__AssemblyRun__GroundFloor__Utility__WallLRun_ID45091097...
+    Traversing linework: 17_2002__Laundry__TumbleDryer__Type-01__L600mmxW650mm___ID45097463...
+    Traversing linework: 17_2001__Laundry__WashingMachine__Type-01__L600mmxW650mm___ID45107897...
+    Traversing linework: 17_1202__Kitchen__Sink__Belfast__SingleBowl__Type-01__L595mmxW455mm___ID45113324...
+    Traversing linework: 17_1242__Kitchen__Tap__MonoblocMixer__TraditionalDualLever__Type-01___ID45118415...
+    Traversing linework: SUB__ProposedDwelling__Shower__WalkIn__GuestEnSuite_ID45946829...
+    Traversing linework: SUB__ProposedDwelling__Vanity__Type01__GuestEnSuite_ID46082055...
+    Traversing linework: SUB__ProposedDwelling__NicheWorktop__GuestEnSuite_ID46082070...
+    Traversing linework: SUB__ProposedDwelling__MirrorNiche__MirrorPanel__GuestEnSuite_ID46082102...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__IslandPendant_ID47074345...
+    Traversing linework: ARN032__AssemblyRun__GroundFloor__DoggyRoom__TallCupboard_ID47328474...
+    Traversing linework: ACB058__BaseUnit__GroundFloor__DoggyRoom__BootBench_ID47329319...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__Shelf_ID47329321...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__HookRail_ID47329349...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H01_ID47478892...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H02_ID47478893...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H03_ID47478894...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H04_ID47478895...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H05_ID47478896...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H06_ID47478897...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H07_ID47478898...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H08_ID47478899...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__CoatHook__H09_ID47478900...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__HybridVanity_1200_ID57678594...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__RightGroomingCubby_ID57678916...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__BacklitMirror_ID57679174...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__LinenCupboard_Contemporary_ID57679240...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__Shower_1600x1100_ID57679696...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__Basin_Rect_ID57679697...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__Tap_Wall_ID57679698...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__WC_WallHung_ID57679699...
+    Traversing linework: SUB__ProposedDwelling__DoggyShowerRoom__TowelRadiator_ID57679700...
+    Traversing linework: ARN009__AssemblyRun__GroundFloor__Utility__TallUnits_ID57856138...
+    Traversing linework: ARN010__AssemblyRun__GroundFloor__PlantStore__TallUnits_ID57856139...
+    Traversing linework: SUB__ProposedDwelling__PlantStorePlinthVent_ID57856283...
+    Traversing linework: SUB__ProposedDwelling__Boiler__PlantStoreRoom_ID57856704...
+    Traversing linework: SUB__ProposedDwelling__SolarInverterArray__PlantStoreRoom_ID57856705...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__WallUnit__BlindCorner__TvWall_ID59299107...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__WallUnit__CornerFiller__MainRun_ID59299139...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Island__WaterfallWorktop_ID59299235...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Island__UndermountSink__560x410_ID59299468...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__Island__SwanNeckAndBoilingTap_ID59300170...
+    Linework traversal complete: 77 entities -> 21016 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: SK02__Downlight__Recessed__D90__ (48 edges)
+      [Instancing/Linework] SK02__Downlight__Recessed__D90__: 3 nodes
+      [Instancing] Built shared linework: 17_4006__Bathroom__Toilet__WallHung__SoftSquare__Type-01__ (194 edges)
+      [Instancing/Linework] 17_4006__Bathroom__Toilet__WallHung__SoftSquare__Type-01__: 2 nodes
+      [Instancing] Built shared linework: ACB041__BaseUnit__ARN006__Type-A (1193 edges)
+      [Instancing/Linework] ACB041__BaseUnit__ARN006__Type-A: 3 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h120 (270 edges)
+      [Instancing/Linework] Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h120: 62 nodes
+      [Instancing] Built shared linework: ACB016__TowerUnit__ARN011__Type-W (1404 edges)
+      [Instancing/Linework] ACB016__TowerUnit__ARN011__Type-W: 2 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h150 (270 edges)
+      [Instancing/Linework] Na__Cabinetry__Leg__Na__Cabinetry__Leg__Type-01__AdjustablePlinthLeg__h150mm__h150: 76 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-01__BarHandle__cc128mm (72 edges)
+      [Instancing/Linework] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-01__BarHandle__cc128mm: 6 nodes
+      [Instancing] Built shared linework: SK02__RoomDivider__Fin__100x30x2450__ (12 edges)
+      [Instancing/Linework] SK02__RoomDivider__Fin__100x30x2450__: 12 nodes
+      [Instancing] Built shared linework: ACB039__BaseUnit__ARN025__Type-A (1193 edges)
+      [Instancing/Linework] ACB039__BaseUnit__ARN025__Type-A: 7 nodes
+      [Instancing] Built shared linework: ACB042__WallUnit__ARN026__Type-W (125 edges)
+      [Instancing/Linework] ACB042__WallUnit__ARN026__Type-W: 8 nodes
+      [Instancing] Built shared linework: 17_1001__KitchenAppliance__StandardOven__L595mmxW595mm__ (977 edges)
+      [Instancing/Linework] 17_1001__KitchenAppliance__StandardOven__L595mmxW595mm__: 2 nodes
+      [Instancing] Built shared linework: ApplianceFoot__Levelling__H31mm__ (64 edges)
+      [Instancing/Linework] ApplianceFoot__Levelling__H31mm__: 4 nodes
+      [Instancing] Built shared linework: ACB046__BaseUnit__ARN030__Type-A (1244 edges)
+      [Instancing/Linework] ACB046__BaseUnit__ARN030__Type-A: 2 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm (48 edges)
+      [Instancing/Linework] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm: 14 nodes
+      [Instancing] Built shared linework: ACB047__BaseUnit__ARN030__Type-B (1244 edges)
+      [Instancing/Linework] ACB047__BaseUnit__ARN030__Type-B: 2 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-05__ShakerPull__cc128mm (48 edges)
+      [Instancing/Linework] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-05__ShakerPull__cc128mm: 2 nodes
+      [Instancing] Built shared linework: ACB051__WallUnit__ARN031__Type-WL (164 edges)
+      [Instancing/Linework] ACB051__WallUnit__ARN031__Type-WL: 5 nodes
+      [Instancing] Built shared linework: ACB052__WallUnit__ARN031__Type-WR (164 edges)
+      [Instancing/Linework] ACB052__WallUnit__ARN031__Type-WR: 3 nodes
+      [Instancing] Built shared linework: ApplianceFeet (96 edges)
+      [Instancing/Linework] ApplianceFeet: 8 nodes
+      [Instancing] Built shared linework: 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__ (12 edges)
+      [Instancing/Linework] 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__: 32 nodes
+      [Instancing] Built shared linework: 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__ (12 edges)
+      [Instancing/Linework] 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__: 31 nodes
+      [Instancing] Built shared linework: 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__ (12 edges)
+      [Instancing/Linework] 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__: 28 nodes
+      [Instancing] Built shared linework: 17_7004_11__PendantChandelier__SubComp__StandoffKnuckle__ (32 edges)
+      [Instancing/Linework] 17_7004_11__PendantChandelier__SubComp__StandoffKnuckle__: 3 nodes
+      [Instancing] Built shared linework: 17_7004_10__PendantChandelier__SubComp__Arm__ (320 edges)
+      [Instancing/Linework] 17_7004_10__PendantChandelier__SubComp__Arm__: 3 nodes
+      [Instancing] Built shared linework: 17_7004_12__PendantChandelier__SubComp__GlassBulb__ (32 edges)
+      [Instancing/Linework] 17_7004_12__PendantChandelier__SubComp__GlassBulb__: 6 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-06__LongDPull__cc320mm (24 edges)
+      [Instancing/Linework] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-06__LongDPull__cc320mm: 3 nodes
+      [Instancing] Built shared linework: 17_2101__Utility__CoatHook__DoubleRobe__Type-01__ (60 edges)
+      [Instancing/Linework] 17_2101__Utility__CoatHook__DoubleRobe__Type-01__: 9 nodes
+      [Instancing] Built shared linework: Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm__MAT615__Metal__Ironmongery__Chrome (48 edges)
+      [Instancing/Linework] Na__Cabinetry__Handle__Na__Cabinetry__Handle__Type-04__ShakerPull__cc160mm__MAT615__Metal__Ironmongery__Chrome: 9 nodes
+      [Instancing] Built shared linework: 17_8001_02__SolarInverter__Button__ (32 edges)
+      [Instancing/Linework] 17_8001_02__SolarInverter__Button__: 4 nodes
+      [Instancing] Built shared linework: 17_8001_01__SolarInverter__StatusLED__ (32 edges)
+      [Instancing/Linework] 17_8001_01__SolarInverter__StatusLED__: 3 nodes
+    [Instancing/Linework] Instanced linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedFixtures__LineworkModel__.glb (1836444 bytes, BIN: 1705872 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 1836444 bytes
+    Chunk 1: "JSON", Length: 130544 bytes
+    Chunk 2: "BIN\x00", Length: 1705872 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedDoors...
+  Using virtual flattening for non-destructive world-space export...
+      [DoorHandler] Detected top-level door assembly: ADR021__BifoldDoor__Back__GroundFloor__02_ID37007216
+      [DoorHandler] Detected top-level door assembly: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01_ID37007217
+      [DoorHandler] Detected top-level door assembly: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01_ID37007218
+      [DoorHandler] Detected top-level door assembly: ADR034__InteriorDoor__GroundFloor__GuestSuite_ID37656664
+      [DoorHandler] Detected top-level door assembly: ADR035__InteriorDoor__GroundFloor__GuestEnSuite_ID37656665
+      [DoorHandler] Detected top-level door assembly: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom_ID37656666
+      [DoorHandler] Detected top-level door assembly: ADR037__InteriorDoor__GroundFloor__Lounge_ID37656667
+      [DoorHandler] Detected top-level door assembly: ADR038__InteriorDoor__GroundFloor__KitchenUtility_ID37656668
+      [DoorHandler] Detected top-level door assembly: ADR039__InteriorDoor__GroundFloor__Store_ID37656669
+      [DoorHandler] Detected top-level door assembly: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom_ID37807556
+      [DoorHandler] Detected top-level door assembly: ADR041__InteriorDoor__GroundFloor__ShowerRoom_ID37807557
+      [DoorHandler] Detected top-level door assembly: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium_ID37812948
+      [DoorHandler] Detected top-level door assembly: ADR043__ExteriorSingleDoor__Front__GroundFloor__01_ID47612751
+    Traversal complete: 0 entities -> 0 buckets, 0 vertices, 0 triangles
+    [DoorHandler] 13 door assembly(ies) detected — will export with hierarchy preservation
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Total meshes built: 0
+
+    [DoorHandler v2.2.2] Exporting 13 mesh door assembly(ies)... (closed runtime MOD guard active)
+      [DoorHandler/Mesh] Building door assembly: ADR021__BifoldDoor__Back__GroundFloor__02
+        [DoorHandler/Mesh] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (24 verts, 12 tris)
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-85-Deg__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+          [DoorHandler] Mesh: Layer0::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD002__ROT__-95-Deg__MVE__X-766-mm__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT002__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MVE001__MovementPoint__BifoldPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD003__ROT__95-Deg__MVE__X+766-mm__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT003__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MVE002__MovementPoint__BifoldPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD004__ROT__85-Deg__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT004__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+      [DoorHandler/Mesh] Door assembly complete: ADR021__BifoldDoor__Back__GroundFloor__02
+      [DoorHandler/Mesh] Building door assembly: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01
+        [DoorHandler/Mesh] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (24 verts, 12 tris)
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (1288 verts, 888 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (1288 verts, 888 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+      [DoorHandler/Mesh] Door assembly complete: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01
+      [DoorHandler/Mesh] Building door assembly: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01
+        [DoorHandler/Mesh] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (24 verts, 12 tris)
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (1288 verts, 888 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (1288 verts, 888 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (48 verts, 32 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 32 tris)
+      [DoorHandler/Mesh] Door assembly complete: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01
+      [DoorHandler/Mesh] Building door assembly: ADR034__InteriorDoor__GroundFloor__GuestSuite
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR034__InteriorDoor__GroundFloor__GuestSuite
+      [DoorHandler/Mesh] Building door assembly: ADR035__InteriorDoor__GroundFloor__GuestEnSuite
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR035__InteriorDoor__GroundFloor__GuestEnSuite
+      [DoorHandler/Mesh] Building door assembly: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom
+      [DoorHandler/Mesh] Building door assembly: ADR037__InteriorDoor__GroundFloor__Lounge
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR037__InteriorDoor__GroundFloor__Lounge
+      [DoorHandler/Mesh] Building door assembly: ADR038__InteriorDoor__GroundFloor__KitchenUtility
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR038__InteriorDoor__GroundFloor__KitchenUtility
+      [DoorHandler/Mesh] Building door assembly: ADR039__InteriorDoor__GroundFloor__Store
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR039__InteriorDoor__GroundFloor__Store
+      [DoorHandler/Mesh] Building door assembly: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom
+      [DoorHandler/Mesh] Building door assembly: ADR041__InteriorDoor__GroundFloor__ShowerRoom
+        [DoorHandler/Mesh] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Na__Architrave::Default (62 verts, 36 tris)
+        [DoorHandler/Mesh] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (24 verts, 12 tris)
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Mesh] Door assembly complete: ADR041__InteriorDoor__GroundFloor__ShowerRoom
+      [DoorHandler/Mesh] Building door assembly: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (96 verts, 56 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (72 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] KEEP  child='MOD002__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorHandle::Default (4596 verts, 2360 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::Default (96 verts, 56 tris)
+          [DoorHandler] Mesh: Na__Door__Closed::MAT101__Glass__ClearDefault (72 verts, 36 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='MOD002__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Mesh] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler] Mesh: Layer0::Default (48 verts, 28 tris)
+      [DoorHandler/Mesh] Door assembly complete: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium
+      [DoorHandler/Mesh] Building door assembly: ADR043__ExteriorSingleDoor__Front__GroundFloor__01
+        [DoorHandler/Mesh] KEEP  child='MOD001__ROT__90-Deg__ExteriorSingleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler] Mesh: Na__DoorPanel::Default (40 verts, 28 tris)
+    [MaterialEngine] Enriched: MAT616__Metal__Ironmongery__BrushedSteel
+          [DoorHandler] Mesh: Na__DoorHandle::MAT616__Metal__Ironmongery__BrushedSteel (144 verts, 88 tris)
+        [DoorHandler/Mesh] KEEP  child='ROT001__RotationPoint__ExteriorSingleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Mesh] SKIP  child='MOD001__ROT__90-Deg__ExteriorSingleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Mesh] SKIP  child='Na__ExteriorSingleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+      [DoorHandler/Mesh] Door assembly complete: ADR043__ExteriorSingleDoor__Front__GroundFloor__01
+    [DoorHandler] Door assembly export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedDoors__MeshModel__.glb (1996656 bytes, BIN: 1902440 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 1996656 bytes
+    Chunk 1: "JSON", Length: 94188 bytes
+    Chunk 2: "BIN\x00", Length: 1902440 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    Traversing linework: ADR021__BifoldDoor__Back__GroundFloor__02_ID37007216...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR021__BifoldDoor__Back__GroundFloor__02_ID37007216
+    Traversing linework: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01_ID37007217...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01_ID37007217
+    Traversing linework: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01_ID37007218...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01_ID37007218
+    Traversing linework: ADR034__InteriorDoor__GroundFloor__GuestSuite_ID37656664...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR034__InteriorDoor__GroundFloor__GuestSuite_ID37656664
+    Traversing linework: ADR035__InteriorDoor__GroundFloor__GuestEnSuite_ID37656665...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR035__InteriorDoor__GroundFloor__GuestEnSuite_ID37656665
+    Traversing linework: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom_ID37656666...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom_ID37656666
+    Traversing linework: ADR037__InteriorDoor__GroundFloor__Lounge_ID37656667...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR037__InteriorDoor__GroundFloor__Lounge_ID37656667
+    Traversing linework: ADR038__InteriorDoor__GroundFloor__KitchenUtility_ID37656668...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR038__InteriorDoor__GroundFloor__KitchenUtility_ID37656668
+    Traversing linework: ADR039__InteriorDoor__GroundFloor__Store_ID37656669...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR039__InteriorDoor__GroundFloor__Store_ID37656669
+    Traversing linework: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom_ID37807556...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom_ID37807556
+    Traversing linework: ADR041__InteriorDoor__GroundFloor__ShowerRoom_ID37807557...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR041__InteriorDoor__GroundFloor__ShowerRoom_ID37807557
+    Traversing linework: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium_ID37812948...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium_ID37812948
+    Traversing linework: ADR043__ExteriorSingleDoor__Front__GroundFloor__01_ID47612751...
+      [DoorHandler/Linework] Detected top-level door assembly: ADR043__ExteriorSingleDoor__Front__GroundFloor__01_ID47612751
+    Linework traversal complete: 13 entities -> 0 edges
+    [DoorHandler/Linework] 13 door assembly(ies) detected — will export with hierarchy preservation
+
+    [DoorHandler/Linework v2.2.2] Exporting 13 linework door assembly(ies)... (closed runtime MOD guard active)
+      [DoorHandler/Linework] Building door assembly: ADR021__BifoldDoor__Back__GroundFloor__02
+        [DoorHandler/Linework] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 12 edges
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-85-Deg__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 36 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD002__ROT__-95-Deg__MVE__X-766-mm__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 36 edges
+        [DoorHandler/Linework] KEEP  child='ROT002__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MVE001__MovementPoint__BifoldPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD003__ROT__95-Deg__MVE__X+766-mm__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 36 edges
+        [DoorHandler/Linework] KEEP  child='ROT003__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MVE002__MovementPoint__BifoldPanelTrack' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD004__ROT__85-Deg__BifoldPanel' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 36 edges
+        [DoorHandler/Linework] KEEP  child='ROT004__RotationPoint__BifoldHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+      [DoorHandler/Linework] Door assembly complete: ADR021__BifoldDoor__Back__GroundFloor__02
+      [DoorHandler/Linework] Building door assembly: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01
+        [DoorHandler/Linework] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 12 edges
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 424 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 424 edges
+        [DoorHandler/Linework] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+      [DoorHandler/Linework] Door assembly complete: ADR022__ExteriorDoubleDoor__Back__GroundFloor__01
+      [DoorHandler/Linework] Building door assembly: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01
+        [DoorHandler/Linework] KEEP  child='Na_Cill' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 12 edges
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 424 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 424 edges
+        [DoorHandler/Linework] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='MOD002__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+      [DoorHandler/Linework] Door assembly complete: ADR023__ExteriorDoubleDoor__Right__GroundFloor__01
+      [DoorHandler/Linework] Building door assembly: ADR034__InteriorDoor__GroundFloor__GuestSuite
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 344 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR034__InteriorDoor__GroundFloor__GuestSuite
+      [DoorHandler/Linework] Building door assembly: ADR035__InteriorDoor__GroundFloor__GuestEnSuite
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 338 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR035__InteriorDoor__GroundFloor__GuestEnSuite
+      [DoorHandler/Linework] Building door assembly: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 332 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR036__InteriorDoor__GroundFloor__GuestDressingRoom
+      [DoorHandler/Linework] Building door assembly: ADR037__InteriorDoor__GroundFloor__Lounge
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 344 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR037__InteriorDoor__GroundFloor__Lounge
+      [DoorHandler/Linework] Building door assembly: ADR038__InteriorDoor__GroundFloor__KitchenUtility
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 344 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR038__InteriorDoor__GroundFloor__KitchenUtility
+      [DoorHandler/Linework] Building door assembly: ADR039__InteriorDoor__GroundFloor__Store
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 344 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR039__InteriorDoor__GroundFloor__Store
+      [DoorHandler/Linework] Building door assembly: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 344 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR040__InteriorDoor__GroundFloor__UtilityDoggyRoom
+      [DoorHandler/Linework] Building door assembly: ADR041__InteriorDoor__GroundFloor__ShowerRoom
+        [DoorHandler/Linework] KEEP  child='Na__Lining__Container' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Front' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] KEEP  child='Na__Architrave__Back' tag='Na__Architrave' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 31 edges
+        [DoorHandler/Linework] SKIP  child='Na__DoorSwing__2D' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 338 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__DoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__-90-Deg__DoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+      [DoorHandler/Linework] Door assembly complete: ADR041__InteriorDoor__GroundFloor__ShowerRoom
+      [DoorHandler/Linework] Building door assembly: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 372 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] KEEP  child='MOD002__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 372 edges
+        [DoorHandler/Linework] KEEP  child='ROT002__RotationPoint__ExteriorDoubleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='MOD002__ROT__-90-Deg__ExteriorDoubleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorDoubleDoor__Swing__002' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+        [DoorHandler/Linework] KEEP  child='Na_Frame_Fused' tag='Layer0' reason=tag_visible_default_path
+          [DoorHandler/Linework] Lines: 24 edges
+      [DoorHandler/Linework] Door assembly complete: ADR042__ExteriorDoubleDoor__GroundFloor__KitchenAtrium
+      [DoorHandler/Linework] Building door assembly: ADR043__ExteriorSingleDoor__Front__GroundFloor__01
+        [DoorHandler/Linework] KEEP  child='MOD001__ROT__90-Deg__ExteriorSingleDoorPanel' tag='Na__Door__Closed' reason=closed_runtime_mod_forced_export
+          [DoorHandler/Linework] Lines: 96 edges
+        [DoorHandler/Linework] KEEP  child='ROT001__RotationPoint__ExteriorSingleDoorHingeCentre' tag='Layer0' reason=tag_visible_default_path
+        [DoorHandler/Linework] SKIP  child='MOD001__ROT__90-Deg__ExteriorSingleDoorPanel' tag='Na__Door__Open' reason=open_state_preview_always_excluded
+        [DoorHandler/Linework] SKIP  child='Na__ExteriorSingleDoor__Swing__001' tag='02__Linetype__DoorSwings' reason=tag_in_exclusion_list
+      [DoorHandler/Linework] Door assembly complete: ADR043__ExteriorSingleDoor__Front__GroundFloor__01
+    [DoorHandler/Linework] Door assembly linework export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedDoors__LineworkModel__.glb (392492 bytes, BIN: 348768 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 392492 bytes
+    Chunk 1: "JSON", Length: 43696 bytes
+    Chunk 2: "BIN\x00", Length: 348768 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedFloors...
+  Using virtual flattening for non-destructive world-space export...
+    Traversing: SUB__ProposedDwelling__GroundFloorSlab_ID37039642...
+    Traversal complete: 1 entities -> 1 buckets, 102 vertices, 62 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] indexed-only mode: 0 material(s) exported
+    Building mesh: 22__ProposedBuilding__Floors::Default (102 verts, 62 tris)
+    Total meshes built: 1
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedFloors__MeshModel__.glb (5044 bytes, BIN: 3636 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 5044 bytes
+    Chunk 1: "JSON", Length: 1380 bytes
+    Chunk 2: "BIN\x00", Length: 3636 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    Traversing linework: SUB__ProposedDwelling__GroundFloorSlab_ID37039642...
+    Linework traversal complete: 1 entities -> 32 edges
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedFloors__LineworkModel__.glb (2508 bytes, BIN: 1792 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 2508 bytes
+    Chunk 1: "JSON", Length: 688 bytes
+    Chunk 2: "BIN\x00", Length: 1792 bytes
+  ✓ GLB validation passed
+  ✓ Linework export complete
+
+Exporting storey series: SK02__Storey__GroundFloor__ProposedFurniture...
+  Using virtual flattening for non-destructive world-space export...
+    [Instancing] Found 778 instanced placements across 54 definition(s) (60 mesh group(s))
+    [Instancing] Mirrored fallback-to-unique count: 533 placement(s)
+    Traversing: SUB__ProposedDwelling__DiningSet__SixSeater_ID38237259...
+    Traversing: SUB__ProposedDwelling__Sofa__TvLounge_ID38752919...
+    Traversing: SUB__ProposedDwelling__Television__TvRecess_ID38758911...
+    Traversing: SUB__ProposedDwelling__CoffeeTable__Elliptical__TvLounge_ID39471606...
+    Traversing: SUB__ProposedDwelling__Piano__UnderStair_ID39618845...
+    Traversing: SUB__ProposedDwelling__PianoStool__UnderStair_ID39994744...
+    Traversing: SUB__ProposedDwelling__MainLounge__CoffeeTable_ID40027365...
+    Traversing: SUB__ProposedDwelling__MainLounge__TvWall__Television_ID40028546...
+    Traversing: SUB__ProposedDwelling__DoggyRoom__DogBed_ID47352863...
+    Traversing: SUB__ProposedDwelling__Bed__King__GuestBedroom_ID47394765...
+    Traversing: SUB__ProposedDwelling__BedsideTable__W900__GuestBedroom__Front_ID47394766...
+    Traversing: SUB__ProposedDwelling__BedsideTable__W900__GuestBedroom__Back_ID47394767...
+    Traversing: SUB__ProposedDwelling__Treadmill__StoreHomeGym_ID54424180...
+    Traversing: SUB__ProposedDwelling__TableTennisTable__PlantStoreRoom_ID57856711...
+    Traversing: SUB__ProposedDwelling__Sideboard__GuestBedroom_ID58952466...
+    Traversing: SUB__ProposedDwelling__Ottoman__King__GuestBedroom_ID58952469...
+    Traversing: SUB__ProposedDwelling__ChestOfDrawers__GuestBedroom_ID58952470...
+    Traversing: SUB__ProposedDwelling__Television65in__GuestBedroom_ID58952471...
+    Traversing: SUB__ProposedDwelling__StudyDesk__GuestBedroom_ID58952472...
+    Traversing: SUB__ProposedDwelling__MainLounge__Sofa__BackLeftArmEnd_ID59296957...
+    Traversing: SUB__ProposedDwelling__MainLounge__Sofa__FrontLeftChaiseEnd_ID59296963...
+    Traversal complete: 21 entities -> 13 buckets, 201724 vertices, 107748 triangles
+    [TextureEngine] State reset
+    [MaterialEngine] Enriched: MAT140__Mirror__ClearDefault
+    [TextureEngine] Embedded texture for 'MAT140__Mirror__ClearDefault' (1024x1024, 55990 bytes)
+    [MaterialEngine] Enriched: MAT101__Glass__ClearDefault
+    [MaterialEngine] Enriched: MAT613__Metal__Ironmongery__Bronze
+    [MaterialEngine] Enriched: MAT170__Emissive__WarmWhiteLed
+    [MaterialEngine] Opacity passthrough: MAT000E__Glass__WhitecardTranslucent alpha=0.2
+    [MaterialEngine] Exempt material exported: MAT000E__Glass__WhitecardTranslucent
+    [MaterialEngine] Enriched: MAT161__Generic__PlantStem
+    [MaterialEngine] Enriched: MAT160__Generic__PlantFoliage
+    [MaterialEngine] Enriched: MAT165__Generic__FlowerPetals
+    [MaterialEngine] Normalised SketchUp duplicate: MAT161__Generic__PlantStem1 -> MAT161__Generic__PlantStem
+    [MaterialEngine] Enriched: MAT161__Generic__PlantStem
+    [MaterialEngine] Normalised SketchUp duplicate: MAT160__Generic__PlantFoliage2 -> MAT160__Generic__PlantFoliage
+    [MaterialEngine] Enriched: MAT160__Generic__PlantFoliage
+    [MaterialEngine] indexed-only mode: 11 material(s) exported
+    Building mesh: 28__ProposedBuilding__Furniture::Default (132829 verts, 73868 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::Default (19024 verts, 11850 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT140__Mirror__ClearDefault (288 verts, 188 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT101__Glass__ClearDefault (8512 verts, 4952 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT613__Metal__Ironmongery__Bronze (80 verts, 44 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT170__Emissive__WarmWhiteLed (208 verts, 108 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT000E__Glass__WhitecardTranslucent (1728 verts, 896 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT161__Generic__PlantStem (10571 verts, 3656 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT160__Generic__PlantFoliage (5938 verts, 2760 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT165__Generic__FlowerPetals (9570 verts, 3360 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT163__Generic__Soil (416 verts, 222 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT161__Generic__PlantStem1 (9072 verts, 4604 tris)
+    Building mesh: 29__ProposedBuilding__InteriorDecor::MAT160__Generic__PlantFoliage2 (3488 verts, 1240 tris)
+    Total meshes built: 13
+
+    [Instancing] Building 60 shared mesh(es)...
+      [Instancing] Built shared mesh: 18_3022__Dining__Armchair__Upholstered-TubBack__Type-01__W607mm_x_D580mm__ (24768 verts, 9998 tris)
+      [Instancing] 18_3022__Dining__Armchair__Upholstered-TubBack__Type-01__W607mm_x_D580mm__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_3022_10__Chair__SubComp__Leg__Tapered__ (416 verts, 220 tris)
+      [Instancing] 18_3022_10__Chair__SubComp__Leg__Tapered__: 1 mesh -> 8 nodes
+      [Instancing] Built shared mesh: 18_3022_10__Chair__SubComp__Leg__Tapered___Mirrored (416 verts, 220 tris)
+      [Instancing] 18_3022_10__Chair__SubComp__Leg__Tapered__ (mirrored): 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_3022_10__Chair__SubComp__Leg__Tapered___Mirrored (416 verts, 220 tris)
+      [Instancing] 18_3022_10__Chair__SubComp__Leg__Tapered__ (mirrored): 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_3022_11__Chair__SubComp__ArmSeamCord__ (410 verts, 164 tris)
+      [Instancing] 18_3022_11__Chair__SubComp__ArmSeamCord__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_3022_11__Chair__SubComp__ArmSeamCord___Mirrored (410 verts, 164 tris)
+      [Instancing] 18_3022_11__Chair__SubComp__ArmSeamCord__ (mirrored): 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_3022_11__Chair__SubComp__ArmSeamCord___Mirrored (410 verts, 164 tris)
+      [Instancing] 18_3022_11__Chair__SubComp__ArmSeamCord__ (mirrored): 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_3023__Dining__Chair__Upholstered-TulipBack__Type-01__W530mm_x_D614mm__ (16140 verts, 5878 tris)
+      [Instancing] 18_3023__Dining__Chair__Upholstered-TulipBack__Type-01__W530mm_x_D614mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_3023_11__Chair__SubComp__Leg__Rear__ (972 verts, 396 tris)
+      [Instancing] 18_3023_11__Chair__SubComp__Leg__Rear__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_3023_10__Chair__SubComp__Leg__Front__ (966 verts, 396 tris)
+      [Instancing] 18_3023_10__Chair__SubComp__Leg__Front__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4113_11__Plant__SubComp__Leaf__SprigOvalB__ (43 verts, 20 tris)
+      [Instancing] 19_4113_11__Plant__SubComp__Leaf__SprigOvalB__: 1 mesh -> 30 nodes
+      [Instancing] Built shared mesh: 19_4113_10__Plant__SubComp__Leaf__SprigMatureA__ (43 verts, 20 tris)
+      [Instancing] 19_4113_10__Plant__SubComp__Leaf__SprigMatureA__: 1 mesh -> 60 nodes
+      [Instancing] Built shared mesh: 19_4113_12__Plant__SubComp__Leaf__SprigYoungTipC__ (43 verts, 20 tris)
+      [Instancing] 19_4113_12__Plant__SubComp__Leaf__SprigYoungTipC__: 1 mesh -> 66 nodes
+      [Instancing] Built shared mesh: 19_4113_13__Plant__SubComp__Leaf__HydrangeaCollar__ (44 verts, 20 tris)
+      [Instancing] 19_4113_13__Plant__SubComp__Leaf__HydrangeaCollar__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 19_4113_21__Plant__SubComp__Floret__Cupped4PetalB__ (69 verts, 24 tris)
+      [Instancing] 19_4113_21__Plant__SubComp__Floret__Cupped4PetalB__: 1 mesh -> 47 nodes
+      [Instancing] Built shared mesh: 19_4113_20__Plant__SubComp__Floret__Open4PetalA__ (68 verts, 24 tris)
+      [Instancing] 19_4113_20__Plant__SubComp__Floret__Open4PetalA__: 1 mesh -> 71 nodes
+      [Instancing] Built shared mesh: 19_4113_22__Plant__SubComp__Floret__CompactBudC__ (68 verts, 24 tris)
+      [Instancing] 19_4113_22__Plant__SubComp__Floret__CompactBudC__: 1 mesh -> 18 nodes
+      [Instancing] Built shared mesh: 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (240 verts, 140 tris)
+      [Instancing] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__: 1 mesh -> 46 nodes
+      [Instancing] Built shared mesh: 18_1200_10__ModularSofa__SubComp__Leg__BunFoot___Mirrored (240 verts, 140 tris)
+      [Instancing] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (mirrored): 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: 18_1200_10__ModularSofa__SubComp__Leg__BunFoot___Mirrored (240 verts, 140 tris)
+      [Instancing] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (mirrored): 1 mesh -> 6 nodes
+      [Instancing] Built shared mesh: 18_1202__ModularSofa__Open__Var-01__W1050mm_x_D1050mm__#1 (6444 verts, 3852 tris)
+      [Instancing] 18_1202__ModularSofa__Open__Var-01__W1050mm_x_D1050mm__#1: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_1203__ModularSofa__Corner__Var-01__W1050mm_x_D1050mm__#1 (6483 verts, 4076 tris)
+      [Instancing] 18_1203__ModularSofa__Corner__Var-01__W1050mm_x_D1050mm__#1: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 18_1501_10__Piano__SubComp__Leg__ (452 verts, 236 tris)
+      [Instancing] 18_1501_10__Piano__SubComp__Leg__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_1501_11__Piano__SubComp__Arm__ (108 verts, 72 tris)
+      [Instancing] 18_1501_11__Piano__SubComp__Arm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_1501_12__Piano__SubComp__SideRail__ (168 verts, 140 tris)
+      [Instancing] 18_1501_12__Piano__SubComp__SideRail__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_1501_15__Piano__SubComp__PedalLever__ (48 verts, 28 tris)
+      [Instancing] 18_1501_15__Piano__SubComp__PedalLever__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 18_1501_14__Piano__SubComp__BlackKey__ (30 verts, 16 tris)
+      [Instancing] 18_1501_14__Piano__SubComp__BlackKey__: 1 mesh -> 36 nodes
+      [Instancing] Built shared mesh: 18_1501_16__Piano__SubComp__CheekBlock__ (62 verts, 40 tris)
+      [Instancing] 18_1501_16__Piano__SubComp__CheekBlock__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_1501_13__Piano__SubComp__WhiteKey__ (24 verts, 12 tris)
+      [Instancing] 18_1501_13__Piano__SubComp__WhiteKey__: 1 mesh -> 52 nodes
+      [Instancing] Built shared mesh: 18_1502_10__PianoStool__SubComp__Leg__ (272 verts, 164 tris)
+      [Instancing] 18_1502_10__PianoStool__SubComp__Leg__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_9403__BarFurniture__CounterStool__Upholstered-TubBack__Type-01__W450mm_x_D435mm__ (26578 verts, 10024 tris)
+      [Instancing] 18_9403__BarFurniture__CounterStool__Upholstered-TubBack__Type-01__W450mm_x_D435mm__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_1602_10__DogBed__SubComp__BunFoot__ (624 verts, 332 tris)
+      [Instancing] 18_1602_10__DogBed__SubComp__BunFoot__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_2210_10__BedsideTable__SubComp__BarPull__w240__ (2204 verts, 1524 tris)
+      [Instancing] 18_2210_10__BedsideTable__SubComp__BarPull__w240__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 19_4301__TableLamp__Interior__CeramicUrn__Type-01__Dia270mm_x_H310mm__ (6368 verts, 3480 tris)
+      [Instancing] 19_4301__TableLamp__Interior__CeramicUrn__Type-01__Dia270mm_x_H310mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4401__DecorBooks__Interior__StackedPair__Type-01__W215mm_x_D150mm__ (204 verts, 120 tris)
+      [Instancing] 19_4401__DecorBooks__Interior__StackedPair__Type-01__W215mm_x_D150mm__: 1 mesh -> 5 nodes
+      [Instancing] Built shared mesh: 18_4001_14__Treadmill__SubComp__ShockFoot__ (224 verts, 124 tris)
+      [Instancing] 18_4001_14__Treadmill__SubComp__ShockFoot__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_4001_15__Treadmill__SubComp__TransportWheel__ (96 verts, 60 tris)
+      [Instancing] 18_4001_15__Treadmill__SubComp__TransportWheel__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_4001_17__Treadmill__SubComp__CupPod__ (360 verts, 196 tris)
+      [Instancing] 18_4001_17__Treadmill__SubComp__CupPod__: 1 mesh -> 2 nodes
+    [MaterialEngine] Enriched: MAT541__Timber__Sapele
+      [Instancing] Built shared mesh: 18_1701__Sideboards__ConsoleSideboard__FlutedContemporary__Type-01__W1500mm_x_D380mm_x_H800mm__ (31826 verts, 12780 tris)
+      [Instancing] 18_1701__Sideboards__ConsoleSideboard__FlutedContemporary__Type-01__W1500mm_x_D380mm_x_H800mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_1701_10__Sideboard__SubComp__SplayedLegFrame__ (72 verts, 40 tris)
+      [Instancing] 18_1701_10__Sideboard__SubComp__SplayedLegFrame__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_1701_11__Sideboard__SubComp__FloorGlide__ (160 verts, 92 tris)
+      [Instancing] 18_1701_11__Sideboard__SubComp__FloorGlide__: 1 mesh -> 8 nodes
+      [Instancing] Built shared mesh: 19_4305__TableLamp__Interior__SculpturalCeramic-DrumShade__Type-01__Dia280mm_x_H480mm__ (2728 verts, 1500 tris)
+      [Instancing] 19_4305__TableLamp__Interior__SculpturalCeramic-DrumShade__Type-01__Dia280mm_x_H480mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4121__DecorBowl__Interior__PedestalCeramic-RiverStones__Type-01__Dia210mm_x_H78mm__ (4826 verts, 2108 tris)
+      [Instancing] 19_4121__DecorBowl__Interior__PedestalCeramic-RiverStones__Type-01__Dia210mm_x_H78mm__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 19_4111__DecorVase__Interior__LeafySprigs__Dia120mm_x_H386mm__ (22154 verts, 7924 tris)
+      [Instancing] 19_4111__DecorVase__Interior__LeafySprigs__Dia120mm_x_H386mm__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__ (59 verts, 20 tris)
+      [Instancing] 19_4111_10__Plant__SubComp__Leaf__SprigMatureA__: 1 mesh -> 64 nodes
+      [Instancing] Built shared mesh: 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__ (59 verts, 20 tris)
+      [Instancing] 19_4111_11__Plant__SubComp__Leaf__SprigOvalB__: 1 mesh -> 62 nodes
+      [Instancing] Built shared mesh: 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__ (59 verts, 20 tris)
+      [Instancing] 19_4111_12__Plant__SubComp__Leaf__SprigYoungTipC__: 1 mesh -> 56 nodes
+      [Instancing] Built shared mesh: 18_4005_10__TableTennis__SubComp__DoubleCaster__ (816 verts, 476 tris)
+      [Instancing] 18_4005_10__TableTennis__SubComp__DoubleCaster__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_4005_11__TableTennis__SubComp__CasterFork__ (288 verts, 156 tris)
+      [Instancing] 18_4005_11__TableTennis__SubComp__CasterFork__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: SK02__Custom__GuestSideboard__SubComp__BridgePier__ (24 verts, 12 tris)
+      [Instancing] SK02__Custom__GuestSideboard__SubComp__BridgePier__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: SK02__Custom__GuestSideboard__SubComp__FloorGlide__ (240 verts, 140 tris)
+      [Instancing] SK02__Custom__GuestSideboard__SubComp__FloorGlide__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_2330_10__ChestOfDrawers__SubComp__TopEdgePull__w200__ (24 verts, 12 tris)
+      [Instancing] 18_2330_10__ChestOfDrawers__SubComp__TopEdgePull__w200__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 18_4110_10__Desk__SubComp__PortalFrame__D650__ (576 verts, 328 tris)
+      [Instancing] 18_4110_10__Desk__SubComp__PortalFrame__D650__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 18_4110_11__Desk__SubComp__FloorGlide__Dia28__ (240 verts, 140 tris)
+      [Instancing] 18_4110_11__Desk__SubComp__FloorGlide__Dia28__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 19_4601_10__Laptop__SubComp__RubberFoot__ (160 verts, 92 tris)
+      [Instancing] 19_4601_10__Laptop__SubComp__RubberFoot__: 1 mesh -> 4 nodes
+      [Instancing] Built shared mesh: 19_4601_11__Laptop__SubComp__SpeakerOutline__ (192 verts, 176 tris)
+      [Instancing] 19_4601_11__Laptop__SubComp__SpeakerOutline__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4007_10__Plant__SubComp__Leaf__MatureCuppedA__ (225 verts, 80 tris)
+      [Instancing] 19_4007_10__Plant__SubComp__Leaf__MatureCuppedA__: 1 mesh -> 11 nodes
+      [Instancing] Built shared mesh: 19_4007_11__Plant__SubComp__Leaf__MidWavedB__ (225 verts, 80 tris)
+      [Instancing] 19_4007_11__Plant__SubComp__Leaf__MidWavedB__: 1 mesh -> 2 nodes
+      [Instancing] Built shared mesh: 19_4007_12__Plant__SubComp__Leaf__JuvenileCrownC__ (197 verts, 70 tris)
+      [Instancing] 19_4007_12__Plant__SubComp__Leaf__JuvenileCrownC__: 1 mesh -> 3 nodes
+      [Instancing] Built shared mesh: 18_1212__ModularSofa__Open__Var-01__W900mm_x_D1050mm__ (6153 verts, 3600 tris)
+      [Instancing] 18_1212__ModularSofa__Open__Var-01__W900mm_x_D1050mm__: 1 mesh -> 2 nodes
+    [Instancing] Instanced mesh export complete
+GLB file written: D:/WE10_--_Public-Repo_--_Live-Website/na-project-portal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/DesignPhase01__ConceptDesign__Scheme-01/SK02__Storey__GroundFloor__ProposedFurniture__MeshModel__.glb (13784308 bytes, BIN: 13428548 bytes)
+
+  Validating GLB structure...
+    Magic: glTF (should be 'glTF')
+    Version: 2 (should be 2)
+    File size: 13784308 bytes
+    Chunk 1: "JSON", Length: 355732 bytes
+    Chunk 2: "BIN\x00", Length: 13428548 bytes
+  ✓ GLB validation passed
+  ✓ Export complete (non-destructive, model unchanged)
+  Using virtual flattening for linework export (same transforms as mesh)...
+    [Instancing] Found 778 instanced placements across 54 definition(s) (60 mesh group(s))
+    [Instancing] Mirrored fallback-to-unique count: 533 placement(s)
+    Traversing linework: SUB__ProposedDwelling__DiningSet__SixSeater_ID38237259...
+    Traversing linework: SUB__ProposedDwelling__Sofa__TvLounge_ID38752919...
+    Traversing linework: SUB__ProposedDwelling__Television__TvRecess_ID38758911...
+    Traversing linework: SUB__ProposedDwelling__CoffeeTable__Elliptical__TvLounge_ID39471606...
+    Traversing linework: SUB__ProposedDwelling__Piano__UnderStair_ID39618845...
+    Traversing linework: SUB__ProposedDwelling__PianoStool__UnderStair_ID39994744...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__CoffeeTable_ID40027365...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__TvWall__Television_ID40028546...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__CounterStool__01_ID46130073...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__CounterStool__02_ID46130074...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__CounterStool__03_ID46130075...
+    Traversing linework: SUB__ProposedDwelling__Kitchen__CounterStool__04_ID46130076...
+    Traversing linework: SUB__ProposedDwelling__DoggyRoom__DogBed_ID47352863...
+    Traversing linework: SUB__ProposedDwelling__Bed__King__GuestBedroom_ID47394765...
+    Traversing linework: SUB__ProposedDwelling__BedsideTable__W900__GuestBedroom__Front_ID47394766...
+    Traversing linework: SUB__ProposedDwelling__BedsideTable__W900__GuestBedroom__Back_ID47394767...
+    Traversing linework: SUB__ProposedDwelling__Treadmill__StoreHomeGym_ID54424180...
+    Traversing linework: SUB__ProposedDwelling__Sideboard__AtriumEntrance_ID54705081...
+    Traversing linework: SUB__ProposedDwelling__TableTennisTable__PlantStoreRoom_ID57856711...
+    Traversing linework: SUB__ProposedDwelling__Sideboard__GuestBedroom_ID58952466...
+    Traversing linework: SUB__ProposedDwelling__Ottoman__King__GuestBedroom_ID58952469...
+    Traversing linework: SUB__ProposedDwelling__ChestOfDrawers__GuestBedroom_ID58952470...
+    Traversing linework: SUB__ProposedDwelling__Television65in__GuestBedroom_ID58952471...
+    Traversing linework: SUB__ProposedDwelling__StudyDesk__GuestBedroom_ID58952472...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__BackRightCorner_ID59296955...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__BackMid_ID59296956...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__BackLeftArmEnd_ID59296957...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__RightMid01_ID59296958...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__RightMid02_ID59296959...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__RightMid03_ID59296960...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__FrontRightCorner_ID59296961...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__FrontMid_ID59296962...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__Sofa__FrontLeftChaiseEnd_ID59296963...
+    Traversing linework: SUB__ProposedDwelling__MainLounge__BayConsoleSideboard_ID59297014...
+    Linework traversal complete: 34 entities -> 14061 edges
+
+    [Instancing/Linework] Building shared linework mesh(es)...
+      [Instancing] Built shared linework: 18_3022__Dining__Armchair__Upholstered-TubBack__Type-01__W607mm_x_D580mm__ (1040 edges)
+      [Instancing/Linework] 18_3022__Dining__Armchair__Upholstered-TubBack__Type-01__W607mm_x_D580mm__: 4 nodes
+      [Instancing] Built shared linework: 18_3022_10__Chair__SubComp__Leg__Tapered__ (48 edges)
+      [Instancing/Linework] 18_3022_10__Chair__SubComp__Leg__Tapered__: 8 nodes
+      [Instancing] Built shared linework: 18_3022_10__Chair__SubComp__Leg__Tapered___Mirrored (48 edges)
+      [Instancing/Linework] 18_3022_10__Chair__SubComp__Leg__Tapered__ (mirrored): 4 nodes
+      [Instancing/Linework] 18_3022_10__Chair__SubComp__Leg__Tapered__ (mirrored): 4 nodes
+      [Instancing] Built shared linework: 18_3022_11__Chair__SubComp__ArmSeamCord__ (54 edges)
+      [Instancing/Linework] 18_3022_11__Chair__SubComp__ArmSeamCord__: 4 nodes
+      [Instancing] Built shared linework: 18_3022_11__Chair__SubComp__ArmSeamCord___Mirrored (54 edges)
+      [Instancing/Linework] 18_3022_11__Chair__SubComp__ArmSeamCord__ (mirrored): 2 nodes
+      [Instancing/Linework] 18_3022_11__Chair__SubComp__ArmSeamCord__ (mirrored): 2 nodes
+      [Instancing] Built shared linework: 18_3023__Dining__Chair__Upholstered-TulipBack__Type-01__W530mm_x_D614mm__ (436 edges)
+      [Instancing/Linework] 18_3023__Dining__Chair__Upholstered-TulipBack__Type-01__W530mm_x_D614mm__: 2 nodes
+      [Instancing] Built shared linework: 18_3023_11__Chair__SubComp__Leg__Rear__ (80 edges)
+      [Instancing/Linework] 18_3023_11__Chair__SubComp__Leg__Rear__: 2 nodes
+      [Instancing] Built shared linework: 18_3023_10__Chair__SubComp__Leg__Front__ (80 edges)
+      [Instancing/Linework] 18_3023_10__Chair__SubComp__Leg__Front__: 2 nodes
+      [Instancing] Built shared linework: 19_4113_11__Plant__SubComp__Leaf__SprigOvalB__ (12 edges)
+      [Instancing/Linework] 19_4113_11__Plant__SubComp__Leaf__SprigOvalB__: 30 nodes
+      [Instancing] Built shared linework: 19_4113_10__Plant__SubComp__Leaf__SprigMatureA__ (12 edges)
+      [Instancing/Linework] 19_4113_10__Plant__SubComp__Leaf__SprigMatureA__: 60 nodes
+      [Instancing] Built shared linework: 19_4113_12__Plant__SubComp__Leaf__SprigYoungTipC__ (12 edges)
+      [Instancing/Linework] 19_4113_12__Plant__SubComp__Leaf__SprigYoungTipC__: 66 nodes
+      [Instancing] Built shared linework: 19_4113_13__Plant__SubComp__Leaf__HydrangeaCollar__ (18 edges)
+      [Instancing/Linework] 19_4113_13__Plant__SubComp__Leaf__HydrangeaCollar__: 4 nodes
+      [Instancing/Linework] Skipping profile-line-excluded definition: 19_4113_21__Plant__SubComp__Floret__Cupped4PetalB__
+      [Instancing/Linework] Skipping profile-line-excluded definition: 19_4113_20__Plant__SubComp__Floret__Open4PetalA__
+      [Instancing/Linework] Skipping profile-line-excluded definition: 19_4113_22__Plant__SubComp__Floret__CompactBudC__
+      [Instancing] Built shared linework: 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (72 edges)
+      [Instancing/Linework] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__: 46 nodes
+      [Instancing] Built shared linework: 18_1200_10__ModularSofa__SubComp__Leg__BunFoot___Mirrored (72 edges)
+      [Instancing/Linework] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (mirrored): 6 nodes
+      [Instancing/Linework] 18_1200_10__ModularSofa__SubComp__Leg__BunFoot__ (mirrored): 6 nodes
+      [Instancing] Built shared linework: 18_1202__ModularSofa__Open__Var-01__W1050mm_x_D1050mm__#1 (288 edges)
+      [Instancing/Linework] 18_1202__ModularSofa__Open__Var-01__W1050mm_x_D1050mm__#1: 4 nodes
+      [Instancing] Built shared linework: 18_1203__ModularSofa__Corner__Var-01__W1050mm_x_D1050mm__#1 (297 edges)
+      [Instancing/Linework] 18_1203__ModularSofa__Corner__Var-01__W1050mm_x_D1050mm__#1: 3 nodes
+      [Instancing] Built shared linework: 18_1501_10__Piano__SubComp__Leg__ (24 edges)
+      [Instancing/Linework] 18_1501_10__Piano__SubComp__Leg__: 4 nodes
+      [Instancing] Built shared linework: 18_1501_11__Piano__SubComp__Arm__ (38 edges)
+      [Instancing/Linework] 18_1501_11__Piano__SubComp__Arm__: 2 nodes
+      [Instancing] Built shared linework: 18_1501_12__Piano__SubComp__SideRail__ (24 edges)
+      [Instancing/Linework] 18_1501_12__Piano__SubComp__SideRail__: 2 nodes
+      [Instancing] Built shared linework: 18_1501_15__Piano__SubComp__PedalLever__ (18 edges)
+      [Instancing/Linework] 18_1501_15__Piano__SubComp__PedalLever__: 3 nodes
+      [Instancing] Built shared linework: 18_1501_14__Piano__SubComp__BlackKey__ (15 edges)
+      [Instancing/Linework] 18_1501_14__Piano__SubComp__BlackKey__: 36 nodes
+      [Instancing] Built shared linework: 18_1501_16__Piano__SubComp__CheekBlock__ (24 edges)
+      [Instancing/Linework] 18_1501_16__Piano__SubComp__CheekBlock__: 2 nodes
+      [Instancing] Built shared linework: 18_1501_13__Piano__SubComp__WhiteKey__ (12 edges)
+      [Instancing/Linework] 18_1501_13__Piano__SubComp__WhiteKey__: 52 nodes
+      [Instancing] Built shared linework: 18_1502_10__PianoStool__SubComp__Leg__ (24 edges)
+      [Instancing/Linework] 18_1502_10__PianoStool__SubComp__Leg__: 4 nodes
+      [Instancing] Built shared linework: 18_9403__BarFurniture__CounterStool__Upholstered-TubBack__Type-01__W450mm_x_D435mm__ (464 edges)
+      [Instancing/Linework] 18_9403__BarFurniture__CounterStool__Upholstered-TubBack__Type-01__W450mm_x_D435mm__: 4 nodes
+      [Instancing] Built shared linework: 18_1602_10__DogBed__SubComp__BunFoot__ (72 edges)
+      [Instancing/Linework] 18_1602_10__DogBed__SubComp__BunFoot__: 4 nodes
+      [Instancing] Built shared linework: 18_2210_10__BedsideTable__SubComp__BarPull__w240__ (384 edges)
+      [Instancing/Linework] 18_2210_10__BedsideTable__SubComp__BarPull__w240__: 4 nodes
+      [Instancing] Built shared linework: 19_4301__TableLamp__Interior__CeramicUrn__Type-01__Dia270mm_x_H310mm__ (608 edges)
+      [Instancing/Linework] 19_4301__TableLamp__Interior__CeramicUrn__Type-01__Dia270mm_x_H310mm__: 2 nodes
+      [Instancing] Built shared linework: 19_4401__DecorBooks__Interior__StackedPair__Type-01__W215mm_x_D150mm__ (92 edges)
+      [Instancing/Linework] 19_4401__DecorBooks__Interior__StackedPair__Type-01__W215mm_x_D150mm__: 5 nodes
+      [Instancing] Built shared linework: 18_4001_14__Treadmill__SubComp__ShockFoot__ (32 edges)
+      [Instancing/Linework] 18_4001_14__Treadmill__SubComp__ShockFoot__: 4 nodes
+      [Instancing] Built shared linework: 18_4001_15__Treadmill__SubComp__TransportWheel__ (32 edges)
+      [Instancing/Linework] 18_4001_15__Treadmill__SubComp__TransportWheel__: 2 nodes
+      [Instancing] Built shared linework: 18_4001_17__Treadmill__SubComp__CupPod__ (40 edges)
+      [Instancing/Linework] 18_4001_17__Treadmill__SubComp__CupPod__: 2 nodes
+      [Instancing] Built shared linework: 18_1701__Sideboards__ConsoleSideboard__FlutedContemporary__Type-01__W1500mm_x_D380mm_x_H800mm__ (1637 edges)
+      [Instancing/Linework] 18_1701__Sideboards__ConsoleSideboard__FlutedContemporary__Type-01__W1500mm_x_D380mm_x_H800mm__: 2 nodes
+      [Instancing] Built shared linework: 18_1701_10__Sideboard__SubComp__SplayedLegFrame__ (36 edges)
+      [Instancing/Linework] 18_1701_10__Sideboard__SubComp__SplayedLegFrame__: 4 nodes
+      [Instancing] Built shared linework: 18_1701_11__Sideboard__SubComp__FloorGlide__ (48 edges)
+      [Instancing/Linework] 18_1701_11__Sideboard__SubComp__FloorGlide__: 8 nodes
+      [Instancing] Built shared linework: 19_4305__TableLamp__Interior__SculpturalCeramic-DrumShade__Type-01__Dia280mm_x_H480mm__ (332 edges)
+      [Instancing/Linework] 19_4305__TableLamp__Interior__SculpturalCeramic-DrumShade__Type-01__Dia280mm_x_H480mm__: 2 nodes
+      [Instancing] Built shared linework: 19_4121__DecorBowl__Interior__PedestalCeramic-RiverStones__Type-01__Dia210mm_x_H78mm__ (224 edges)

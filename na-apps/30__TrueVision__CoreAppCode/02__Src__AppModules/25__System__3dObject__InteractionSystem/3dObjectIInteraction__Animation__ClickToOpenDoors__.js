@@ -50,6 +50,35 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.12.0 (v2.190.11)
+// - FIXTURES: cupboard doors and drawers that open on a press, never by
+//   themselves (Adam: "interior doors will always open by default when you
+//   walk up to them... Fixtures, however, have to be opened"). A record is a
+//   fixture when its ADR name carries a FixtureAdrNameTokens token (Element
+//   Assembly Studio Pro 2.7.20 writes ADR__CabinetFixture__<id>__<front>) or
+//   it was found in a fixtures category (FixtureCategoryNameTokens). A fixture
+//   opens and shuts on the same presses as a door (a click in Orbit, a double
+//   click in Walk and Fly, a double tap on touch), is never set manual (it has
+//   no automatic state to override), is skipped by the proximity trigger, and
+//   swings in FixtureDurationMs. record.isFixture, record.fixtureKind
+//   ('door' | 'drawer' | 'sliding'); Na__DoorAnim__IsFixture.
+// - The fixtures arrive later than the doors on a reader's staged load (the
+//   Fixtures tier), so the door system keeps the fixtures CATEGORY groups and
+//   reads their mesh and linework roots at each scan;
+//   Na__DoorAnimation__RefreshFixtures registers the fixtures that have
+//   arrived and leaves every record it already holds exactly as it is.
+//   Initialize and RebindModelGroups take the fixture categories as an extra
+//   argument; the system starts for fixtures alone (a project with no doors).
+// - COPIES. An Assembly Run's spans are copies of one cabinet definition, so
+//   their ADRs share a name (and so did a run's repeated door sets). The
+//   registry key of a second copy is '<name>#2' (record.registryKey; adrName
+//   stays the node's own name, which saved plan door keys use); a hit finds
+//   its record by object (Na__DoorAnim__RecordForObject), and a copy's
+//   linework is paired with its mesh by position.
+// - Na__DoorAnim__ListInteractive: every door and fixture as plain rows (for
+//   the MCP and checks). The registry announces doors and fixtures apart
+//   (<html data-na-fixture-count>, and the event's detail).
+//
 // 30-Nov-2026 - Version 1.11.1 (v2.190.8)
 // - The press raycaster sees layer 1 too: MaterialSwap moves AO-excluded meshes
 //   (glass, water) there, and a default raycaster tests layer 0 only, so a
@@ -241,6 +270,8 @@
     const Na__DoorAnim__X_AXIS                 = new THREE.Vector3(1, 0, 0);     // <-- Local X axis (panel slide direction in SketchUp authoring)
     const Na__DoorAnim__Z_AXIS                 = new THREE.Vector3(0, 0, 1);     // <-- Local Z axis (depth axis after Z-up -> Y-up conjugation)
     const Na__DoorAnim__PoseQuaternion         = new THREE.Quaternion();         // <-- Scratch rotation for ComputePanelLocalPose (never held)
+    const Na__DoorAnim__PairScratchA           = new THREE.Vector3();            // <-- v1.12.0: pairing a copy's linework with its mesh by position
+    const Na__DoorAnim__PairScratchB           = new THREE.Vector3();
     // ------------------------------------------------------------
 
 
@@ -282,6 +313,16 @@
     let Na__DoorAnim__Config__DoubleTapMaxPx       = 40;                        // <-- A finger lands less exactly
     let Na__DoorAnim__Config__TouchSlopPx          = 8;                         // <-- A finger that travels further is walking or looking (the walk and fly touch dead zone)
     let Na__DoorAnim__Config__PressMaxMs           = 600;                       // <-- A tap, or a click in Walk or Fly, held longer is not one
+    // ------------------------------------------------------------
+
+
+    // MODULE VARIABLES | Fixtures: Open on a Press Only (overridden by config, v1.12.0)
+    // ------------------------------------------------------------
+    let Na__DoorAnim__Config__FixturesEnabled            = true;                // <-- Off: fixture ADRs are not registered (they stay shut and static)
+    let Na__DoorAnim__Config__FixtureAdrNameTokens       = ['CabinetFixture'];  // <-- An ADR name carrying one is a fixture, wherever it was exported
+    let Na__DoorAnim__Config__FixtureCategoryNameTokens  = ['ProposedFixtures', 'ExistingFixtures'];   // <-- Every ADR in these categories is a fixture
+    let Na__DoorAnim__Config__FixtureDurationMs          = 500;                 // <-- A cupboard door or a drawer moves a little quicker than a room door
+    const Na__DoorAnim__FIXTURE_DRAWER_TOKEN             = 'Drawer';            // <-- In a MOD's tag: MOD001__MVE__Z+400-mm__CabinetDrawer
     // ------------------------------------------------------------
 
 
@@ -355,8 +396,10 @@
 
     // MODULE VARIABLES | Door Registry
     // ------------------------------------------------------------
-    const Na__DoorAnim__DoorRegistry     = new Map();                            // <-- Map<adrName, doorRecord>
+    const Na__DoorAnim__DoorRegistry     = new Map();                            // <-- Map<registryKey, doorRecord>: the ADR's name, '<name>#2' for a second copy (v1.12.0)
     const Na__DoorAnim__DescribedRecords = new WeakMap();                        // <-- adrObjectMesh -> record DescribeDoors built outside the registry
+    let   Na__DoorAnim__RecordByObject   = new WeakMap();                        // <-- v1.12.0: mesh or linework ADR object -> its registered record (copies share a name)
+    let   Na__DoorAnim__FixtureCategories = [];                                  // <-- v1.12.0: fixtures category groups; their roots are read at each scan
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -738,19 +781,105 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | A Registry Key Not Yet Taken: the Name, Else '<name>#2', '#3' ...
+    // ------------------------------------------------------------
+    // Copies of one definition (an Assembly Run's spans) export ADRs with one
+    // name, and each keeps its own record under its own key. adrName stays the
+    // node's own name: saved plan door keys (Viewport__ClosedDoors) use it.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__UniqueKey(target, name) {
+        if (!target.has(name)) return name;
+        let index = 2;
+        while (target.has(`${name}#${index}`)) index++;
+        return `${name}#${index}`;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Does an ADR's Name Make It a Fixture? (v1.12.0)
+    // ------------------------------------------------------------
+    function Na__DoorAnim__IsFixtureName(adrName) {
+        return Na__DoorAnim__AdrNameContainsToken(adrName, Na__DoorAnim__Config__FixtureAdrNameTokens);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | What a Fixture Is: a Drawer, a Sliding Door or a Hinged Door (v1.12.0)
+    // ------------------------------------------------------------
+    // The hint and the right-click menu name it; the MOD's tag says Drawer
+    // (Element Assembly Studio Pro: MOD001__MVE__Z+400-mm__CabinetDrawer).
+    // ------------------------------------------------------------
+    function Na__DoorAnim__ResolveFixtureKind(panels) {
+        const moving = panels.filter((panel) => panel.type !== Na__DoorAnim__MOD_TYPE_FIXED);
+        if (moving.some((panel) => String(panel.modObjectMesh && panel.modObjectMesh.name || '').indexOf(Na__DoorAnim__FIXTURE_DRAWER_TOKEN) !== -1)) return 'drawer';
+        if (moving.length > 0 && moving.every((panel) => panel.type === Na__DoorAnim__MOD_TYPE_MVE_ONLY)) return 'sliding';
+        return 'door';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Remember a Record Under Its Node's Name (for the Linework)
+    // ------------------------------------------------------------
+    function Na__DoorAnim__AddByName(byName, adrName, record) {
+        const list = byName.get(adrName);
+        if (list) list.push(record);
+        else byName.set(adrName, [record]);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | The Mesh Record a Linework Assembly Belongs To (v1.12.0)
+    // ------------------------------------------------------------
+    // One record of that name: that one, as always. Copies (one name, several
+    // assemblies): the one not yet given its linework in this scan whose
+    // assembly stands nearest, since both files place a copy's ADR node with
+    // the same world matrix.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__PairLinework(candidates, lineworkObject, linked) {
+        if (candidates.length === 1) return candidates[0];
+        const free = candidates.filter((record) => !linked.has(record));
+        const pool = free.length > 0 ? free : candidates;
+        lineworkObject.getWorldPosition(Na__DoorAnim__PairScratchA);
+        let best = null;
+        let bestDistance = Infinity;
+        pool.forEach((record) => {
+            if (!record.adrObjectMesh) return;
+            record.adrObjectMesh.getWorldPosition(Na__DoorAnim__PairScratchB);
+            const distance = Na__DoorAnim__PairScratchA.distanceToSquared(Na__DoorAnim__PairScratchB);
+            if (distance < bestDistance) {
+                best = record;
+                bestDistance = distance;
+            }
+        });
+        return best || pool[0];
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Scan Door Groups Into Any Record Map
     // ------------------------------------------------------------
     // The body ScanForDoors always had, pointed at a map and groups of the
     // caller's choosing, so doors can be described without touching the
     // registry. options:
-    //   quiet  true drops the per-door log and warning lines
-    //   reuse  (adrObject) => a record to take as it is, or null. A reused
-    //          record is neither rebuilt nor relinked to its linework.
+    //   quiet   true drops the per-door log and warning lines
+    //   reuse   (adrObject) => a record to take as it is, or null. A reused
+    //           record is neither rebuilt nor relinked to its linework.
+    //   fixture true: every ADR in these groups is a fixture (a fixtures
+    //           category); otherwise only an ADR whose name carries a fixture
+    //           token is (v1.12.0)
+    //   index   a WeakMap to file each new record under its mesh and linework
+    //           ADR objects (the registry's own, Na__DoorAnim__RecordByObject)
+    // A record's key in target is its registryKey: the ADR's name, or
+    // '<name>#2' for a second copy.
     // ------------------------------------------------------------
     function Na__DoorAnim__ScanGroupsInto(target, meshGroups, lineworkGroups, options) {
-        const quiet  = !!(options && options.quiet === true);
-        const reuse  = (options && typeof options.reuse === 'function') ? options.reuse : null;
-        const reused = new Set();
+        const quiet   = !!(options && options.quiet === true);
+        const reuse   = (options && typeof options.reuse === 'function') ? options.reuse : null;
+        const fixture = !!(options && options.fixture === true);
+        const index   = (options && options.index) ? options.index : null;
+        const reused  = new Set();                                               // <-- Records taken as they are (by record: copies share a name)
+        const byName  = new Map();                                               // <-- adrName -> [records], for pairing the linework
+        const skipped = (adrName) => (fixture || Na__DoorAnim__IsFixtureName(adrName)) && Na__DoorAnim__Config__FixturesEnabled !== true;
 
         // Scan all mesh model groups for ADR assemblies
         for (const meshGroup of meshGroups) {
@@ -760,11 +889,13 @@
                 }
 
                 const adrName = object.name;                                     // <-- Door assembly identifier
+                if (skipped(adrName)) return;                                    // <-- Fixtures switched off: left shut and static
 
                 const existing = reuse ? reuse(object) : null;
                 if (existing) {
-                    target.set(adrName, existing);                               // <-- Already described: taken as it is
-                    reused.add(adrName);
+                    target.set(Na__DoorAnim__UniqueKey(target, existing.registryKey || adrName), existing);   // <-- Already described: taken as it is
+                    reused.add(existing);
+                    Na__DoorAnim__AddByName(byName, adrName, existing);
                     return;
                 }
 
@@ -794,11 +925,14 @@
 
                 // Resolve per-door effective duration. Bifolds are slowed down
                 // by `BifoldDurationMultiplier` (V1.3.0); all other doors use
-                // the base AnimationDurationMs verbatim.
+                // the base AnimationDurationMs verbatim; a fixture its own
+                // FixtureDurationMs (v1.12.0).
+                const isFixture             = fixture || Na__DoorAnim__IsFixtureName(adrName);
                 const isBifold              = Na__DoorAnim__IsBifoldDoor(panels);
-                const effectiveDurationMs   = Na__DoorAnim__ResolveEffectiveDurationMs(panels);
+                const effectiveDurationMs   = isFixture ? Na__DoorAnim__Config__FixtureDurationMs : Na__DoorAnim__ResolveEffectiveDurationMs(panels);
                 const couplingMode          = Na__DoorAnim__ResolveCouplingMode(adrName, panels);
                 const isIndependentPanels   = couplingMode === Na__DoorAnim__COUPLING_INDEPENDENT;
+                const registryKey           = Na__DoorAnim__UniqueKey(target, adrName);
 
                 panels.forEach((panel) => {
                     panel.animDurationMs = effectiveDurationMs;
@@ -808,7 +942,11 @@
                 const doorRecord = {
                     adrObjectMesh      : object,                                 // <-- Door assembly Object3D (mesh)
                     adrObjectLinework  : null,                                   // <-- Door assembly Object3D (linework) - found later
-                    adrName            : adrName,                                // <-- Door assembly name
+                    adrName            : adrName,                                // <-- Door assembly name (the node's own: saved plan door keys use it)
+                    registryKey        : registryKey,                            // <-- v1.12.0: its key in the registry ('<name>#2' for a second copy)
+                    isFixture          : isFixture,                              // <-- v1.12.0: opens on a press only, never by proximity, never manual
+                    fixtureKind        : isFixture ? Na__DoorAnim__ResolveFixtureKind(panels) : null,   // <-- 'door' | 'drawer' | 'sliding'
+                    fromFixtureCategory: fixture,                                // <-- Found in a fixtures category (RefreshFixtures keeps these in step)
                     panels             : panels,                                 // <-- NEW: multi-panel descriptor array
                     rotObjectMesh      : firstRotObject,                         // <-- First ROT (for Walk Mode proximity world position)
                     rotObjectLinework  : null,                                   // <-- Linework first ROT (linked later)
@@ -839,16 +977,20 @@
                     animDurationMs     : effectiveDurationMs                     // <-- Per-door effective duration (V1.3.0)
                 };
 
-                target.set(adrName, doorRecord);                                 // <-- Register door
+                target.set(registryKey, doorRecord);                             // <-- Register door
+                if (index) index.set(object, doorRecord);                        // <-- v1.12.0: a hit finds its record by object
+                Na__DoorAnim__AddByName(byName, adrName, doorRecord);
 
                 if (quiet) return;
                 const summary = panels.map((p) => p.type).join('+');
-                const tag     = isBifold ? `BIFOLD ${effectiveDurationMs}ms` : `${effectiveDurationMs}ms`;
-                console.log(`[DoorAnimation] Registered door (mesh): "${adrName}" panels=[${summary}] coupling=${couplingMode} primary=${THREE.MathUtils.radToDeg(targetAngleRad).toFixed(0)}deg duration=${tag}`);
+                const tag     = isFixture ? `FIXTURE ${doorRecord.fixtureKind} ${effectiveDurationMs}ms` : (isBifold ? `BIFOLD ${effectiveDurationMs}ms` : `${effectiveDurationMs}ms`);
+                const copy    = registryKey !== adrName ? ` as "${registryKey}"` : '';
+                console.log(`[DoorAnimation] Registered ${isFixture ? 'fixture' : 'door'} (mesh): "${adrName}"${copy} panels=[${summary}] coupling=${couplingMode} primary=${THREE.MathUtils.radToDeg(targetAngleRad).toFixed(0)}deg duration=${tag}`);
             });
         }
 
         // Scan all linework model groups and link to existing door records
+        const linked = new Set();                                                // <-- Records given their linework in this scan
         for (const lineworkGroup of lineworkGroups) {
             lineworkGroup.traverse((object) => {
                 if (!Na__DoorAnim__NameStartsWith(object, Na__DoorAnim__PREFIX_ADR)) {
@@ -856,13 +998,16 @@
                 }
 
                 const adrName    = object.name;                                  // <-- Door assembly identifier
-                if (reused.has(adrName)) return;                                 // <-- A reused record keeps the linework it has
-                const doorRecord = target.get(adrName);                          // <-- Look up existing record
-
-                if (!doorRecord) {
+                if (skipped(adrName)) return;
+                const candidates = byName.get(adrName);
+                if (!candidates || candidates.length === 0) {
                     if (!quiet) console.warn(`[DoorAnimation] Linework door "${adrName}" has no mesh counterpart, skipping`);
                     return;
                 }
+                const doorRecord = Na__DoorAnim__PairLinework(candidates, object, linked);   // <-- v1.12.0: copies paired by position
+                linked.add(doorRecord);
+                if (reused.has(doorRecord)) return;                              // <-- A reused record keeps the linework it has
+                if (index) index.set(object, doorRecord);
 
                 // Pair each linework MOD to a panel descriptor by exact name match
                 const lineworkDescriptors = Na__DoorAnim__FindAllAnimatableMods(object);
@@ -892,21 +1037,134 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | The Fixtures Categories' Mesh and Linework Roots, as They Are Now (v1.12.0)
+    // ------------------------------------------------------------
+    // Read at every scan, never kept: a reader's Fixtures tier arrives after
+    // the first look, into category groups that were there (empty) from the
+    // start.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__FixtureRoots() {
+        const meshGroups     = [];
+        const lineworkGroups = [];
+        if (Na__DoorAnim__Config__FixturesEnabled !== true) return { meshGroups, lineworkGroups };
+        Na__DoorAnim__FixtureCategories.forEach((categoryGroup) => {
+            for (const child of ((categoryGroup && categoryGroup.children) || [])) {
+                const modelType = child.userData && child.userData.Na__ModelType;
+                if (modelType === 'mesh')     meshGroups.push(child);
+                if (modelType === 'linework') lineworkGroups.push(child);
+            }
+        });
+        return { meshGroups, lineworkGroups };
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Fixtures Category Groups Among the Loaded Categories (v1.12.0)
+    // ------------------------------------------------------------
+    // loadedModelGroups is the loading sequence's Map of category key ->
+    // group. The tokens are the door animation config's
+    // FixtureCategoryNameTokens (read here too, so the loading sequence can ask
+    // before Initialize has run). A door category is never a fixtures one.
+    // ------------------------------------------------------------
+    function Na__DoorAnimation__CollectFixtureCategories(loadedModelGroups, config) {
+        const categories = [];
+        if (!loadedModelGroups || typeof loadedModelGroups.forEach !== 'function') return categories;
+        const configured = config && config['3dObject__Interaction__DoorAnimation__FixtureCategoryNameTokens'];
+        const tokens = (Array.isArray(configured) ? configured : Na__DoorAnim__Config__FixtureCategoryNameTokens)
+            .filter((token) => typeof token === 'string' && token.trim().length > 0)
+            .map((token) => token.trim());
+        loadedModelGroups.forEach((categoryGroup, categoryKey) => {
+            if (tokens.some((token) => String(categoryKey).includes(token))) categories.push(categoryGroup);
+        });
+        return categories;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | How Many Doors and How Many Fixtures
+    // ------------------------------------------------------------
+    function Na__DoorAnim__CountRecords() {
+        let fixtures = 0;
+        Na__DoorAnim__DoorRegistry.forEach((record) => { if (record.isFixture === true) fixtures++; });
+        return { total : Na__DoorAnim__DoorRegistry.size, doors : Na__DoorAnim__DoorRegistry.size - fixtures, fixtures : fixtures };
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Scan Scene Graph and Build Door Registry
+    // ------------------------------------------------------------
+    // The doors' groups, then the fixtures categories' (v1.12.0). Every record
+    // is new: a design phase switch starts every door automatic and shut.
     // ------------------------------------------------------------
     function Na__DoorAnimation__ScanForDoors() {
         Na__DoorAnim__DoorRegistry.clear();                                      // <-- Clear previous registry
+        Na__DoorAnim__RecordByObject = new WeakMap();
 
-        if (Na__DoorAnim__ModelGroupsMesh.length === 0 && Na__DoorAnim__ModelGroupsLinework.length === 0) {
+        const fixtures = Na__DoorAnim__FixtureRoots();
+        if (Na__DoorAnim__ModelGroupsMesh.length === 0 && Na__DoorAnim__ModelGroupsLinework.length === 0
+            && fixtures.meshGroups.length === 0 && fixtures.lineworkGroups.length === 0) {
             console.warn('[DoorAnimation] No model groups set, cannot scan for doors');
             Na__DoorAnim__AnnounceRegistry();
             return;
         }
 
-        Na__DoorAnim__ScanGroupsInto(Na__DoorAnim__DoorRegistry, Na__DoorAnim__ModelGroupsMesh, Na__DoorAnim__ModelGroupsLinework, null);
+        Na__DoorAnim__ScanGroupsInto(Na__DoorAnim__DoorRegistry, Na__DoorAnim__ModelGroupsMesh, Na__DoorAnim__ModelGroupsLinework, { index : Na__DoorAnim__RecordByObject });
+        Na__DoorAnim__ScanGroupsInto(Na__DoorAnim__DoorRegistry, fixtures.meshGroups, fixtures.lineworkGroups, { fixture : true, index : Na__DoorAnim__RecordByObject });
 
-        console.log(`[DoorAnimation] Scan complete. ${Na__DoorAnim__DoorRegistry.size} door(s) found.`);
+        const counts = Na__DoorAnim__CountRecords();
+        console.log(`[DoorAnimation] Scan complete. ${counts.total} door(s) found (${counts.fixtures} of them fixtures).`);
         Na__DoorAnim__AnnounceRegistry();
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Register the Fixtures That Have Arrived, Keeping Every Record Held (v1.12.0)
+    // ------------------------------------------------------------
+    // A reader sees the model when the building is in; the Fixtures tier comes
+    // later. Called when a stage arrives: the fixtures categories are scanned
+    // again, every record already held (by object) is taken as it is - a
+    // cupboard a person has opened stays open - new ones are registered, and
+    // fixtures whose objects have gone are dropped. Doors are never touched.
+    // Returns how many were added.
+    // ------------------------------------------------------------
+    function Na__DoorAnimation__RefreshFixtures() {
+        if (!Na__DoorAnim__Initialized) return 0;
+
+        const roots   = Na__DoorAnim__FixtureRoots();
+        const scanned = new Map();
+        Na__DoorAnim__ScanGroupsInto(scanned, roots.meshGroups, roots.lineworkGroups, {
+            fixture : true,
+            reuse   : (adrObject) => {
+                const live = Na__DoorAnim__RecordByObject.get(adrObject);
+                return (live && Na__DoorAnim__DoorRegistry.get(live.registryKey) === live) ? live : null;
+            }
+        });
+
+        const keep = new Set(scanned.values());
+        let removed = 0;
+        Array.from(Na__DoorAnim__DoorRegistry.entries()).forEach(([key, record]) => {
+            if (record.fromFixtureCategory === true && !keep.has(record)) {
+                Na__DoorAnim__DoorRegistry.delete(key);
+                removed++;
+            }
+        });
+
+        let added = 0;
+        scanned.forEach((record) => {
+            if (Na__DoorAnim__DoorRegistry.get(record.registryKey) === record) return;   // <-- Already held
+            record.registryKey = Na__DoorAnim__UniqueKey(Na__DoorAnim__DoorRegistry, record.adrName);
+            Na__DoorAnim__DoorRegistry.set(record.registryKey, record);
+            Na__DoorAnim__RecordByObject.set(record.adrObjectMesh, record);
+            if (record.adrObjectLinework) Na__DoorAnim__RecordByObject.set(record.adrObjectLinework, record);
+            added++;
+        });
+
+        if (added > 0 || removed > 0) {
+            const counts = Na__DoorAnim__CountRecords();
+            console.log(`[DoorAnimation] Fixtures refreshed: ${added} added, ${removed} dropped (${counts.fixtures} fixture(s), ${counts.doors} door(s)).`);
+            Na__DoorAnim__AnnounceRegistry();
+        }
+        return added;
     }
     // ------------------------------------------------------------
 
@@ -915,7 +1173,8 @@
     // ------------------------------------------------------------
     // A new registry is new door records: whatever was pointed at, pressed or set
     // by hand belonged to the old ones. The help panel shows its Interactive
-    // Features section by the count on <html data-na-door-count>.
+    // Features section by the count on <html data-na-door-count> (doors and
+    // fixtures), and its cupboards row by <html data-na-fixture-count> (v1.12.0).
     // ------------------------------------------------------------
     function Na__DoorAnim__AnnounceRegistry() {
         Na__DoorAnim__RegistryGeneration++;
@@ -926,14 +1185,16 @@
         const firstRecord = Na__DoorAnim__DoorRegistry.values().next().value;
         Na__DoorAnim__ModelRoot = firstRecord ? Na__DoorPick__FindModelRoot(firstRecord.adrObjectMesh) : null;
 
-        const count = Na__DoorAnim__DoorRegistry.size;
+        const counts = Na__DoorAnim__CountRecords();
+        const count  = counts.total;
         if (typeof document !== 'undefined' && document.documentElement) {
-            document.documentElement.dataset.naDoorCount = String(count);
+            document.documentElement.dataset.naDoorCount    = String(count);
+            document.documentElement.dataset.naFixtureCount = String(counts.fixtures);
         }
         if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-            window.dispatchEvent(new CustomEvent('na-door-registry-changed', { detail : { count : count } }));
+            window.dispatchEvent(new CustomEvent('na-door-registry-changed', { detail : { count : count, doors : counts.doors, fixtures : counts.fixtures } }));
         }
-        Na__DoorAnim__Notify({ kind : 'registry', count : count });
+        Na__DoorAnim__Notify({ kind : 'registry', count : count, doors : counts.doors, fixtures : counts.fixtures });
     }
     // ------------------------------------------------------------
 
@@ -952,15 +1213,15 @@
         Na__DoorAnim__ScanGroupsInto(found, Array.isArray(meshGroups) ? meshGroups : [], Array.isArray(lineworkGroups) ? lineworkGroups : [], {
             quiet : true,
             reuse : (adrObject) => {
-                const live = Na__DoorAnim__DoorRegistry.get(adrObject.name);
-                if (live && live.adrObjectMesh === adrObject) return live;
+                const live = Na__DoorAnim__RecordByObject.get(adrObject);        // <-- v1.12.0: by object (copies share a name)
+                if (live && Na__DoorAnim__DoorRegistry.get(live.registryKey) === live && live.adrObjectMesh === adrObject) return live;
                 return Na__DoorAnim__DescribedRecords.get(adrObject) || null;
             }
         });
 
         const records = [];
         found.forEach((record) => {
-            if (Na__DoorAnim__DoorRegistry.get(record.adrName) !== record) Na__DoorAnim__DescribedRecords.set(record.adrObjectMesh, record);
+            if (Na__DoorAnim__DoorRegistry.get(record.registryKey) !== record) Na__DoorAnim__DescribedRecords.set(record.adrObjectMesh, record);
             records.push(record);
         });
         return records;
@@ -1149,8 +1410,7 @@
         const doorHit = Na__DoorPick__FirstDoorHit(Na__DoorAnim__Raycaster, Na__DoorAnim__GetPickMeshes());
         if (!doorHit) return null;
 
-        const adrObject  = Na__DoorAnim__FindAdrAncestor(doorHit.object);
-        const doorRecord = adrObject ? Na__DoorAnim__DoorRegistry.get(adrObject.name) : null;
+        const doorRecord = Na__DoorAnim__RecordForObject(doorHit.object);       // <-- v1.12.0: by object, so a copy is its own door
         if (!doorRecord) return null;                                            // <-- Not a registered door
 
         // NOTHING IN FRONT | A wall, a sofa, a door frame that is not this door's
@@ -1324,7 +1584,7 @@
         if (isSecond) {
             Na__DoorAnim__LastPress = null;
             let hit = Na__DoorAnim__PickDoorAt(pointer.x, pointer.y);
-            if (!hit && last.hit && Na__DoorAnim__DoorRegistry.get(last.hit.doorRecord.adrName) === last.hit.doorRecord) {
+            if (!hit && last.hit && Na__DoorAnim__DoorRegistry.get(last.hit.doorRecord.registryKey) === last.hit.doorRecord) {
                 hit = last.hit;                                                  // <-- The second tap landed on the frame's edge: the first one's door
             }
             if (hit) Na__DoorAnim__ToggleHit(hit, isTouch ? 'double-tap' : 'double-click', pointer);
@@ -1354,14 +1614,15 @@
     // trigger leaves it alone while every other door goes on opening as you
     // approach. In Orbit a door stays automatic, as it always was, so walking in
     // later still opens it. The manual flag is set BEFORE the toggle, so the
-    // 'animated' notice the toggle sends already reads it.
+    // 'animated' notice the toggle sends already reads it. A fixture (v1.12.0)
+    // is never automatic, so it is never made manual: it simply stays as left.
     // ------------------------------------------------------------
     function Na__DoorAnim__ToggleHit(hit, gesture, pointer) {
         if (!hit || !hit.doorRecord) return false;
 
         const doorRecord = hit.doorRecord;
         const freeMode   = Na__DoorAnim__IsFreeMode();
-        if (freeMode) doorRecord.isManual = true;
+        if (freeMode && doorRecord.isFixture !== true) doorRecord.isManual = true;
 
         let toggled = false;
         if (doorRecord.isIndependentPanels === true && hit.panel) {
@@ -1379,7 +1640,8 @@
             clientY     : pointer ? pointer.y : NaN,
             pointerType : pointer ? pointer.type : 'mouse',
             freeMode    : freeMode,
-            manual      : doorRecord.isManual === true
+            manual      : doorRecord.isManual === true,
+            fixture     : doorRecord.isFixture === true                          // <-- v1.12.0: a cupboard or drawer, not a room door
         });
         return true;
     }
@@ -1394,7 +1656,8 @@
     // when anything changed.
     // ------------------------------------------------------------
     function Na__DoorAnim__SetManual(doorRecord, manual) {
-        if (!doorRecord || Na__DoorAnim__DoorRegistry.get(doorRecord.adrName) !== doorRecord) return false;
+        if (!doorRecord || Na__DoorAnim__DoorRegistry.get(doorRecord.registryKey) !== doorRecord) return false;
+        if (doorRecord.isFixture === true) return false;                         // <-- v1.12.0: a fixture never opens by itself, so there is nothing to keep or hand back
 
         const next = manual === true;
         if ((doorRecord.isManual === true) === next) return false;
@@ -1412,6 +1675,57 @@
     // ------------------------------------------------------------
     function Na__DoorAnim__IsManual(doorRecord) {
         return !!(doorRecord && doorRecord.isManual === true);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Is It a Fixture (a Cupboard Door or a Drawer)? (v1.12.0)
+    // ------------------------------------------------------------
+    // A fixture opens on a press only: never as the viewer walks up to it.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__IsFixture(doorRecord) {
+        return !!(doorRecord && doorRecord.isFixture === true);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Registered Record Any Part of a Door Belongs To (v1.12.0)
+    // ------------------------------------------------------------
+    // Walks up to the ADR and finds its record BY OBJECT, so each copy of a
+    // cabinet (one name, several assemblies) answers for itself; by name only
+    // where an object was never filed. Null when the object is no door's.
+    // ------------------------------------------------------------
+    function Na__DoorAnim__RecordForObject(object) {
+        const adrObject = Na__DoorAnim__FindAdrAncestor(object);
+        if (!adrObject) return null;
+        const filed = Na__DoorAnim__RecordByObject.get(adrObject);
+        if (filed && Na__DoorAnim__DoorRegistry.get(filed.registryKey) === filed) return filed;
+        const named = Na__DoorAnim__DoorRegistry.get(adrObject.name);
+        return (named && (named.adrObjectMesh === adrObject || named.adrObjectLinework === adrObject)) ? named : null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Every Door and Fixture as Plain Rows (for the MCP and Checks) (v1.12.0)
+    // ------------------------------------------------------------
+    function Na__DoorAnim__ListInteractive() {
+        const rows = [];
+        Na__DoorAnim__DoorRegistry.forEach((record, key) => {
+            const position = record.adrObjectMesh ? record.adrObjectMesh.getWorldPosition(new THREE.Vector3()) : null;
+            rows.push({
+                key      : key,
+                name     : record.adrName,
+                fixture  : record.isFixture === true,
+                kind     : record.isFixture === true ? record.fixtureKind : (record.isBifold ? 'bifold' : 'door'),
+                state    : record.state,
+                progress : Math.round((Number.isFinite(record.currentProgress) ? record.currentProgress : 0) * 1000) / 1000,
+                manual   : record.isManual === true,
+                panels   : record.panels.map((panel) => panel.modObjectMesh ? panel.modObjectMesh.name : panel.type),
+                linework : !!record.adrObjectLinework,
+                position : position ? [Math.round(position.x * 1000), Math.round(position.y * 1000), Math.round(position.z * 1000)] : null   // <-- The ADR node, mm in three.js axes
+            });
+        });
+        return rows;
     }
     // ------------------------------------------------------------
 
@@ -1799,9 +2113,12 @@
     // ------------------------------------------------------------
     // Accepts arrays of model groups for multi-storey support.
     // Backward-compatible: a single Group passed for meshGroups or lineworkGroups
-    // is automatically wrapped in an array.
+    // is automatically wrapped in an array. fixtureCategories (v1.12.0,
+    // optional): the fixtures category groups themselves (not their roots,
+    // which a reader's staged load fills later; Na__DoorAnimation__
+    // CollectFixtureCategories finds them).
     // ------------------------------------------------------------
-    function Na__DoorAnimation__Initialize(scene, camera, rendererDomElement, meshGroups, lineworkGroups, config) {
+    function Na__DoorAnimation__Initialize(scene, camera, rendererDomElement, meshGroups, lineworkGroups, config, fixtureCategories) {
         if (Na__DoorAnim__Initialized) {
             console.warn('[DoorAnimation] Already initialized, skipping');
             return;
@@ -1815,6 +2132,7 @@
         // Normalize inputs: wrap single groups in arrays for backward compatibility
         Na__DoorAnim__ModelGroupsMesh     = Array.isArray(meshGroups)     ? meshGroups     : (meshGroups     ? [meshGroups]     : []);
         Na__DoorAnim__ModelGroupsLinework = Array.isArray(lineworkGroups) ? lineworkGroups  : (lineworkGroups ? [lineworkGroups] : []);
+        Na__DoorAnim__FixtureCategories   = Array.isArray(fixtureCategories) ? fixtureCategories.filter(Boolean) : [];
 
         // Apply config overrides
         if (config) {
@@ -1860,6 +2178,20 @@
             Na__DoorAnim__Config__DoubleTapMaxPx   = readPositive('3dObject__Interaction__DoorAnimation__DoubleTapMaxPx',   Na__DoorAnim__Config__DoubleTapMaxPx);
             Na__DoorAnim__Config__TouchSlopPx      = readPositive('3dObject__Interaction__DoorAnimation__TouchSlopPx',      Na__DoorAnim__Config__TouchSlopPx);
             Na__DoorAnim__Config__PressMaxMs       = readPositive('3dObject__Interaction__DoorAnimation__PressMaxMs',       Na__DoorAnim__Config__PressMaxMs);
+
+            // v1.12.0 | Fixtures: cupboard doors and drawers, opened on a press only
+            if (typeof config['3dObject__Interaction__DoorAnimation__FixturesEnabled'] === 'boolean') {
+                Na__DoorAnim__Config__FixturesEnabled = config['3dObject__Interaction__DoorAnimation__FixturesEnabled'];
+            }
+            const readTokens = (key, fallback) => {
+                const value = config[key];
+                if (!Array.isArray(value)) return fallback;
+                const tokens = value.filter((token) => typeof token === 'string').map((token) => token.trim()).filter((token) => token.length > 0);
+                return tokens.length > 0 ? tokens : fallback;
+            };
+            Na__DoorAnim__Config__FixtureAdrNameTokens      = readTokens('3dObject__Interaction__DoorAnimation__FixtureAdrNameTokens',      Na__DoorAnim__Config__FixtureAdrNameTokens);
+            Na__DoorAnim__Config__FixtureCategoryNameTokens = readTokens('3dObject__Interaction__DoorAnimation__FixtureCategoryNameTokens', Na__DoorAnim__Config__FixtureCategoryNameTokens);
+            Na__DoorAnim__Config__FixtureDurationMs         = readPositive('3dObject__Interaction__DoorAnimation__FixtureDurationMs',   Na__DoorAnim__Config__FixtureDurationMs);
         }
 
         // Initialized first: the scan's announcement reaches listeners that ask for a pick at once
@@ -1884,7 +2216,10 @@
 
     // FUNCTION | Rebind Door Model Groups After Scene Reload
     // ------------------------------------------------------------
-    function Na__DoorAnimation__RebindModelGroups(meshGroups, lineworkGroups) {
+    // fixtureCategories (v1.12.0): the new fixtures category groups; left out,
+    // the ones held are kept.
+    // ------------------------------------------------------------
+    function Na__DoorAnimation__RebindModelGroups(meshGroups, lineworkGroups, fixtureCategories) {
         if (!Na__DoorAnim__Initialized) {
             console.warn('[DoorAnimation] Cannot rebind before initialization');
             return false;
@@ -1892,6 +2227,7 @@
 
         Na__DoorAnim__ModelGroupsMesh     = Array.isArray(meshGroups)     ? meshGroups     : (meshGroups     ? [meshGroups]     : []);
         Na__DoorAnim__ModelGroupsLinework = Array.isArray(lineworkGroups) ? lineworkGroups : (lineworkGroups ? [lineworkGroups] : []);
+        if (Array.isArray(fixtureCategories)) Na__DoorAnim__FixtureCategories = fixtureCategories.filter(Boolean);
 
         Na__DoorAnimation__ScanForDoors();
         Na__RenderLoop__RequestRender();                                         // <-- Redraw after swapping model groups
@@ -1912,6 +2248,8 @@
     export {
         Na__DoorAnimation__Initialize,                                           // <-- Initialize system
         Na__DoorAnimation__RebindModelGroups,                                    // <-- Rebind loaded model groups after group switch
+        Na__DoorAnimation__RefreshFixtures,                                      // <-- Register fixtures that have arrived, keeping every record held (v1.12.0)
+        Na__DoorAnimation__CollectFixtureCategories,                             // <-- The fixtures category groups among the loaded ones (v1.12.0)
         Na__DoorAnimation__Update,                                               // <-- Per-frame update
         Na__DoorAnimation__HasActiveAnimations,                                  // <-- True while any door animation is running
         Na__DoorAnimation__ScanForDoors,                                         // <-- Re-scan scene graph
@@ -1924,6 +2262,9 @@
         Na__DoorAnim__PickDoorAt,                                                // <-- The door a person can see at a point on the canvas (v1.11.0)
         Na__DoorAnim__SetManual,                                                 // <-- Keep a door as set, or hand it back to proximity (v1.11.0)
         Na__DoorAnim__IsManual,                                                  // <-- Does a door stay as a person set it? (v1.11.0)
+        Na__DoorAnim__IsFixture,                                                 // <-- A cupboard door or drawer: opens on a press only (v1.12.0)
+        Na__DoorAnim__RecordForObject,                                           // <-- The record any part of a door belongs to, by object (v1.12.0)
+        Na__DoorAnim__ListInteractive,                                           // <-- Every door and fixture as plain rows (v1.12.0)
         Na__DoorAnim__OnInteraction,                                             // <-- Taps, toggles, manual changes, a new registry (v1.11.0)
         Na__DoorAnim__OnFrame,                                                   // <-- Each 3D frame after the doors move (v1.11.0)
         Na__DoorAnim__FindAdrAncestor,                                           // <-- Walk a raycast hit up to its ADR (Context Menu System)

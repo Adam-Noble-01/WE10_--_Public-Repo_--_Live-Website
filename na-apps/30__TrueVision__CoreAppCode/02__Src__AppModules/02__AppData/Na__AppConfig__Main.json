@@ -359,6 +359,15 @@
             "3dObject__Interaction__DoorAnimation__DoubleTapMaxPx"            : 40,
             "3dObject__Interaction__DoorAnimation__TouchSlopPx"               : 8,
             "3dObject__Interaction__DoorAnimation__PressMaxMs"                : 600,
+            "3dObject__Interaction__DoorAnimation__FixturesEnabled"           : true,
+            "3dObject__Interaction__DoorAnimation__FixtureDurationMs"         : 500,
+            "3dObject__Interaction__DoorAnimation__FixtureAdrNameTokens"      : [
+                "CabinetFixture"
+            ],
+            "3dObject__Interaction__DoorAnimation__FixtureCategoryNameTokens" : [
+                "ProposedFixtures",
+                "ExistingFixtures"
+            ],
             "3dObject__Interaction__DoorHints__Enabled"                       : true,
             "3dObject__Interaction__DoorHints__HoverDelayMs"                  : 450,
             "3dObject__Interaction__DoorHints__HoverWarmMs"                   : 120,

@@ -31,6 +31,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.7.5 (v2.190.11)
+// - Fixtures (cupboard doors and drawers that open on a press only): the
+//   fixtures category groups go to the door system with the door groups
+//   (Na__DoorAnimation__CollectFixtureCategories), which now starts for
+//   fixtures alone; when a stage arrives after the first look, and when the
+//   model is whole, Na__DoorAnimation__RefreshFixtures registers the fixtures
+//   that have come in, leaving every door and cupboard as it was.
+//
 // 01-Dec-2026 - Version 1.7.4 (v2.190.10)
 // - The section cut overlay with the comparison on draws both models' fills,
 //   each on its own side of the line: the 3D view's own as before, and the
@@ -403,6 +411,8 @@
     import {
         Na__DoorAnimation__Initialize,
         Na__DoorAnimation__RebindModelGroups,
+        Na__DoorAnimation__RefreshFixtures,
+        Na__DoorAnimation__CollectFixtureCategories,
         Na__DoorAnimation__Update,
         Na__DoorAnimation__HasActiveAnimations,
         Na__DoorAnim__DoorRegistry,
@@ -907,8 +917,9 @@
 
             if (Na__Config__DoorAnimation['3dObject__Interaction__DoorAnimation__Enabled'] !== false) {
                 const { doorMeshGroups, doorLineworkGroups } = Na__CollectDoorModelGroups(loadedModelGroups);
-                if (doorMeshGroups.length > 0 || doorLineworkGroups.length > 0) {
-                    const rebound = Na__DoorAnimation__RebindModelGroups(doorMeshGroups, doorLineworkGroups);
+                const fixtureCategories = Na__DoorAnimation__CollectFixtureCategories(loadedModelGroups, Na__Config__DoorAnimation);   // <-- v1.7.5: the groups, filled by a later tier on a reader's load
+                if (doorMeshGroups.length > 0 || doorLineworkGroups.length > 0 || fixtureCategories.length > 0) {
+                    const rebound = Na__DoorAnimation__RebindModelGroups(doorMeshGroups, doorLineworkGroups, fixtureCategories);
                     if (!rebound) {
                         Na__DoorAnimation__Initialize(
                             Na__Scene__Main,
@@ -916,11 +927,12 @@
                             Na__Renderer__Main.domElement,
                             doorMeshGroups,
                             doorLineworkGroups,
-                            Na__Config__DoorAnimation
+                            Na__Config__DoorAnimation,
+                            fixtureCategories                                    // <-- Cupboard doors and drawers: open on a press only
                         );
                     }
                     Na__DoorHints__Initialize(Na__Camera__Main, Na__Renderer__Main.domElement, Na__Config__DoorAnimation); // <-- Once; later calls do nothing
-                    console.log(`[TrueVision3D] Door animation ready (${doorMeshGroups.length} mesh, ${doorLineworkGroups.length} linework)`);
+                    console.log(`[TrueVision3D] Door animation ready (${doorMeshGroups.length} mesh, ${doorLineworkGroups.length} linework, ${fixtureCategories.length} fixtures categories)`);
                 } else {
                     console.log('[TrueVision3D] Door animation enabled but no door model groups found');
                 }
@@ -1425,7 +1437,9 @@
         // model again. The storey, toggle, context menu and door systems are
         // NOT rebound: they were bound at the first look to the category
         // groups, which have not changed, and rebinding would throw away
-        // whatever the reader has switched off or opened since.
+        // whatever the reader has switched off or opened since. The door
+        // system only registers the fixtures that have come in (v1.7.5): every
+        // door and cupboard it holds stays exactly as it was.
         // ------------------------------------------------------------
         const Na__OnStageArrived = (stage) => {
             if (!Na__ModelStreaming) return;
@@ -1436,6 +1450,7 @@
             Na__WalkMode__SetCollisionMeshes(Na__ModelGroup__Root);
             Na__DistanceCulling__RegisterModelGroups(Na__LoadedModelGroups);
             Na__SectionCut__SetModelRoot(Na__ModelGroup__Root);              // <-- Fresh materials need the clip planes re-applied, then caps rebuilt
+            Na__DoorAnimation__RefreshFixtures();                            // <-- v1.7.5: cupboard doors and drawers that have arrived (nothing before the door system starts)
             Na__OnCategoryArrived();
 
             const next = Na__StagedLoad ? Na__StagedLoad.stages[stage.index + 1] : null;
@@ -1460,6 +1475,7 @@
                 completeAt  : Math.round(Na__ModelLoad__Marks.completeAt)
             });
             Na__PhaseLib__SetLive(undefined, Na__LoadedModelGroups);         // <-- The live phase is in: other design phases may load now
+            Na__DoorAnimation__RefreshFixtures();                            // <-- v1.7.5: the last fixtures in (a no-op when every one is held)
 
             // INITIALIZE MODEL GROUP SELECTOR (switch between design phases)
             if (Na__ProjectData__AllModelGroups && Na__ProjectData__AllModelGroups.length > 1) {

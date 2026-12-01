@@ -20,6 +20,8 @@
 // - A door a person has opened or shut in Walk or Fly (doorRecord.isManual, a
 //   double-click or double-tap) is left exactly as they set it; every other door
 //   keeps opening as you approach and shutting behind you.
+// - Fixtures (cupboard doors and drawers, doorRecord.isFixture) are never
+//   touched here: they open on a press only.
 // - Designed for fluid architectural walkthroughs with naturally opening doors.
 //
 // INTEGRATION:
@@ -31,6 +33,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.4.0 (v2.190.11)
+// - A fixture (doorRecord.isFixture: a cupboard door or a drawer, from
+//   Element Assembly Studio Pro's Openable Fronts) is never opened or shut by
+//   proximity: Adam, "Fixtures, however, have to be opened. Otherwise, if you
+//   went into a room, all the doors would be flapping all over the place."
+//   Only a press moves one.
+//
 // 30-Nov-2026 - Version 1.3.0 (v2.190.6)
 // - A door set by hand (doorRecord.isManual, from a double-click or double-tap in
 //   Walk or Fly) is skipped: "I want this door open or closed" stays true as you
@@ -297,6 +306,7 @@
         const threshold = Na__DoorProximity__ThresholdUnits;
 
         Na__DoorAnim__DoorRegistry.forEach((doorRecord) => {
+            if (doorRecord.isFixture === true) return;                        // <-- v1.4.0: a cupboard door or drawer opens on a press only
             if (doorRecord.isManual === true) return;                         // <-- Set by hand in Walk or Fly: left exactly as it was set
 
             if (doorRecord.isIndependentPanels === true) {

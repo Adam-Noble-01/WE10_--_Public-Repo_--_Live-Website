@@ -36,6 +36,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.2.0 (v2.190.11)
+// - Fixtures (cupboard doors and drawers): the row reads Open / Close
+//   Cupboard or Open / Close Drawer (ContextMenu__Labels__OpenCupboard and the
+//   rest), and never offers "Let It Open as You Approach": a fixture only ever
+//   opens on a press.
+// - The hit is resolved to its record by object (Na__DoorAnim__RecordForObject),
+//   so each copy of a cabinet in an Assembly Run is its own.
+//
 // 30-Nov-2026 - Version 1.1.0 (v2.190.6)
 // - A door a person set in Walk or Fly (a double-click or double-tap keeps it
 //   open or shut as they pass) gets a second row, "Let It Open as You Approach",
@@ -55,13 +63,13 @@
     // MODULE IMPORTS | Door Animation System
     // ------------------------------------------------------------
     import {
-        Na__DoorAnim__DoorRegistry,
         Na__DoorAnim__ToggleDoor,
         Na__DoorAnim__TogglePanel,
-        Na__DoorAnim__FindAdrAncestor,
+        Na__DoorAnim__RecordForObject,
         Na__DoorAnim__ResolveHitPanel,
         Na__DoorAnim__IsDoorOpen,
         Na__DoorAnim__IsManual,
+        Na__DoorAnim__IsFixture,
         Na__DoorAnim__SetManual
     } from '../25__System__3dObject__InteractionSystem/3dObjectIInteraction__Animation__ClickToOpenDoors__.js';
     // ------------------------------------------------------------
@@ -106,11 +114,8 @@
     function Na__CtxDoor__ResolveDoor(hitObject) {
         if (!hitObject) return null;
 
-        const adrObject = Na__DoorAnim__FindAdrAncestor(hitObject);
-        if (!adrObject) return null;                                             // <-- Not part of a door assembly
-
-        const doorRecord = Na__DoorAnim__DoorRegistry.get(adrObject.name);
-        if (!doorRecord) return null;                                            // <-- Assembly is not registered
+        const doorRecord = Na__DoorAnim__RecordForObject(hitObject);            // <-- v1.2.0: by object (a copy is its own door)
+        if (!doorRecord) return null;                                            // <-- Not part of a registered door
 
         if (doorRecord.isIndependentPanels === true) {
             const hitPanel = Na__DoorAnim__ResolveHitPanel(doorRecord, hitObject);
@@ -149,10 +154,23 @@
 
         const animationTarget = resolved.panel || resolved.doorRecord;           // <-- Panel state when independent, else ADR
         const isOpen          = Na__DoorAnim__IsDoorOpen(animationTarget);
+        const isFixture       = Na__DoorAnim__IsFixture(resolved.doorRecord);
+        const isDrawer        = isFixture && resolved.doorRecord.fixtureKind === 'drawer';
 
-        const label = isOpen
-            ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseDoor', 'Close Door')
-            : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenDoor',  'Open Door');
+        let label;
+        if (isDrawer) {                                                          // <-- v1.2.0: a drawer
+            label = isOpen
+                ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseDrawer', 'Close Drawer')
+                : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenDrawer',  'Open Drawer');
+        } else if (isFixture) {                                                  // <-- v1.2.0: a cupboard door
+            label = isOpen
+                ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseCupboard', 'Close Cupboard')
+                : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenCupboard',  'Open Cupboard');
+        } else {
+            label = isOpen
+                ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseDoor', 'Close Door')
+                : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenDoor',  'Open Door');
+        }
 
         const rows = [{
             group  : 'doorInteraction',
@@ -166,8 +184,8 @@
             }
         }];
 
-        // SET BY HAND IN WALK OR FLY | Offer to hand it back to opening as you approach
-        if (Na__DoorAnim__IsManual(resolved.doorRecord)) {
+        // SET BY HAND IN WALK OR FLY | Offer to hand it back to opening as you approach (never a fixture's)
+        if (!isFixture && Na__DoorAnim__IsManual(resolved.doorRecord)) {
             rows.push({
                 group  : 'doorInteraction',
                 label  : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__DoorAutomatic', 'Let It Open as You Approach'),

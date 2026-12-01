@@ -29,6 +29,15 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 01-Dec-2026 - Version 1.2.0 (v2.190.11)
+// - Interactive Features shows for openable cupboards and drawers too
+//   (fixtures: the door system's count includes them). Its door rows
+//   ([data-na-nav-help-doors]) show only when the model has doors, and the
+//   Cupboards and Drawers row ([data-na-nav-help-fixtures]) only when it has
+//   fixtures (<html data-na-fixture-count>, the event's detail.fixtures). One
+//   function decides every marked row from the three facts, so the Walk and
+//   Fly rule and the door rule never undo each other.
+//
 // 30-Nov-2026 - Version 1.1.0 (v2.190.6)
 // - Interactive Features: a section on opening and closing doors (hover or tap,
 //   click in Orbit, double-click or double-tap in Walk and Fly, walking past,
@@ -54,6 +63,12 @@
     const Na__NavHelp__FlySectionId   = 'naNavHelpFlySection';      // <-- Fly instructions section
     const Na__NavHelp__InteractiveSectionId = 'naNavHelpInteractiveSection';  // <-- Interactive Features (doors) section
     const Na__NavHelp__FreeModeRowSelector  = '[data-na-nav-help-freemode]';  // <-- Rows about Walk and Fly only
+    const Na__NavHelp__MarkedRowSelector    = '[data-na-nav-help-freemode], [data-na-nav-help-doors], [data-na-nav-help-fixtures]';   // <-- v1.2.0: rows this module shows and hides
+    // ------------------------------------------------------------
+
+    // MODULE STATE | What the Marked Rows Depend On (v1.2.0)
+    // ------------------------------------------------------------
+    const Na__NavHelp__RowFacts = { freeMode : true, doors : 0, fixtures : 0 };   // <-- freeMode true until the project's modes are known, as before
     // ------------------------------------------------------------
 
     // MODULE CONSTANTS | CSS Classes
@@ -151,19 +166,46 @@
         if (walkSection) walkSection.style.display = walkEnabled ? '' : 'none';   // <-- Walk instructions only when relevant
         if (flySection)  flySection.style.display  = flyEnabled  ? '' : 'none';   // <-- Fly instructions only when relevant
 
-        const freeModeRows = document.querySelectorAll(`#${Na__NavHelp__PanelId} ${Na__NavHelp__FreeModeRowSelector}`);
-        freeModeRows.forEach((row) => {
-            row.style.display = (walkEnabled || flyEnabled) ? '' : 'none';         // <-- Double-click doors and walking past: Walk and Fly only
+        Na__NavHelp__RowFacts.freeMode = Boolean(walkEnabled || flyEnabled);        // <-- Double-click doors and walking past: Walk and Fly only
+        Na__NavHelp__ApplyRowVisibility();
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Show Each Marked Row by the Facts It Depends On (v1.2.0)
+    // ------------------------------------------------------------
+    // A row may carry several marks (a Walk and Fly row about doors): it shows
+    // only when every one of them holds. Unmarked rows are never touched.
+    // ------------------------------------------------------------
+    function Na__NavHelp__ApplyRowVisibility() {
+        const facts = Na__NavHelp__RowFacts;
+        const rows  = document.querySelectorAll(Na__NavHelp__MarkedRowSelector.split(',').map((part) => `#${Na__NavHelp__PanelId} ${part.trim()}`).join(', '));
+        rows.forEach((row) => {
+            let shown = true;
+            if (row.hasAttribute('data-na-nav-help-freemode') && !facts.freeMode)    shown = false;
+            if (row.hasAttribute('data-na-nav-help-doors')    && !(facts.doors > 0))    shown = false;
+            if (row.hasAttribute('data-na-nav-help-fixtures') && !(facts.fixtures > 0)) shown = false;
+            row.style.display = shown ? '' : 'none';
         });
     }
     // ------------------------------------------------------------
 
 
-    // FUNCTION | Show the Interactive Features Section When the Model Has Doors
+    // FUNCTION | Show the Interactive Features Section When the Model Has Doors or Fixtures
     // ------------------------------------------------------------
-    function Na__NavHelp__RevealInteractiveSection(doorCount) {
+    // doorCount is every registered door AND fixture (the registry's count);
+    // fixtureCount (v1.2.0) the fixtures among them, read from <html
+    // data-na-fixture-count> when not given.
+    // ------------------------------------------------------------
+    function Na__NavHelp__RevealInteractiveSection(doorCount, fixtureCount) {
+        const total    = Number.isFinite(doorCount) && doorCount > 0 ? doorCount : 0;
+        const fixtures = Number.isFinite(fixtureCount) ? fixtureCount : Number(document.documentElement.dataset.naFixtureCount || 0);
+        Na__NavHelp__RowFacts.fixtures = Number.isFinite(fixtures) && fixtures > 0 ? fixtures : 0;
+        Na__NavHelp__RowFacts.doors    = Math.max(0, total - Na__NavHelp__RowFacts.fixtures);
+
         const section = document.getElementById(Na__NavHelp__InteractiveSectionId);
-        if (section) section.style.display = (Number.isFinite(doorCount) && doorCount > 0) ? '' : 'none';
+        if (section) section.style.display = total > 0 ? '' : 'none';
+        Na__NavHelp__ApplyRowVisibility();
     }
     // ------------------------------------------------------------
 
@@ -202,10 +244,11 @@
             );
         }, { once: true });
 
-        // SHOW INTERACTIVE FEATURES WHEN THE MODEL HAS DOORS (every scan: a design phase may have none)
+        // SHOW INTERACTIVE FEATURES WHEN THE MODEL HAS DOORS OR FIXTURES (every scan: a design phase may have none)
         window.addEventListener('na-door-registry-changed', (event) => {
-            const count = event.detail && Number(event.detail.count);
-            Na__NavHelp__RevealInteractiveSection(Number.isFinite(count) ? count : 0);
+            const count    = event.detail && Number(event.detail.count);
+            const fixtures = event.detail && Number(event.detail.fixtures);
+            Na__NavHelp__RevealInteractiveSection(Number.isFinite(count) ? count : 0, Number.isFinite(fixtures) ? fixtures : undefined);
         });
         Na__NavHelp__RevealInteractiveSection(Number(document.documentElement.dataset.naDoorCount || 0));
     }

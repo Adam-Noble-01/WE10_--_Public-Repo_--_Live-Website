@@ -2,6 +2,87 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.11  -  01-Dec-2026
+### Cupboards and Drawers Made Openable in Entity Studio Pro Open on a Press, Never by Themselves
+
+**What Adam asked for** (01-Dec-2026)
+- "There should be a toggle that allows you to make a cabinet interactive or not. If you make it interactive, you
+  should be able to open doors, slide doors, open drawers, etc."
+- "Interior doors will always open by default when you walk up to them, unless toggled. Fixtures, however, have to
+  be opened. Otherwise, if you went into a room, all the doors would be flapping all over the place."
+- "The user should be able to interact with configured cabinets to be able to open doors and see inside of them."
+
+**Now**
+- **A cabinet's fronts can be doors** (Element Assembly Studio Pro 2.7.20, GLB Builder 2.16.5). Its "Openable in
+  TrueVision" toggle (off by default) builds each moving front as an assembly, `ADR__CabinetFixture__<cabinet
+  id>__<front>`: a hinged front as `MOD001__ROT__<signed deg>-Deg__CabinetDoor` with its `ROT001` hinge marker (a
+  left hinge swings by a negative angle, so both hands open outwards), a drawer as
+  `MOD001__MVE__Z+<mm>-mm__CabinetDrawer` (ADR local +Z is the cabinet's front). The handle and the drawer box ride
+  inside the MOD. The GLB Builder no longer instances a definition that holds an ADR, which would have exported its
+  doors as shared meshes with no door left to find.
+- **The door module knows a fixture** (`3dObjectIInteraction__Animation__ClickToOpenDoors__.js` 1.12.0). A record is
+  a fixture when its ADR name carries a `FixtureAdrNameTokens` token (`CabinetFixture`) or it was found in a fixtures
+  category (`FixtureCategoryNameTokens`: `ProposedFixtures`, `ExistingFixtures`). It opens on the presses a door
+  does (a click in Orbit, a double-click in Walk and Fly, a double-tap), is never made manual, and moves in
+  `FixtureDurationMs` (500). `record.isFixture`, `record.fixtureKind` (`door`, `drawer`, `sliding`),
+  `Na__DoorAnim__IsFixture`; `Na__DoorAnim__SetManual` refuses one.
+- **The Fixtures tier arrives late.** On a reader's staged load the fixtures come after the first look, so the
+  module keeps the fixtures category groups and reads their roots at each scan:
+  `Na__DoorAnimation__RefreshFixtures` registers what has arrived and keeps every record it holds (an open cupboard
+  stays open). The loading sequence (`Na__AppFlow__LoadingSequence.js` 1.7.5) collects the categories
+  (`Na__DoorAnimation__CollectFixtureCategories`), starts the door system for fixtures alone where a project has no
+  doors, and refreshes on each stage's arrival and when the model is complete.
+- **Copies each answer for themselves.** A run's spans are copies of one cabinet, so their ADRs can share a name
+  (three.js's GLTFLoader suffixes repeats within one file, `_1`, `_2`; across files they stay the same). A second
+  copy's key is `'<name>#2'` (`record.registryKey`; `adrName` stays the node's own, which saved plan door keys use),
+  a press finds its record by object (`Na__DoorAnim__RecordForObject`), and each copy's linework is paired with its
+  mesh by position.
+- **Walk and Fly never open one** (`3dObjectInteraction__Animation__WalkMode__ProximityToOpenDoors__.js` 1.4.0).
+- **The hint, the menu and the help say so.** The tip names a "Cupboard Door", "Sliding Cupboard Door" or "Drawer"
+  and says "Click to open" in Orbit, "Double-click" in Walk and Fly, "Double-tap" on touch
+  (`Na__DoorInteraction__Hints__.js` 1.1.0). The right-click menu says "Open Cupboard" / "Close Cupboard" or "Open
+  Drawer" / "Close Drawer", and never offers "Let It Open as You Approach" for one
+  (`Na__ContextMenuSystem__Section__DoorInteraction__.js` 1.2.0 and its AppConfig). The help panel's Interactive
+  Features shows a "Cupboards and Drawers" row only when the model has one (`data-na-fixture-count`;
+  `Na__UiFeature__NavigationHelpPanel__Controls.js` 1.2.0, `Index.html`), and the User Guide says it
+  (`Na__UserInstructions__Content__.html` 2.6.2).
+- **For the MCP and checks:** `Na__DoorAnim__ListInteractive` (every door and fixture as plain rows: key, name,
+  fixture, kind, state, progress, manual, panels, linework, position in mm). The registry announces doors and
+  fixtures apart (`<html data-na-door-count>` for all, `data-na-fixture-count`, the event's `detail.doors` and
+  `detail.fixtures`).
+- AppConfig door block: `FixturesEnabled` true, `FixtureDurationMs` 500, `FixtureAdrNameTokens`,
+  `FixtureCategoryNameTokens`. Plan viewports still open only the doors categories' doors.
+- Service worker token: `2026-12-01-02` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.16): the door module gains
+  exports the loading sequence and the context menu import (L097).
+
+**Files**
+- Changed: `25__System__3dObject__InteractionSystem/3dObjectIInteraction__Animation__ClickToOpenDoors__.js` (1.12.0)
+  and its README, `25__System__3dObject__InteractionSystem/3dObjectInteraction__Animation__WalkMode__ProximityToOpenDoors__.js`
+  (1.4.0), `25__System__3dObject__InteractionSystem/Na__DoorInteraction__Hints__.js` (1.1.0),
+  `27__System__ContextMenuSystem/Na__ContextMenuSystem__Section__DoorInteraction__.js` (1.2.0),
+  `27__System__ContextMenuSystem/Na__ContextMenuSystem__AppConfig__.json`,
+  `10__NavigationAndCameras/Na__UiFeature__NavigationHelpPanel__Controls.js` (1.2.0), `Index.html`,
+  `75__System__UserInstructionsSystem/Na__UserInstructions__Content__.html` (2.6.2),
+  `01__AppCore/Na__AppFlow__LoadingSequence.js` (1.7.5), `02__AppData/Na__AppConfig__Main.json`,
+  `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.16),
+  `80__Testing__PrototypeEnvironment/Na__Test__DoorInteraction__.test.mjs` (1.1.0).
+
+**Tested**
+- `Na__Test__DoorInteraction__.test.mjs` 1.1.0: 50 passed, 0 failed. New: the proximity trigger never touches a
+  fixture; the real door module (its other imports stubbed) with the shipped AppConfig block: the Fixtures tier
+  arriving after the first look, two copies of one cabinet (keys, linework paired by position with the file listing
+  them the other way round, found by object), a cupboard door and a drawer told apart, a fixture never made manual,
+  a left-hinged door swinging out to the front (+Z) and a drawer pulled out 400 mm along +Z, open states kept through
+  a refresh, a fixture whose model has gone dropped, the counts on `<html>` and in the event, `ListInteractive`, and
+  `FixturesEnabled` false. Twelve deliberate faults put into scratch copies of the modules were all caught.
+- `tv3d_check`: the 13 changed files' syntax, `Na__Verify__Exports__` (PASS across 626 files),
+  `Na__Verify__ModuleGraph__` (only its known false FAIL), and `Na__Test__HideSwings__`,
+  `Na__Test__NavigationModeTransitions__`, `Na__Test__SectionCutCompanion__`, `Na__Test__ModelLoadPlan__` all pass.
+
+**Not tested**
+- A real cabinet exported from SketchUp and opened in the app: see the SK02 notes once that test has run.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.10  -  01-Dec-2026
 ### With Before / After On, the Storeys Slider Cuts the Existing Building and the Proposal Together
 
