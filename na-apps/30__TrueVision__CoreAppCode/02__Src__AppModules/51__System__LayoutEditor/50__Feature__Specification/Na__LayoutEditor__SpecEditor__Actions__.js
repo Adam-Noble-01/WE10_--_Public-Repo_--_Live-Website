@@ -42,6 +42,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Alt + Up / Down (move a note) and the tab's own undo and redo are the
+//   document tabs' file's Doc__MoveItemUp / Down, Doc__Undo and Doc__Redo
+//   control keys (Na__LeDocKeys__IsControlKey). Same keys; Command counts as
+//   Ctrl by the file's Setup, as it did here.
+//
 // 18-Sep-2026 - Version 1.1.0
 // - Wired the Reload R2 and Reload Local buttons to ReloadFromCloud and
 //   ReloadFromLocal.
@@ -122,6 +128,8 @@
     } from './Na__LayoutEditor__SpecEditor__Builders__.js';
     import { Na__LeSpecEd__Render, Na__LeSpecEd__Schedule, Na__LeSpecEd__ApplyFilter } from './Na__LayoutEditor__SpecEditor__Render__.js';
     import { Na__LeSpecEd__DragEnd } from './Na__LayoutEditor__SpecEditor__NoteDrag__.js';
+    // @delegate: ../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js (the document tabs' keys, from Na__Hotkeys__DocumentTabs__.json)
+    import { Na__LeDocKeys__IsControlKey } from '../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -342,19 +350,20 @@
             target.blur();
             return;
         }
-        if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown') && (action === 'note-grip' || field === 'note-title') && Na__LeSpecEd__Editable) {
+        const moveUp   = Na__LeDocKeys__IsControlKey(event, 'Doc__MoveItemUp');                // <-- Alt + Up, from the document tabs' file
+        const moveDown = !moveUp && Na__LeDocKeys__IsControlKey(event, 'Doc__MoveItemDown');   // <-- Alt + Down
+        if ((moveUp || moveDown) && (action === 'note-grip' || field === 'note-title') && Na__LeSpecEd__Editable) {
             event.preventDefault();
             if (Na__LeSpecEd__Filter && Na__LeSpecEd__Filter.value.trim()) return;
             if (field === 'note-title') Na__LeSpec__UpdateNote(target.getAttribute('data-note-id'), { title : target.value }, false);   // <-- What was typed is its own step first
             const entry = Na__LeSpec__GetNoteEntry(target.getAttribute('data-note-id'));
-            if (entry) Na__LeSpec__MoveNote(entry.note.Note__Id, entry.group.Group__Id, entry.index + (event.key === 'ArrowUp' ? -1 : 1));
+            if (entry) Na__LeSpec__MoveNote(entry.note.Note__Id, entry.group.Group__Id, entry.index + (moveUp ? -1 : 1));
             return;
         }
         const typing = target.tagName === 'TEXTAREA' || (target.tagName === 'INPUT' && [ 'checkbox', 'button' ].indexOf(String(target.type)) === -1);
         if (typing || !(event.ctrlKey || event.metaKey) || !Na__LeSpecEd__Editable || Na__LeSpecEd__IsReading()) return;   // <-- Read changes nothing, from a key or otherwise
-        const key = String(event.key).toLowerCase();
-        if (key === 'z' && !event.shiftKey) { event.preventDefault(); Na__LeSpec__Undo(); }
-        else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); Na__LeSpec__Redo(); }
+        if (Na__LeDocKeys__IsControlKey(event, 'Doc__Redo'))      { event.preventDefault(); Na__LeSpec__Redo(); }   // <-- Ctrl + Y, Ctrl + Shift + Z
+        else if (Na__LeDocKeys__IsControlKey(event, 'Doc__Undo')) { event.preventDefault(); Na__LeSpec__Undo(); }   // <-- Ctrl + Z
     }
     // ------------------------------------------------------------
 

@@ -10,7 +10,10 @@
 // CREATED    : 25-May-2026
 //
 // DESCRIPTION:
-// - Maps a standard architectural/FPS keyboard layout onto fly mode:
+// - Maps a standard architectural/FPS keyboard layout onto fly mode. The
+//   keys are the 3D Model tab file's Fly held keys (Na__Hotkeys__3dModelTab__
+//   .json, Na__TrueVision__HeldKeysDictionary, through
+//   Na__AppUtils__ModelTabKeys__); as shipped:
 //     W / ArrowUp        -> Forward
 //     S / ArrowDown      -> Backward
 //     A / ArrowLeft      -> Strafe Left
@@ -29,6 +32,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
+// - THE KEYS COME FROM THE HOTKEY FILE (Adam, 02-Dec-2026). The key state
+//   records only keys the file binds to Fly; the six motions and the boost
+//   and slow holds are read through Na__ModelKeys__IsHeld. Same keys as
+//   before. The page-scroll keys are still kept from the browser, but only
+//   when Fly binds them.
+//
 // 25-May-2026 - Version 1.0.0
 // - Initial implementation of desktop fly mode controls.
 //
@@ -48,6 +58,18 @@
     } from './Na__Navmode__FlyMode__SystemLogic.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | Fly's Held Keys, From the 3D Model Tab's Hotkey File
+    // ------------------------------------------------------------
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js
+    // ------------------------------------------------------------
+    import {
+        Na__ModelKeys__MODE_FLY,
+        Na__ModelKeys__HeldKeyName,
+        Na__ModelKeys__IsHeldKey,
+        Na__ModelKeys__IsHeld
+    } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -65,29 +87,12 @@
 
     // MODULE VARIABLES | Keyboard State
     // ------------------------------------------------------------
-    // Note: keys are stored in lowercase form so the key map below matches
-    // the result of event.key.toLowerCase().  Browser key names that contain
-    // mixed case (ArrowUp, PageDown, Space, Shift, Control, Alt) all
-    // lowercase cleanly except 'Control' which is stored as 'control'.
+    // Note: keys are stored in lowercase form, the result of
+    // event.key.toLowerCase() ('w', 'arrowup', 'pagedown', ' ' for Space,
+    // 'shift', 'alt'), true while held. Only keys the hotkey file binds to
+    // Fly are ever recorded.
     // ------------------------------------------------------------
-    const Na__FlyModeDesktop__KeyState = {
-        w          : false,                                              // <-- Forward
-        a          : false,                                              // <-- Strafe left
-        s          : false,                                              // <-- Backward
-        d          : false,                                              // <-- Strafe right
-        q          : false,                                              // <-- Descend
-        e          : false,                                              // <-- Ascend
-        c          : false,                                              // <-- Descend (alt)
-        arrowup    : false,                                              // <-- Forward (alt)
-        arrowdown  : false,                                              // <-- Backward (alt)
-        arrowleft  : false,                                              // <-- Strafe left (alt)
-        arrowright : false,                                              // <-- Strafe right (alt)
-        pageup     : false,                                              // <-- Ascend (alt)
-        pagedown   : false,                                              // <-- Descend (alt)
-        ' '        : false,                                              // <-- Ascend (Space)
-        shift      : false,                                              // <-- Boost modifier
-        alt        : false                                               // <-- Slow / precision modifier
-    };
+    const Na__FlyModeDesktop__KeyState = {};
     // ------------------------------------------------------------
 
 
@@ -171,9 +176,9 @@
     function Na__FlyModeDesktop__OnKeyDown(event) {
         if (Na__FlyModeDesktop__IsTyping(event)) return;                    // <-- Leave the keyboard to the field being typed in
 
-        const key = event.key.toLowerCase();
+        const key = Na__ModelKeys__HeldKeyName(event);
 
-        if (Na__FlyModeDesktop__KeyState.hasOwnProperty(key)) {
+        if (Na__ModelKeys__IsHeldKey(Na__ModelKeys__MODE_FLY, key)) {
             Na__FlyModeDesktop__KeyState[key] = true;
             if (Na__FlyModeDesktop__ShouldPreventDefault(key)) {
                 event.preventDefault();
@@ -190,10 +195,10 @@
     function Na__FlyModeDesktop__OnKeyUp(event) {
         if (Na__FlyModeDesktop__IsTyping(event)) return;                    // <-- Match OnKeyDown's guard so state never gets out of sync
 
-        const key = event.key.toLowerCase();
+        const key = Na__ModelKeys__HeldKeyName(event);
 
         if (Na__FlyModeDesktop__KeyState.hasOwnProperty(key)) {
-            Na__FlyModeDesktop__KeyState[key] = false;
+            Na__FlyModeDesktop__KeyState[key] = false;                       // <-- Any key once recorded, so a key the file dropped mid-hold still lets go
         }
 
         Na__FlyModeDesktop__UpdateMovementInput();
@@ -211,21 +216,22 @@
     // the "lean diagonally for faster motion" feel power users expect.
     // ------------------------------------------------------------
     function Na__FlyModeDesktop__UpdateMovementInput() {
-        const ks = Na__FlyModeDesktop__KeyState;
+        const ks   = Na__FlyModeDesktop__KeyState;
+        const mode = Na__ModelKeys__MODE_FLY;
 
         let forward  = 0;
         let strafe   = 0;
         let vertical = 0;
 
-        if (ks.w || ks.arrowup)    forward  += 1;
-        if (ks.s || ks.arrowdown)  forward  -= 1;
-        if (ks.d || ks.arrowright) strafe   += 1;
-        if (ks.a || ks.arrowleft)  strafe   -= 1;
-        if (ks.e || ks.pageup || ks[' ']) vertical += 1;
-        if (ks.q || ks.pagedown || ks.c)  vertical -= 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Forward'))  forward  += 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Backward')) forward  -= 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Right'))    strafe   += 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Left'))     strafe   -= 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Ascend'))   vertical += 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Descend'))  vertical -= 1;
 
         Na__FlyMode__SetMovementInput(forward, strafe, vertical);
-        Na__FlyMode__SetSpeedModifiers(ks.shift, ks.alt);
+        Na__FlyMode__SetSpeedModifiers(Na__ModelKeys__IsHeld(ks, mode, 'Boost'), Na__ModelKeys__IsHeld(ks, mode, 'Slow'));
     }
     // ------------------------------------------------------------
 

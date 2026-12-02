@@ -36,6 +36,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - THE KEYS COME FROM THE 3D MODEL TAB'S HOTKEY FILE (Adam, 02-Dec-2026):
+//   the arrow axis locks, Escape, Ctrl + Z, Ctrl + Y (and Ctrl + Shift + Z),
+//   O, D and Delete / Backspace are its tool keys, matched through
+//   Na__AppUtils__ModelTabKeys__. They left the dimensions' own config
+//   (PlanDimensions__Editing__UndoKey and the rest). Same keys, except that
+//   Ctrl + Shift + Z now redoes, as it does everywhere else on the tab.
+//
 // 31-Aug-2026 - Version 1.0.0
 // - Initial implementation for the dimension editing controls.
 //
@@ -71,7 +79,8 @@
     // @delegate: ./Na__PlanDimensions__VertexEditor__.js
     // @delegate: ./Na__PlanDimensions__History__.js
     // ------------------------------------------------------------
-    import { Na__PlanDim__GetEditingSetup } from './Na__PlanDimensions__Data__.js';
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import {
         Na__PlanDimEdit__IsEnabled,
         Na__PlanDimEdit__IsPlacing,
@@ -107,9 +116,11 @@
 // REGION | Module Constants
 // -----------------------------------------------------------------------------
 
-    // MODULE CONSTANTS | Arrow Key Names
+    // MODULE CONSTANTS | The Keys
     // ------------------------------------------------------------
-    const Na__PlanDimKeys__ARROWS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown'];
+    // None here: every key is a tool key of the 3D Model tab's hotkey file
+    // (AxisLockAcross, AxisLockUp, Cancel, Undo, Redo, OrthoToggle,
+    // PlaceDimension, Delete), read through Na__AppUtils__ModelTabKeys__.
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -255,22 +266,20 @@
         if (!Na__PlanDimEdit__IsEnabled()) return;
         if (Na__PlanDimKeys__IsTypingElsewhere(event)) return;
 
-        const setup    = Na__PlanDim__GetEditingSetup();
-        const key      = String(event.key || '').toLowerCase();
-        const modified = event.ctrlKey || event.metaKey;
-        let   handled  = false;
+        const T       = Na__ModelKeys__TOOL;                                  // <-- Every key below is the 3D Model tab file's
+        let   handled = false;
 
         // ARROW KEYS | Dimension-only, so never arbitrated. Always claimed so
         // they can never scroll the page out from under the drawing.
-        if (!modified && Na__PlanDimKeys__ARROWS.indexOf(key) !== -1) {
-            if (Na__PlanDimAxis__HandleArrowKey(key)) Na__PlanDimKeys__Notify('axis-lock');
+        if (Na__ModelKeys__Matches(event, T.AxisLockAcross) || Na__ModelKeys__Matches(event, T.AxisLockUp)) {
+            if (Na__PlanDimAxis__HandleArrowKey(event)) Na__PlanDimKeys__Notify('axis-lock');
             event.preventDefault();
             event.stopPropagation();
             return;
         }
 
         // ESCAPE | Unwinds one layer of state
-        if (!modified && key === 'escape') {
+        if (Na__ModelKeys__Matches(event, T.Cancel)) {
             if (Na__PlanDimKeys__Escape()) {
                 event.preventDefault();
                 event.stopPropagation();
@@ -278,47 +287,43 @@
             return;
         }
 
-        if (modified && !event.altKey) {
+        const isRedo = Na__ModelKeys__Matches(event, T.Redo);
+        const isUndo = !isRedo && Na__ModelKeys__Matches(event, T.Undo);
+
+        if (isUndo || isRedo) {
             // SHARED | Only act when this layer holds focus
-            const isUndo = (key === setup.undoKey);
-            const isRedo = (key === setup.redoKey);
+            const capability = isUndo ? Na__DrawFocus__CAP_UNDO : Na__DrawFocus__CAP_REDO;
 
-            if (isUndo || isRedo) {
-                const capability = isUndo ? Na__DrawFocus__CAP_UNDO : Na__DrawFocus__CAP_REDO;
-
-                if (!Na__PlanDimKeys__ShouldTake(capability)) {
-                    // Not ours. Swallow it anyway if NO layer can act, so a
-                    // Ctrl+Z at the bottom of both stacks never reaches the
-                    // browser's own edit history.
-                    if (!Na__DrawFocus__AnyCanAct(capability)) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
-                    return;                                                      // <-- Let the annotation layer take it
+            if (!Na__PlanDimKeys__ShouldTake(capability)) {
+                // Not ours. Swallow it anyway if NO layer can act, so a
+                // Ctrl+Z at the bottom of both stacks never reaches the
+                // browser's own edit history.
+                if (!Na__DrawFocus__AnyCanAct(capability)) {
+                    event.preventDefault();
+                    event.stopPropagation();
                 }
+                return;                                                          // <-- Let the annotation layer take it
+            }
 
-                if (isUndo) Na__PlanDimKeys__Undo();
-                else        Na__PlanDimKeys__Redo();
-                handled = true;
-            }
-        } else if (!modified && !event.altKey) {
+            if (isUndo) Na__PlanDimKeys__Undo();
+            else        Na__PlanDimKeys__Redo();
+            handled = true;
+        } else if (Na__ModelKeys__Matches(event, T.OrthoToggle)) {
             // DIMENSION-ONLY | Ortho toggle and the place key
-            if (key === setup.orthoKey) {
-                Na__PlanDimAxis__ToggleOrthoMode();
-                Na__PlanDimKeys__Notify('ortho');
-                handled = true;
-            } else if (key === setup.placeKey) {
-                Na__DrawFocus__Claim(Na__DrawFocus__DIMENSIONS);                     // <-- Starting a dimension is a claim
-                Na__PlanDimEdit__BeginPlacement();
-                Na__PlanDimKeys__Notify('place-armed');
-                handled = true;
-            } else if (setup.deleteKeys.indexOf(key) !== -1) {
-                // SHARED | Delete goes to whichever layer actually has a
-                // selection, with focus breaking the tie when both do.
-                if (!Na__PlanDimKeys__ShouldTake(Na__DrawFocus__CAP_DELETE)) return;
-                Na__PlanDimKeys__Delete();
-                handled = true;                                                  // <-- Backspace must never navigate back
-            }
+            Na__PlanDimAxis__ToggleOrthoMode();
+            Na__PlanDimKeys__Notify('ortho');
+            handled = true;
+        } else if (Na__ModelKeys__Matches(event, T.PlaceDimension)) {
+            Na__DrawFocus__Claim(Na__DrawFocus__DIMENSIONS);                         // <-- Starting a dimension is a claim
+            Na__PlanDimEdit__BeginPlacement();
+            Na__PlanDimKeys__Notify('place-armed');
+            handled = true;
+        } else if (Na__ModelKeys__Matches(event, T.Delete)) {
+            // SHARED | Delete goes to whichever layer actually has a
+            // selection, with focus breaking the tie when both do.
+            if (!Na__PlanDimKeys__ShouldTake(Na__DrawFocus__CAP_DELETE)) return;
+            Na__PlanDimKeys__Delete();
+            handled = true;                                                      // <-- Backspace must never navigate back
         }
 
         if (handled) {

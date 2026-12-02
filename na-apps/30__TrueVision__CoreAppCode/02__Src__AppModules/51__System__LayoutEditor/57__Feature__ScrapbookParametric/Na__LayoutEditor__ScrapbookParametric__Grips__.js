@@ -70,6 +70,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.6.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 21-Sep-2026 - Version 1.6.0
 // - The base grip and the corner grips, for the cabinet infill after Adam
 //   found one corner grip "impossible to use". A type's handles may give a
@@ -170,6 +174,8 @@
     } from './Na__LayoutEditor__ScrapbookParametric__ViewportLink__.js';
     import { Na__LeDrawScale__SheetDenominator } from '../07__Core__SheetData/Na__LayoutEditor__DrawingScale__.js';
     import { Na__LeParamTitle__PLACE_BELOW, Na__LeParamTitle__PLACE_RIGHT } from './Na__LayoutEditor__ScrapbookParametric__DrawingTitle__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -501,7 +507,7 @@
         if (Na__LeParamGrips__Drag && event.pointerId === Na__LeParamGrips__Drag.pointerId) Na__LeParamGrips__EndStretch(false);
     }
     function Na__LeParamGrips__OnStretchKey(event) {
-        if (!Na__LeParamGrips__Drag || event.key !== 'Escape') return;
+        if (!Na__LeParamGrips__Drag || !Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                             // <-- The stretch's Escape, not the sheet tools'
         Na__LeParamGrips__EndStretch(false);

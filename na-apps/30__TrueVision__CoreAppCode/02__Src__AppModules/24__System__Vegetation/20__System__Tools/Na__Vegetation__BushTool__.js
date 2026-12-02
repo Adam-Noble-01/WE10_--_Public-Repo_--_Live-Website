@@ -55,6 +55,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.5.2 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - The erase hold (Alt) and Escape are the 3D Model tab file's EraseHold
+//   and Cancel tool keys (Na__AppUtils__ModelTabKeys__). Same keys.
+//
 // 26-Nov-2026 - Version 1.5.1 (ValeVision3D v2.99.3, TrueVision3D v2.189.8)
 // - The instruction note is gone: the same words are the tooltip of an (i) (Adam, 26-Nov-2026:
 //   "do the same with TrueVision same princple applies", after ValeVision 3D v2.99.3: "no
@@ -134,6 +138,8 @@
         Na__VegTools__Current,
         Na__VegTools__Repaint
     } from './Na__Vegetation__ToolHost__.js';
+    // @delegate: ../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches, Na__ModelKeys__IsModifierHeld } from '../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import { Na__VegPick__AtPointer, Na__VegPick__Under } from './Na__Vegetation__SurfacePick__.js';
     import { Na__SceneInfo__Tip } from '../../22__System__SceneAssets/Na__SceneAssets__InfoTip__.js';
     // ------------------------------------------------------------
@@ -190,7 +196,7 @@
     // HELPER FUNCTION | Is This Press or Drag Erasing?
     // ------------------------------------------------------------
     function Na__VegBushTool__IsErasing(event) {
-        return Na__VegBushTool__State.erase || (event && event.altKey === true);
+        return Na__VegBushTool__State.erase || Na__ModelKeys__IsModifierHeld(event, Na__ModelKeys__TOOL.EraseHold);
     }
     // ------------------------------------------------------------
 
@@ -398,18 +404,18 @@
             const now = performance.now();
             if (now - state.hoverAt < Na__VegBushTool__TICK_MS) return;
             state.hoverAt = now;
-            state.altHeld = event.altKey === true;
+            state.altHeld = Na__ModelKeys__IsModifierHeld(event, Na__ModelKeys__TOOL.EraseHold);
             const hit = Na__VegPick__AtPointer(event.clientX, event.clientY);
             state.ringAt = hit ? hit.point : null;
             Na__VegTools__Repaint();
         },
 
         onKey(event) {
-            if (event.key === 'Alt') {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.EraseHold)) {
                 event.preventDefault();                                        // <-- Or the browser's menu takes the focus on release
                 return false;
             }
-            if (event.key === 'Escape') {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Cancel)) {
                 const fold = Na__VegBushTool__State.fold;                    // <-- Stop brushing: its section folds, and the tool with it
                 if (fold) fold();
                 return true;

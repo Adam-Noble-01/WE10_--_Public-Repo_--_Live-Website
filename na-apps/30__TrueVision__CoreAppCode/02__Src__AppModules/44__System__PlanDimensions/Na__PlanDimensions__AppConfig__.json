@@ -52,7 +52,7 @@
     },
 
     "PlanDimensions__AxisLock__Config": {
-        "PlanDimensions__AxisLock__Description": "SketchUp Layout style direction constraint. Ortho mode is a persistent toggle that refuses to produce a diagonal at all - every dimension is forced onto the nearer axis. Holding Shift constrains to whichever direction the drag is currently dominated by, and releasing it frees the pick again. The arrow keys set an explicit lock that outranks both: Left or Right locks the X axis, Up or Down locks the sheet Y axis, which is world Z on a plan. Pressing the same direction again releases it. A faint dotted guide is drawn along whatever axis is locked so the constraint is never invisible.",
+        "PlanDimensions__AxisLock__Description": "SketchUp Layout style direction constraint. Ortho mode is a persistent toggle that refuses to produce a diagonal at all - every dimension is forced onto the nearer axis. Holding Shift constrains to whichever direction the drag is currently dominated by, and releasing it frees the pick again. The arrow keys set an explicit lock that outranks both: Left or Right locks the X axis, Up or Down locks the sheet Y axis, which is world Z on a plan. Pressing the same direction again releases it. The arrow keys and the Shift hold are tool keys of the 3D Model tab's hotkey file (AxisLockAcross, AxisLockUp, AxisConstrainHold); ShiftConstrainsToDrag here only switches the Shift hold on or off. A faint dotted guide is drawn along whatever axis is locked so the constraint is never invisible.",
         "PlanDimensions__AxisLock__OrthoModeDefault": false,
         "PlanDimensions__AxisLock__ShiftConstrainsToDrag": true,
         "PlanDimensions__AxisLock__ArrowKeyLockEnabled": true,
@@ -101,19 +101,14 @@
     },
 
     "PlanDimensions__Editing__Config": {
-        "PlanDimensions__Editing__Description": "Selection, deletion, undo and post-placement vertex editing. Double-clicking a placed dimension reveals an X marker at each end which can be dragged; every vertex drag lands on the same snap grid as the original placement, so a vertex moves in whole grid steps and never lands between them. The same axis constraints apply to a vertex drag as to a first placement. Keys are matched case-insensitively against KeyboardEvent.key.",
+        "PlanDimensions__Editing__Description": "Selection, deletion, undo and post-placement vertex editing. Double-clicking a placed dimension reveals an X marker at each end which can be dragged; every vertex drag lands on the same snap grid as the original placement, so a vertex moves in whole grid steps and never lands between them. The same axis constraints apply to a vertex drag as to a first placement. The keys (Delete, Ctrl+Z, Ctrl+Y, O, D) are tool keys of the 3D Model tab's hotkey file (Na__Hotkeys__3dModelTab__.json, its ToolKeysDictionary).",
         "PlanDimensions__Editing__UndoDepth": 50,
         "PlanDimensions__Editing__DoubleClickToEditVertices": true,
         "PlanDimensions__Editing__VertexHandleSizePx": 9,
         "PlanDimensions__Editing__VertexHandleStrokePx": 1.8,
         "PlanDimensions__Editing__VertexHandleColor": "#2e7d4f",
         "PlanDimensions__Editing__VertexHandleActiveColor": "#d2333c",
-        "PlanDimensions__Editing__VertexHitRadiusPx": 14,
-        "PlanDimensions__Editing__DeleteKeys": ["Delete", "Backspace"],
-        "PlanDimensions__Editing__UndoKey": "z",
-        "PlanDimensions__Editing__RedoKey": "y",
-        "PlanDimensions__Editing__OrthoToggleKey": "o",
-        "PlanDimensions__Editing__PlaceKey": "d"
+        "PlanDimensions__Editing__VertexHitRadiusPx": 14
     },
 
     "PlanDimensions__Labels__Config": {
@@ -144,12 +139,10 @@
     },
 
     "PlanDimensions__Interaction__Config": {
-        "PlanDimensions__Interaction__Description": "Placement is two clicks: the first sets the start point, the second the end. Both land on the snap grid. AxisLockTolerancePx decides when a nearly-horizontal or nearly-vertical pick is straightened onto the axis; hold the override key (Alt) to place a true aligned dimension instead. NOTE: Shift no longer overrides - it now CONSTRAINS to the drag direction, per the AxisLock block, so the override moved to Alt. DragThresholdPx stops a shaky click being read as a drag.",
+        "PlanDimensions__Interaction__Description": "Placement is two clicks: the first sets the start point, the second the end. Both land on the snap grid. AxisLockTolerancePx decides when a nearly-horizontal or nearly-vertical pick is straightened onto the axis; hold Alt (the AxisFreeHold tool key of the 3D Model tab's hotkey file) to place a true aligned dimension instead. NOTE: Shift no longer overrides - it now CONSTRAINS to the drag direction, per the AxisLock block, so the override moved to Alt. DragThresholdPx stops a shaky click being read as a drag.",
         "PlanDimensions__Interaction__DragThresholdPx": 3,
         "PlanDimensions__Interaction__AxisLockEnabled": true,
         "PlanDimensions__Interaction__AxisLockTolerancePx": 12,
-        "PlanDimensions__Interaction__AxisLockOverrideKey": "Alt",
-        "PlanDimensions__Interaction__ShowSnapPreview": true,
-        "PlanDimensions__Interaction__CancelKeys": ["Escape"]
+        "PlanDimensions__Interaction__ShowSnapPreview": true
     }
 }

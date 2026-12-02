@@ -53,6 +53,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 22-Sep-2026 - Version 1.0.0
 // - Initial implementation.
 //
@@ -84,6 +88,8 @@
     import { Na__LeSpec__CHANGED_EVENT } from './Na__LayoutEditor__SpecData__.js';
     import { Na__LeMargin__Report } from './Na__LayoutEditor__SpecMargin__.js';
     import { Na__LeRegionTool__PLACED_EVENT } from './Na__LayoutEditor__NoteRegions__Tool__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -420,7 +426,7 @@
         Na__LeRegionGrip__End(event.type === 'pointerup');
     }
     function Na__LeRegionGrip__OnKey(event) {
-        if (event.key !== 'Escape' || !Na__LeRegionGrip__Drag) return;
+        if (!Na__LeCfg__IsKeyAction(event, 'Edit__Cancel') || !Na__LeRegionGrip__Drag) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                                  // <-- Escape puts the region back, not the tool down
         Na__LeRegionGrip__End(false);

@@ -49,6 +49,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while moving a block is the document tabs' file's Doc__CancelDrag
+//   control key (Na__LeDocKeys__IsControlKey). Same key.
+//
 // 29-Sep-2026 - Version 1.1.0
 // - Moves as a section: drops only under a divider and carries its own.
 //
@@ -56,6 +60,16 @@
 // - Initial implementation.
 //
 // =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// REGION | Module Imports
+// -----------------------------------------------------------------------------
+
+    // @delegate: ../../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js (the document tabs' keys, from Na__Hotkeys__DocumentTabs__.json)
+    import { Na__LeDocKeys__IsControlKey } from '../../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js';
+
+// endregion -------------------------------------------------------------------
 
 
 // -----------------------------------------------------------------------------
@@ -267,7 +281,7 @@
         drag.onMove   = (move) => { drag.y = move.clientY; Na__LeStmtMove__Locate(); };
         drag.onUp     = () => Na__LeStmtMove__End(true);
         drag.onCancel = () => Na__LeStmtMove__End(false);
-        drag.onKey    = (key) => { if (key.key === 'Escape') { key.preventDefault(); key.stopPropagation(); Na__LeStmtMove__End(false); } };
+        drag.onKey    = (key) => { if (Na__LeDocKeys__IsControlKey(key, 'Doc__CancelDrag')) { key.preventDefault(); key.stopPropagation(); Na__LeStmtMove__End(false); } };   // <-- Escape, from the document tabs' file
         drag.timer    = setInterval(Na__LeStmtMove__Tick, Na__LeStmtMove__TICK_MS);
 
         try { handle.setPointerCapture(event.pointerId); } catch (error) { /* a synthetic event in a test */ }

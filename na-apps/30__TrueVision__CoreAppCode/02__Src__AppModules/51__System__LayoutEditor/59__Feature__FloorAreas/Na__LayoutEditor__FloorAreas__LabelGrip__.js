@@ -58,6 +58,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 21-Sep-2026 - Version 1.0.0
 // - Initial implementation.
 //
@@ -82,6 +86,8 @@
     import { Na__LeOrtho__Resolve } from '../32__System__OrthoMode/Na__LayoutEditor__OrthoMode__State__.js';
     import { Na__LeArea__Is, Na__LeArea__Value, Na__LeArea__Label, Na__LeArea__LabelOffsetOf, Na__LeArea__Patch } from './Na__LayoutEditor__FloorAreas__.js';
     import { Na__LeAreaPaint__LabelBox } from './Na__LayoutEditor__FloorAreas__Paint__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -268,7 +274,7 @@
         if (Na__LeAreaGrip__Drag && event.pointerId === Na__LeAreaGrip__Drag.pointerId) Na__LeAreaGrip__End(false);
     }
     function Na__LeAreaGrip__OnKey(event) {
-        if (!Na__LeAreaGrip__Drag || event.key !== 'Escape') return;
+        if (!Na__LeAreaGrip__Drag || !Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                                 // <-- The drag's Escape: it must not close the room as well
         Na__LeAreaGrip__End(false);

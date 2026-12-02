@@ -47,6 +47,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - The arrow keys that lock an axis and the Shift and Alt holds are the
+//   3D Model tab file's AxisLockAcross, AxisLockUp, AxisConstrainHold and
+//   AxisFreeHold tool keys (Na__AppUtils__ModelTabKeys__). The free-axis
+//   key left the dimensions' own config (AxisLockOverrideKey, Alt); the
+//   Shift constrain keeps its on / off setting (ShiftConstrainsToDrag) there.
+//   Same keys. HandleArrowKey takes the key event.
+//
 // 31-Aug-2026 - Version 1.0.0
 // - Initial implementation. Ortho mode, Shift constrain, arrow key locks and
 //   the dotted axis guide.
@@ -83,6 +91,8 @@
         Na__PlanDimLayer__GetRoot,
         Na__PlanDimLayer__GetHost
     } from './Na__PlanDimensions__Overlay__.js';
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches, Na__ModelKeys__IsModifierHeld } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -99,13 +109,11 @@
     const Na__PlanDimAxis__GUIDE_CLASS = 'na-plan-dim__axis-guide';
     // ------------------------------------------------------------
 
-    // MODULE CONSTANTS | Arrow Key Names
+    // MODULE CONSTANTS | Arrow Keys
     // ------------------------------------------------------------
-    // Left and Right run across the sheet (world X). Up and Down run up it,
-    // which on a plan is world Z.
-    // ------------------------------------------------------------
-    const Na__PlanDimAxis__KEYS_X = ['arrowleft', 'arrowright'];
-    const Na__PlanDimAxis__KEYS_Z = ['arrowup', 'arrowdown'];
+    // The 3D Model tab's hotkey file names them: AxisLockAcross (Left and
+    // Right, across the sheet, world X) and AxisLockUp (Up and Down, up it,
+    // which on a plan is world Z).
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -251,14 +259,13 @@
     // behaves and means the same key both applies and cancels the constraint.
     // Returns true when the key was consumed.
     // ------------------------------------------------------------
-    function Na__PlanDimAxis__HandleArrowKey(keyName) {
+    function Na__PlanDimAxis__HandleArrowKey(event) {
         if (!Na__PlanDim__GetAxisLockSetup().arrowLock) return false;
 
-        const key = String(keyName || '').toLowerCase();
-        let   axis = null;
+        let axis = null;
 
-        if (Na__PlanDimAxis__KEYS_X.indexOf(key) !== -1)      axis = Na__PlanDimGrid__AXIS_X;
-        else if (Na__PlanDimAxis__KEYS_Z.indexOf(key) !== -1) axis = Na__PlanDimGrid__AXIS_Z;
+        if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.AxisLockAcross))  axis = Na__PlanDimGrid__AXIS_X;
+        else if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.AxisLockUp)) axis = Na__PlanDimGrid__AXIS_Z;
         else return false;
 
         Na__PlanDimAxis__SetLockedAxis(Na__PlanDimAxis__LockedAxis === axis ? null : axis);
@@ -298,7 +305,7 @@
         if (Na__PlanDimAxis__LockedAxis) return Na__PlanDimAxis__LockedAxis;
 
         // 2 | SHIFT - constrain to whichever way the drag currently runs
-        if (setup.shiftConstrains && ctx.shiftKey === true) {
+        if (setup.shiftConstrains && Na__ModelKeys__IsModifierHeld(ctx, Na__ModelKeys__TOOL.AxisConstrainHold)) {
             return Na__PlanDimAxis__DominantAxis(ctx.deltaXPx || 0, ctx.deltaYPx || 0);
         }
 
@@ -308,10 +315,7 @@
         }
 
         // 4 | ALT OVERRIDE - force a true aligned dimension
-        const overrideHeld = (inter.axisOverrideKey === 'Alt'     && ctx.altKey   === true)
-                          || (inter.axisOverrideKey === 'Control' && ctx.ctrlKey  === true)
-                          || (inter.axisOverrideKey === 'Shift'   && ctx.shiftKey === true);
-        if (overrideHeld) return Na__PlanDimGrid__AXIS_FREE;
+        if (Na__ModelKeys__IsModifierHeld(ctx, Na__ModelKeys__TOOL.AxisFreeHold)) return Na__PlanDimGrid__AXIS_FREE;
 
         // 5 | AUTOMATIC near-square tolerance, as the tool always behaved
         return Na__PlanDimGrid__ChooseAxis(

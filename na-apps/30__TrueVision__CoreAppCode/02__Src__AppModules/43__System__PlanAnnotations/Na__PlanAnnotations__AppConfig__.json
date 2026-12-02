@@ -35,19 +35,12 @@
         "PlanAnnotations__Interaction__DragThresholdPx": 3,
         "PlanAnnotations__Interaction__DoubleClickToEdit": true,
         "PlanAnnotations__Interaction__SelectOnPlace": true,
-        "PlanAnnotations__Interaction__DeleteEmptyOnCommit": true,
-        "PlanAnnotations__Interaction__CommitKeys": ["Enter"],
-        "PlanAnnotations__Interaction__CancelKeys": ["Escape"]
+        "PlanAnnotations__Interaction__DeleteEmptyOnCommit": true
     },
 
     "PlanAnnotations__Hotkeys__Config": {
-        "PlanAnnotations__Hotkeys__Description": "Keyboard shortcuts available while a floor plan is being marked up. These are scoped to annotation editing and are bound only while it is on - they are deliberately NOT registered with the global Na__Hotkeys__Manager, which handles unmodified view-switching keys and ignores Ctrl combinations by design. Key values are matched case-insensitively against KeyboardEvent.key.",
+        "PlanAnnotations__Hotkeys__Description": "Keyboard shortcuts available while a floor plan is being marked up. These are scoped to annotation editing and are bound only while it is on - they are deliberately NOT registered with the global Na__Hotkeys__Manager, which handles unmodified view-switching keys and ignores Ctrl combinations by design. The keys themselves (Ctrl+C, Ctrl+V, Ctrl+Z, Ctrl+Y, Delete) are tool keys of the 3D Model tab's hotkey file (Na__Hotkeys__3dModelTab__.json, its ToolKeysDictionary); this block keeps only the switch, the undo depth and the paste offsets.",
         "PlanAnnotations__Hotkeys__Enabled": true,
-        "PlanAnnotations__Hotkeys__CopyKey": "c",
-        "PlanAnnotations__Hotkeys__PasteKey": "v",
-        "PlanAnnotations__Hotkeys__UndoKey": "z",
-        "PlanAnnotations__Hotkeys__RedoKey": "y",
-        "PlanAnnotations__Hotkeys__DeleteKeys": ["Delete", "Backspace"],
         "PlanAnnotations__Hotkeys__UndoDepth": 50,
         "PlanAnnotations__Hotkeys__PasteOffsetMm": 300,
         "PlanAnnotations__Hotkeys__PasteOffsetsEachRepeat": true

@@ -2,6 +2,122 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.13  -  02-Dec-2026
+### Non-Indexed and Exempt (`MAT000E__`) Materials Match Default Whitecard `0.80` Linear Albedo
+
+**What Adam asked for** (02-Dec-2026)
+- "Why does the new plugin when materials are made, in TrueVision 3D Web app, why are the matertials car crash white? 2 = Typical white faces in scene, not perfect but slightly grey ish; 1 = the new material, painfully bright ... Make the first change only: In TrueVision 3D (MultiModel.js / Na__AppConfig__Main.json): Scale non-indexed / MAT000E__ diffuse color by 0.80 linear (matching gltf[\"materials\"][0] \"Default\" [0.8, 0.8, 0.8]), so #FFFFFF pixels on #1 shade identically to #2 (0.84 in shadow to 1.00 in sun) and L85 brick/tile lines keep their crisp contrast without touching existing TrueVision scene lighting."
+
+**What was wrong**
+- The GLB Builder writes index-0 `"Default"` (`gltf["materials"][0]`) with `baseColorFactor: [0.8, 0.8, 0.8, 1.0]` (`0.80` linear), and TrueVision's `Na__ModelLoader__MultiModel.js` clones it directly, while TrueVision's default lighting (`AmbientIntensity: 3.3`, `DirectionalIntensity: 0.7`, `THREE.NoToneMapping`) gives `3.3 / pi = 1.050` diffuse irradiance in shadow and `4.0 / pi = 1.273` in full sun.
+- Standard `"Default"` whitecard faces (`0.80` linear) shaded from `0.840` linear (`#ECECEC`) in shadow up to `1.00` (`#FFFFFF`) in sun, whereas `MAT000E__` baked pattern textures and other non-indexed materials entered the shader at `1.00` linear (`0xffffff`), clamping above `1.0` even in full shadow (`1.050 -> 1.00`), wiping out directional `N.L` shading and bleaching `L85` brickwork and tile lines.
+
+**Now**
+- **`BaseMesh__DefaultMaterial__NonIndexedAlbedoScale: 0.80`** (`Na__AppConfig__Main.json` and `TestEnv__SubAppData__Config.json`).
+- **`Na__ModelLoader__MultiModel.js` 1.5.2** scales `preparedMaterial.color` (and the `Na__Material__WhiteMat` missing-material fallback) by `NonIndexedAlbedoScale` (`0.80`) on every non-indexed material except GLB Builder's index-0 `"Default"` (which is already `[0.80, 0.80, 0.80]` linear). `#FFFFFF` pixels on `MAT000E__BakedPattern__` and custom `MAT000E__` surfaces now shade identically to standard whitecard walls (`0.84` linear in shadow to `1.00` in sun) with full directional corner shading and crisp `L85` linework contrast, without changing scene lighting.
+
+**Files**
+- `02__Src__AppModules/15__ModelLoader/Na__ModelLoader__MultiModel.js` 1.5.2
+- `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json`
+- `80__Testing__PrototypeEnvironment/TestEnv__SubAppData__Config.json`
+
+Service worker token: `2026-12-02-01` (unchanged from uncommitted v2.190.12; no module export surface changed).
+
+**Tested**
+- `tv3d_check`: 45 changed files clean, `Na__Verify__Exports__.mjs` and `Na__Verify__ModuleGraph__.mjs` pass.
+- `SK02__AscottGardens` on the MCP `sandbox_web` (`tv3d_open`, `tv3d_selftest_page`, `tv3d_screenshot` on `Front Elevation` and `Front Left`): `MAT000E__BakedPattern__` gable brickwork (`#1`) matches `Default` bay whitecard faces (`#2`) at `[0.8, 0.8, 0.8]` linear with directional shading across return walls and crisp `L85` mortar courses.
+
+**Not tested**
+- Live GitHub Pages deployment (changes left uncommitted until Adam instructs to commit and push).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.12  -  02-Dec-2026
+### Shift + 1, 2 and 3 Pick Orbit, Walk and Fly, and Every Key the App Learns Is Read From Its Tab's Hotkey File
+
+**What Adam asked for** (02-Dec-2026)
+- "In BOTH apps (TrueVision 3D & ValeVision 3D) Add hotkeys for nav mode selection and Shift+1 = Orbit Mode,
+  Shift+2 = Walk Mode, Shift+3 = Fly Mode. There should be a centralised hotkey json for mapping on both apps. Ensure
+  all hotkey bindings for ALL hotkyes are with a central keybindings Json for each project. So search eeach project
+  for stray hotkeys not defined within the respective json for each."
+- His answers: keep the three tab files (`Na__Hotkeys__3dModelTab__`, `__DrawingTabs__`, `__DocumentTabs__`) rather
+  than merge them; every learnt key READ from its tab's file by the code, with dialog Escape / Enter / Tab and slider
+  arrows left in code but listed in the file; built here, TrueVision first, then ValeVision.
+
+**What was wrong**
+- Shift + 1 reports the layout's character ('!', and Shift + 2 is '"' on a UK keyboard, '@' on a US one), so a digit
+  binding could never be held with Shift.
+- About 15 modules wrote keys of their own: Orbit's WASD option, Walk's and Fly's movement keys and holds, the
+  vegetation and entourage panels' undo and redo, their tools' Escape, Enter, Delete, M and Ctrl + D, the face,
+  north and drawing-plane picks' Escape, plan labels' and plan dimensions' keys (in their own AppConfig files), nine
+  drawing-tab grips' Escape, the crop's Enter, F2 on a Scrapbook Specification row, the web viewer's reading keys and
+  its Measure tool, and the document tabs' Alt + arrows, the specification's undo and the drags' Escape. The 3D file
+  listed some of them "for documentation only".
+
+**Now**
+- **Shift + 1 / 2 / 3** beside B, T and Y (`Na__Hotkeys__3dModelTab__.json`). `Na__Hotkeys__Manager.js` 2.1.1 also
+  matches a digit binding by the key's position (`event.code` Digit1 / Numpad1), and `GetKeyLabel` names every key of
+  an action, so the toolbar tooltips and the help panel read "B / Shift + 1".
+- **The 3D Model tab file has three live lists**: the one-press shortcuts (as before), `Na__TrueVision__HeldKeysDictionary`
+  (Orbit, Walk, Fly movement and holds) and `Na__TrueVision__ToolKeysDictionary` (Cancel, Finish, Delete, Undo, Redo,
+  Copy, Paste, Duplicate, Move, the Alt erase hold, the plan dimension keys and holds). They replace the
+  documentation-only Movement and Vegetation sections; `Na__Hotkeys__Ui__Reference` lists the dialog keys.
+- **New `03__AppUtils/Na__AppUtils__ModelTabKeys__.js` 0.0.1** reads the two new lists (handed the file by Index.html at
+  boot), with a built-in fallback equal to the file. The same module, byte for byte, in ValeVision.
+- **The drawing tabs' file** gains `LayoutEditor__ContextKeys__Config` (the web viewer's Reader__ keys, its Measure__
+  tool with Cmd and its Alt / Shift holds, and F2's Panel__EditSpecItem) and `LayoutEditor__UiKeys__Reference`. The key
+  map (`ConfigState__KeyMap__` 1.11.1, re-exported by `ConfigState__` 1.29.1) gains `IsKeyAction` (a grip's Escape and
+  Enter read as Edit__Cancel and Edit__Finish), `IsContextKey` and `IsContextHoldDown`, and the fallback the new list.
+- **The document tabs' file** gains `LayoutEditor__DocumentKeys__ControlKeys` (Doc__MoveItemUp / Down, Doc__Undo,
+  Doc__Redo, Doc__CancelDrag), read by `Na__LayoutEditor__DocumentKeys__.js` 1.1.1's `IsControlKey`; its PageKeys list
+  now points at them, and its scope line names Shift + 1 / 2 / 3.
+- **The plan markup keys left their own configs** (`PlanAnnotations__Hotkeys__CopyKey` and the rest,
+  `PlanDimensions__Editing__UndoKey` and the rest, `AxisLockOverrideKey`, the unread CommitKeys / CancelKeys), and
+  their readers and fallbacks went with them.
+- **Same keys throughout**, with three small, deliberate differences: Ctrl + Shift + Z now redoes plan labels and plan
+  dimensions (it undid), Ctrl + Shift + C no longer copies a plan label, and Shift + M no longer picks a person up.
+
+**Files**
+- New: `02__Src__AppModules/03__AppUtils/Na__AppUtils__ModelTabKeys__.js` 0.0.1,
+  `80__Testing__PrototypeEnvironment/Na__Test__ModelTabKeys__.test.mjs` 0.0.1.
+- Keys files: `02__AppData/Na__Hotkeys__3dModelTab__.json`, `51__System__LayoutEditor/03__Core__Config/Na__Hotkeys__DrawingTabs__.json`,
+  `51__System__LayoutEditor/31__System__DocumentKeys/Na__Hotkeys__DocumentTabs__.json` (1.1.1).
+- 3D Model tab: `Index.html`, `Na__Hotkeys__Manager.js` 2.1.1, `Na__Navmode__WalkMode__DesktopControls.js` 1.0.1,
+  `Na__Navmode__FlyMode__DesktopControls.js` 1.0.1, `Na__DefaultNavmode__MouseControls.js`, `Na__DefaultNavmode__IpadControls.js`,
+  `Na__Vegetation__PanelShell__.js` 1.6.2, `Na__Vegetation__AssetBrowser__.js` 1.5.2-tv.1, `Na__Vegetation__BushTool__.js` 1.5.2,
+  `Na__Vegetation__LinearTool__.js` 1.6.2, `Na__Entourage__PanelShell__.js` 1.4.2, `Na__Entourage__FigureTool__.js` 1.3.1,
+  `Na__PlanAnnotations__Hotkeys__.js` 1.0.1, `__Data__.js` 1.0.1, `__AppConfig__.json`, `Na__PlanDimensions__Hotkeys__.js` 1.0.1,
+  `__AxisLock__.js` 1.0.1, `__Data__.js` 1.0.1, `__ConfigState__.js` 1.0.1, `__AppConfig__.json`, `Na__Elevation__FacePick__.js` 1.0.1,
+  `Na__North__PickTool__.js` 1.0.1, `Na__DrawingPlanes__Grip__.js` 1.0.1.
+- Drawing and document tabs (all in `51__System__LayoutEditor`): `ConfigState__KeyMap__` 1.11.1, `ConfigState__` 1.29.1,
+  `DocumentKeys__` 1.1.1, `MarginGrip__` 1.3.1, `NoteRegions__Grips__` 1.0.1, `SpecEditor__NoteDrag__` 1.0.1,
+  `SpecEditor__Actions__` 1.1.1, `Register__Editor__` 1.3.1, `Statement__Editor__Move__` 1.1.1, `SheetImages__Crop__` 1.0.1,
+  `SheetImages__Handles__` 1.0.1, `Scrapbook__TileDrag__` 1.2.1, `ScrapbookParametric__Grips__` 1.6.1,
+  `ScrapbookParametric__LinkNoodle__` 1.2.3, `Panel__ScrapbookSpecification__` 1.2.1, `FloorAreas__LabelGrip__` 1.0.1,
+  `WebViewer__` 1.5.2, `WebViewer__Measure__` 1.1.1, `WebViewer__Measure__Tool__` 1.1.1.
+- Tests: `Na__Test__DrawingTabKeys__.test.mjs` 1.0.1, `Na__Test__DocumentKeys__.test.mjs` 1.0.1.
+
+Service worker token: `2026-12-02-01` (`TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.17): sixteen existing modules
+import the new one, and the hotkey file carries the lists they read.
+
+**Tested**
+- `Na__Test__ModelTabKeys__` (every shared held key and tool key alike through the fallback and the file, the matching
+  rules, Shift + 1 / 2 / 3 on UK and US layouts through the real manager), `Na__Test__DrawingTabKeys__` (588 presses
+  plus the ContextKeys list and a grip's Escape and Enter), `Na__Test__DocumentKeys__` (the ControlKeys too): all pass.
+  Every other test in `80__Testing__PrototypeEnvironment` passes except StatementFigureTitle (1) and StatementRoundTrip (2),
+  which fail the same with these changes taken out. `tv3d_check`: 43 changed files clean, exports and module graph pass.
+- The real app on the MCP sandbox (JW02, headless Edge, nothing written): the module reads the file; real Shift + 2,
+  Shift + 3 and Shift + 1 give Walk, Fly and Orbit, T and B still switch; holding E in Fly lifts the camera 2,000 mm; the
+  toolbar tooltips and the help panel read "B / Shift + 1", "T / Shift + 2", "Y / Shift + 3".
+
+**Not tested**
+- In a browser: the vegetation, entourage, plan markup, pick tools, grips, crop, web viewer and its Measure tool, and the
+  document tabs' keys (proved by the tests against the files, not pressed in a page).
+- The help panel's Walk and Fly rows ("W A S D", "Q / E", "Shift") and the plan markup toolbars' ShortcutsHint lines are
+  still written as text: they would not follow a key changed in the file.
+- The sheet tools' Shift and Alt pointer modifiers (square, ortho override, Alt + click) stay in code, described in the
+  drawing tabs' file notes.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.11  -  01-Dec-2026
 ### Cupboards and Drawers Made Openable in Entity Studio Pro Open on a Press, Never by Themselves
 

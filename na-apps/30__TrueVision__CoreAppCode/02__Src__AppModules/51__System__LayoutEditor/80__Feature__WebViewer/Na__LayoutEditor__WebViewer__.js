@@ -60,6 +60,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.5.2 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - The reading keys (Left and Right for the drawing before and after, Page Up
+//   and Page Down for the specification's pages) are the drawing tabs' file's
+//   Reader__ context keys (Na__LeCfg__IsContextKey). Same keys; the bindings'
+//   Exact modifiers do what the Ctrl / Cmd / Alt early return did.
+//
 // 18-Nov-2026 - Version 1.5.1 (TrueVision3D v2.189.1)
 // - The dock's - and + step 1.25 a press (was 1.35) and glide there, and Fit
 //   glides back to the whole sheet (Na__LeVwDraw__FitEased). Adam, on an iPad:
@@ -152,6 +158,8 @@
         Na__LeVwSpec__StepPage
     } from './Na__LayoutEditor__WebViewer__Spec__.js';
     import { Na__LeVwTouch__IsTouchDevice } from './Na__LayoutEditor__WebViewer__TouchControls__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsContextKey } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     import { Na__LeShareUi__Open } from '../66__Feature__DocumentSharing/Na__LayoutEditor__Share__Button__.js';   // <-- Share, beside the PDF: the link to the drawing showing
     import {
         Na__LeVwPc__ACTION, Na__LeVwPc__DockButton, Na__LeVwPc__Toggle, Na__LeVwPc__Sync, Na__LeVwPc__Close
@@ -511,11 +519,11 @@
         if (!Na__LeVw__Host || Na__LeVw__Host.hidden) return;
         const active = document.activeElement;
         if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
-        if (event.ctrlKey || event.metaKey || event.altKey) return;
-        if (event.key === 'ArrowLeft')  { if (Na__LeVw__Step('previous')) event.preventDefault(); return; }
-        if (event.key === 'ArrowRight') { if (Na__LeVw__Step('next'))     event.preventDefault(); return; }
-        if (event.key === 'PageUp'   && Na__LeVw__Current === Na__LeVw__SPEC_ID) { if (Na__LeVwSpec__StepPage(-1)) event.preventDefault(); return; }
-        if (event.key === 'PageDown' && Na__LeVw__Current === Na__LeVw__SPEC_ID) { if (Na__LeVwSpec__StepPage(1))  event.preventDefault(); return; }
+        // Every key below is a Reader__ context key of the drawing tabs' file.
+        if (Na__LeCfg__IsContextKey(event, 'Reader__PreviousDrawing')) { if (Na__LeVw__Step('previous')) event.preventDefault(); return; }
+        if (Na__LeCfg__IsContextKey(event, 'Reader__NextDrawing'))     { if (Na__LeVw__Step('next'))     event.preventDefault(); return; }
+        if (Na__LeCfg__IsContextKey(event, 'Reader__SpecPageUp')   && Na__LeVw__Current === Na__LeVw__SPEC_ID) { if (Na__LeVwSpec__StepPage(-1)) event.preventDefault(); return; }
+        if (Na__LeCfg__IsContextKey(event, 'Reader__SpecPageDown') && Na__LeVw__Current === Na__LeVw__SPEC_ID) { if (Na__LeVwSpec__StepPage(1))  event.preventDefault(); return; }
     }
     // ------------------------------------------------------------
 

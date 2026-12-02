@@ -31,6 +31,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape and Enter while cropping are the drawing tabs' file's Edit__Cancel
+//   and Edit__Finish (Na__LeCfg__IsKeyAction). Same keys.
+//
 // 21-Sep-2026 - Version 1.0.0
 // - Initial implementation.
 //
@@ -64,6 +68,8 @@
     import { Na__LeImgCfg__Crop, Na__LeImgCfg__Label } from './Na__LayoutEditor__SheetImages__Setup__.js';
     import { Na__LeImgDraw__Block } from './Na__LayoutEditor__SheetImages__Paint__.js';
     import { Na__LeImgSrc__Url } from './Na__LayoutEditor__SheetImages__Source__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -347,8 +353,8 @@
     // ------------------------------------------------------------
     function Na__LeImgCrop__OnKey(event) {
         if (!Na__LeImgCrop__Session) return;
-        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); Na__LeImgCrop__Close(false); return; }
-        if (event.key === 'Enter')  { event.preventDefault(); event.stopPropagation(); Na__LeImgCrop__Close(true); return; }
+        if (Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) { event.preventDefault(); event.stopPropagation(); Na__LeImgCrop__Close(false); return; }   // <-- Escape
+        if (Na__LeCfg__IsKeyAction(event, 'Edit__Finish')) { event.preventDefault(); event.stopPropagation(); Na__LeImgCrop__Close(true); return; }    // <-- Enter
         const target = event.target;
         const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ''));
         if (typing) return;

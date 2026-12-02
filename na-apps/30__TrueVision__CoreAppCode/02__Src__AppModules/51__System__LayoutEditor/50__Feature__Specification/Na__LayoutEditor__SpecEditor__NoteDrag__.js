@@ -36,6 +36,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging a note is the document tabs' file's Doc__CancelDrag
+//   control key (Na__LeDocKeys__IsControlKey). Same key.
+//
 // 15-Sep-2026 - Version 1.0.0
 // - Split out of Na__LayoutEditor__SpecEditor__.js; the code moved verbatim.
 //
@@ -63,6 +67,8 @@
         Na__LeSpecEd__AssignDrag
     } from './Na__LayoutEditor__SpecEditor__State__.js';
     import { Na__LeSpecEd__Schedule } from './Na__LayoutEditor__SpecEditor__Render__.js';
+    // @delegate: ../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js (the document tabs' keys, from Na__Hotkeys__DocumentTabs__.json)
+    import { Na__LeDocKeys__IsControlKey } from '../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -161,7 +167,7 @@
     }
     function Na__LeSpecEd__DragAbandon(event) {
         if (event.type === 'keydown') {
-            if (event.key !== 'Escape') return;
+            if (!Na__LeDocKeys__IsControlKey(event, 'Doc__CancelDrag')) return;   // <-- Escape, from the document tabs' file
             event.preventDefault();
             event.stopPropagation();
         }

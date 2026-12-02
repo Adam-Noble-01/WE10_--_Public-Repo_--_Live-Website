@@ -38,6 +38,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.4.2 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Undo and redo are the 3D Model tab file's Undo and Redo tool keys
+//   (Na__AppUtils__ModelTabKeys__), not letters written here. Same keys.
+//
 // 13-Nov-2026 - Version 1.4.1 (ValeVision3D v2.98.4)
 // - Save Entourage's hover text: it saves Show Entourage and Transparency as everyone will open it.
 //
@@ -88,6 +92,8 @@
         Na__EntRun__ApplyLineRules,
         Na__EntRun__GetSceneData
     } from '../03__System__SceneLayer/Na__Entourage__Runtime__.js';
+    // @delegate: ../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import { Na__KeyScope__Is, Na__KeyScope__MODEL, Na__KeyScope__IsTypingTarget } from '../../03__AppUtils/Na__AppUtils__KeyScope__.js';
     // ------------------------------------------------------------
 
@@ -358,10 +364,8 @@
         if (Na__EntShell__State.panels.size === 0 || event.defaultPrevented) return;
         if (!Na__KeyScope__Is(Na__KeyScope__MODEL)) return;
         if (Na__KeyScope__IsTypingTarget(event.target)) return;
-        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-        const key = event.key.toLowerCase();
-        const redo = key === 'y' || (key === 'z' && event.shiftKey);
-        const undo = key === 'z' && !event.shiftKey;
+        const redo = Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Redo);                  // <-- The 3D Model tab file's Redo keys
+        const undo = !redo && Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Undo);         // <-- and its Undo key
         if (!undo && !redo) return;
         event.preventDefault();
         event.stopPropagation();

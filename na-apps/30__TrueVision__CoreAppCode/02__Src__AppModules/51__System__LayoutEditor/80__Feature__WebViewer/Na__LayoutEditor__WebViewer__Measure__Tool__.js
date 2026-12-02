@@ -57,6 +57,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Every Measure tool key is a Measure__ context key of the drawing tabs'
+//   file (Na__LeCfg__IsContextKey, IsContextHoldDown): undo and redo (Ctrl or
+//   Cmd), Escape, Enter, Backspace, Delete and the Alt (free of the snaps) and
+//   Shift (square) holds. Same keys. A hold may be Alt or Shift: the last
+//   pointer move keeps only those two.
+//
 // 19-Oct-2026 - Version 1.1.0
 // - Undo and Redo: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (Cmd on a Mac), and the
 //   bar's Undo and Redo. A point first, while a measurement is being made;
@@ -90,6 +97,8 @@
         Na__LeVwMsOv__SIZE, Na__LeVwMsOv__Ensure, Na__LeVwMsOv__Remove, Na__LeVwMsOv__Render, Na__LeVwMsOv__MmPerPx,
         Na__LeVwMsOv__Grips, Na__LeVwMsOv__GripPx, Na__LeVwMsOv__SetSize, Na__LeVwMsOv__GetSize
     } from './Na__LayoutEditor__WebViewer__Measure__Overlay__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsContextKey, Na__LeCfg__IsContextHoldDown } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
 
 // endregion -------------------------------------------------------------------
 
@@ -263,8 +272,8 @@
         const reach = Na__LeVwMsTool__REACH[kind] || Na__LeVwMsTool__REACH.mouse;
         const k = Na__LeVwMsOv__MmPerPx();
         const aperture = reach.Snap * k;
-        const free  = !S.SnapOn || !!(event && event.altKey);
-        const ortho = !!(event && event.shiftKey) && !!from;
+        const free  = !S.SnapOn || Na__LeCfg__IsContextHoldDown(event, 'Measure__FreeHold');     // <-- Alt, from the drawing tabs' file
+        const ortho = Na__LeCfg__IsContextHoldDown(event, 'Measure__OrthoHold') && !!from;       // <-- Shift
         if (free && !ortho) return { Kind : 'none', X : p.x, Y : p.y };
 
         let layers = [];
@@ -719,17 +728,19 @@
         // menu's slider and tick box let them through; a box taking text keeps
         // them. A key nothing could be undone or redone by is left alone.
         if (event.type === 'keydown' && (event.ctrlKey || event.metaKey) && !event.altKey) {
-            const key = String(event.key || '').toLowerCase();
-            if ((key === 'z' || key === 'y') && !Na__LeVwMsTool__Typing(target)) {
-                const done = (key === 'y' || event.shiftKey) ? Na__LeVwMsTool__Redo() : Na__LeVwMsTool__Undo();
+            const redo = Na__LeCfg__IsContextKey(event, 'Measure__Redo');
+            const undo = !redo && Na__LeCfg__IsContextKey(event, 'Measure__Undo');
+            if ((undo || redo) && !Na__LeVwMsTool__Typing(target)) {
+                const done = redo ? Na__LeVwMsTool__Redo() : Na__LeVwMsTool__Undo();
                 if (done) event.preventDefault();
             }
             return;
         }
         if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)) return;
 
-        if (event.type === 'keyup' || event.key === 'Shift' || event.key === 'Alt') {
-            if ((event.key === 'Shift' || event.key === 'Alt') && S.Tool && S.LastMove) {
+        const holdKey = Na__LeCfg__IsContextKey(event, 'Measure__OrthoHold') || Na__LeCfg__IsContextKey(event, 'Measure__FreeHold');
+        if (event.type === 'keyup' || holdKey) {
+            if (holdKey && S.Tool && S.LastMove) {
                 Na__LeVwMsTool__Hover(S.LastMove.X, S.LastMove.Y, { shiftKey : event.shiftKey, altKey : event.altKey });
             }
             if (event.key === 'Alt') event.preventDefault();                     // <-- Alt alone would open the browser's menu bar
@@ -737,19 +748,19 @@
         }
         if (event.ctrlKey || event.metaKey) return;
 
-        if (event.key === 'Escape') {
+        if (Na__LeCfg__IsContextKey(event, 'Measure__Cancel')) {
             if (S.Drag) { Na__LeVwMsTool__EndPull(false); event.preventDefault(); return; }
             if (S.Draft) { Na__LeVwMsTool__CancelDraft(); event.preventDefault(); return; }
             if (S.Tool) { Na__LeVwMsTool__Stop(); event.preventDefault(); return; }
             if (S.Selected) { S.Selected = null; Na__LeVwMsTool__Render(); Na__LeVwMsTool__Notify(); event.preventDefault(); }
             return;
         }
-        if (event.key === 'Enter' && S.Draft && S.Draft.Tool === 'area') {
+        if (Na__LeCfg__IsContextKey(event, 'Measure__FinishArea') && S.Draft && S.Draft.Tool === 'area') {
             if (Na__LeVwMsTool__Finish()) event.preventDefault();
             return;
         }
-        if (event.key === 'Backspace' && S.Draft) { Na__LeVwMsTool__Undo(); event.preventDefault(); return; }
-        if ((event.key === 'Delete' || event.key === 'Backspace') && S.Selected) { Na__LeVwMsTool__RemoveSelected(); event.preventDefault(); }
+        if (Na__LeCfg__IsContextKey(event, 'Measure__RemoveLastPoint') && S.Draft) { Na__LeVwMsTool__Undo(); event.preventDefault(); return; }
+        if (Na__LeCfg__IsContextKey(event, 'Measure__Delete') && S.Selected) { Na__LeVwMsTool__RemoveSelected(); event.preventDefault(); }
     }
     // ------------------------------------------------------------
 

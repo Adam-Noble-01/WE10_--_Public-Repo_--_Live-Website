@@ -41,6 +41,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
+// - The ContextKeys list (web viewer, Measure tool, spec rows) and a grip's
+//   own Escape and Enter (IsKeyAction) resolve the same through the fallback
+//   as through the file, with Cmd and the holds checked.
+//
 // 21-Sep-2026 - Version 1.0.0
 // - Written with the fix for M getting stuck on the drawing tabs.
 //
@@ -188,7 +193,16 @@ import { tmpdir } from 'node:os';
         buttons.forEach((button) => COMBOS.concat([ [ 'Space' ] ]).forEach((c) => [ true, false ].forEach((emptyStage) => out.push(KeyMap.Na__LeCfg__MatchPointerBinding({ button, modifiers : held(c), emptyStage })))));
         return out;
     };
+    // The context keys (web viewer, Measure tool, panel rows) and a grip's own
+    // Escape and Enter: every key the ContextKeys list names, as key events.
+    const CONTEXT_ACTIONS = [ ...new Set(list('ContextKeys').map((b) => b.Action)) ];
+    const CONTEXT_EVENTS  = [];
+    list('ContextKeys').concat([ { Keys : [ 'Escape', 'Enter', 'x' ] } ]).forEach((b) => (b.Keys || []).forEach((k) => {
+        COMBOS.concat([ [ 'Meta' ], [ 'Meta', 'Shift' ] ]).forEach((c) => CONTEXT_EVENTS.push({ key : k, ctrlKey : c.includes('Ctrl'), shiftKey : c.includes('Shift'), altKey : c.includes('Alt'), metaKey : c.includes('Meta') }));
+    }));
     const resolveRest = () => ({
+        context   : CONTEXT_EVENTS.map((e) => CONTEXT_ACTIONS.map((a) => KeyMap.Na__LeCfg__IsContextKey(e, a) + '/' + KeyMap.Na__LeCfg__IsContextHoldDown(e, a)).join(',')),
+        gripKeys  : CONTEXT_EVENTS.map((e) => KeyMap.Na__LeCfg__IsKeyAction(e, 'Edit__Cancel') + '/' + KeyMap.Na__LeCfg__IsKeyAction(e, 'Edit__Finish')),
         wheel     : COMBOS.map((c) => KeyMap.Na__LeCfg__MatchWheelBinding(held(c))),
         selection : COMBOS.concat([ [ 'Alt', 'Shift' ] ]).map((c) => KeyMap.Na__LeCfg__MatchSelectionModifier(held(c))),
         guards    : KeyMap.Na__LeCfg__GetGuards(),
@@ -210,6 +224,12 @@ import { tmpdir } from 'node:os';
     check('Ctrl+S is the editor\'s save in the fallback',          (KeyMap.Na__LeCfg__MatchKeyBinding('s', held([ 'Ctrl' ])) || {}).action, 'Edit__Save');
     check('every press on the stage means the same',               fallbackPointer, shippedPointer);
     check('the wheel, the selection keys, the guards, the setups and the Measurements keys match', fallbackRest, shippedRest);
+    check('the file carries the ContextKeys list (' + CONTEXT_ACTIONS.length + ' actions)', CONTEXT_ACTIONS.length > 10, true);
+    const ctxEvent = (key, mods = []) => ({ key, ctrlKey : mods.includes('Ctrl'), shiftKey : mods.includes('Shift'), altKey : mods.includes('Alt'), metaKey : mods.includes('Meta') });
+    check('Cmd + Z undoes a measurement, Ctrl + Shift + Z redoes it', [ KeyMap.Na__LeCfg__IsContextKey(ctxEvent('z', [ 'Meta' ]), 'Measure__Undo'), KeyMap.Na__LeCfg__IsContextKey(ctxEvent('Z', [ 'Ctrl', 'Shift' ]), 'Measure__Redo') ], [ true, true ]);
+    check('a pointer with Alt down measures free of the snaps', KeyMap.Na__LeCfg__IsContextHoldDown({ altKey : true }, 'Measure__FreeHold'), true);
+    check('Escape is a grip\'s Edit__Cancel, Shift + Escape is not', [ KeyMap.Na__LeCfg__IsKeyAction(ctxEvent('Escape'), 'Edit__Cancel'), KeyMap.Na__LeCfg__IsKeyAction(ctxEvent('Escape', [ 'Shift' ]), 'Edit__Cancel') ], [ true, false ]);
+    check('F2 edits a focused spec row', KeyMap.Na__LeCfg__IsContextKey(ctxEvent('F2'), 'Panel__EditSpecItem'), true);
 
 // endregion -------------------------------------------------------------------
 

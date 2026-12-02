@@ -34,6 +34,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.3.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 22-Sep-2026 - Version 1.3.0
 // - The badge counts the margin's own notes that go NOWHERE (Report's
 //   marginLost). With an overspill note region on the sheet the margin's tail
@@ -79,6 +83,8 @@
     import { Na__LeTools__CHANGED_EVENT, Na__LeTools__TOOL_SELECT, Na__LeTools__GetTool, Na__LeTools__IsMoveAuto } from '../30__System__SheetTools/Na__LayoutEditor__SheetTools__.js';
     import { Na__LeSpec__CHANGED_EVENT } from './Na__LayoutEditor__SpecData__.js';
     import { Na__LeMargin__Report } from './Na__LayoutEditor__SpecMargin__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -256,7 +262,7 @@
         if (drag && event.pointerId === drag.pointerId) Na__LeMarginGrip__End(event.type === 'pointerup');
     }
     function Na__LeMarginGrip__OnKey(event) {
-        if (event.key !== 'Escape' || !Na__LeMarginGrip__Drag) return;
+        if (!Na__LeCfg__IsKeyAction(event, 'Edit__Cancel') || !Na__LeMarginGrip__Drag) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                                  // <-- Escape puts the margin back, not the tool down
         Na__LeMarginGrip__End(false);

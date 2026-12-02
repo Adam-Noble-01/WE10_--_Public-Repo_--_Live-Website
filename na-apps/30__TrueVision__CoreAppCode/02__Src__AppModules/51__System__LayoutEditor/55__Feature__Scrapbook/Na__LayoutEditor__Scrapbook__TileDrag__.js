@@ -49,6 +49,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.2.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 21-Sep-2026 - Version 1.2.0
 // - spec.hold and spec.snap, for the cabinet infill (Adam: "make the
 //   insertion point ... the bottom left, like a proper XY"). The ghost hangs
@@ -90,6 +94,8 @@
     import { Na__LeTools__TOOL_SELECT, Na__LeTools__SetTool } from '../30__System__SheetTools/Na__LayoutEditor__SheetTools__.js';
     import { Na__LeScrap__PreviewSvg } from './Na__LayoutEditor__Scrapbook__.js';
     import { Na__LePanels__IsEditable } from '../40__Ui__Panels/Na__LayoutEditor__PanelHost__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -350,7 +356,7 @@
     // HELPER FUNCTION | Escape Ends a Drag
     // ------------------------------------------------------------
     function Na__LeScrapDrag__OnKeyDown(event) {
-        if (!Na__LeScrapDrag__Drag || event.key !== 'Escape') return;
+        if (!Na__LeScrapDrag__Drag || !Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                             // <-- The drag's Escape, not the sheet tools'
         Na__LeScrapDrag__EndDrag();

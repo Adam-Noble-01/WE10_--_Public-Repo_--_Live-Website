@@ -60,6 +60,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.2.3 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 21-Sep-2026 - Version 1.2.2
 // - A tie to a turned viewport (Viewport__RotationDeg) lands on the upright box
 //   round its frame as it stands.
@@ -129,6 +133,8 @@
         Na__LeParamLink__SetLink,
         Na__LeParamLink__SetSheetLink
     } from './Na__LayoutEditor__ScrapbookParametric__ViewportLink__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     import { Na__LeVpRot__Bounds } from '../20__System__Viewports/Na__LayoutEditor__ViewportRotation__.js';   // <-- A leaf: the box round a turned frame
     // ------------------------------------------------------------
 
@@ -565,7 +571,7 @@
         if (Na__LeParamNoodle__Drag && event.pointerId === Na__LeParamNoodle__Drag.pointerId) Na__LeParamNoodle__End(false);
     }
     function Na__LeParamNoodle__OnKey(event) {
-        if (!Na__LeParamNoodle__Drag || event.key !== 'Escape') return;
+        if (!Na__LeParamNoodle__Drag || !Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                             // <-- The drag's Escape, not the sheet tools'
         Na__LeParamNoodle__End(false);

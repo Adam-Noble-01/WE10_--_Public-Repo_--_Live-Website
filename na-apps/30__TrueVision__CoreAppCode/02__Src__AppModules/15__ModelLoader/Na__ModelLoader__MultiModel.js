@@ -22,6 +22,14 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.5.2 (v2.190.13)
+// - Non-indexed / MAT000E__ linear albedo parity with GLB Default [0.8, 0.8, 0.8]:
+//   scales diffuse color by BaseMesh__DefaultMaterial__NonIndexedAlbedoScale (0.80)
+//   on all non-indexed materials except GLB Builder's index-0 "Default" (and on
+//   Na__Material__WhiteMat fallback), preventing AmbientIntensity 3.3 clipping on
+//   #FFFFFF baked pattern backgrounds and custom MAT000E__ materials while restoring
+//   directional N.L shading and L85 linework contrast.
+//
 // 01-Dec-2026 - Version 1.5.1 (v2.190.9)
 // - Embedded GLB texture anisotropy (anisotropy = 8) on map and emissiveMap in
 //   Na__ModelLoader__CloneAndPrepareMaterial, plus whitecard base colour parity
@@ -454,13 +462,20 @@
         const meshRoot = gltf.scene;                               // <-- Extract scene graph
         Na__ModelStamp__Stamp(meshRoot);                           // <-- What this file holds, read before anything below alters it: the model fingerprint's content half
 
-        const indexedNameRegex      = /^MAT\d{3}__/;               // <-- Indexed materials that survive to swap pass
-        const bakedPatternNameRegex = /^MAT000E__BakedPattern__/i; // <-- Baked vector pattern textures (whitecard albedo parity)
-        const embeddedTexAnisotropy = 8;                           // <-- Keeps pitched roof / oblique wall linework sharp at grazing angles
-        const mirrorDebugName       = 'MAT140__Mirror__ClearDefault';
+        const indexedNameRegex       = /^MAT\d{3}__/;               // <-- Indexed materials that survive to swap pass
+        const bakedPatternNameRegex  = /^MAT000E__BakedPattern__/i; // <-- Baked vector pattern textures (whitecard albedo parity)
+        const glbDefaultMaterialName = 'Default';                   // <-- GLB Builder index-0 material (already [0.8, 0.8, 0.8] linear)
+        const nonIndexedAlbedoScale  = (baseMeshConfig && Number.isFinite(baseMeshConfig.BaseMesh__DefaultMaterial__NonIndexedAlbedoScale))
+            ? baseMeshConfig.BaseMesh__DefaultMaterial__NonIndexedAlbedoScale
+            : 0.80;                                                 // <-- Aligns MAT000E__ / non-indexed albedo with Default [0.8, 0.8, 0.8]
+        const embeddedTexAnisotropy  = 8;                           // <-- Keeps pitched roof / oblique wall linework sharp at grazing angles
+        const mirrorDebugName        = 'MAT140__Mirror__ClearDefault';
+
+        const Na__Material__WhiteMatColor = new THREE.Color(baseMeshConfig.BaseMesh__DefaultMaterial__WhitecardColor)
+            .multiplyScalar(nonIndexedAlbedoScale);
 
         const Na__Material__WhiteMat = new THREE.MeshStandardMaterial({
-            color              : baseMeshConfig.BaseMesh__DefaultMaterial__WhitecardColor,
+            color              : Na__Material__WhiteMatColor,
             roughness          : baseMeshConfig.BaseMesh__DefaultMaterial__Roughness,
             metalness          : baseMeshConfig.BaseMesh__DefaultMaterial__Metalness,
             side               : THREE.DoubleSide,
@@ -496,7 +511,10 @@
             preparedMaterial.polygonOffsetFactor = baseMeshConfig.BaseMesh__DefaultMaterial__PolygonOffsetFactor;
             preparedMaterial.polygonOffsetUnits  = baseMeshConfig.BaseMesh__DefaultMaterial__PolygonOffsetUnits;
 
-            const isIndexedMaterial = indexedNameRegex.test(preparedMaterial.name || '');
+            const materialName         = preparedMaterial.name || '';
+            const isIndexedMaterial    = indexedNameRegex.test(materialName);
+            const isGlbDefaultMaterial = (materialName === glbDefaultMaterialName);
+
             if (preparedMaterial.map || preparedMaterial.emissiveMap) {
                 if (preparedMaterial.map) {
                     preparedMaterial.map.anisotropy = Math.max(preparedMaterial.map.anisotropy || 1, embeddedTexAnisotropy);
@@ -508,7 +526,7 @@
                     return preparedMaterial;
                 }
 
-                if (bakedPatternNameRegex.test(preparedMaterial.name || '') && preparedMaterial.color) {
+                if (bakedPatternNameRegex.test(materialName) && preparedMaterial.color) {
                     preparedMaterial.color.setHex(baseMeshConfig.BaseMesh__DefaultMaterial__WhitecardColor);
                 }
                 if ('emissive' in preparedMaterial) {
@@ -526,6 +544,10 @@
                 if ('metalness' in preparedMaterial) {
                     preparedMaterial.metalness = 0.0;
                 }
+            }
+
+            if (!isIndexedMaterial && !isGlbDefaultMaterial && preparedMaterial.color) {
+                preparedMaterial.color.multiplyScalar(nonIndexedAlbedoScale);
             }
 
             return preparedMaterial;

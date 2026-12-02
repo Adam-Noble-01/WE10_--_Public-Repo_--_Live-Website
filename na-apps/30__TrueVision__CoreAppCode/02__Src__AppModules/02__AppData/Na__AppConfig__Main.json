@@ -79,6 +79,7 @@
     "models": {
         "BaseMesh__DefaultMaterial": {
             "BaseMesh__DefaultMaterial__WhitecardColor"            : 16777215,
+            "BaseMesh__DefaultMaterial__NonIndexedAlbedoScale"     : 0.80,
             "BaseMesh__DefaultMaterial__Roughness"                 : 1.0,
             "BaseMesh__DefaultMaterial__Metalness"                 : 0.0,
             "BaseMesh__DefaultMaterial__PolygonOffsetFactor"       : 2,

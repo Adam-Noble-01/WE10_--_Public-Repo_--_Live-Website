@@ -70,6 +70,15 @@
 //   annotation label being edited on the 3D Model tab itself. It now uses
 //   Na__KeyScope__IsTypingTarget, the same test with that case added.
 //
+// 02-Dec-2026 - Version 2.1.1 (TrueVision3D v2.190.12)
+// - SHIFT + 1, 2 AND 3 PICK ORBIT, WALK AND FLY (Adam, 02-Dec-2026), beside
+//   B, T and Y. A digit binding also matches by the key's position
+//   (event.code Digit1 / Numpad1, Na__Hotkeys__IsDigitKeyCode), because
+//   Shift + 1 reports the layout's character, never '1'. The unshifted 1-9
+//   scene jumps are untouched: the Shift flag tells the two apart.
+// - Na__Hotkeys__GetKeyLabel names every key bound to an action, joined
+//   " / ", so the toolbar tooltips and the help panel read "B / Shift + 1".
+//
 // =============================================================================
 
 
@@ -132,13 +141,29 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Does the Event's Physical Key Carry This Digit
+    // ------------------------------------------------------------
+    // Shift + 1 reports the character the layout puts there ('!' on UK and
+    // US keyboards, but Shift + 2 is '"' on UK and '@' on US, Shift + 3 '£'
+    // or '#'), never '1'. A digit binding is therefore also matched by the
+    // key's position: the row above the letters, or the number pad.
+    // ------------------------------------------------------------
+    function Na__Hotkeys__IsDigitKeyCode(event, bindingKey) {
+        if (!/^[0-9]$/.test(bindingKey)) return false;                       // <-- Only digit bindings match by position
+        const code = event.code || '';
+        return code === `Digit${bindingKey}` || code === `Numpad${bindingKey}`;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Match Keyboard Event Against a Single Binding
     // ------------------------------------------------------------
     function Na__Hotkeys__MatchesBinding(event, binding) {
         const bindingKey = binding.Na__Hotkey__Key || '';
         const eventKey   = event.key || '';
         const keyMatch   = (bindingKey.length === 1 && eventKey.length === 1)
-            ? eventKey.toLowerCase() === bindingKey.toLowerCase()            // <-- Letter/digit keys: match regardless of Shift/Caps
+            ? (eventKey.toLowerCase() === bindingKey.toLowerCase()           // <-- Letter/digit keys: match regardless of Shift/Caps
+               || Na__Hotkeys__IsDigitKeyCode(event, bindingKey))            // <-- Shift + digit: matched by the key's position
             : eventKey === bindingKey;                                       // <-- Named keys: exact match (PageUp, PageDown, …)
         const altMatch   = !!event.altKey   === !!binding.Na__Hotkey__AltKey;   // <-- Alt modifier match
         const ctrlMatch  = !!event.ctrlKey  === !!binding.Na__Hotkey__CtrlKey;  // <-- Ctrl modifier match
@@ -226,10 +251,15 @@
 
     // HELPER FUNCTION | Get Key Label for an Action from Config
     // ------------------------------------------------------------
+    // Every key bound to the action, in the file's order, joined as the help
+    // panel writes alternatives ("Q / E"): Orbit reads "B / Shift + 1".
+    // ------------------------------------------------------------
     function Na__Hotkeys__GetKeyLabel(action, config) {
         const bindings = (config && config.Na__TrueVision__HotkeysDictionary) || []; // <-- Read from config SSOT
-        const binding  = bindings.find(b => b.Na__Hotkey__Action === action);
-        return binding ? Na__Hotkeys__FormatKeyLabel(binding) : '';
+        return bindings
+            .filter(b => b.Na__Hotkey__Action === action)
+            .map(Na__Hotkeys__FormatKeyLabel)
+            .join(' / ');                                                    // <-- '' when the action has no key
     }
     // ------------------------------------------------------------
 

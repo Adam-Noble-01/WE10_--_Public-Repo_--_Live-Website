@@ -36,6 +36,17 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.11.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - EVERY DRAWING TAB KEY IN ITS FILE (Adam, 02-Dec-2026). The ContextKeys
+//   block, new in the file and in the fallback: keys one part of a drawing
+//   tab answers itself while it is up, never dispatched by the sheet - the
+//   web viewer's reading keys (Reader__), its Measure tool (Measure__, Cmd
+//   as well as Ctrl, and the Alt and Shift holds) and a focused Scrapbook
+//   Specification row (Panel__EditSpecItem, F2). IsContextKey and
+//   IsContextHoldDown read it. IsKeyAction asks whether a key event is one
+//   of an action's KeyboardBindings, for a grip or a crop that answers
+//   Escape (Edit__Cancel) or Enter (Edit__Finish) itself while dragged.
+//
 // 22-Sep-2026 - Version 1.11.0
 // - THE BOOLEAN KEYS in the built-in fallback, the same three rows as the
 //   shipped key file (Adam): Shift+U Edit__BooleanUnion, Shift+S
@@ -223,7 +234,24 @@
                                { Id : 'Select__Add',    Action : 'Select__Add',    Enabled : true, Modifiers : [ 'Ctrl' ],          ModifierMatch : 'Exact' },
                                { Id : 'Select__Toggle', Action : 'Select__Toggle', Enabled : true, Modifiers : [ 'Shift' ],         ModifierMatch : 'Exact' } ],
                       boxAnywhereModifier : 'Alt', copyDragModifier : 'Ctrl', moveAnchorModifier : 'Ctrl' },
-        measure   : { start : '0123456789.,-', typing : '0123456789.,-+ xX*;mMcC', array : 'xX*/', commit : [ 'Enter' ], clear : [ 'Escape', 'Delete' ], erase : [ 'Backspace' ] }
+        measure   : { start : '0123456789.,-', typing : '0123456789.,-+ xX*;mMcC', array : 'xX*/', commit : [ 'Enter' ], clear : [ 'Escape', 'Delete' ], erase : [ 'Backspace' ] },
+        context   : [ { Id : 'Reader__PreviousDrawing',  Action : 'Reader__PreviousDrawing',  Enabled : true, Keys : [ 'ArrowLeft' ],           Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Reader__NextDrawing',      Action : 'Reader__NextDrawing',      Enabled : true, Keys : [ 'ArrowRight' ],          Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Reader__SpecPageUp',       Action : 'Reader__SpecPageUp',       Enabled : true, Keys : [ 'PageUp' ],              Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Reader__SpecPageDown',     Action : 'Reader__SpecPageDown',     Enabled : true, Keys : [ 'PageDown' ],            Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Measure__Undo',            Action : 'Measure__Undo',            Enabled : true, Keys : [ 'z', 'Z' ],              Modifiers : [ 'Ctrl' ],          ModifierMatch : 'Exact' },
+                      { Id : 'Measure__UndoCmd',         Action : 'Measure__Undo',            Enabled : true, Keys : [ 'z', 'Z' ],              Modifiers : [ 'Meta' ],          ModifierMatch : 'Exact' },
+                      { Id : 'Measure__Redo',            Action : 'Measure__Redo',            Enabled : true, Keys : [ 'y', 'Y' ],              Modifiers : [ 'Ctrl' ],          ModifierMatch : 'Exact' },
+                      { Id : 'Measure__RedoCmd',         Action : 'Measure__Redo',            Enabled : true, Keys : [ 'y', 'Y' ],              Modifiers : [ 'Meta' ],          ModifierMatch : 'Exact' },
+                      { Id : 'Measure__RedoShift',       Action : 'Measure__Redo',            Enabled : true, Keys : [ 'z', 'Z' ],              Modifiers : [ 'Ctrl', 'Shift' ], ModifierMatch : 'Exact' },
+                      { Id : 'Measure__RedoShiftCmd',    Action : 'Measure__Redo',            Enabled : true, Keys : [ 'z', 'Z' ],              Modifiers : [ 'Meta', 'Shift' ], ModifierMatch : 'Exact' },
+                      { Id : 'Measure__Cancel',          Action : 'Measure__Cancel',          Enabled : true, Keys : [ 'Escape' ],              Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Measure__FinishArea',      Action : 'Measure__FinishArea',      Enabled : true, Keys : [ 'Enter' ],               Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Measure__RemoveLastPoint', Action : 'Measure__RemoveLastPoint', Enabled : true, Keys : [ 'Backspace' ],           Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Measure__Delete',          Action : 'Measure__Delete',          Enabled : true, Keys : [ 'Delete', 'Backspace' ], Modifiers : [],                  ModifierMatch : 'Exact' },
+                      { Id : 'Measure__FreeHold',        Action : 'Measure__FreeHold',        Enabled : true, Keys : [ 'Alt' ],                 Modifiers : [],                  ModifierMatch : 'Any' },
+                      { Id : 'Measure__OrthoHold',       Action : 'Measure__OrthoHold',       Enabled : true, Keys : [ 'Shift' ],               Modifiers : [],                  ModifierMatch : 'Any' },
+                      { Id : 'Panel__EditSpecItem',      Action : 'Panel__EditSpecItem',      Enabled : true, Keys : [ 'F2' ],                  Modifiers : [],                  ModifierMatch : 'Exact' } ]
     });
     // ------------------------------------------------------------
 
@@ -486,6 +514,75 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | The Modifiers a Key Event Holds, as the Bindings Name Them
+    // ------------------------------------------------------------
+    function Na__LeCfg__HeldFromEvent(event) {
+        return {
+            Ctrl  : !!(event && event.ctrlKey),
+            Shift : !!(event && event.shiftKey),
+            Alt   : !!(event && event.altKey),
+            Meta  : !!(event && event.metaKey),
+            Space : false                                                    // <-- Only the PC controls track the held space bar
+        };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Does Any Enabled Binding of an Action in a List Take This Key Event?
+    // ------------------------------------------------------------
+    function Na__LeCfg__ListHasAction(list, event, action) {
+        if (!event || typeof event.key !== 'string' || !action) return false;
+        const held = Na__LeCfg__HeldFromEvent(event);
+        return list.some((binding) => binding && binding.Enabled !== false
+            && binding.Action === action
+            && Array.isArray(binding.Keys) && binding.Keys.indexOf(event.key) !== -1
+            && Na__LeCfg__ModifiersSatisfy(binding, held));
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Is This Key Event One of an Action's Keyboard Bindings?
+    // ------------------------------------------------------------
+    // For a part of a drawing tab that answers a sheet key itself while it is
+    // busy - a grip or a crop being dragged asks for Edit__Cancel (Escape) and
+    // Edit__Finish (Enter) - so the key stays the one KeyboardBindings names.
+    // Any enabled binding of the action counts; When is not asked.
+    // ------------------------------------------------------------
+    function Na__LeCfg__IsKeyAction(event, action) {
+        return Na__LeCfg__ListHasAction(Na__LeCfg__KeyList('KeyboardBindings', Na__LeCfg__KEYMAP_FALLBACK.keyboard), event, action);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Is This Key Event One of a Context Key's Bindings?
+    // ------------------------------------------------------------
+    // ContextKeys are answered by one part of a drawing tab, only while it is
+    // up, and are never dispatched by the sheet's keyboard: the web viewer's
+    // reading keys (Reader__), its Measure tool (Measure__) and a focused
+    // Scrapbook Specification row (Panel__).
+    // ------------------------------------------------------------
+    function Na__LeCfg__IsContextKey(event, action) {
+        return Na__LeCfg__ListHasAction(Na__LeCfg__KeyList('ContextKeys', Na__LeCfg__KEYMAP_FALLBACK.context), event, action);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Is a Context Hold's Modifier Down?
+    // ------------------------------------------------------------
+    // A hold is a ContextKeys binding whose key is a modifier (Alt, Shift,
+    // Ctrl, Meta). source: a key or pointer event, or any { altKey, shiftKey,
+    // ctrlKey, metaKey }.
+    // ------------------------------------------------------------
+    function Na__LeCfg__IsContextHoldDown(source, action) {
+        if (!source || !action) return false;
+        const flags = { Alt : 'altKey', Shift : 'shiftKey', Control : 'ctrlKey', Ctrl : 'ctrlKey', Meta : 'metaKey' };
+        const list  = Na__LeCfg__KeyList('ContextKeys', Na__LeCfg__KEYMAP_FALLBACK.context);
+        return list.some((binding) => binding && binding.Enabled !== false && binding.Action === action
+            && Array.isArray(binding.Keys) && binding.Keys.some((k) => flags[k] && source[flags[k]] === true));
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | What the Modifiers Held on a Select Press Mean
     // ------------------------------------------------------------
     // held is { Ctrl, Shift, Alt, Meta }. Returns { combine, anywhere, copy, anchor }.
@@ -608,6 +705,9 @@
         Na__LeCfg__MatchPointerBinding,
         Na__LeCfg__MatchWheelBinding,
         Na__LeCfg__MatchKeyBinding,
+        Na__LeCfg__IsKeyAction,
+        Na__LeCfg__IsContextKey,
+        Na__LeCfg__IsContextHoldDown,
         Na__LeCfg__MatchSelectionModifier,
         Na__LeCfg__GetCopyDragModifier,
         Na__LeCfg__GetMoveAnchorModifier,

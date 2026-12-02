@@ -1,5 +1,5 @@
 {
-    "Na__Hotkeys__Description" : "The 3D Model tab's hotkeys, and nothing else. One of the app's three hotkey files, one per kind of tab - the 3D Model tab's (Na__Hotkeys__3dModelTab__.json, 02__AppData), the drawing tabs' (Na__Hotkeys__DrawingTabs__.json, 51__System__LayoutEditor/03__Core__Config) and the document tabs' - the Project Specification, the Drawing Register and the Statements - (Na__Hotkeys__DocumentTabs__.json, 51__System__LayoutEditor/31__System__DocumentKeys) - of which only the one for the tab on screen is live (Na__AppUtils__KeyScope__). Read by Na__Hotkeys__Manager.js; a change here reaches the hotkey dispatcher, the toolbar tooltips, the navigation help panel and the user instructions overlay.",
+    "Na__Hotkeys__Description" : "The 3D Model tab's hotkeys, and nothing else. One of the app's three hotkey files, one per kind of tab - the 3D Model tab's (Na__Hotkeys__3dModelTab__.json, 02__AppData), the drawing tabs' (Na__Hotkeys__DrawingTabs__.json, 51__System__LayoutEditor/03__Core__Config) and the document tabs' - the Project Specification, the Drawing Register and the Statements - (Na__Hotkeys__DocumentTabs__.json, 51__System__LayoutEditor/31__System__DocumentKeys) - of which only the one for the tab on screen is live (Na__AppUtils__KeyScope__). Every key the 3D Model tab answers is here, in three live lists: Na__TrueVision__HotkeysDictionary, the one-press shortcuts, read by Na__Hotkeys__Manager.js (a change reaches the hotkey dispatcher, the toolbar tooltips, the navigation help panel and the user instructions overlay); Na__TrueVision__HeldKeysDictionary, the keys held to move in Orbit, Walk and Fly; and Na__TrueVision__ToolKeysDictionary, the keys a tool, panel or plan markup editor answers while it is up, both read by Na__AppUtils__ModelTabKeys__.js. Dialog and slider keys stay in their modules and are listed in Na__Hotkeys__Ui__Reference for reference only.",
 
     "Na__TrueVision__HotkeysDictionary" : [
 
@@ -41,6 +41,39 @@
             "Na__Hotkey__Key"         : "Y",
             "Na__Hotkey__AltKey"      : false,
             "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Advanced"    : false,
+            "Na__Hotkey__Action"      : "TrueVision__NavMode__SetFlyMode",
+            "Na__Hotkey__Description" : "Switch to fly navigation mode"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "navmode_set_orbit_shift_1",
+            "Na__Hotkey__Key"         : "1",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : true,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Advanced"    : false,
+            "Na__Hotkey__Action"      : "TrueVision__NavMode__SetOrbitMode",
+            "Na__Hotkey__Description" : "Switch to orbit navigation mode"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "navmode_set_walk_shift_2",
+            "Na__Hotkey__Key"         : "2",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : true,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Advanced"    : false,
+            "Na__Hotkey__Action"      : "TrueVision__NavMode__SetWalkMode",
+            "Na__Hotkey__Description" : "Switch to walk (travel) navigation mode"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "navmode_set_fly_shift_3",
+            "Na__Hotkey__Key"         : "3",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : true,
             "Na__Hotkey__CtrlKey"     : false,
             "Na__Hotkey__Advanced"    : false,
             "Na__Hotkey__Action"      : "TrueVision__NavMode__SetFlyMode",
@@ -170,6 +203,376 @@
 
     ],
 
+    "Na__TrueVision__HeldKeysDictionary" : [
+
+        {
+            "Na__HeldKey__Id"          : "orbit_forward",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Forward",
+            "Na__HeldKey__Keys"        : ["W", "ArrowUp"],
+            "Na__HeldKey__Description" : "Move forward (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "orbit_backward",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Backward",
+            "Na__HeldKey__Keys"        : ["S", "ArrowDown"],
+            "Na__HeldKey__Description" : "Move backward (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "orbit_left",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Left",
+            "Na__HeldKey__Keys"        : ["A", "ArrowLeft"],
+            "Na__HeldKey__Description" : "Move left (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "orbit_right",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Right",
+            "Na__HeldKey__Keys"        : ["D", "ArrowRight"],
+            "Na__HeldKey__Description" : "Move right (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "orbit_up",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Up",
+            "Na__HeldKey__Keys"        : ["E"],
+            "Na__HeldKey__Description" : "Move straight up (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "orbit_down",
+            "Na__HeldKey__Mode"        : "Orbit",
+            "Na__HeldKey__Motion"      : "Down",
+            "Na__HeldKey__Keys"        : ["Q"],
+            "Na__HeldKey__Description" : "Move straight down (Orbit, while its WASD option is on)"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "walk_forward",
+            "Na__HeldKey__Mode"        : "Walk",
+            "Na__HeldKey__Motion"      : "Forward",
+            "Na__HeldKey__Keys"        : ["W", "ArrowUp"],
+            "Na__HeldKey__Description" : "Walk forward"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "walk_backward",
+            "Na__HeldKey__Mode"        : "Walk",
+            "Na__HeldKey__Motion"      : "Backward",
+            "Na__HeldKey__Keys"        : ["S", "ArrowDown"],
+            "Na__HeldKey__Description" : "Walk backward"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "walk_left",
+            "Na__HeldKey__Mode"        : "Walk",
+            "Na__HeldKey__Motion"      : "Left",
+            "Na__HeldKey__Keys"        : ["A", "ArrowLeft"],
+            "Na__HeldKey__Description" : "Step left"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "walk_right",
+            "Na__HeldKey__Mode"        : "Walk",
+            "Na__HeldKey__Motion"      : "Right",
+            "Na__HeldKey__Keys"        : ["D", "ArrowRight"],
+            "Na__HeldKey__Description" : "Step right"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "walk_sprint",
+            "Na__HeldKey__Mode"        : "Walk",
+            "Na__HeldKey__Motion"      : "Sprint",
+            "Na__HeldKey__Keys"        : ["Shift"],
+            "Na__HeldKey__Description" : "Hold to walk faster"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_forward",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Forward",
+            "Na__HeldKey__Keys"        : ["W", "ArrowUp"],
+            "Na__HeldKey__Description" : "Fly forward"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_backward",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Backward",
+            "Na__HeldKey__Keys"        : ["S", "ArrowDown"],
+            "Na__HeldKey__Description" : "Fly backward"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_left",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Left",
+            "Na__HeldKey__Keys"        : ["A", "ArrowLeft"],
+            "Na__HeldKey__Description" : "Fly left"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_right",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Right",
+            "Na__HeldKey__Keys"        : ["D", "ArrowRight"],
+            "Na__HeldKey__Description" : "Fly right"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_ascend",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Ascend",
+            "Na__HeldKey__Keys"        : ["E", "PageUp", "Space"],
+            "Na__HeldKey__Description" : "Move straight up"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_descend",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Descend",
+            "Na__HeldKey__Keys"        : ["Q", "PageDown", "C"],
+            "Na__HeldKey__Description" : "Move straight down"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_boost",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Boost",
+            "Na__HeldKey__Keys"        : ["Shift"],
+            "Na__HeldKey__Description" : "Hold to fly faster"
+        },
+
+        {
+            "Na__HeldKey__Id"          : "fly_slow",
+            "Na__HeldKey__Mode"        : "Fly",
+            "Na__HeldKey__Motion"      : "Slow",
+            "Na__HeldKey__Keys"        : ["Alt"],
+            "Na__HeldKey__Description" : "Hold to fly slowly, for fine framing"
+        }
+
+    ],
+
+    "Na__TrueVision__ToolKeysDictionary" : [
+
+        {
+            "Na__Hotkey__Id"          : "tool_cancel",
+            "Na__Hotkey__Key"         : "Escape",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Cancel",
+            "Na__Hotkey__Description" : "Stop or step back out of the tool in use: stop placing or brushing plants, put a person down, cancel the path being drawn, clear a selection, end a face, north or drawing-plane pick, or unwind one step of a plan dimension"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_finish",
+            "Na__Hotkey__Key"         : "Enter",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Finish",
+            "Na__Hotkey__Description" : "Finish the path being drawn (Vegetation Line Tool)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_remove_last_point",
+            "Na__Hotkey__Key"         : "Backspace",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__RemoveLastPoint",
+            "Na__Hotkey__Description" : "Take the last point off the path being drawn (Vegetation Line Tool)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_delete",
+            "Na__Hotkey__Key"         : "Delete",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Delete",
+            "Na__Hotkey__Description" : "Remove the selected plant, path point, person, piece of furniture, plan label or plan dimension"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_delete_backspace",
+            "Na__Hotkey__Key"         : "Backspace",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Delete",
+            "Na__Hotkey__Description" : "Remove the selected item (as Delete)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_undo",
+            "Na__Hotkey__Key"         : "Z",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Undo",
+            "Na__Hotkey__Description" : "Undo, while a Vegetation, People or Furnishings panel or plan markup is open (Cmd works as Ctrl)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_redo",
+            "Na__Hotkey__Key"         : "Y",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Redo",
+            "Na__Hotkey__Description" : "Redo (as Undo)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_redo_shift_z",
+            "Na__Hotkey__Key"         : "Z",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : true,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Redo",
+            "Na__Hotkey__Description" : "Redo (as Undo)"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_copy",
+            "Na__Hotkey__Key"         : "C",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Copy",
+            "Na__Hotkey__Description" : "Copy the selected plan label"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_paste",
+            "Na__Hotkey__Key"         : "V",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Paste",
+            "Na__Hotkey__Description" : "Paste the copied plan label"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_duplicate",
+            "Na__Hotkey__Key"         : "D",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : true,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Duplicate",
+            "Na__Hotkey__Description" : "Copy the selected person"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_move",
+            "Na__Hotkey__Key"         : "M",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__Move",
+            "Na__Hotkey__Description" : "Pick up the selected person to move it"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_erase_hold",
+            "Na__Hotkey__Key"         : "Alt",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__EraseHold",
+            "Na__Hotkey__Description" : "Hold to erase with the Bush Tool"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_place_dimension",
+            "Na__Hotkey__Key"         : "D",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__PlaceDimension",
+            "Na__Hotkey__Description" : "Start a new plan dimension"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_ortho_toggle",
+            "Na__Hotkey__Key"         : "O",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__OrthoToggle",
+            "Na__Hotkey__Description" : "Ortho on or off for plan dimensions"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_lock_left",
+            "Na__Hotkey__Key"         : "ArrowLeft",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisLockAcross",
+            "Na__Hotkey__Description" : "Lock a plan dimension across the sheet; press again to release"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_lock_right",
+            "Na__Hotkey__Key"         : "ArrowRight",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisLockAcross",
+            "Na__Hotkey__Description" : "Lock a plan dimension across the sheet; press again to release"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_lock_up",
+            "Na__Hotkey__Key"         : "ArrowUp",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisLockUp",
+            "Na__Hotkey__Description" : "Lock a plan dimension up the sheet; press again to release"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_lock_down",
+            "Na__Hotkey__Key"         : "ArrowDown",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisLockUp",
+            "Na__Hotkey__Description" : "Lock a plan dimension up the sheet; press again to release"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_constrain_hold",
+            "Na__Hotkey__Key"         : "Shift",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisConstrainHold",
+            "Na__Hotkey__Description" : "Hold to keep a plan dimension square to the way the drag runs"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_axis_free_hold",
+            "Na__Hotkey__Key"         : "Alt",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisFreeHold",
+            "Na__Hotkey__Description" : "Hold for a true aligned plan dimension, at any angle"
+        }
+
+    ],
+
     "Na__Hotkeys__Display__Labels" : {
 
         "Na__Hotkeys__Display__Labels__Description" : "Human-readable action names used in help panels, tooltips, and the user instructions overlay.",
@@ -181,53 +584,17 @@
 
     },
 
-    "Na__Hotkeys__Movement__Reference" : {
-
-        "Na__Hotkeys__Movement__Reference__Description" : "Movement keys used within each navigation mode. Managed by the individual mode modules (Na__DefaultNavmode__MouseControls, Na__Navmode__WalkMode__DesktopControls, Na__Navmode__FlyMode__DesktopControls). Listed here for documentation only. Note: PageUp/PageDown ascend/descend only while Fly mode is active - the global PageUp/PageDown scene-cycle hotkey above is disabled while flying, so the two never collide.",
-
-        "Na__Hotkeys__Movement__Orbit__Forward"         : "W / ArrowUp",
-        "Na__Hotkeys__Movement__Orbit__Backward"        : "S / ArrowDown",
-        "Na__Hotkeys__Movement__Orbit__Left"            : "A / ArrowLeft",
-        "Na__Hotkeys__Movement__Orbit__Right"           : "D / ArrowRight",
-        "Na__Hotkeys__Movement__Orbit__Up"              : "E",
-        "Na__Hotkeys__Movement__Orbit__Down"            : "Q",
-
-        "Na__Hotkeys__Movement__Walk__Forward"          : "W / ArrowUp",
-        "Na__Hotkeys__Movement__Walk__Backward"         : "S / ArrowDown",
-        "Na__Hotkeys__Movement__Walk__Left"             : "A / ArrowLeft",
-        "Na__Hotkeys__Movement__Walk__Right"            : "D / ArrowRight",
-        "Na__Hotkeys__Movement__Walk__Sprint"           : "Shift (hold)",
-
-        "Na__Hotkeys__Movement__Fly__Forward"           : "W / ArrowUp",
-        "Na__Hotkeys__Movement__Fly__Backward"          : "S / ArrowDown",
-        "Na__Hotkeys__Movement__Fly__Left"              : "A / ArrowLeft",
-        "Na__Hotkeys__Movement__Fly__Right"             : "D / ArrowRight",
-        "Na__Hotkeys__Movement__Fly__Ascend"            : "E / Space / PageUp",
-        "Na__Hotkeys__Movement__Fly__Descend"           : "Q / C / PageDown",
-        "Na__Hotkeys__Movement__Fly__Boost"             : "Shift (hold)",
-        "Na__Hotkeys__Movement__Fly__Slow"              : "Alt (hold)"
-
-    },
-
     "Na__Hotkeys__Ui__Reference" : {
 
-        "Na__Hotkeys__Ui__Reference__Description"  : "Context-sensitive UI keys. Handled by their respective UI modules. Listed here for documentation only.",
+        "Na__Hotkeys__Ui__Reference__Description" : "Dialog, menu and slider keys. They stay in their own modules by Adam's choice (02-Dec-2026) and are listed here for reference only: editing them here changes nothing.",
+        "Na__Hotkeys__Ui__CloseOverlay"           : "Escape (the help panel, the instructions, the scene group list, the install and fullscreen prompts, a Dev menu dialog)",
+        "Na__Hotkeys__Ui__ReleasePointerLock"     : "Escape",
+        "Na__Hotkeys__Ui__ExitFullscreen"         : "Escape",
+        "Na__Hotkeys__Ui__ConfirmDialog"          : "Enter confirms, Escape cancels",
+        "Na__Hotkeys__Ui__DoorHint"               : "Escape hides the door hint",
+        "Na__Hotkeys__Ui__SliderKeys"             : "Arrow keys, Home and End move the Before / After line and the storey cut slider while it has the focus; Escape lets it go",
+        "Na__Hotkeys__Ui__LabelEditor"            : "Enter keeps a plan label being typed, Escape abandons it",
+        "Na__Hotkeys__Ui__MetresSuffix"           : "m typed after a number in a millimetre box (Depth Fog) reads it as metres"
 
-        "Na__Hotkeys__Ui__CloseOverlay"            : "Escape",
-        "Na__Hotkeys__Ui__ReleasePointerLock"      : "Escape",
-        "Na__Hotkeys__Ui__ExitFullscreen"          : "Escape"
-
-    },
-    "Na__Hotkeys__Vegetation__Reference" : {
-        "Na__Hotkeys__Vegetation__Reference__Description" : "Keys the vegetation and entourage tools and panels handle themselves, while a tool is armed or one of their panels is open (v2.185.0). Listed here for documentation only: in the dispatch list the hotkey manager would take Enter, Escape and Delete from everything else.",
-        "Na__Hotkeys__Vegetation__FinishPath"   : "Enter",
-        "Na__Hotkeys__Vegetation__StopTool"     : "Escape",
-        "Na__Hotkeys__Vegetation__Remove"       : "Delete",
-        "Na__Hotkeys__Vegetation__EraseHold"    : "Alt (hold, Bush Tool)",
-        "Na__Hotkeys__Vegetation__Undo"         : "Ctrl+Z",
-        "Na__Hotkeys__Vegetation__Redo"         : "Ctrl+Y",
-        "Na__Hotkeys__Entourage__Move"          : "M",
-        "Na__Hotkeys__Entourage__Copy"          : "Ctrl+D",
-        "Na__Hotkeys__Entourage__Delete"        : "Delete"
     }
 }

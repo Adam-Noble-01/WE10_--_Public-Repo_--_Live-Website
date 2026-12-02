@@ -10,15 +10,22 @@
 // CREATED    : 23-Feb-2026
 //
 // DESCRIPTION:
-// - Handles WASD + Arrow key directional movement input.
+// - Handles directional movement input and the sprint hold. The keys are
+//   the 3D Model tab file's Walk held keys (Na__Hotkeys__3dModelTab__.json,
+//   Na__TrueVision__HeldKeysDictionary, through Na__AppUtils__ModelTabKeys__):
+//   W A S D and the arrows, Shift to sprint, as shipped.
 // - Manages Pointer Lock API for mouse look (yaw + pitch).
-// - Shift key for sprint modifier.
 // - Feeds input values to the WalkMode SystemLogic module via setters.
 // - Completely independent from orbit mode mouse/keyboard controls.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
+// - THE KEYS COME FROM THE HOTKEY FILE (Adam, 02-Dec-2026). The key state
+//   records only keys the file binds to Walk, and forward, back, left, right
+//   and sprint are read through Na__ModelKeys__IsHeld. Same keys as before.
+//
 // 23-Feb-2026 - Version 1.0.0
 // - Initial implementation of desktop walk mode controls.
 //
@@ -35,6 +42,18 @@
         Na__WalkMode__SetMovementInput,
         Na__WalkMode__AccumulateLookInput
     } from './Na__Navmode__WalkMode__SystemLogic.js';
+    // ------------------------------------------------------------
+
+    // MODULE IMPORTS | Walk's Held Keys, From the 3D Model Tab's Hotkey File
+    // ------------------------------------------------------------
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js
+    // ------------------------------------------------------------
+    import {
+        Na__ModelKeys__MODE_WALK,
+        Na__ModelKeys__HeldKeyName,
+        Na__ModelKeys__IsHeldKey,
+        Na__ModelKeys__IsHeld
+    } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -54,17 +73,10 @@
 
     // MODULE VARIABLES | Keyboard State
     // ------------------------------------------------------------
-    const Na__WalkModeDesktop__KeyState = {
-        w          : false,                                              // <-- Forward
-        a          : false,                                              // <-- Strafe left
-        s          : false,                                              // <-- Backward
-        d          : false,                                              // <-- Strafe right
-        arrowup    : false,                                              // <-- Forward (alt)
-        arrowdown  : false,                                              // <-- Backward (alt)
-        arrowleft  : false,                                              // <-- Strafe left (alt)
-        arrowright : false,                                              // <-- Strafe right (alt)
-        shift      : false                                               // <-- Sprint modifier
-    };
+    // Lower-case event.key names ('w', 'arrowup', 'shift'), true while held.
+    // Only keys the hotkey file binds to Walk are ever recorded.
+    // ------------------------------------------------------------
+    const Na__WalkModeDesktop__KeyState = {};
     // ------------------------------------------------------------
 
 
@@ -113,9 +125,9 @@
     // HELPER FUNCTION | Handle Key Down Event
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__OnKeyDown(event) {
-        const key = event.key.toLowerCase();
+        const key = Na__ModelKeys__HeldKeyName(event);
 
-        if (Na__WalkModeDesktop__KeyState.hasOwnProperty(key)) {
+        if (Na__ModelKeys__IsHeldKey(Na__ModelKeys__MODE_WALK, key)) {
             Na__WalkModeDesktop__KeyState[key] = true;
         }
 
@@ -127,10 +139,10 @@
     // HELPER FUNCTION | Handle Key Up Event
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__OnKeyUp(event) {
-        const key = event.key.toLowerCase();
+        const key = Na__ModelKeys__HeldKeyName(event);
 
         if (Na__WalkModeDesktop__KeyState.hasOwnProperty(key)) {
-            Na__WalkModeDesktop__KeyState[key] = false;
+            Na__WalkModeDesktop__KeyState[key] = false;                      // <-- Any key once recorded, so a key the file dropped mid-hold still lets go
         }
 
         Na__WalkModeDesktop__UpdateMovementInput();
@@ -141,15 +153,17 @@
     // HELPER FUNCTION | Compute and Push Movement Input to System Logic
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__UpdateMovementInput() {
+        const ks   = Na__WalkModeDesktop__KeyState;
+        const mode = Na__ModelKeys__MODE_WALK;
         let forward = 0;
         let strafe  = 0;
 
-        if (Na__WalkModeDesktop__KeyState.w || Na__WalkModeDesktop__KeyState.arrowup)    forward += 1;
-        if (Na__WalkModeDesktop__KeyState.s || Na__WalkModeDesktop__KeyState.arrowdown)  forward -= 1;
-        if (Na__WalkModeDesktop__KeyState.d || Na__WalkModeDesktop__KeyState.arrowright) strafe  += 1;
-        if (Na__WalkModeDesktop__KeyState.a || Na__WalkModeDesktop__KeyState.arrowleft)  strafe  -= 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Forward'))  forward += 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Backward')) forward -= 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Right'))    strafe  += 1;
+        if (Na__ModelKeys__IsHeld(ks, mode, 'Left'))     strafe  -= 1;
 
-        const sprint = Na__WalkModeDesktop__KeyState.shift;
+        const sprint = Na__ModelKeys__IsHeld(ks, mode, 'Sprint');
 
         Na__WalkMode__SetMovementInput(forward, strafe, sprint);
     }

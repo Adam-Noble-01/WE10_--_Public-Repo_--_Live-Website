@@ -51,6 +51,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.29.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Re-exports IsKeyAction, IsContextKey and IsContextHoldDown (the KeyMap
+//   unit): a grip's Escape and Enter, and the web viewer's, the Measure
+//   tool's and a Scrapbook Specification row's keys, read from the file.
+//
 // 22-Sep-2026 - Version 1.29.0
 // - Re-exports GetMoveAnchorModifier (the KeyMap unit): the key that, held on
 //   its own through a click on one item, puts the move anchor's red cross on it.
@@ -244,6 +249,9 @@
         Na__LeCfg__MatchPointerBinding,
         Na__LeCfg__MatchWheelBinding,
         Na__LeCfg__MatchKeyBinding,
+        Na__LeCfg__IsKeyAction,
+        Na__LeCfg__IsContextKey,
+        Na__LeCfg__IsContextHoldDown,
         Na__LeCfg__MatchSelectionModifier,
         Na__LeCfg__GetCopyDragModifier,
         Na__LeCfg__GetMoveAnchorModifier,
@@ -445,6 +453,9 @@
         Na__LeCfg__MatchPointerBinding,
         Na__LeCfg__MatchWheelBinding,
         Na__LeCfg__MatchKeyBinding,
+        Na__LeCfg__IsKeyAction,
+        Na__LeCfg__IsContextKey,
+        Na__LeCfg__IsContextHoldDown,
         Na__LeCfg__MatchSelectionModifier,
         Na__LeCfg__GetCopyDragModifier,
         Na__LeCfg__GetMoveAnchorModifier,

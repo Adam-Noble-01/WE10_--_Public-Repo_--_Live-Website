@@ -35,6 +35,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - The keyboard keys left the config this reads: they are tool keys of
+//   the 3D Model tab's hotkey file now (Na__AppUtils__ModelTabKeys__), so
+//   the setups no longer carry copyKey, undoKey, deleteKeys, axisOverrideKey
+//   or the rest, and their fallbacks went with them.
+//
 // 09-Sep-2026 - Version 1.0.0
 // - Initial split from Na__PlanDimensions__Data__.js during port Phase 2.
 //
@@ -100,11 +106,6 @@
         vertexColor     : '#2e7d4f',
         vertexActive    : '#d2333c',
         vertexHitPx     : 14,
-        deleteKeys      : ['Delete', 'Backspace'],
-        undoKey         : 'z',
-        redoKey         : 'y',
-        orthoKey        : 'o',
-        placeKey        : 'd',
         defaultOffsetMm : 750,
         offsetStepMm    : 50,
         minOffsetMm     : -20000,
@@ -133,7 +134,6 @@
         dragThresholdPx : 3,
         axisLockEnabled : true,
         axisLockTolPx   : 12,
-        axisOverrideKey : 'Shift',
         showSnapPreview : true
     };
     // ------------------------------------------------------------
@@ -290,7 +290,6 @@
             dragThresholdPx : Na__PlanDim__Num(Na__PlanDim__INTER_BLOCK, 'PlanDimensions__Interaction__DragThresholdPx',    F.dragThresholdPx),
             axisLockEnabled : Na__PlanDim__Val(Na__PlanDim__INTER_BLOCK, 'PlanDimensions__Interaction__AxisLockEnabled',    F.axisLockEnabled) !== false,
             axisLockTolPx   : Na__PlanDim__Num(Na__PlanDim__INTER_BLOCK, 'PlanDimensions__Interaction__AxisLockTolerancePx', F.axisLockTolPx),
-            axisOverrideKey : Na__PlanDim__Val(Na__PlanDim__INTER_BLOCK, 'PlanDimensions__Interaction__AxisLockOverrideKey', F.axisOverrideKey),
             showSnapPreview : Na__PlanDim__Val(Na__PlanDim__INTER_BLOCK, 'PlanDimensions__Interaction__ShowSnapPreview',    F.showSnapPreview) !== false
         };
     }
@@ -334,7 +333,6 @@
     // ------------------------------------------------------------
     function Na__PlanDim__GetEditingSetup() {
         const F    = Na__PlanDim__FALLBACKS;
-        const keys = Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__DeleteKeys', F.deleteKeys);
         return {
             undoDepth      : Math.max(1, Na__PlanDim__Num(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__UndoDepth', F.undoDepth)),
             dblClickVerts  : Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__DoubleClickToEditVertices', F.dblClickVerts) !== false,
@@ -343,11 +341,6 @@
             vertexColor    : Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__VertexHandleColor',         F.vertexColor),
             vertexActive   : Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__VertexHandleActiveColor',   F.vertexActive),
             vertexHitPx    : Na__PlanDim__Num(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__VertexHitRadiusPx',         F.vertexHitPx),
-            deleteKeys     : (Array.isArray(keys) ? keys : F.deleteKeys).map((k) => String(k).toLowerCase()),
-            undoKey        : String(Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__UndoKey',        F.undoKey)).toLowerCase(),
-            redoKey        : String(Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__RedoKey',        F.redoKey)).toLowerCase(),
-            orthoKey       : String(Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__OrthoToggleKey', F.orthoKey)).toLowerCase(),
-            placeKey       : String(Na__PlanDim__Val(Na__PlanDim__EDIT_BLOCK, 'PlanDimensions__Editing__PlaceKey',       F.placeKey)).toLowerCase()
         };
     }
     // ------------------------------------------------------------

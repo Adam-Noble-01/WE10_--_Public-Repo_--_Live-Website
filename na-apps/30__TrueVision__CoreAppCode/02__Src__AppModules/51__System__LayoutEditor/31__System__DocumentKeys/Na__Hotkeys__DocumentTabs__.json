@@ -2,7 +2,7 @@
     "LayoutEditor__DocumentKeys__Meta": {
         "Meta__FileName"    : "Na__Hotkeys__DocumentTabs__.json",
         "Meta__Description" : "The document tabs' own keyboard: the Project Specification, the Drawing Register and the Statements. A drawing tab is a canvas, where a bare letter picks a tool; a document tab is somewhere to write, where a bare letter is a letter. So the documents have a key map of their own, separate from the drawing tools' (Na__Hotkeys__DrawingTabs__.json) and from the 3D Model tab's (Na__Hotkeys__3dModelTab__.json), and it is heard before any other key in the app while a document tab is up.",
-        "Meta__Version"     : "1.1.0",
+        "Meta__Version"     : "1.1.1",
         "Meta__Created"     : "21-Sep-2026",
         "Meta__Author"      : "Adam Noble - Noble Architecture"
     },
@@ -10,7 +10,7 @@
     "LayoutEditor__DocumentKeys__Scopes": {
         "Scopes__Description" : "The app has three keyboards and exactly one of them is live at a time (Na__AppUtils__KeyScope__). Which one is answered by the Layout Editor's mode controller from the tab on screen, afresh on every key. Nothing here needs setting: this block says how the three fit together.",
         "Scopes__Files"       : "Three hotkey files, one per kind of tab: the 3D Model tab's (Na__Hotkeys__3dModelTab__.json, 02__AppData), the drawing tabs' (Na__Hotkeys__DrawingTabs__.json, 51__System__LayoutEditor/03__Core__Config) and the document tabs' - the Project Specification, the Drawing Register and the Statements - (Na__Hotkeys__DocumentTabs__.json, 51__System__LayoutEditor/31__System__DocumentKeys).",
-        "Scopes__Model"       : "The 3D Model tab: R resets the view, B, T and Y pick Orbit, Walk and Fly, 1-9 and Page Up / Page Down go to presentation scenes. Silent on every other tab.",
+        "Scopes__Model"       : "The 3D Model tab: R resets the view, B, T and Y (or Shift + 1, 2 and 3) pick Orbit, Walk and Fly, 1-9 and Page Up / Page Down go to presentation scenes. Silent on every other tab.",
         "Scopes__Sheet"       : "A drawing tab: the drawing tools' bare-letter keys (V, M, T, R, L, D, E, A, B, K) and their chords, and Page Up / Page Down to turn the drawings. Attached only while a drawing tab is up.",
         "Scopes__Document"    : "The Project Specification, the Drawing Register and the Statements: the bindings below, heard first, and every other key left to the field or the page it was typed into."
     },
@@ -59,6 +59,66 @@
         ]
     },
 
+    "LayoutEditor__DocumentKeys__ControlKeys": {
+        "ControlKeys__Description" : "Keys one control on a document page answers itself while it has the key - a note's grip or title, a register row, a drag in progress - and never dispatched by the bindings above: the control asks (Na__LeDocKeys__IsControlKey), so its key is this file's. Same record shape and ModifierMatch rules as the bindings; Command counts as Ctrl by the Setup above. The module's built-in fallback repeats this list.",
+        "ControlKeys__List" : [
+            {
+                "Id"            : "Doc__MoveItemUp",
+                "Label"         : "Move the specification note, or the Drawing Register row, whose grip or title has the key up one place (Alt+Up)",
+                "Action"        : "Doc__MoveItemUp",
+                "Enabled"       : true,
+                "Keys"          : [ "ArrowUp" ],
+                "Modifiers"     : [ "Alt" ],
+                "ModifierMatch" : "Exact"
+            },
+            {
+                "Id"            : "Doc__MoveItemDown",
+                "Label"         : "Move it down one place (Alt+Down)",
+                "Action"        : "Doc__MoveItemDown",
+                "Enabled"       : true,
+                "Keys"          : [ "ArrowDown" ],
+                "Modifiers"     : [ "Alt" ],
+                "ModifierMatch" : "Exact"
+            },
+            {
+                "Id"            : "Doc__Undo",
+                "Label"         : "Project Specification, outside a text field: undo the tab's own last step (Ctrl+Z)",
+                "Action"        : "Doc__Undo",
+                "Enabled"       : true,
+                "Keys"          : [ "z", "Z" ],
+                "Modifiers"     : [ "Ctrl" ],
+                "ModifierMatch" : "Exact"
+            },
+            {
+                "Id"            : "Doc__Redo",
+                "Label"         : "Project Specification, outside a text field: redo (Ctrl+Y)",
+                "Action"        : "Doc__Redo",
+                "Enabled"       : true,
+                "Keys"          : [ "y", "Y" ],
+                "Modifiers"     : [ "Ctrl" ],
+                "ModifierMatch" : "Exact"
+            },
+            {
+                "Id"            : "Doc__RedoShift",
+                "Label"         : "Project Specification, outside a text field: redo (Ctrl+Shift+Z)",
+                "Action"        : "Doc__Redo",
+                "Enabled"       : true,
+                "Keys"          : [ "z", "Z" ],
+                "Modifiers"     : [ "Ctrl", "Shift" ],
+                "ModifierMatch" : "Exact"
+            },
+            {
+                "Id"            : "Doc__CancelDrag",
+                "Label"         : "Drop a specification note or a statement block being dragged, back where it was",
+                "Action"        : "Doc__CancelDrag",
+                "Enabled"       : true,
+                "Keys"          : [ "Escape" ],
+                "Modifiers"     : [],
+                "ModifierMatch" : "Exact"
+            }
+        ]
+    },
+
     "LayoutEditor__DocumentKeys__PageKeys": {
         "PageKeys__Description" : "Keys that belong to one control on a page rather than to the whole document, and so are answered by that control and not bound here. Listed so everything a document tab does with the keyboard can be read in one place.",
         "PageKeys__List" : [
@@ -66,8 +126,8 @@
             "Statements, a picture being cropped: Enter applies the crop, Escape abandons it.",
             "Statements, a raw HTML block open for editing: Escape closes it.",
             "Statements, Manage: Enter creates a statement from the title typed, or keeps a new title; Escape abandons a rename.",
-            "Project Specification: Enter commits a one-line field (a note's title moves on to its text); Escape clears the filter; Alt+Up and Alt+Down move a note; Ctrl+Z and Ctrl+Y outside a text field undo and redo the tab's own steps, in Edit.",
-            "Drawing Register: Enter confirms and syncs a cell; Escape puts it back; Alt+Up and Alt+Down on a row's grip move the drawing and renumber the pack."
+            "Project Specification: Enter commits a one-line field (a note's title moves on to its text); Escape clears the filter. Moving a note (Alt+Up, Alt+Down) and the tab's own undo and redo are ControlKeys above.",
+            "Drawing Register: Enter confirms and syncs a cell; Escape puts it back. Moving a row (Alt+Up, Alt+Down on its grip) is a ControlKey above."
         ]
     }
 }

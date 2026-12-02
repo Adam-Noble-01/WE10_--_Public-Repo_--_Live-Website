@@ -35,6 +35,15 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - THE KEYS COME FROM THE 3D MODEL TAB'S HOTKEY FILE (Adam, 02-Dec-2026):
+//   Ctrl + C, Ctrl + V, Ctrl + Z, Ctrl + Y (and Ctrl + Shift + Z) and
+//   Delete / Backspace are its Copy, Paste, Undo, Redo and Delete tool keys,
+//   matched through Na__AppUtils__ModelTabKeys__. They left the labels' own
+//   config (PlanAnnotations__Hotkeys__CopyKey and the rest). Same keys,
+//   except that Ctrl + Shift + Z now redoes and Ctrl + Shift + C no longer
+//   copies, as everywhere else on the tab.
+//
 // 31-Aug-2026 - Version 1.0.0
 // - Initial implementation. Ctrl+C / Ctrl+V / Ctrl+Z / Ctrl+Y / Delete.
 //
@@ -102,6 +111,8 @@
         Na__PlanAnnoHist__CanUndo,
         Na__PlanAnnoHist__CanRedo
     } from './Na__PlanAnnotations__History__.js';
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -318,17 +329,21 @@
         const setup = Na__PlanAnno__GetHotkeySetup();
         if (!setup.enabled) return;
 
-        const key       = String(event.key || '').toLowerCase();
-        const modified  = event.ctrlKey || event.metaKey;                        // <-- Meta so it also reads naturally on a Mac
+        // Every key is a tool key of the 3D Model tab's hotkey file; Ctrl is
+        // Ctrl or Cmd, so it also reads naturally on a Mac.
+        const T         = Na__ModelKeys__TOOL;
+        const isCopy    = Na__ModelKeys__Matches(event, T.Copy);
+        const isPaste   = Na__ModelKeys__Matches(event, T.Paste);
+        const isRedo    = Na__ModelKeys__Matches(event, T.Redo);
+        const isUndo    = !isRedo && Na__ModelKeys__Matches(event, T.Undo);
         let   handled   = false;
 
-        if (modified && !event.altKey) {
+        if (isCopy || isPaste || isUndo || isRedo) {
             // Copy and paste are annotation-only, so they are never arbitrated.
-            if (key === setup.copyKey)       handled = Na__PlanAnnoKeys__Copy();
-            else if (key === setup.pasteKey) handled = Na__PlanAnnoKeys__Paste();
-            else if (key === setup.undoKey || key === setup.redoKey) {
+            if (isCopy)       handled = Na__PlanAnnoKeys__Copy();
+            else if (isPaste) handled = Na__PlanAnnoKeys__Paste();
+            else {
                 // SHARED | Only act when the arbiter hands this over.
-                const isUndo     = (key === setup.undoKey);
                 const capability = isUndo ? Na__DrawFocus__CAP_UNDO : Na__DrawFocus__CAP_REDO;
 
                 if (Na__DrawFocus__ShouldHandle(Na__DrawFocus__ANNOTATIONS, capability)) {
@@ -344,20 +359,20 @@
             // Undo and redo are claimed even when they did nothing. Letting
             // Ctrl+Z fall through to the browser once the stack is empty would
             // rip the page's own edit history instead of quietly doing nothing.
-            if (!handled && (key === setup.undoKey || key === setup.redoKey)) {
+            if (!handled && (isUndo || isRedo)) {
                 handled = true;
             }
 
             // Paste is claimed too: a browser paste onto the canvas achieves
             // nothing, and swallowing it lets the empty case say so.
-            if (!handled && key === setup.pasteKey) {
+            if (!handled && isPaste) {
                 handled = true;
                 Na__PlanAnnoKeys__Notify('paste-empty');
             }
 
             // Copy is deliberately NOT claimed when no label was selected, so a
             // copy the author intended for text elsewhere on the page still works.
-        } else if (!modified && !event.altKey && setup.deleteKeys.indexOf(key) !== -1) {
+        } else if (Na__ModelKeys__Matches(event, T.Delete)) {
             // SHARED | Delete goes to whichever layer actually has a selection.
             if (!Na__DrawFocus__ShouldHandle(Na__DrawFocus__ANNOTATIONS, Na__DrawFocus__CAP_DELETE)) {
                 if (!Na__DrawFocus__AnyCanAct(Na__DrawFocus__CAP_DELETE)) {

@@ -64,6 +64,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.2.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - F2 on a focused row is the drawing tabs' file's Panel__EditSpecItem
+//   context key (Na__LeCfg__IsContextKey). Same key.
+//
 // 22-Sep-2026 - Version 1.2.0
 // - The how-to-use hint moved behind a small "i", on the Show full notes
 //   row before its words rather than a line of its own: it was read past
@@ -141,6 +145,8 @@
         Na__LeScrapSpecEd__EditedNoteId,
         Na__LeScrapSpecEd__Element
     } from './Na__LayoutEditor__ScrapbookSpecification__RowEditor__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsContextKey } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -284,7 +290,7 @@
                 // rebuilds the rows.
                 row.tile.addEventListener('contextmenu', (event) => Na__LePanelScrapSpec__OnRowMenu(event, note.noteId));
                 row.tile.addEventListener('keydown', (event) => {
-                    if (event.key !== 'F2' || event.repeat) return;
+                    if (!Na__LeCfg__IsContextKey(event, 'Panel__EditSpecItem') || event.repeat) return;   // <-- F2, from the drawing tabs' file
                     event.preventDefault();
                     event.stopPropagation();
                     Na__LePanelScrapSpec__Edit(note.noteId, null);

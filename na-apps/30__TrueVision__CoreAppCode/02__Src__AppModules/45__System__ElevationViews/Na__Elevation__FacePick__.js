@@ -45,6 +45,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape is the 3D Model tab file's Cancel tool key
+//   (Na__AppUtils__ModelTabKeys__). Same key.
+//
 // 09-Sep-2026 - Version 1.0.0
 // - Initial implementation for port Phase 3.
 //
@@ -67,6 +71,8 @@
     // ------------------------------------------------------------
     import { Na__ElevCfg__GetFacePickSetup } from './Na__Elevation__ConfigState__.js';
     import { Na__ElevData__AzimuthFromNormal } from './Na__Elevation__ProjectJson__Data__.js';
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -201,7 +207,7 @@
     // HANDLER | Escape Cancels an Armed Pick
     // ------------------------------------------------------------
     function Na__ElevPick__HandleKeyDown(event) {
-        if (event.key !== 'Escape') return;
+        if (!Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Cancel)) return;
         event.preventDefault();
         Na__ElevPick__Cancel();
     }

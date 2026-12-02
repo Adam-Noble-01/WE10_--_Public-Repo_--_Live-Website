@@ -1062,6 +1062,7 @@
     import { Na__UiFeature__InitializeFlyModeSystem, Na__UiFeature__ToggleFlyMode } from './02__Src__AppModules/10__NavigationAndCameras/Na__UiFeature__FlyModeControls.js';
     import { Na__UiFeature__InitializeFlyModeToggleButton } from './02__Src__AppModules/10__NavigationAndCameras/Na__UiFeature__FlyModeEventListeners.js';
     import { Na__Hotkeys__Initialize, Na__Hotkeys__ApplyUiLabels } from './02__Src__AppModules/10__NavigationAndCameras/Na__Hotkeys__Manager.js';
+    import { Na__ModelKeys__ApplyConfig } from './02__Src__AppModules/03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import { Na__FlyMode__IsActive } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__FlyMode__SystemLogic.js';
     import { Na__WalkMode__IsActive } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__WalkMode__SystemLogic.js';
     import { Na__OrbitPivot__Initialize } from './02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__OrbitPivot__InteractionSwap__.js';
@@ -1191,6 +1192,7 @@
         : {};                                                                     // <-- Fly mode config (MM + scalars)
     // @delegate: ./02__Src__AppModules/02__AppData/Na__Hotkeys__3dModelTab__.json
     const Na__Config__Hotkeys = await Na__AppConfig__LoadHotkeysConfig();          // <-- Hotkeys config (SSOT for key bindings)
+    Na__ModelKeys__ApplyConfig(Na__Config__Hotkeys);                               // <-- Held keys (Orbit, Walk, Fly) and tool keys, before any control starts
     const Na__Config__MaterialsSystem = Na__AppConfig__Data.MaterialsSystem__Config || {};  // <-- Materials system config
     const Na__Config__StoreyVisibility = Na__AppConfig__Data.StoreyVisibility || {};       // <-- Storey visibility config
     // ------------------------------------------------------------

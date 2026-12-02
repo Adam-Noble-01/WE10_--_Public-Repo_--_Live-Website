@@ -40,6 +40,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
+// - The control keys (Alt + Up / Down, the specification's undo and redo, a
+//   drag's Escape) answer alike through the module's fallback and the file.
+//
 // 21-Sep-2026 - Version 1.0.0
 // - Written with the documents' keyboard (TrueVision3D v2.110.0).
 //
@@ -253,6 +257,30 @@ import { tmpdir } from 'node:os';
     check('Q typed into the statement stays a letter',  pressQ(PAGE),   [ [], false ]);
     check('Q typed into a text area stays a letter',    pressQ(AREA),   [ [], false ]);
     check('Q with the focus on a button is the binding', pressQ(BUTTON), [ [ 'q' ], true ]);
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// REGION | The Control Keys: the Fallback Is the File
+// -----------------------------------------------------------------------------
+
+    console.log('\n  The documents\' control keys (Alt + arrows, the specification\'s undo and redo, a drag\'s Escape)');
+    const DOC_FILE  = JSON.parse(readFileSync(resolve(SRC, '51__System__LayoutEditor/31__System__DocumentKeys/Na__Hotkeys__DocumentTabs__.json'), 'utf8'));
+    const DocFall   = await load('51__System__LayoutEditor/31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js', 'DocKeysFallback');
+    const DocFile   = await load('51__System__LayoutEditor/31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js', 'DocKeysShipped');
+    globalThis.fetch = async () => ({ ok : true, json : async () => DOC_FILE });
+    await DocFile.Na__LeDocKeys__Ready();
+    const ctlActions = [ ...new Set(DOC_FILE.LayoutEditor__DocumentKeys__ControlKeys.ControlKeys__List.map((b) => b.Action)) ];
+    const ctlEvents  = [];
+    [ 'ArrowUp', 'ArrowDown', 'z', 'Z', 'y', 'Y', 'Escape', 'x' ].forEach((k) => [ {}, { alt : true }, { ctrl : true }, { meta : true }, { ctrl : true, shift : true }, { meta : true, shift : true }, { shift : true }, { ctrl : true, alt : true } ].forEach((o) => ctlEvents.push(key(k, o))));
+    const ctlDiffs = [];
+    ctlEvents.forEach((e) => ctlActions.forEach((a) => { if (DocFall.Na__LeDocKeys__IsControlKey(e, a) !== DocFile.Na__LeDocKeys__IsControlKey(e, a)) ctlDiffs.push(e.key + ' ' + a); }));
+    check('every control key answers alike through the fallback and the file (' + ctlEvents.length + ' presses, ' + ctlActions.length + ' actions)', ctlDiffs, []);
+    check('Alt + Up moves an item up, Alt + Down down', [ DocFile.Na__LeDocKeys__IsControlKey(key('ArrowUp', { alt : true }), 'Doc__MoveItemUp'), DocFile.Na__LeDocKeys__IsControlKey(key('ArrowDown', { alt : true }), 'Doc__MoveItemDown') ], [ true, true ]);
+    check('Cmd + Z is the specification\'s undo, Ctrl + Shift + Z its redo', [ DocFile.Na__LeDocKeys__IsControlKey(key('z', { meta : true }), 'Doc__Undo'), DocFile.Na__LeDocKeys__IsControlKey(key('Z', { ctrl : true, shift : true }), 'Doc__Redo') ], [ true, true ]);
+    check('Ctrl + Alt + Z (AltGr) is neither', [ DocFile.Na__LeDocKeys__IsControlKey(key('z', { ctrl : true, alt : true }), 'Doc__Undo'), DocFile.Na__LeDocKeys__IsControlKey(key('z', { ctrl : true, alt : true }), 'Doc__Redo') ], [ false, false ]);
+    check('Escape drops a drag', DocFile.Na__LeDocKeys__IsControlKey(key('Escape'), 'Doc__CancelDrag'), true);
 
 // endregion -------------------------------------------------------------------
 

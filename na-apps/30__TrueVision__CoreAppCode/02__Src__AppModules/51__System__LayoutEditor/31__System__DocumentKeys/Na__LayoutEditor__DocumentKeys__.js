@@ -65,6 +65,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - THE CONTROL KEYS (Adam, 02-Dec-2026: every key in its tab's file). A
+//   ControlKeys block in the file and the fallback, read by IsControlKey:
+//   Alt + Up / Down move a specification note or a register row, Ctrl + Z,
+//   Ctrl + Y and Ctrl + Shift + Z are the specification's own undo and redo,
+//   and Escape drops a note or a statement block being dragged. Each control
+//   asks; nothing here dispatches them.
+//
 // 21-Sep-2026 - Version 1.1.0
 // - The key map file is renamed Na__Hotkeys__DocumentTabs__.json (it was
 //   Na__LayoutEditor__DocumentKeys__Config__.json): one of the app's three
@@ -124,6 +132,14 @@
             Object.freeze({ Id : 'Doc__Save',         Action : 'Doc__Save',         Enabled : true, Keys : [ 's', 'S' ], Modifiers : [ 'Ctrl' ], ModifierMatch : 'Exact' }),
             Object.freeze({ Id : 'Doc__ToggleSource', Action : 'Doc__ToggleSource', Enabled : true, Keys : [ '/', '?' ], Modifiers : [ 'Ctrl' ], ModifierMatch : 'ShiftOptional' }),
             Object.freeze({ Id : 'Doc__ToggleMono',   Action : 'Doc__ToggleMono',   Enabled : true, Keys : [ '.', '>' ], Modifiers : [ 'Ctrl' ], ModifierMatch : 'ShiftOptional' })
+        ]),
+        controls   : Object.freeze([
+            Object.freeze({ Id : 'Doc__MoveItemUp',   Action : 'Doc__MoveItemUp',   Enabled : true, Keys : [ 'ArrowUp' ],   Modifiers : [ 'Alt' ],           ModifierMatch : 'Exact' }),
+            Object.freeze({ Id : 'Doc__MoveItemDown', Action : 'Doc__MoveItemDown', Enabled : true, Keys : [ 'ArrowDown' ], Modifiers : [ 'Alt' ],           ModifierMatch : 'Exact' }),
+            Object.freeze({ Id : 'Doc__Undo',         Action : 'Doc__Undo',         Enabled : true, Keys : [ 'z', 'Z' ],    Modifiers : [ 'Ctrl' ],          ModifierMatch : 'Exact' }),
+            Object.freeze({ Id : 'Doc__Redo',         Action : 'Doc__Redo',         Enabled : true, Keys : [ 'y', 'Y' ],    Modifiers : [ 'Ctrl' ],          ModifierMatch : 'Exact' }),
+            Object.freeze({ Id : 'Doc__RedoShift',    Action : 'Doc__Redo',         Enabled : true, Keys : [ 'z', 'Z' ],    Modifiers : [ 'Ctrl', 'Shift' ], ModifierMatch : 'Exact' }),
+            Object.freeze({ Id : 'Doc__CancelDrag',   Action : 'Doc__CancelDrag',   Enabled : true, Keys : [ 'Escape' ],    Modifiers : [],                  ModifierMatch : 'Exact' })
         ])
     });
     // ------------------------------------------------------------
@@ -185,6 +201,28 @@
     }
     function Na__LeDocKeys__MetaIsCtrl() {
         return Na__LeDocKeys__Value('Setup', 'MetaIsCtrl', Na__LeDocKeys__FALLBACK.metaIsCtrl) !== false;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Control Keys, and Whether a Key Event Is One of an Action's
+    // ------------------------------------------------------------
+    // ControlKeys are answered by one control on a document page while it has
+    // the key - a note's grip, a register row, a drag in progress - and are
+    // never dispatched here: the control asks, so its key stays the file's.
+    // Command counts as Ctrl by the same Setup as the bindings.
+    // ------------------------------------------------------------
+    function Na__LeDocKeys__GetControlKeys() {
+        const list = Na__LeDocKeys__Value('ControlKeys', 'List', null);
+        return Array.isArray(list) ? list : Na__LeDocKeys__FALLBACK.controls;
+    }
+    function Na__LeDocKeys__IsControlKey(event, action) {
+        if (!event || typeof event.key !== 'string' || !action) return false;
+        const held = Na__LeDocKeys__Held(event, Na__LeDocKeys__MetaIsCtrl());
+        return Na__LeDocKeys__GetControlKeys().some((binding) => binding && binding.Enabled !== false
+            && binding.Action === action
+            && Array.isArray(binding.Keys) && binding.Keys.indexOf(event.key) !== -1
+            && Na__LeDocKeys__ModifiersSatisfy(binding, held));
     }
     // ------------------------------------------------------------
 
@@ -373,6 +411,8 @@
         Na__LeDocKeys__Register,
         Na__LeDocKeys__Unregister,
         Na__LeDocKeys__GetBindings,
+        Na__LeDocKeys__GetControlKeys,
+        Na__LeDocKeys__IsControlKey,
         Na__LeDocKeys__Match,
         Na__LeDocKeys__Held,
         Na__LeDocKeys__TypesCharacter,

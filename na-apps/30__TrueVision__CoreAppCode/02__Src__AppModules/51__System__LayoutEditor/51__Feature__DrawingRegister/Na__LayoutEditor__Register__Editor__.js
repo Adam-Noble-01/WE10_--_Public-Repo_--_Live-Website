@@ -29,6 +29,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.3.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Alt + Up / Down on a row's grip are the document tabs' file's
+//   Doc__MoveItemUp / Down control keys (Na__LeDocKeys__IsControlKey). Same keys.
+//
 // 29-Sep-2026 - Version 1.3.0
 // - SHARE on the bar in Read (and always for a reader), after Export register
 //   PDF: a link that opens this register's Read view on any device
@@ -96,7 +100,7 @@
     // ------------------------------------------------------------
     // @delegate: ../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js
     // ------------------------------------------------------------
-    import { Na__LeDocKeys__Register, Na__LeDocKeys__KeyLabel } from '../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js';
+    import { Na__LeDocKeys__Register, Na__LeDocKeys__KeyLabel, Na__LeDocKeys__IsControlKey } from '../31__System__DocumentKeys/Na__LayoutEditor__DocumentKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -259,9 +263,10 @@
             tr.classList.remove('na-le-register__drop');
         });
         handle.addEventListener('keydown', async (event) => {
-            if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+            const up = Na__LeDocKeys__IsControlKey(event, 'Doc__MoveItemUp');                 // <-- Alt + Up, from the document tabs' file
+            if (!up && !Na__LeDocKeys__IsControlKey(event, 'Doc__MoveItemDown')) return;      // <-- Alt + Down
             event.preventDefault();
-            await Na__LeRegEdit__Move(row.id, index + (event.key === 'ArrowUp' ? -1 : 1));
+            await Na__LeRegEdit__Move(row.id, index + (up ? -1 : 1));
             Na__LeRegEd__Render();
         });
         tr.addEventListener('dragover', (event) => {

@@ -888,6 +888,230 @@
         "LayoutEditor__TouchBindings__PanStartSlopPx": 6,
         "LayoutEditor__TouchBindings__PinchStartSlopPx": 8
     },
+    "LayoutEditor__ContextKeys__Config": {
+        "LayoutEditor__ContextKeys__Description": "Keys one part of a drawing tab answers itself, and only while that part is up: the web viewer's reading keys (Reader__, for anyone reading the published drawings), its Measure tool (Measure__) and a focused row of the Scrapbook Specification (Panel__). They are never dispatched by the sheet's own keyboard (KeyboardBindings), so a key here may also be a key there: ArrowLeft nudges on the sheet and turns back a drawing in the web viewer. The same record shape and ModifierMatch rules as KeyboardBindings. A hold (Measure__FreeHold, Measure__OrthoHold) names a modifier and is read while it is held. Read by Na__LeCfg__IsContextKey and Na__LeCfg__IsContextHoldDown; the key map's built-in fallback repeats this list (Na__Test__DrawingTabKeys__ fails if they differ).",
+        "LayoutEditor__ContextKeys__List": [
+            {
+                "Id": "Reader__PreviousDrawing",
+                "Label": "Web viewer: the drawing before this one",
+                "Action": "Reader__PreviousDrawing",
+                "Enabled": true,
+                "Keys": [
+                    "ArrowLeft"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Reader__NextDrawing",
+                "Label": "Web viewer: the drawing after this one",
+                "Action": "Reader__NextDrawing",
+                "Enabled": true,
+                "Keys": [
+                    "ArrowRight"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Reader__SpecPageUp",
+                "Label": "Web viewer, on the Project Specification: the page before",
+                "Action": "Reader__SpecPageUp",
+                "Enabled": true,
+                "Keys": [
+                    "PageUp"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Reader__SpecPageDown",
+                "Label": "Web viewer, on the Project Specification: the page after",
+                "Action": "Reader__SpecPageDown",
+                "Enabled": true,
+                "Keys": [
+                    "PageDown"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__Undo",
+                "Label": "Measure tool: undo the last step (Ctrl+Z)",
+                "Action": "Measure__Undo",
+                "Enabled": true,
+                "Keys": [
+                    "z",
+                    "Z"
+                ],
+                "Modifiers": [
+                    "Ctrl"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__UndoCmd",
+                "Label": "Measure tool: undo the last step (Cmd+Z on a Mac)",
+                "Action": "Measure__Undo",
+                "Enabled": true,
+                "Keys": [
+                    "z",
+                    "Z"
+                ],
+                "Modifiers": [
+                    "Meta"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__Redo",
+                "Label": "Measure tool: redo (Ctrl+Y)",
+                "Action": "Measure__Redo",
+                "Enabled": true,
+                "Keys": [
+                    "y",
+                    "Y"
+                ],
+                "Modifiers": [
+                    "Ctrl"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__RedoCmd",
+                "Label": "Measure tool: redo (Cmd+Y on a Mac)",
+                "Action": "Measure__Redo",
+                "Enabled": true,
+                "Keys": [
+                    "y",
+                    "Y"
+                ],
+                "Modifiers": [
+                    "Meta"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__RedoShift",
+                "Label": "Measure tool: redo (Ctrl+Shift+Z)",
+                "Action": "Measure__Redo",
+                "Enabled": true,
+                "Keys": [
+                    "z",
+                    "Z"
+                ],
+                "Modifiers": [
+                    "Ctrl",
+                    "Shift"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__RedoShiftCmd",
+                "Label": "Measure tool: redo (Cmd+Shift+Z on a Mac)",
+                "Action": "Measure__Redo",
+                "Enabled": true,
+                "Keys": [
+                    "z",
+                    "Z"
+                ],
+                "Modifiers": [
+                    "Meta",
+                    "Shift"
+                ],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__Cancel",
+                "Label": "Measure tool: drop the measurement being drawn, clear the selection, or put the tool down",
+                "Action": "Measure__Cancel",
+                "Enabled": true,
+                "Keys": [
+                    "Escape"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__FinishArea",
+                "Label": "Measure tool: close and finish the area being drawn",
+                "Action": "Measure__FinishArea",
+                "Enabled": true,
+                "Keys": [
+                    "Enter"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__RemoveLastPoint",
+                "Label": "Measure tool: take the last point off the measurement being drawn",
+                "Action": "Measure__RemoveLastPoint",
+                "Enabled": true,
+                "Keys": [
+                    "Backspace"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__Delete",
+                "Label": "Measure tool: remove the selected measurement",
+                "Action": "Measure__Delete",
+                "Enabled": true,
+                "Keys": [
+                    "Delete",
+                    "Backspace"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            },
+            {
+                "Id": "Measure__FreeHold",
+                "Label": "Measure tool: hold to place points free of the snaps",
+                "Action": "Measure__FreeHold",
+                "Enabled": true,
+                "Keys": [
+                    "Alt"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Any"
+            },
+            {
+                "Id": "Measure__OrthoHold",
+                "Label": "Measure tool: hold to keep the next point square to the last",
+                "Action": "Measure__OrthoHold",
+                "Enabled": true,
+                "Keys": [
+                    "Shift"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Any"
+            },
+            {
+                "Id": "Panel__EditSpecItem",
+                "Label": "Scrapbook Specification: edit the focused spec item (F2, as Windows renames)",
+                "Action": "Panel__EditSpecItem",
+                "Enabled": true,
+                "Keys": [
+                    "F2"
+                ],
+                "Modifiers": [],
+                "ModifierMatch": "Exact"
+            }
+        ]
+    },
+    "LayoutEditor__UiKeys__Reference": {
+        "LayoutEditor__UiKeys__Description": "Dialog, menu, list and text keys on a drawing tab. They stay in their own modules by Adam's choice (02-Dec-2026) and are listed here for reference only: editing them here changes nothing. Escape and Enter while a grip, a crop or a tile is being dragged are not here: those read Edit__Cancel and Edit__Finish from KeyboardBindings.",
+        "LayoutEditor__UiKeys__TabMenu": "Up / Down arrows, Home and End move through the drawing tabs' menu; Escape closes it",
+        "LayoutEditor__UiKeys__ContextMenu": "Right opens a right-click submenu, Left closes it, Escape closes the menu",
+        "LayoutEditor__UiKeys__TextOnPaper": "Enter (or Ctrl+Enter) keeps the text being typed, Shift+Enter is a new line, Escape abandons it",
+        "LayoutEditor__UiKeys__PanelFields": "Enter keeps a panel field or a layer name, Escape puts the old name back; Up / Down move through the Layers and Margin Notes lists",
+        "LayoutEditor__UiKeys__SpecLockstep": "Tab moves between the linked specification fields; Escape is kept from the page",
+        "LayoutEditor__UiKeys__ScrapbookTile": "Enter or Space on a focused scrapbook tile places it",
+        "LayoutEditor__UiKeys__ViewerPanels": "Escape closes the web viewer's Measure and Point Cloud panels; Enter in the Point Cloud number box applies it",
+        "LayoutEditor__UiKeys__SmallDialogs": "Escape closes the Share box, a tooltip and the object snap menu"
+    },
     "LayoutEditor__MeasurementsBox__Config": {
         "LayoutEditor__MeasurementsBox__Description": "Typing into the Measurements box at the bottom right of the sheet, as in SketchUp: while the Draw, Rectangle or Dimension tool is up, or while a vertex or a viewport is being dragged, a value typed anywhere over the editor goes into the box and Enter uses it, with no click into the box first. StartCharacters begin a value; letters are left to the tool keys until a value is begun. TypingCharacters are what a begun value may go on to hold: the digits, the point, the thousands comma, a sign, a space, the units (m, cm, mm) and the x, * or ; between a rectangle's width and height. A key outside them still reaches the sheet, and a tool key puts the value away. CommitKeys use the value, ClearKeys drop it and EraseKeys take its last character back - each only while something is typed, so Enter still finishes a shape and Escape still backs out while the box is empty. A text field, a select and any chord (Ctrl, Alt or Meta held) keep their keys. A click into the box types into it directly, which is also how a touch screen reaches it. ArrayCharacters may also begin or continue a value, but only while a copy is on offer to be arrayed (a Ctrl-drag copy that has just landed): SketchUp's 3x, x3, *3 or 3* for copies at one, two and three times the copy's distance, and /3 or 3/ for copies dividing it into three. The rest of the time x is a plain key.",
         "LayoutEditor__MeasurementsBox__StartCharacters": "0123456789.,-",

@@ -59,6 +59,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - The undo and redo the panel lets through to the drawing are the drawing
+//   tabs' file's Measure__Undo and Measure__Redo context keys, not z and y
+//   written here. Escape closing the panel stays here (a dialog key).
+//
 // 19-Oct-2026 - Version 1.1.0
 // - The menu's two notes (nothing is saved; Shift, Alt and Esc) and the
 //   "Some lines could not be read" line are gone.
@@ -88,6 +93,8 @@
         Na__LeVwMsTool__Undo, Na__LeVwMsTool__Redo, Na__LeVwMsTool__ClearAll, Na__LeVwMsTool__SetSnap,
         Na__LeVwMsTool__SetSize, Na__LeVwMsTool__GetSize, Na__LeVwMsTool__OnTap
     } from './Na__LayoutEditor__WebViewer__Measure__Tool__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsContextKey } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
 
 // endregion -------------------------------------------------------------------
 
@@ -462,8 +469,7 @@
         };
         const onKey = (event) => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); Na__LeVwMs__Close(); return; }
-            const key = String(event.key || '').toLowerCase();
-            if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) return;   // <-- Undo and Redo are the drawing's, wherever the focus is
+            if (Na__LeCfg__IsContextKey(event, 'Measure__Undo') || Na__LeCfg__IsContextKey(event, 'Measure__Redo')) return;   // <-- Undo and Redo are the drawing's, wherever the focus is (the drawing tabs' file names them)
             if (menu.Root.contains(event.target)) event.stopPropagation();       // <-- Keys in the menu are the menu's: the arrows never change the document
         };
         const onResize = () => Na__LeVwMs__Place(menu);

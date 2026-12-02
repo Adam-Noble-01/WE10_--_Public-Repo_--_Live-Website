@@ -36,6 +36,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape while dragging is the drawing tabs' file's Edit__Cancel
+//   (Na__LeCfg__IsKeyAction), not a key written here. Same key.
+//
 // 21-Sep-2026 - Version 1.0.0
 // - Initial implementation.
 //
@@ -56,6 +60,8 @@
     import { Na__LeImgGeo__Rect, Na__LeImgGeo__Corner, Na__LeImgGeo__CornerScale, Na__LeImgGeo__RectPoints } from './Na__LayoutEditor__SheetImages__Geometry__.js';
     import { Na__LeImgCfg__Placement } from './Na__LayoutEditor__SheetImages__Setup__.js';
     import { Na__LeImgDraw__Block } from './Na__LayoutEditor__SheetImages__Paint__.js';
+    // @delegate: ../03__Core__Config/Na__LayoutEditor__ConfigState__.js (the drawing tabs' keys, from Na__Hotkeys__DrawingTabs__.json)
+    import { Na__LeCfg__IsKeyAction } from '../03__Core__Config/Na__LayoutEditor__ConfigState__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -212,7 +218,7 @@
         if (Na__LeImgHandle__Drag && event.pointerId === Na__LeImgHandle__Drag.pointerId) Na__LeImgHandle__End(false);
     }
     function Na__LeImgHandle__OnKey(event) {
-        if (!Na__LeImgHandle__Drag || event.key !== 'Escape') return;
+        if (!Na__LeImgHandle__Drag || !Na__LeCfg__IsKeyAction(event, 'Edit__Cancel')) return;   // <-- Escape, as the drawing tabs' file names Edit__Cancel
         event.preventDefault();
         event.stopPropagation();                                                // <-- The drag's Escape, not the sheet tools'
         Na__LeImgHandle__End(false);

@@ -63,6 +63,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape is the 3D Model tab file's Cancel tool key
+//   (Na__AppUtils__ModelTabKeys__). Same key.
+//
 // 20-Sep-2026 - Version 1.0.0
 // - Initial implementation for the Drawing Planes build.
 //
@@ -118,6 +122,8 @@
         Na__PlaneOverlay__GetSnap,
         Na__PlaneOverlay__Announce
     } from './Na__DrawingPlanes__Overlay__.js';
+    // @delegate: ../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -633,7 +639,7 @@
     // HANDLER | Escape - Cancel a Pick, Abandon a Drag, or Deselect
     // ------------------------------------------------------------
     function Na__PlaneGrip__HandleKeyDown(event) {
-        if (event.key !== 'Escape') return;
+        if (!Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Cancel)) return;
 
         if (Na__PlaneGrip__Pick) {
             event.preventDefault();

@@ -58,6 +58,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.3.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
+// - Escape, Delete / Backspace, M and Ctrl + D are the 3D Model tab file's
+//   Cancel, Delete, Move and Duplicate tool keys (Na__AppUtils__ModelTabKeys__).
+//   Same keys; Shift + M no longer picks a person up.
+//
 // 15-Nov-2026 - TrueVision3D v2.185.0
 // - The right-click is heard before TrueVision's model menu, and keeps it shut over this one.
 //
@@ -118,6 +123,8 @@
         Na__EntShell__Config,
         Na__EntShell__Toast
     } from '../10__Ui__Panels/Na__Entourage__PanelShell__.js';
+    // @delegate: ../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
+    import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import { Na__EntPopup__Open, Na__EntPopup__Close, Na__EntPopup__IsOpen } from '../10__Ui__Panels/Na__Entourage__FigureMenu__.js';
     import { Na__EntPic__Draw } from '../10__Ui__Panels/Na__Entourage__FigurePicture__.js';
     // ------------------------------------------------------------
@@ -877,22 +884,22 @@
 
         onKey(event) {
             const state = Na__EntTool__State;
-            if (event.key === 'Escape') {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Cancel)) {
                 if (state.carry) { Na__EntTool__CancelCarry(); return true; }
                 if (state.armedId) { Na__EntTool__ArmCard(state.armedId); return true; }
                 if (state.selectedUid) { Na__EntTool__Select(''); return true; }
                 return false;
             }
             if (!state.selectedUid) return false;
-            if (event.key === 'Delete' || event.key === 'Backspace') {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Delete)) {
                 Na__EntTool__RemoveSelected();
                 return true;
             }
-            if ((event.key === 'm' || event.key === 'M') && !event.ctrlKey && !event.metaKey && !state.carry) {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Move) && !state.carry) {
                 Na__EntTool__CarrySelected();
                 return true;
             }
-            if ((event.key === 'd' || event.key === 'D') && (event.ctrlKey || event.metaKey)) {
+            if (Na__ModelKeys__Matches(event, Na__ModelKeys__TOOL.Duplicate)) {
                 Na__EntTool__CopySelected();
                 return true;
             }

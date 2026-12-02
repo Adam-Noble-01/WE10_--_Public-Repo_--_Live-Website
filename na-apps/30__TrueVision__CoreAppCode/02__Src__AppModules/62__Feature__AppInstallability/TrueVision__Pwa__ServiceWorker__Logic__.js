@@ -34,6 +34,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 02-Dec-2026 - Version 1.22.17
+// - Token BUMPED to 2026-12-02-01 for v2.190.12 (every 3D Model tab key in
+//   its hotkey file; Shift + 1 / 2 / 3 pick Orbit, Walk and Fly). Sixteen
+//   existing modules now import the NEW Na__AppUtils__ModelTabKeys__, and the
+//   hotkey file gains the held-key and tool-key lists they read: a warm
+//   client pairing a new importer with an old cached file would fail (L097).
+//
 // 01-Dec-2026 - Version 1.22.16
 // - Token BUMPED to 2026-12-01-02 for v2.190.11 (cupboards and drawers that
 //   open in Entity Studio Pro open on a press, never as you walk past). The
@@ -924,7 +931,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-01-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-02-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
