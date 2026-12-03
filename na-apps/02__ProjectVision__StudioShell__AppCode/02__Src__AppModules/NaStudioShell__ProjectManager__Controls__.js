@@ -21,6 +21,11 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.0.1
+// - Fixed a syntax error that stopped the whole module loading: the I badge
+//   and toggle labels were written 'the client''s ...' (a doubled quote, not
+//   valid in JavaScript); they are now "the client's ...".
+//
 // 19-Sep-2026 - Version 1.0.0
 // - Initial implementation
 //
@@ -246,7 +251,7 @@
 
             return [
                 ['A', 'projectAdmin', 'Project Admin'],
-                ['I', 'ideaVision',   'IdeaVision (the client''s presentation board)'],
+                ['I', 'ideaVision',   "IdeaVision (the client's presentation board)"],
                 ['P', 'planVision',   'PlanVision'],
                 ['T', 'trueVision',   'TrueVision']
             ].map(function(entry) {
@@ -283,7 +288,7 @@
 
             return '<div class="pm-apptoggles">' + [
                 ['A', 'projectAdmin', 'Project Admin'],
-                ['I', 'ideaVision',   'IdeaVision (the client''s presentation board)'],
+                ['I', 'ideaVision',   "IdeaVision (the client's presentation board)"],
                 ['P', 'planVision',   'PlanVision'],
                 ['T', 'trueVision',   'TrueVision']
             ].map(function(entry) {
