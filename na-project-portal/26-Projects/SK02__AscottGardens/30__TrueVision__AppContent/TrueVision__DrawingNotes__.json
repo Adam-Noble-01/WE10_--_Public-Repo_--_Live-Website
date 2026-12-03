@@ -1,0 +1,213 @@
+{
+    "ProjectSpecification__Description": "Project specification notes for the TrueVision drawings. Groups hold notes in order; a note’s code is its group’s prefix and its place in the group (GN01, EE02), so the order is the truth and Note__Code is written for readers and recomputed on every load. Specification bubbles on the Layout Editor sheets link to notes by Note__Id. General groups are listed on every sheet’s notes margin, after the notes that sheet’s bubbles link to. LastIdNumber only ever goes up, so no id is used twice.",
+    "ProjectSpecification__Version": 1,
+    "ProjectSpecification__ProjectCode": "SK02",
+    "ProjectSpecification__UpdatedIso": "2026-12-03T16:37:01.599Z",
+    "ProjectSpecification__NumberDigits": 2,
+    "ProjectSpecification__LastIdNumber": 28,
+    "ProjectSpecification__Revision": "A",
+    "ProjectSpecification__DocumentNumber": "",
+    "ProjectSpecification__Groups": [
+        {
+            "Group__Id": "SpecGroup_001",
+            "Group__Prefix": "GN",
+            "Group__Title": "General Notes",
+            "Group__IsGeneral": true,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_002",
+                    "Note__Code": "GN01",
+                    "Note__Title": "Drawing scope",
+                    "Note__Body": "Drawings describe the proposed development for concept design and planning assessment. They are not construction drawings or a complete Building Regulations specification. Obtain coordinated construction details, structural calculations and Building Control approval before relevant work starts. Refer discrepancies to Noble Architecture before proceeding.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_003",
+                    "Note__Code": "GN02",
+                    "Note__Title": "Survey and dimensions",
+                    "Note__Body": "Existing building and plot geometry derived from an internal and external LiDAR scan and drone photogrammetry aerial survey, with Ordnance Survey MasterMap data aligned to HM Land Registry Title Plan NT242499. Proposed design derived from Noble Architecture's 3D model. Do not scale from these drawings. Verify all dimensions on site.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_004",
+                    "Note__Code": "GN03",
+                    "Note__Title": "Preliminary concept status",
+                    "Note__Body": "Issued at Revision A for preliminary concept review before a householder planning application to Rushcliffe Borough Council. Materials, dimensions, levels and boundary alignments are indicative at this stage and subject to client agreement before submission.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_005",
+            "Group__Prefix": "EX",
+            "Group__Title": "Existing Conditions And Removals",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_006",
+                    "Note__Code": "EX01",
+                    "Note__Title": "Existing porch and garage",
+                    "Note__Body": "Existing front glazed porch and integral garage frontage removed for the wider two-storey side extension and central entrance gable. Confirm structural support and foundation junctions on site before demolition.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_007",
+                    "Note__Code": "EX02",
+                    "Note__Title": "Existing dormer and front bay",
+                    "Note__Body": "Existing first-floor front dormer, sloped garage roof and ground-floor lounge bay removed. Replaced by balanced flanking brickwork gables and projecting two-storey right-hand box bay; finish options to FN03.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_008",
+                    "Note__Code": "EX03",
+                    "Note__Title": "Existing rear conservatory",
+                    "Note__Body": "Existing glazed rear conservatory and dwarf masonry walls removed across the rear facade for the full-width single-storey rear extension. Make good adjoining brickwork before new works start.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_009",
+                    "Note__Code": "EX04",
+                    "Note__Title": "Existing roof solar array",
+                    "Note__Body": "Existing roof-mounted PV panels on the south-east rear and south-west side roof slopes removed during roof alterations and reconfigured onto the proposed roof slopes; roof specification to FN05.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_010",
+                    "Note__Code": "EX05",
+                    "Note__Title": "Existing corner hedge and fence",
+                    "Note__Body": "Existing timber flank fence and inward-angled roadside hedge along Ascott Gardens removed back to the legal plot boundary aligned to Title Plan NT242499. Replaced by brick and slatted boundary wall to BW01.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_011",
+            "Group__Prefix": "FN",
+            "Group__Title": "External Finishes And Materials",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_012",
+                    "Note__Code": "FN01",
+                    "Note__Title": "Facing brickwork and soldier courses",
+                    "Note__Body": "Main external walls and extensions finished in mixed red, reddish-brown and dark-red modern facing brickwork in stretcher bond, with decorative brick soldier courses above and below window openings. Sample panel to be agreed with client and LPA before work above DPC.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_013",
+                    "Note__Code": "FN02",
+                    "Note__Title": "Central gable zinc cladding",
+                    "Note__Body": "Projecting central entrance gable clad in anthracite standing-seam zinc at 300 mm seam centres above DPC over a matching brick plinth, incorporating an 800 mm solid spandrel band between the ground-floor entrance screen and upper picture window.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_014",
+                    "Note__Code": "FN03",
+                    "Note__Title": "Box bay under-cill options",
+                    "Note__Body": "Two-storey right-hand box bay walling beneath window cills presented as three options for client decision on 04-Dec-2026: mixed red facing brickwork matching FN01, standing-seam zinc matching FN02, or Weber Monocouche Chalk silicone render. Client to confirm before planning submission.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_015",
+                    "Note__Code": "FN04",
+                    "Note__Title": "Windows, doors and rainwater",
+                    "Note__Body": "Windows, bi-fold doors and rear glazed doors in black or anthracite frames; solid black front door with vertical bar handle and glazed sidelights. Matching black fascias, bargeboards, soffits and rainwater goods throughout.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_016",
+                    "Note__Code": "FN05",
+                    "Note__Title": "Concrete roof tiles and PV",
+                    "Note__Body": "Main pitched roofs and gable slopes finished in modern grey concrete roof tiles with matching ridge and verge detailing. Relocated existing PV solar panel array reconfigured onto proposed roof slopes; final layout to be confirmed by contractor at technical stage.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_017",
+                    "Note__Code": "FN06",
+                    "Note__Title": "Flat roof and rooflights",
+                    "Note__Body": "Full-width single-storey rear extension finished with weathered flat-roof membrane, black fascia trim and three flush rooflights over the kitchen, dining and utility areas. Falls, insulation and upstands coordinated under Building Regulations.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_018",
+            "Group__Prefix": "EL",
+            "Group__Title": "Proposed Elevation Features",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_019",
+                    "Note__Code": "EL01",
+                    "Note__Title": "Double-height entrance atrium",
+                    "Note__Body": "Central projecting gable frames the glazed entrance screen and full-height picture window rising into the vaulted atrium, bringing daylight to the staircase and landing. Glazing specification and thermal performance confirmed under Building Regulations.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_020",
+                    "Note__Code": "EL02",
+                    "Note__Title": "Rear bi-fold and patio doors",
+                    "Note__Body": "Full-width single-storey rear extension incorporates four-leaf black bi-fold doors to the kitchen-dining area and glazed double doors to the dining zone, opening directly onto the rear garden terrace.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_021",
+                    "Note__Code": "EL03",
+                    "Note__Title": "Rear shower and doggy wing",
+                    "Note__Body": "Single-storey rear utility, shower and doggy-porch wing projects along the north-east boundary with a low mono-pitched standing-seam roof, vertical cladding and recessed slatted side porch, keeping rear massing clear of the south-west neighbour.",
+                    "Note__UpdatedIso": "2026-12-03T16:37:01.599Z"
+                },
+                {
+                    "Note__Id": "SpecNote_022",
+                    "Note__Code": "EL04",
+                    "Note__Title": "Side extension and rear projection",
+                    "Note__Body": "Two-storey north-east side extension and 1,000 mm first-floor rear projection step cleanly with the 5,140 mm raised eaves datum above GFFL, set clear of the roadside boundary wall with upper windows facing away from the south-west neighbour.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_023",
+                    "Note__Code": "EL05",
+                    "Note__Title": "South-west neighbour flank wall",
+                    "Note__Body": "Retained south-west flank wall lifted by 200 mm at eaves to align with proposed roof levels, retaining only the single obscure-glazed first-floor master en-suite window with no new habitable-room openings facing the neighbouring dwelling.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_024",
+            "Group__Prefix": "BW",
+            "Group__Title": "Garden Boundary Walls And Gates",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_025",
+                    "Note__Code": "BW01",
+                    "Note__Title": "Brick piers and slatted bays",
+                    "Note__Body": "Front and corner roadside boundary walls formed in stretcher-bond brickwork matching FN01 with precast stone pier caps and copings, fitted with six anthracite horizontal infill slats per bay along the legal plot boundary.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_026",
+                    "Note__Code": "BW02",
+                    "Note__Title": "Telescopic sliding driveway gate",
+                    "Note__Body": "Principal vehicular access fitted with a twin-leaf telescopic sliding gate in matching anthracite horizontal slats across a 4,085 mm clear opening, retracting behind the right-hand front boundary bay. Automation and safety edges detailed by specialist supplier.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_027",
+                    "Note__Code": "BW03",
+                    "Note__Title": "Pedestrian gate and flank fence",
+                    "Note__Body": "South-west return incorporates matching brick bays, a 1,085 x 1,800 mm anthracite slatted pedestrian gate for side access, and a straightened 1.8 m close-boarded timber fence along the shared rear neighbour boundary.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_028",
+                    "Note__Code": "BW04",
+                    "Note__Title": "Vehicle crossover and grass verges",
+                    "Note__Body": "Forecourt surfaced in permeable epoxy resin-bound gravel with block-paver edging, fanning across the vehicle crossover and dropped kerb to Ascott Gardens while retaining the flanking roadside grass verges.",
+                    "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        }
+    ]
+}
