@@ -21,7 +21,12 @@
 // - POST   /projectadmin/clientdata - Store encrypted client PII (GDPR)
 // - GET    /projectadmin/clientdata - Retrieve decrypted client PII
 // - DELETE /projectadmin/clientdata - Delete client PII (GDPR erasure)
-// - POST   /projectadmin/project-purge - Purge all project files (R2)
+// - POST   /projectadmin/project-purge - Purge all project files (R2), ONLY when
+//                                        the var PROJECT_PURGE_ENABLED is "true";
+//                                        otherwise the unknown-route 404.
+//   WARNING: never set PROJECT_PURGE_ENABLED until this Worker checks its
+//   caller (the separate PortalSecurity job). Anyone who can reach the Worker
+//   could otherwise delete a whole project.
 // - GET    /projectadmin/signature-initial-check - Check signature status (session sync)
 // - POST   /projectadmin/signature  - Store signature record
 // - GET    /projectadmin/signature  - Retrieve signature record
@@ -34,6 +39,22 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.3.2
+// - Every handler now gets the R2 binding through the IdeaVision guard
+//   (helpers/CloudflareHelper__IdeaVisionGuard__.js), not only /r2/ and the
+//   purge: /projectadmin/clientdata built a key from the caller's year and
+//   projectName and could write inside 40__IdeaVision__AppContent/ (VALIDATOR
+//   R4, 03-Dec-2026). A guard refusal that reaches here answers 403.
+//
+// 03-Dec-2026 - Version 1.3.1
+// - /projectadmin/project-purge is off unless PROJECT_PURGE_ENABLED is "true".
+//   Unset (the deployed state), it answers exactly as an unknown route (404
+//   { error: 'Not Found', path }), as the Worker live since 06-Feb-2026 does,
+//   which never had the route (Adam's MANAGER decision, 03-Dec-2026).
+// - WARNING: never set PROJECT_PURGE_ENABLED until this Worker checks its
+//   caller (the separate PortalSecurity job). Anyone who can reach the Worker
+//   could otherwise delete a whole project.
+//
 // 31-Jan-2026 - Version 1.3.0
 // - Added /projectadmin/clientdata endpoint for GDPR-compliant PII storage
 // - AES-256-GCM encryption for client personal data
@@ -61,13 +82,17 @@ import { handleSignature } from './handlers/CloudflareHandler__Signature__.js';
 import { handleProjectPurge } from './handlers/CloudflareHandler__ProjectPurge__.js';
 import { handleSignatureInitialCheck } from './handlers/CloudflareHandler__SignatureFile__InitialCheck__.js';
 import { handleR2 } from './handlers/CloudflareHandler__R2__.js';
+import { guardBucket } from './helpers/CloudflareHelper__IdeaVisionGuard__.js';
 
 // #Region ---
 // REGION | Main Worker Export
 // -----
 
     export default {
-        async fetch(request, env, ctx) {
+        async fetch(request, rawEnv, ctx) {
+            // Every handler gets the R2 binding through the IdeaVision guard, so
+            // no route, whatever key it builds, can reach 40__IdeaVision__AppContent/
+            const env                = Object.assign({}, rawEnv, { R2_BUCKET: guardBucket(rawEnv.R2_BUCKET) });
             // Handle CORS preflight
             if (request.method === 'OPTIONS') {
                 return handleCors(request, env);
@@ -107,8 +132,10 @@ import { handleR2 } from './handlers/CloudflareHandler__R2__.js';
                     response = await handleClientData(request, env);
                 }
 
-                // Project purge endpoint (full R2 delete)
-                else if (path.startsWith('/projectadmin/project-purge')) {
+                // Project purge endpoint (full R2 delete), off unless enabled.
+                // WARNING: never enable it until this Worker checks its caller
+                // (the separate PortalSecurity job).
+                else if (path.startsWith('/projectadmin/project-purge') && env.PROJECT_PURGE_ENABLED === 'true') {
                     response = await handleProjectPurge(request, env);
                 }
 
@@ -139,6 +166,9 @@ import { handleR2 } from './handlers/CloudflareHandler__R2__.js';
                 return addCorsHeaders(response, request, env);
 
             } catch (error) {
+                if (error && error.name === 'IdeaVisionGuardError') {
+                    return addCorsHeaders(jsonResponse({ error: 'Access denied' }, 403), request, env);
+                }
                 console.error('Worker error:', error);
                 return addCorsHeaders(
                     jsonResponse({ 

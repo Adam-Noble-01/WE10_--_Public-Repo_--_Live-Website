@@ -1,0 +1,15 @@
+{
+    "name"        : "na-ideavision-api",
+    "version"     : "0.0.1",
+    "description" : "IdeaVision R2-publish Cloudflare Worker (signed PUT and DELETE into 40__IdeaVision__AppContent only)",
+    "private"     : true,
+    "type"        : "module",
+    "scripts": {
+        "dev"     : "wrangler dev",
+        "deploy"  : "wrangler deploy",
+        "test"    : "node tests/CloudflareTest__RunAll__.mjs"
+    },
+    "devDependencies": {
+        "wrangler": "^3.0.0"
+    }
+}

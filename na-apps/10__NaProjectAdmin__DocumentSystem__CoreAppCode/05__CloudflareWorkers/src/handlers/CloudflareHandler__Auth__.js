@@ -18,6 +18,12 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.1.1
+// - The auth log key keeps only letters and digits from the caller's project
+//   code (others become "_"), so a code holding "/" or ".." can never place a
+//   log in another folder (VALIDATOR R4, 03-Dec-2026). A real AA00 code is
+//   unchanged.
+//
 // 31-Jan-2026 - Version 1.1.0
 // - Updated to use ProjectPath helper
 //   - Folder discovery via R2 listing
@@ -256,7 +262,8 @@ import { buildProjectFilePath } from '../helpers/CloudflareHelper__ProjectPath__
 
         const prefix             = env.R2_PREFIX || 'NaProjectPortal/';
         const date               = new Date().toISOString().split('T')[0];
-        const key                = `${prefix}Logs/Auth/${date}/${projectCode}_${Date.now()}.json`;
+        const codePart           = String(projectCode || '').replace(/[^A-Za-z0-9]/g, '_').slice(0, 16);   // <-- A body's code is never a path
+        const key                = `${prefix}Logs/Auth/${date}/${codePart}_${Date.now()}.json`;
 
         try {
             await env.R2_BUCKET.put(key, JSON.stringify(logEntry), {

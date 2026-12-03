@@ -19,6 +19,14 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.1.1
+// - IdeaVision guard: every operation refuses with 403 a key, prefix, source
+//   or destination holding 40__IdeaVision__AppContent (any case, also after
+//   decoding once), and list results never show that folder. Only the signed
+//   na-ideavision-api Worker writes there (shared decisions section 5). The
+//   R2 binding is wrapped too (helpers/CloudflareHelper__IdeaVisionGuard__.js),
+//   so a call that misses a route check still throws. Other keys unchanged.
+//
 // 21-Sep-2026 - Version 1.1.0
 // - upload: raw bytes straight into a key (PUT /r2/upload?key=...), with the
 //   request's Content-Type and an optional Cache-Control, for the pictures
@@ -36,14 +44,19 @@
 //
 // =============================================================================
 
+    import { isIdeaVisionGuarded, guardBucket } from '../helpers/CloudflareHelper__IdeaVisionGuard__.js';
+
 // #Region ---
 // REGION | Main Handler
 // -----
 
-    export async function handleR2(request, env, path) {
-        if (!env.R2_BUCKET) {
+    export async function handleR2(request, rawEnv, path) {
+        if (!rawEnv.R2_BUCKET) {
             return jsonResponse({ error: 'R2 bucket not configured' }, 500);
         }
+
+        // Every bucket call below goes through the IdeaVision guard
+        const env                = Object.assign({}, rawEnv, { R2_BUCKET: guardBucket(rawEnv.R2_BUCKET) });
 
         const operation          = path.replace('/r2/', '');
 
@@ -91,7 +104,7 @@
             }
 
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -136,6 +149,9 @@
             }
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 read error:', error);
             return jsonResponse({ error: 'Failed to read from R2' }, 500);
         }
@@ -161,7 +177,7 @@
             }
 
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -194,6 +210,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 write error:', error);
             return jsonResponse({ error: 'Failed to write to R2' }, 500);
         }
@@ -219,6 +238,10 @@
                 ? prefix
                 : `${allowedPrefix}${prefix || ''}`;
 
+            if (isIdeaVisionGuarded(searchPrefix)) {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
+
             const options        = {
                 prefix           : searchPrefix,
                 limit            : Math.min(limit || 100, 1000)
@@ -243,6 +266,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 list error:', error);
             return jsonResponse({ error: 'Failed to list from R2' }, 500);
         }
@@ -268,7 +294,7 @@
             }
 
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -283,6 +309,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 delete error:', error);
             return jsonResponse({ error: 'Failed to delete from R2' }, 500);
         }
@@ -309,7 +338,7 @@
             }
 
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix) || key.includes('..')) {
+            if (!key.startsWith(prefix) || key.includes('..') || isIdeaVisionGuarded(key) || isIdeaVisionGuarded(url.search)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
             if (!request.body) {
@@ -333,6 +362,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 upload error:', error);
             return jsonResponse({ error: 'Failed to upload to R2' }, 500);
         }
@@ -358,7 +390,7 @@
             }
 
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!from.startsWith(prefix) || !to.startsWith(prefix) || from.includes('..') || to.includes('..')) {
+            if (!from.startsWith(prefix) || !to.startsWith(prefix) || from.includes('..') || to.includes('..') || isIdeaVisionGuarded(from) || isIdeaVisionGuarded(to)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -386,6 +418,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 copy error:', error);
             return jsonResponse({ error: 'Failed to copy in R2' }, 500);
         }

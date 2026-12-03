@@ -19,6 +19,17 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.1.1
+// - buildProjectFilePathWithFallback(): the caller's year must be two digits,
+//   the projectName may hold no "/", "\", ".." or "%", and the folder it builds
+//   must be a plain folder name ([A-Za-z0-9_-], 3 to 120, the Project
+//   Manager's own rule), else null (the handler's 404). A year or projectName
+//   holding "/" could point the key at another folder, such as
+//   40__IdeaVision__AppContent/ (VALIDATOR R4, 03-Dec-2026).
+// - findProjectFolder(), so every path builder here: a project code that is
+//   not two letters and two digits finds nothing (null), so no handler can
+//   turn a code from a body or query into a path.
+//
 // 01-Feb-2026 - Version 1.1.0
 // - Added buildProjectFilePathWithFallback()
 //   - Constructs path when folder doesn't exist in R2 yet
@@ -57,6 +68,13 @@
     export async function findProjectFolder(projectCode, env) {
         if (!env.R2_BUCKET) {
             console.warn('[ProjectPath] R2 bucket not configured');
+            return null;
+        }
+
+        // A project code is two letters and two digits, nothing else: a code
+        // holding "/", "..", "%" or a folder name can never become a path
+        if (!/^[A-Z]{2}\d{2}$/i.test(String(projectCode || ''))) {
+            console.warn('[ProjectPath] Refused a project code that is not AA00');
             return null;
         }
 
@@ -234,7 +252,12 @@
             
             // Match Flask naming convention: {code}__{projectName with spaces removed}
             // From start_local_server.py line 400: folder_name = f"{code}__{project_name.replace(' ', '')}"
-            const folderName     = `${code}__${projectName.replace(/\s+/g, '')}`;
+            const nameText       = String(projectName);
+            const folderName     = `${code}__${nameText.replace(/\s+/g, '')}`;
+            if (!/^\d{2}$/.test(String(year)) || /[\/\\%]|\.\./.test(nameText) || !/^[A-Za-z0-9_-]{3,120}$/.test(folderName)) {
+                console.warn('[ProjectPath] Refused a fallback year or projectName that is not a plain folder name');
+                return null;
+            }
             const path           = `${prefix}${year}-Projects/${folderName}/10__ProjectAdmin__AppContent/${filename}`;
             
             console.log(`[ProjectPath] Constructing new path: ${path}`);

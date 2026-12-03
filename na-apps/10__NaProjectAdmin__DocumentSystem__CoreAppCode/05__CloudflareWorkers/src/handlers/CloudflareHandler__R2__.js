@@ -18,6 +18,14 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.0.1
+// - IdeaVision guard: read, write, list and delete refuse with 403 a key or
+//   prefix holding 40__IdeaVision__AppContent (any case, also after decoding
+//   once), and list results never show that folder. Only the signed
+//   na-ideavision-api Worker writes there (shared decisions section 5). The
+//   R2 binding is wrapped too (helpers/CloudflareHelper__IdeaVisionGuard__.js),
+//   so a call that misses a route check still throws. Other keys unchanged.
+//
 // 31-Jan-2026 - Version 1.0.0
 // - Initial Stable Release
 //   - Read, write, list, delete operations
@@ -25,6 +33,8 @@
 //   - Base64 encoding for binary content
 //
 // =============================================================================
+
+    import { isIdeaVisionGuarded, guardBucket } from '../helpers/CloudflareHelper__IdeaVisionGuard__.js';
 
 // #Region ---
 // REGION | Main Handler
@@ -38,10 +48,13 @@
      * @param {string} path - Request path
      * @returns {Response} JSON response with operation result
      */
-    export async function handleR2(request, env, path) {
-        if (!env.R2_BUCKET) {
+    export async function handleR2(request, rawEnv, path) {
+        if (!rawEnv.R2_BUCKET) {
             return jsonResponse({ error: 'R2 bucket not configured' }, 500);
         }
+
+        // Every bucket call below goes through the IdeaVision guard
+        const env                = Object.assign({}, rawEnv, { R2_BUCKET: guardBucket(rawEnv.R2_BUCKET) });
 
         const operation          = path.replace('/r2/', '');
 
@@ -91,7 +104,7 @@
 
             // Security: validate key is within allowed prefix
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -138,6 +151,9 @@
             }
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 read error:', error);
             return jsonResponse({ error: 'Failed to read from R2' }, 500);
         }
@@ -171,7 +187,7 @@
 
             // Security: validate key is within allowed prefix
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -204,6 +220,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 write error:', error);
             return jsonResponse({ error: 'Failed to write to R2' }, 500);
         }
@@ -237,6 +256,10 @@
                 ? prefix 
                 : `${allowedPrefix}${prefix || ''}`;
 
+            if (isIdeaVisionGuarded(searchPrefix)) {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
+
             const options        = {
                 prefix           : searchPrefix,
                 limit            : Math.min(limit || 100, 1000)
@@ -261,6 +284,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 list error:', error);
             return jsonResponse({ error: 'Failed to list from R2' }, 500);
         }
@@ -294,7 +320,7 @@
 
             // Security: validate key is within allowed prefix
             const prefix         = env.R2_PREFIX || 'NaProjectPortal/';
-            if (!key.startsWith(prefix)) {
+            if (!key.startsWith(prefix) || isIdeaVisionGuarded(key)) {
                 return jsonResponse({ error: 'Access denied' }, 403);
             }
 
@@ -314,6 +340,9 @@
             });
 
         } catch (error) {
+            if (error && error.name === 'IdeaVisionGuardError') {
+                return jsonResponse({ error: 'Access denied' }, 403);
+            }
             console.error('R2 delete error:', error);
             return jsonResponse({ error: 'Failed to delete from R2' }, 500);
         }

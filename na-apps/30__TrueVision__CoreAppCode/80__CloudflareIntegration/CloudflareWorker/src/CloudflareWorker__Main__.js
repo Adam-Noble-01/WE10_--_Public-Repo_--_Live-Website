@@ -27,6 +27,11 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.1.1
+// - The R2 binding reaches every handler through the IdeaVision guard
+//   (helpers/CloudflareHelper__IdeaVisionGuard__.js), as in na-projectadmin-api;
+//   a guard refusal that reaches here answers 403.
+//
 // 21-Sep-2026 - Version 1.1.0
 // - /r2/upload and /r2/copy for the pictures placed on Layout Editor sheets
 //   (see CloudflareHandler__R2__.js). Deploy with deploy.bat / wrangler deploy;
@@ -38,13 +43,17 @@
 // =============================================================================
 
 import { handleR2 } from './handlers/CloudflareHandler__R2__.js';
+import { guardBucket } from './helpers/CloudflareHelper__IdeaVisionGuard__.js';
 
 // #Region ---
 // REGION | Main Worker Export
 // -----
 
     export default {
-        async fetch(request, env, ctx) {
+        async fetch(request, rawEnv, ctx) {
+            // Every handler gets the R2 binding through the IdeaVision guard, so
+            // no route, whatever key it builds, can reach 40__IdeaVision__AppContent/
+            const env                = Object.assign({}, rawEnv, { R2_BUCKET: guardBucket(rawEnv.R2_BUCKET) });
             // Handle CORS preflight
             if (request.method === 'OPTIONS') {
                 return handleCors(request, env);
@@ -81,6 +90,9 @@ import { handleR2 } from './handlers/CloudflareHandler__R2__.js';
                 return addCorsHeaders(response, request, env);
 
             } catch (error) {
+                if (error && error.name === 'IdeaVisionGuardError') {
+                    return addCorsHeaders(jsonResponse({ error: 'Access denied' }, 403), request, env);
+                }
                 console.error('Worker error:', error);
                 return addCorsHeaders(
                     jsonResponse({

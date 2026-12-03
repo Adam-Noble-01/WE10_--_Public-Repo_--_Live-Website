@@ -1,0 +1,62 @@
+# =============================================================================
+# NOBLE ARCHITECTURE - IDEAVISION CLOUDFLARE WORKER CONFIGURATION
+# =============================================================================
+#
+# FILE       : wrangler.toml
+# PURPOSE    : Configuration for the IdeaVision R2-publish Cloudflare Worker
+# AUTHOR     : Adam Noble - Noble Architecture
+# CREATED    : 03-Dec-2026
+#
+# DESCRIPTION:
+# - The only writer of each project's 40__IdeaVision__AppContent/ folder in the
+#   shared noble-architecture-cdn R2 bucket.
+# - Accepts only PUT and DELETE calls signed by the IdeaVision publisher on
+#   Na-Server (Ed25519). It never lists, reads or serves anything back.
+# - Holds no secret: IDS_PUBLISHER_PUBLIC_KEY is the publisher's PUBLIC key
+#   (comma-separated base64url raw 32-byte keys), set at deploy time.
+# - The contract: Na__IdeaVision 85__EarlyStage__DevPlanAndResearch,
+#   Ids__JOB__PublicPresentationR2__SharedDecisions__.md, section 4.
+#
+# DEPLOYMENT:
+# 1. Install Wrangler : npm install -g wrangler
+# 2. Login           : wrangler login
+# 3. Deploy          : wrangler deploy   (run from this folder, or deploy.bat)
+#
+# -----
+#
+# DEVELOPMENT LOG:
+# 03-Dec-2026 - Version 0.0.2
+# - A comment on IDS_PUBLISHER_PUBLIC_KEY: the empty value is a placeholder
+#   until the Pi makes its key, which then goes here too (shared decisions v3).
+#
+# 03-Dec-2026 - Version 0.0.1
+# - Initial release.
+#
+# =============================================================================
+
+name                             = "na-ideavision-api"
+main                             = "src/CloudflareWorker__Main__.js"
+compatibility_date               = "2026-06-01"
+workers_dev                      = true
+
+# Account settings (shared Noble Architecture Cloudflare account)
+account_id                       = "fb32e89aeb7dce82f8391f6496ec8b34"
+
+# R2 Bucket Binding (shared CDN bucket, written only under 40__IdeaVision__AppContent/)
+[[r2_buckets]]
+binding                          = "R2_BUCKET"
+bucket_name                      = "noble-architecture-cdn"
+
+# Environment variables (no secrets: a public key only)
+#
+# IDS_PUBLISHER_PUBLIC_KEY: EMPTY ON PURPOSE, a placeholder until the Pi has
+# made the publisher's Ed25519 key pair. With it empty, every /publish/ call is
+# 503 NotConfigured, so nothing can be written. Once the Pi has made the key,
+# the MANAGER sends the PUBLIC key (base64url, raw 32 bytes; comma-separate a
+# second one for a rotation or a test key) and it goes BOTH here AND into the
+# deployed binding. A "wrangler deploy" from this folder then always sends the
+# live key and can never blank it. Until then, never run "wrangler deploy"
+# against a Worker whose live key is already set: it would blank that key.
+# It is a public key: never put a private key, or any secret, in this file.
+[vars]
+IDS_PUBLISHER_PUBLIC_KEY         = ""

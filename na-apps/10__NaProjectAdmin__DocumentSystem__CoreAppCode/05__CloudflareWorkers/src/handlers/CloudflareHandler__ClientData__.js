@@ -26,6 +26,13 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.2.1
+// - The access log key keeps only letters and digits from the caller's
+//   project code (others become "_"), so a code holding "/" or ".." can never
+//   place a log in another folder. The store's year and projectName are
+//   checked by the ProjectPath helper (1.1.1) (VALIDATOR R4, 03-Dec-2026). The
+//   session token check is unchanged (a known flaw, taken to Adam).
+//
 // 01-Feb-2026 - Version 1.2.0
 // - Added fallback path construction for new projects
 //   - Accepts year and projectName in request body
@@ -628,7 +635,8 @@ import { buildProjectFilePath, buildProjectFilePathWithFallback, getProjectYear 
 
         const prefix                 = env.R2_PREFIX || 'NaProjectPortal/';
         const date                   = new Date().toISOString().split('T')[0];
-        const key                    = `${prefix}Logs/ClientDataAccess/${date}/${projectCode}_${action}_${Date.now()}.json`;
+        const codePart               = String(projectCode || '').replace(/[^A-Za-z0-9]/g, '_').slice(0, 16);   // <-- A body's code is never a path
+        const key                    = `${prefix}Logs/ClientDataAccess/${date}/${codePart}_${action}_${Date.now()}.json`;
 
         try {
             await env.R2_BUCKET.put(key, JSON.stringify(logEntry, null, 2), {

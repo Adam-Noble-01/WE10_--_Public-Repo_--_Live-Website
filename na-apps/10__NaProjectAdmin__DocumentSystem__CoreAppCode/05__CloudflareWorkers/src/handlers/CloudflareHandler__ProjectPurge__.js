@@ -13,16 +13,30 @@
 // - Deletes all objects under the project prefix in R2
 // - Uses ProjectPath helper for folder discovery
 // - Intended for irreversible "mega delete" operations
+// - Never deletes a key under 40__IdeaVision__AppContent/ (the client's public
+//   IdeaVision copy, written only by na-ideavision-api)
+// - WARNING: never set PROJECT_PURGE_ENABLED until this Worker checks its
+//   caller (the separate PortalSecurity job). Anyone who can reach the Worker
+//   could otherwise delete a whole project.
 //
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.0.1
+// - Skips every key under 40__IdeaVision__AppContent/ (shared decisions
+//   section 5); the R2 binding is wrapped by the IdeaVision guard as well.
+// - Reached only when PROJECT_PURGE_ENABLED is "true" (Main 1.3.1).
+// - WARNING: never set PROJECT_PURGE_ENABLED until this Worker checks its
+//   caller (the separate PortalSecurity job). Anyone who can reach the Worker
+//   could otherwise delete a whole project.
+//
 // 06-Feb-2026 - Version 1.0.0
 // - Initial project purge handler (prefix delete)
 //
 // =============================================================================
 
 import { findProjectFolder } from '../helpers/CloudflareHelper__ProjectPath__.js';
+import { isIdeaVisionGuarded, guardBucket } from '../helpers/CloudflareHelper__IdeaVisionGuard__.js';
 
 // #Region ---
 // REGION | Main Handler
@@ -35,14 +49,17 @@ import { findProjectFolder } from '../helpers/CloudflareHelper__ProjectPath__.js
      * @param {Object} env - Environment bindings (R2_BUCKET, R2_PREFIX)
      * @returns {Response} JSON response with deletion results
      */
-    export async function handleProjectPurge(request, env) {
+    export async function handleProjectPurge(request, rawEnv) {
         if (request.method !== 'POST') {
             return jsonResponse({ error: 'Method not allowed' }, 405);
         }
 
-        if (!env.R2_BUCKET) {
+        if (!rawEnv.R2_BUCKET) {
             return jsonResponse({ error: 'Storage not configured - R2_BUCKET missing' }, 500);
         }
+
+        // Every bucket call below goes through the IdeaVision guard
+        const env                    = Object.assign({}, rawEnv, { R2_BUCKET: guardBucket(rawEnv.R2_BUCKET) });
 
         try {
             const body               = await request.json();
@@ -79,6 +96,9 @@ import { findProjectFolder } from '../helpers/CloudflareHelper__ProjectPath__.js
                 });
 
                 for (const obj of listed.objects) {
+                    if (isIdeaVisionGuarded(obj.key)) {
+                        continue;
+                    }
                     try {
                         await env.R2_BUCKET.delete(obj.key);
                         deletedKeys.push(obj.key);
