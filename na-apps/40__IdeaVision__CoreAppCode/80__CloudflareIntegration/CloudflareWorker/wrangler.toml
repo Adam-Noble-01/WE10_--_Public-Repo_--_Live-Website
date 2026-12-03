@@ -25,6 +25,11 @@
 # -----
 #
 # DEVELOPMENT LOG:
+# 03-Dec-2026 - Version 0.0.3
+# - IDS_PUBLISHER_PUBLIC_KEY is now the Pi publisher's PUBLIC key, the same
+#   key the live Worker has used since 14:57 (version 2315ed51). The test key
+#   is retired and now gets 401.
+#
 # 03-Dec-2026 - Version 0.0.2
 # - A comment on IDS_PUBLISHER_PUBLIC_KEY: the empty value is a placeholder
 #   until the Pi makes its key, which then goes here too (shared decisions v3).
@@ -49,14 +54,12 @@ bucket_name                      = "noble-architecture-cdn"
 
 # Environment variables (no secrets: a public key only)
 #
-# IDS_PUBLISHER_PUBLIC_KEY: EMPTY ON PURPOSE, a placeholder until the Pi has
-# made the publisher's Ed25519 key pair. With it empty, every /publish/ call is
-# 503 NotConfigured, so nothing can be written. Once the Pi has made the key,
-# the MANAGER sends the PUBLIC key (base64url, raw 32 bytes; comma-separate a
-# second one for a rotation or a test key) and it goes BOTH here AND into the
-# deployed binding. A "wrangler deploy" from this folder then always sends the
-# live key and can never blank it. Until then, never run "wrangler deploy"
-# against a Worker whose live key is already set: it would blank that key.
-# It is a public key: never put a private key, or any secret, in this file.
+# IDS_PUBLISHER_PUBLIC_KEY: the Pi publisher's Ed25519 PUBLIC key (base64url,
+# raw 32 bytes), the same as the deployed binding since 03-Dec-2026 14:57, so
+# a "wrangler deploy" from this folder sends the live key and never blanks it.
+# A rotation or a test key is comma-separated after it, and goes BOTH here AND
+# into the deployed binding. Empty, every /publish/ call would be 503
+# NotConfigured. It is a public key: never put a private key, or any secret,
+# in this file.
 [vars]
-IDS_PUBLISHER_PUBLIC_KEY         = ""
+IDS_PUBLISHER_PUBLIC_KEY         = "MgZGQURzu0tv6SUzBs5gTj01pBKPii58Zel2sBS0Vno"
