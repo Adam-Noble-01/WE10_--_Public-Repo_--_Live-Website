@@ -6,6 +6,39 @@
 
 # -----------------------------------------------------------------------------
 
+## Project Vision - Version 0.5.6 - 03-Dec-2026
+
+### Changed - The IdeaVision card opens the public IdeaVision page on www
+
+#### Why
+- The client board was IdeaSpace's `https://app.noble-architecture.com/ideaspace/present/<CODE>`, which sits behind
+  Cloudflare Access on Na-Server, so a client could not open it. The board is now published as a public copy on R2
+  (`40__IdeaVision__AppContent/` in the project's folder, written only by the signed na-ideavision-api Worker), and
+  read by IdeaVision's own page on www (job PublicPresentationR2, shared decisions, 03-Dec-2026).
+
+#### Now
+- `02__Src__AppModules/Na__AppUtils__UrlQuerySystem.js` 1.0.1: `NaSubAppPaths.ideaVision` is
+  `40__IdeaVision__CoreAppCode/index.html`, so `buildSubAppUrl` makes the card's address like the other cards:
+  `https://www.noble-architecture.com/na-apps/40__IdeaVision__CoreAppCode/index.html?project=<CODE>&project-folder=<Folder>&year=<yy>`.
+  The script tag carries `?v=0.5.6` so a cached copy without the new key cannot grey the card out.
+- `index.html`: the card is built that way, still lit only while `subApps.ideaVision` is true. The index's stored
+  `ideaVisionUrl` is no longer followed, and on localhost the card opens the local copy (`../40__IdeaVision__CoreAppCode/`),
+  not IdeaSpace on port 8100.
+- `ProjectVision__ProjectManager__Api__.py` 1.0.1: the I toggle writes the new address as `boardUrl` and `ideaVisionUrl`.
+- `ProjectVision__BuildScript__.py`: the index's `ideaVisionUrl` is built from the code, folder and year, not copied
+  from the project's stored `boardUrl`, so SK02's old address goes on the next build.
+
+#### Checked
+- `buildSubAppUrl` run in Node: the SK02 address is exactly the one above (live), and `../40__IdeaVision__CoreAppCode/index.html?...` locally.
+- The Python builder gives the same string; both Python files compile.
+- The build, run on 03-Dec-2026 at 15:20 with `--project SK02__AscottGardens` (the master index and the QR index are
+  still written whole): the master index changed only in `buildTimestamp` and SK02's `ideaVisionUrl`, now the www
+  address above; `q/index.json` changed only in `buildTimestamp`; SK02's redirect and TrueVision data came out byte
+  for byte as before.
+- SK02's public copy was live and passing its checks before this push (job PublicPresentationR2): the card's address
+  opens a board that is already there.
+- The live hub card is checked after this push. The result is in the na-server-admin-agent skill's change record.
+
 ## Project Vision - Version 0.5.5 - 23-Nov-2026
 
 ### Added - IdeaVision, the fourth app: the client's presentation board from IdeaSpace

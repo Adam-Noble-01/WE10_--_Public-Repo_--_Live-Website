@@ -38,6 +38,11 @@
 # -----
 #
 # DEVELOPMENT LOG:
+# 03-Dec-2026 - Version 1.0.1
+# - The IdeaVision board_url is IdeaVision's public page on www
+#   (na-apps/40__IdeaVision__CoreAppCode/index.html?project=&project-folder=&year=),
+#   no longer IdeaSpace's /ideaspace/present/ behind Cloudflare Access.
+#
 # 19-Sep-2026 - Version 1.0.0
 # - Initial implementation
 #
@@ -56,6 +61,7 @@ import shutil
 import traceback
 
 from datetime import datetime
+from urllib.parse import urlencode
 
 from flask import Blueprint, jsonify, request
 
@@ -400,6 +406,17 @@ def _apply_quotation_fields(project_dir, fields, changes):
 # -----------------------------------------------------------------------------
 
 IDEAVISION_CONFIG_RELPATH = os.path.join('40__IdeaVision__AppContent', 'IdeaVision__ProjectConfig__.json')
+
+IDEAVISION_PAGE_URL       = 'https://www.noble-architecture.com/na-apps/40__IdeaVision__CoreAppCode/index.html'
+
+
+def _idea_vision_board_url(project_code, project_folder, project_year):
+    """
+    The client's IdeaVision address (v0.5.6): IdeaVision's public page on www,
+    with the same query the Project Hub's buildSubAppUrl writes.
+    """
+    query = urlencode([('project', project_code), ('project-folder', project_folder), ('year', project_year)])
+    return IDEAVISION_PAGE_URL + '?' + query
 
 
 def _write_idea_vision_config(project_dir, client_access, board_url):
@@ -906,7 +923,7 @@ def manager_edit(project_code):
         # reads it back instead of resetting the flag, and IdeaSpace checks the
         # published master index flag before it serves the board.
         if 'ideaVision' in flags and working_dir and os.path.isdir(working_dir):
-            board_url = 'https://app.noble-architecture.com/ideaspace/present/' + new_code
+            board_url = _idea_vision_board_url(new_code, new_folder, new_year)
             _write_idea_vision_config(working_dir, flags['ideaVision'], board_url)
             index_entry['ideaVisionUrl'] = board_url if flags['ideaVision'] else None
             performed.append({

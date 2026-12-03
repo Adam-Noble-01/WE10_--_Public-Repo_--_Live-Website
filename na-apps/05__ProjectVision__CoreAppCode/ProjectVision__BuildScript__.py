@@ -37,6 +37,7 @@ import json
 import argparse
 from pathlib import Path
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
 from ProjectVision__DasBuilder__ import is_das_folder, run_das_builds
 from ProjectVision__FileWriter__ import write_json_file, write_text_file
@@ -251,6 +252,15 @@ def detect_sub_app_availability(project_path):
 
 
 IDEAVISION_CONFIG_RELPATH = os.path.join('40__IdeaVision__AppContent', 'IdeaVision__ProjectConfig__.json')
+IDEAVISION_PAGE_URL       = 'https://www.noble-architecture.com/na-apps/40__IdeaVision__CoreAppCode/index.html'
+
+
+def idea_vision_board_url(project_code, project_folder, project_year):
+    """The client's IdeaVision address (v0.5.6): IdeaVision's public page on www,
+    with the same query the Project Hub's buildSubAppUrl writes. Built here, not
+    read from the project's stored boardUrl, so an old address never comes back."""
+    query = urlencode([('project', project_code), ('project-folder', project_folder), ('year', project_year)])
+    return IDEAVISION_PAGE_URL + '?' + query
 
 
 def read_idea_vision_config(project_path):
@@ -1275,9 +1285,8 @@ def main():
             proj['projectName']        = project_name
             proj['subApps']            = sub_apps
             proj['planVisionDrawings'] = count_planvision_drawings(proj['folderPath'])   # <-- For every project: the master index is always written whole
-            idea_vision = read_idea_vision_config(proj['folderPath'])
-            if sub_apps['ideaVision'] and idea_vision.get('boardUrl'):
-                proj['ideaVisionUrl'] = idea_vision['boardUrl']               # <-- The hub's IdeaVision card opens this; IdeaSpace checks the flag again before it serves
+            if sub_apps['ideaVision']:
+                proj['ideaVisionUrl'] = idea_vision_board_url(proj['projectCode'], proj['projectFolder'], proj['projectYear'])   # <-- v0.5.6: IdeaVision's public page on www; listed only while the client may see the board
             all_projects.append(proj)
 
     target_projects = all_projects

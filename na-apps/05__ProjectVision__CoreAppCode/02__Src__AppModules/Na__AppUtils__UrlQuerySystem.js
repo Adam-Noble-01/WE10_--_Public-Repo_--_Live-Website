@@ -14,11 +14,17 @@
 // - Reads ?project=XX00 and related query values
 // - Resolves project paths for local and production environments
 // - Fetches the MasterProjectIndex to look up project metadata
-// - Builds sub-application URLs (Project Admin, PlanVision, TrueVision)
+// - Builds sub-application URLs (Project Admin, IdeaVision, PlanVision, TrueVision)
 //
 // -----
 //
 // DEVELOPMENT LOG:
+// 03-Dec-2026 - Version 1.0.1
+// - ideaVision: the client's public IdeaVision page on www
+//   (40__IdeaVision__CoreAppCode/index.html), which reads the board's public
+//   copy from R2. It replaces IdeaSpace's /ideaspace/present/ link, which sits
+//   behind Cloudflare Access on Na-Server.
+//
 // 27-Feb-2026 - Version 1.0.0
 // - Initial Stable Release
 //   - Query parsing matching PlanVision conventions
@@ -55,6 +61,7 @@
 
             const NaSubAppPaths = {
                 projectAdmin : '10__NaProjectAdmin__DocumentSystem__CoreAppCode/index.html',
+                ideaVision   : '40__IdeaVision__CoreAppCode/index.html',
                 planVision   : '20__PlanVision__CoreAppCode/PlanVision__WebApp__Main__.html',
                 trueVision   : '30__TrueVision__CoreAppCode/Index.html'
             };

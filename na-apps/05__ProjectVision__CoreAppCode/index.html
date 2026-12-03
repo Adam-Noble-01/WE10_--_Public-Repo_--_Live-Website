@@ -159,7 +159,7 @@
     <!-- ----------------------------------------------------------------- -->
 
     <!-- 1. URL Query System Module -->
-    <script src="02__Src__AppModules/Na__AppUtils__UrlQuerySystem.js"></script>
+    <script src="02__Src__AppModules/Na__AppUtils__UrlQuerySystem.js?v=0.5.6"></script>
 
     <!-- 2. Invoice Notification Module -->
     <script src="02__Src__AppModules/ProjectVision__InvoiceNotification__.js"></script>
@@ -436,13 +436,14 @@
                 trueVisionUrl : trueVisionUrl
             });
 
-            // THE IDEAVISION CARD | The client's presentation board, served by IdeaSpace on
-            // Na-Server. Lit only while the Project Manager's I toggle is on for this
-            // project (subApps.ideaVision); IdeaSpace asks the same flag before it shows
-            // the board, so switching it off also closes the link itself.
-            const ideaVisionUrl = context.isLocalDev
-                ? 'http://localhost:8100/present/' + encodeURIComponent(projectCode)
-                : (projectData.ideaVisionUrl || ('https://app.noble-architecture.com/ideaspace/present/' + encodeURIComponent(projectCode)));
+            // THE IDEAVISION CARD | The client's presentation board: IdeaVision's public page
+            // on www, which reads the board's published copy from R2 (v0.5.6; it was
+            // IdeaSpace's /ideaspace/present/, behind Cloudflare Access on Na-Server).
+            // Lit only while the Project Manager's I toggle is on for this project
+            // (subApps.ideaVision). Built like the other cards, so the index's stored
+            // ideaVisionUrl is no longer followed; on localhost it opens the local copy.
+            const ideaVisionUrl = UrlQuerySystem.buildSubAppUrl(
+                context.appsBase, 'ideaVision', projectCode, projectFolder, projectYear);
 
             configureCard(elCardAdmin,      elBadgeAdmin,      subApps.projectAdmin,  adminUrl);
             configureCard(elCardIdeaVision, elBadgeIdeaVision, subApps.ideaVision === true, ideaVisionUrl);
