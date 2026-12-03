@@ -1,0 +1,162 @@
+/* =============================================================================
+ * IDEASPACE - CLIENT VIEWER - STYLES (IDEAVISION)
+ * =============================================================================
+ *
+ * FILE       : Ids__ClientViewer__Styles__.css
+ * NAMESPACE  : IdeaSpace
+ * MODULE     : ClientViewer
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : The client's presentation viewer: a slim house-navy header, the
+ *              board's light ground, the frame strip and the zoom controls
+ * CREATED    : 23-Nov-2026
+ *
+ * DESCRIPTION:
+ * - Self-contained: the viewer never loads the editing app's stylesheets.
+ *   Open Sans comes from the app's own font folder, beside this one under
+ *   /present/app/.
+ * - Phone first: the strip scrolls sideways, the buttons are a thumb's size.
+ *
+ * -----------------------------------------------------------------------------
+ *
+ * DEVELOPMENT LOG:
+ * 23-Nov-2026 - Version 0.0.1 (IdeaSpace v0.0.23)
+ * - First build.
+ *
+ * ============================================================================= */
+
+@font-face { font-family: 'Open Sans'; font-weight: 400; font-display: swap; src: url('../../01__AppAssets__IdeaSpace/30__Fonts__AppFonts/CommonFont-01__OpenSans__Regular__.ttf') format('truetype'); }
+@font-face { font-family: 'Open Sans'; font-weight: 600; font-display: swap; src: url('../../01__AppAssets__IdeaSpace/30__Fonts__AppFonts/CommonFont-01__OpenSans__SemiBold__.ttf') format('truetype'); }
+@font-face { font-family: 'Open Sans'; font-weight: 700; font-display: swap; src: url('../../01__AppAssets__IdeaSpace/30__Fonts__AppFonts/CommonFont-01__OpenSans__Bold__.ttf') format('truetype'); }
+
+:root {
+    --ids-viewer-navy                  : #172b3a;
+    --ids-viewer-ground                : #f4f4f2;
+    --ids-viewer-line                  : #e3e3df;
+    --ids-viewer-mid                   : #656565;
+    --ids-viewer-accent                : #e15c3e;
+    --ids-viewer-header                : 52px;
+    --ids-viewer-font                  : 'Open Sans', 'Segoe UI', Arial, sans-serif;
+}
+
+html, body {
+    margin                             : 0;
+    height                             : 100%;
+    overflow                           : hidden;
+    font-family                        : var(--ids-viewer-font);
+    color                              : var(--ids-viewer-navy);
+    background                         : var(--ids-viewer-ground);
+    -webkit-font-smoothing             : antialiased;
+}
+
+[hidden] { display: none !important; }
+
+/* The Header: Logo, Project, Frame Navigation, Zoom */
+/* ----------------------------------------------------------------------------- */
+.ids-viewer__header {
+    position                           : fixed;
+    inset                              : 0 0 auto 0;
+    height                             : var(--ids-viewer-header);
+    display                            : flex;
+    align-items                        : center;
+    gap                                : 12px;
+    padding                            : 0 14px;
+    background                         : var(--ids-viewer-navy);
+    color                              : #ffffff;
+    z-index                            : 5;
+}
+.ids-viewer__logo { width: 26px; height: 26px; border-radius: 5px; background: #ffffff; padding: 2px; box-sizing: border-box; }
+.ids-viewer__brand { display: flex; flex-direction: column; min-width: 0; }
+.ids-viewer__app { font: 600 10px var(--ids-viewer-font); letter-spacing: 0.12em; text-transform: uppercase; color: #f0a089; }
+.ids-viewer__title { font: 600 15px var(--ids-viewer-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ids-viewer__spacer { flex: 1; }
+.ids-viewer__button {
+    font                               : 600 13px var(--ids-viewer-font);
+    color                              : #ffffff;
+    background                         : rgba(255, 255, 255, 0.1);
+    border                             : 1px solid rgba(255, 255, 255, 0.18);
+    border-radius                      : 8px;
+    min-width                          : 36px;
+    height                             : 34px;
+    padding                            : 0 10px;
+    cursor                             : pointer;
+}
+.ids-viewer__button:hover { background: rgba(255, 255, 255, 0.2); }
+.ids-viewer__zoom { font: 600 12px var(--ids-viewer-font); min-width: 54px; text-align: center; opacity: 0.85; }
+
+/* The Board */
+/* ----------------------------------------------------------------------------- */
+.ids-viewer__surface {
+    position                           : fixed;
+    inset                              : var(--ids-viewer-header) 0 0 0;
+    width                              : 100%;
+    height                             : calc(100% - var(--ids-viewer-header));
+    touch-action                       : none;
+    cursor                             : grab;
+    background-color                   : var(--ids-viewer-ground);
+    background-image                   : radial-gradient(#d6d6d1 1px, transparent 1px);
+    background-size                    : 22px 22px;
+    user-select                        : none;
+}
+.ids-viewer__surface.is-dragging { cursor: grabbing; }
+
+/* The Frame Strip (Slides) */
+/* ----------------------------------------------------------------------------- */
+.ids-viewer__nav {
+    position                           : fixed;
+    left                               : 50%;
+    bottom                             : 16px;
+    transform                          : translateX(-50%);
+    max-width                          : calc(100% - 24px);
+    display                            : flex;
+    align-items                        : center;
+    gap                                : 8px;
+    padding                            : 6px;
+    background                         : #ffffff;
+    border                             : 1px solid var(--ids-viewer-line);
+    border-radius                      : 12px;
+    box-shadow                         : 0 2px 6px rgba(23, 43, 58, 0.08), 0 8px 24px rgba(23, 43, 58, 0.12);
+    z-index                            : 5;
+    box-sizing                         : border-box;
+}
+.ids-viewer__nav .ids-viewer__button { color: var(--ids-viewer-navy); background: #f5f5f5; border-color: var(--ids-viewer-line); }
+.ids-viewer__frames { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; max-width: 62vw; }
+.ids-viewer__frame {
+    flex                               : 0 0 auto;
+    font                               : 600 12px var(--ids-viewer-font);
+    color                              : var(--ids-viewer-navy);
+    background                         : transparent;
+    border                             : 1px solid transparent;
+    border-radius                      : 8px;
+    padding                            : 7px 10px;
+    white-space                        : nowrap;
+    cursor                             : pointer;
+}
+.ids-viewer__frame:hover { background: #f5f5f5; }
+.ids-viewer__frame.is-active { color: #ffffff; background: var(--ids-viewer-navy); }
+.ids-viewer__frame-label { font: 600 12px var(--ids-viewer-font); color: var(--ids-viewer-mid); white-space: nowrap; padding: 0 4px; }
+
+/* A Plain Message (Not Open Yet, Not Found, Offline) */
+/* ----------------------------------------------------------------------------- */
+.ids-viewer__message {
+    position                           : fixed;
+    left                               : 50%;
+    top                                : 50%;
+    transform                          : translate(-50%, -50%);
+    max-width                          : 420px;
+    width                              : calc(100% - 48px);
+    padding                            : 26px 28px;
+    text-align                         : center;
+    background                         : #ffffff;
+    border-radius                      : 14px;
+    box-shadow                         : 0 2px 6px rgba(23, 43, 58, 0.08), 0 8px 24px rgba(23, 43, 58, 0.12);
+    z-index                            : 6;
+    box-sizing                         : border-box;
+}
+.ids-viewer__message h2 { margin: 0 0 8px; font: 600 18px var(--ids-viewer-font); }
+.ids-viewer__message p { margin: 0; font: 400 14px/1.5 var(--ids-viewer-font); color: var(--ids-viewer-mid); }
+
+@media (max-width: 640px) {
+    .ids-viewer__zoom, [data-ids-role="viewer-zoom-out"], [data-ids-role="viewer-zoom-in"] { display: none; }
+    .ids-viewer__frame-label { display: none; }
+    .ids-viewer__frames { max-width: 58vw; }
+}

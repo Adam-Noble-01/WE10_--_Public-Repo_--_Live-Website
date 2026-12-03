@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+GENERATED: written by Na__IdeaVision/60__Dev__WebBuildUtils/Ids__BuildUtil__SyncIdeaVisionViewer__.py from
+Ids__ClientViewer__Main__.html. Never edit it here: --check fails on any change.
+
+=============================================================================
+IDEASPACE - CLIENT VIEWER (IDEAVISION)
+=============================================================================
+
+FILE       : Ids__ClientViewer__Main__.html
+MODULE     : ClientViewer
+AUTHOR     : Adam Noble - Noble Architecture
+PURPOSE    : The page a client opens from the Project Hub's IdeaVision card:
+             one project's Presentation page, read only, to move around and
+             step through
+CREATED    : 23-Nov-2026
+
+NOTES:
+- Served by IdeaSpace at /present/<CODE> (Ids__Api__Present__.py), never at
+  index.html, so the client never receives Adam's run token. Every address
+  here is relative: app/... is this folder and the app's own assets under
+  /present/app/, <CODE>/data and <CODE>/assets/... are the board.
+
+DEVELOPMENT LOG:
+23-Nov-2026 - Version 0.0.1 (IdeaSpace v0.0.23)
+- First build.
+=============================================================================
+-->
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.noble-architecture.com; connect-src 'self' https://cdn.noble-architecture.com; font-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="ids-viewer-mode" content="cdn">
+    <meta name="ids-viewer-cdn-base" content="https://cdn.noble-architecture.com/">
+    <meta name="ids-viewer-index" content="../05__ProjectVision__CoreAppCode/05__AppData/ProjectVision__MasterProjectIndex__Core__.json">
+    <meta name="theme-color" content="#172b3a">
+    <title>IdeaVision | Noble Architecture</title>
+    <link rel="icon" href="01__AppAssets__IdeaSpace/20__AppIcons__Pwa/Ids__AppIcon__NaLogo__ProfileMark__.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="02__Src__AppModules/79__Viewer__ClientPresentation/Ids__ClientViewer__Styles__.css">
+</head>
+<body>
+    <header class="ids-viewer__header">
+        <img class="ids-viewer__logo" src="01__AppAssets__IdeaSpace/20__AppIcons__Pwa/Ids__AppIcon__NaLogo__ProfileMark__.svg" alt="Noble Architecture" draggable="false">
+        <div class="ids-viewer__brand">
+            <span class="ids-viewer__app">IdeaVision</span>
+            <span class="ids-viewer__title" data-ids-role="viewer-title">Loading the board...</span>
+        </div>
+        <div class="ids-viewer__spacer"></div>
+        <button class="ids-viewer__button" type="button" data-ids-role="viewer-zoom-out" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+        <span class="ids-viewer__zoom" data-ids-role="viewer-zoom">100 %</span>
+        <button class="ids-viewer__button" type="button" data-ids-role="viewer-zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+        <button class="ids-viewer__button" type="button" data-ids-role="viewer-fit" title="Fit to the screen" aria-label="Fit to the screen">Fit</button>
+    </header>
+
+    <svg class="ids-viewer__surface" data-ids-role="viewer-surface" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The presentation board">
+        <g data-ids-role="viewer-world"></g>
+    </svg>
+
+    <nav class="ids-viewer__nav" data-ids-role="viewer-nav" aria-label="Frames" hidden>
+        <button class="ids-viewer__button" type="button" data-ids-role="viewer-prev" title="Previous (Left arrow)" aria-label="Previous frame">&lsaquo;</button>
+        <div class="ids-viewer__frames" data-ids-role="viewer-frames"></div>
+        <span class="ids-viewer__frame-label" data-ids-role="viewer-frame-label">Overview</span>
+        <button class="ids-viewer__button" type="button" data-ids-role="viewer-next" title="Next (Right arrow)" aria-label="Next frame">&rsaquo;</button>
+    </nav>
+
+    <section class="ids-viewer__message" data-ids-role="viewer-message" hidden>
+        <h2></h2>
+        <p></p>
+    </section>
+
+    <script type="module" src="02__Src__AppModules/79__Viewer__ClientPresentation/Ids__ClientViewer__App__.js"></script>
+</body>
+</html>
