@@ -2,6 +2,49 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.15  -  04-Dec-2026
+### The Scene Inspector's Window: Drag the Dividers to Size the Tree and the Selection; the Tree's Header Follows Its Columns
+
+**What Adam asked for** (04-Dec-2026, with a picture of the window at 1920 wide)
+- "Update the UI, i cant resize portions of it see? see i cant make the element on the left wider so its hard to see
+  it see?"
+
+**What was wrong**
+- The window's three panes had fixed widths: the tree could not be made wider to read long names, nor the Selection.
+- In a window opened under 1900 px and then made wider (or maximised), the tree's rows took the wide window's four
+  figure columns while its header and its grid stayed at two, so the figures were drawn on top of each other.
+
+**Now**
+- **Two dividers in the window.** The line between the tree and the view, and the line between the view and the
+  Selection, drag (a col-resize cursor, blue on hover). Double-click puts a pane back to its own width. The widths are
+  remembered with the rest of the layout (`windowTreeWidthPx`, `windowDetailsWidthPx`) and come back after Dock and
+  Pop Out. The view never goes under 420 px; the tree never under 360; the Selection stays between 240 and 640. Under
+  1240 px, where the Selection sits below the tree, only the tree's divider shows. Docked, the panel's own left edge
+  still drags as before.
+- **The tree's header is painted again whenever its columns change,** so the header, the grid and the rows always
+  agree, whatever the window is resized to.
+
+**Files**
+- `02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Shell__.js` 0.0.2: the dividers
+  (`Na__SiShell__BuildSplit`, `Na__SiShell__ApplySplit`, `Na__SiShell__ApplyKeptSplits`)
+- `.../Na__SceneInspector__Styles__Shell__.css` 0.0.2: the window's grid reads `--na-si-tree-w` and
+  `--na-si-details-w`; the dividers' rules
+- `.../Na__SceneInspector__View__Tree__.js` 0.0.2: the header follows the columns
+- `.../Na__SceneInspector__AppConfig__.json` 0.0.2: `SceneInspector__Shell__SplitTreeMinPx`, `SplitViewMinPx`,
+  `SplitDetailsMinPx`, `SplitDetailsMaxPx`
+- `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.19
+
+Service worker token: `2026-12-04-02`.
+
+**Tested** (the MCP's sandbox, SK02, by a real mouse in the popped-out window)
+- At 1920 x 1080: the tree dragged from 544 to 764 px and the Selection from 300 to 420; both kept after Dock and
+  Pop Out; a double-click put the tree back to 544. Header cells 4, row cells 4, no figure over another, none cut.
+- At 1280 x 900: the tree from 440 to 560 (the view held at 420). At 1100 x 800: the tree from 420 to 640, one
+  divider, and back on a double-click.
+- `accept_tv.py SK02` again with the dividers in (17:10 to 17:16): 37 PASS, 0 FAIL.
+- `node --check` and ESLint `no-undef` on folder 72: clean.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.14  -  04-Dec-2026
 ### The Scene Inspector Rebuilt: Docked on the Right or in a Window of Its Own, With a Readable Tree, a Selection Pane, Four Views and Heat in 3D
 

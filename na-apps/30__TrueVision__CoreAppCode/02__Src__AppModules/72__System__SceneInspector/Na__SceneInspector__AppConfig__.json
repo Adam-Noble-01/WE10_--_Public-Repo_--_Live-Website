@@ -1,12 +1,16 @@
 {
     "Meta__Description"                       : "TrueVision3D Scene Inspector: the Dev Tools inspector's tunables. Read once when an author first opens it; the shell holds a fallback copy. Units are in the keys.",
-    "Meta__Version"                           : "0.0.1",
+    "Meta__Version"                           : "0.0.2",
 
     "SceneInspector__Shell__DockedWidthPx"    : 440,
     "SceneInspector__Shell__DockedMinWidthPx" : 380,
     "SceneInspector__Shell__DockedMaxWidthPx" : 720,
     "SceneInspector__Shell__WindowWidthPx"    : 1280,
     "SceneInspector__Shell__WindowHeightPx"   : 900,
+    "SceneInspector__Shell__SplitTreeMinPx"   : 360,
+    "SceneInspector__Shell__SplitViewMinPx"   : 420,
+    "SceneInspector__Shell__SplitDetailsMinPx": 240,
+    "SceneInspector__Shell__SplitDetailsMaxPx": 640,
     "SceneInspector__Shell__SayMs"            : 4500,
     "SceneInspector__Shell__SkeletonAfterMs"  : 300,
     "SceneInspector__Shell__WatchIntervalMs"  : 1000,

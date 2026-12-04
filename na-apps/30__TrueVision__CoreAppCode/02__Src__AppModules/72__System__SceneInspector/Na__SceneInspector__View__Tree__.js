@@ -55,6 +55,9 @@
 // - Initial build.
 // - The model's own root reads through Na__SiName__LiveRootRead, in the row,
 //   the search and the Selection alike (V2). Unfold to's empty choice: "Level".
+// 04-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.15)
+// - The header follows the columns the rows draw: a window made 1900 px wide
+//   drew four figures a row under a two-column header, one over another.
 //
 // =============================================================================
 
@@ -745,6 +748,7 @@
         if (!state.headCols) return;
         const columns = Na__SiTree__Columns();
         const [sortKey, sortDir] = String(Na__SiTree__Opt('tree.sort') || '').split(':');
+        state.headKeys = columns.map((c) => c.key).join(',');                  // <-- What the header shows, for the rows to check
         state.root.style.setProperty('--na-si-tree-cols', columns.length);
         const shell = state.root.closest('#naSceneInspector');                  // <-- The window's tree pane grows with its columns (F31)
         if (shell) shell.style.setProperty('--na-si-tree-extra-cols', Math.max(0, columns.length - 2));
@@ -786,6 +790,7 @@
         state.root.style.setProperty('--na-si-tree-row-h', rowH + 'px');
 
         const columns  = Na__SiTree__Columns();
+        if (state.headKeys !== columns.map((c) => c.key).join(',')) Na__SiTree__PaintHeader();   // <-- The window's width changes the default columns: the header follows the rows
         const selected = new Set(state.ctx.selection.get());
         const snap     = state.snapshot;
         const rootNode = snap ? snap.nodes.get(snap.rootId) : null;

@@ -51,6 +51,10 @@
 // - Size by and Colour by follow each view's choices (Na__SiShell__ChoiceNow).
 // - In a window 1240 px and wider, Pick in 3D, Isolate and Heat in 3D carry
 //   their words after Colour by, behind a 1 px rule (U1, contract v0.0.21).
+// 04-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.15)
+// - The window's panes are divided by two edges that drag: the tree's width
+//   and the Selection's (Na__SiShell__BuildSplit). Each is remembered, held
+//   to what the window can give, and put back by a double-click.
 //
 // =============================================================================
 
@@ -1536,7 +1540,90 @@
         body.appendChild(treePane);
         body.appendChild(viewPane);
         body.appendChild(detailsPane);
+        body.appendChild(Na__SiShell__BuildSplit('tree'));                     // <-- In its own window: drag the tree wider or narrower
+        body.appendChild(Na__SiShell__BuildSplit('details'));                  // <-- And the Selection
         return body;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Set One Divider's Width (the tree's or the Selection's), Held to What the Window Can Give
+    // ------------------------------------------------------------
+    function Na__SiShell__ApplySplit(kind, widthPx) {
+        const state = Na__SiShell__State;
+        const root  = state.root;
+        if (!root) return;
+        const cfg  = state.config || {};
+        const win  = root.ownerDocument.defaultView || window;
+        const name = kind === 'tree' ? '--na-si-tree-w' : '--na-si-details-w';
+        if (!Number.isFinite(widthPx)) { root.style.removeProperty(name); return; }   // <-- Back to the stylesheet's own width
+        const viewMin = cfg.SceneInspector__Shell__SplitViewMinPx || 420;
+        const beside  = win.innerWidth >= 1240;                                 // <-- Below 1240 the Selection sits under the tree
+        let min, max;
+        if (kind === 'tree') {
+            const details = beside && state.parts.detailsPane ? state.parts.detailsPane.getBoundingClientRect().width : 0;
+            min = cfg.SceneInspector__Shell__SplitTreeMinPx || 360;
+            max = win.innerWidth - viewMin - details;
+        } else {
+            const treeMin = cfg.SceneInspector__Shell__SplitTreeMinPx || 360;   // <-- The view gives way first, then the tree, down to its least
+            min = cfg.SceneInspector__Shell__SplitDetailsMinPx || 240;
+            max = Math.min(cfg.SceneInspector__Shell__SplitDetailsMaxPx || 640, win.innerWidth - viewMin - treeMin);
+        }
+        root.style.setProperty(name, Math.round(Math.max(min, Math.min(Math.max(min, max), widthPx))) + 'px');
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | A Divider Between Two Panes of the Window: Drag It, Double-Click to Put It Back
+    // ------------------------------------------------------------
+    function Na__SiShell__BuildSplit(kind) {
+        const state = Na__SiShell__State;
+        const key   = kind === 'tree' ? 'windowTreeWidthPx' : 'windowDetailsWidthPx';
+        const pane  = () => (kind === 'tree' ? state.parts.treeSlot : state.parts.detailsPane);
+        const split = Na__SiShell__El('div', 'na-si-shell__split na-si-shell__split--' + kind);
+        split.setAttribute('role', 'separator');
+        split.setAttribute('aria-orientation', 'vertical');
+        split.title = kind === 'tree'
+            ? 'Drag to make the tree wider or narrower. Double-click to put it back'
+            : 'Drag to make the Selection wider or narrower. Double-click to put it back';
+        split.addEventListener('pointerdown', (event) => {
+            if (!state.inWindow || event.button !== 0) return;
+            event.preventDefault();
+            split.setPointerCapture(event.pointerId);
+            const startX = event.clientX;
+            const startW = pane().getBoundingClientRect().width;
+            const sign   = kind === 'tree' ? 1 : -1;                            // <-- The Selection grows as its left edge goes left
+            state.root.classList.add('is-splitting');
+            const onMove = (e) => Na__SiShell__ApplySplit(kind, startW + sign * (e.clientX - startX));
+            const onUp = () => {
+                split.removeEventListener('pointermove', onMove);
+                split.removeEventListener('pointerup', onUp);
+                split.removeEventListener('pointercancel', onUp);
+                state.root.classList.remove('is-splitting');
+                Na__SiSel__SetLayout(key, Math.round(pane().getBoundingClientRect().width));
+                Na__SiShell__CallMoved();
+            };
+            split.addEventListener('pointermove', onMove);
+            split.addEventListener('pointerup', onUp);
+            split.addEventListener('pointercancel', onUp);
+        });
+        split.addEventListener('dblclick', () => {
+            Na__SiShell__ApplySplit(kind, NaN);
+            Na__SiSel__SetLayout(key, null);
+            Na__SiShell__CallMoved();
+        });
+        return split;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | The Widths the Dividers Were Last Left At
+    // ------------------------------------------------------------
+    function Na__SiShell__ApplyKeptSplits() {
+        [['tree', 'windowTreeWidthPx'], ['details', 'windowDetailsWidthPx']].forEach(([kind, key]) => {
+            const kept = Na__SiSel__GetLayout(key);
+            if (Number.isFinite(kept)) Na__SiShell__ApplySplit(kind, kept);
+        });
     }
     // ------------------------------------------------------------
 
@@ -1628,6 +1715,7 @@
         state.parts.tabs = tabs;
         root.appendChild(tabs);
         state.parts.body = Na__SiShell__BuildBody();
+        Na__SiShell__ApplyKeptSplits();                                        // <-- The dividers where they were last left
         root.appendChild(state.parts.body);
         const status = Na__SiShell__El('div', 'na-si-shell__status');
         status.setAttribute('role', 'status');

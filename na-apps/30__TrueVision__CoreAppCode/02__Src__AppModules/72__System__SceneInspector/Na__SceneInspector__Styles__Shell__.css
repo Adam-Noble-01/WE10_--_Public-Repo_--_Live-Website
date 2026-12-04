@@ -26,6 +26,9 @@
  * - The window's tree column grows with its columns, capped by the window.
  * - The selects draw their own chevron (T3); the view toggles carry their
  *   words after Colour by, behind a 1 px rule, in a window 1240 px and wider (U1).
+ * 04-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.15)
+ * - The window's two dividers (na-si-shell__split): the tree's width and the
+ *   Selection's come from --na-si-tree-w and --na-si-details-w when dragged.
  *
  * ============================================================================= */
 
@@ -844,7 +847,7 @@
        columns, 40 px more for each further column, and never so narrow that the name has under 240 (24 + 240 + 64 a
        column + 24 of padding); the view keeps 480 */
     #naSceneInspector.na-si-shell--window .na-si-shell__body {
-        grid-template-columns              : minmax(360px, min(max(calc(440px + var(--na-si-tree-extra-cols, 0) * 40px), calc(416px + var(--na-si-tree-extra-cols, 0) * 64px)), calc(100vw - 780px))) minmax(0, 1fr) 300px;
+        grid-template-columns              : minmax(360px, min(var(--na-si-tree-w, max(calc(440px + var(--na-si-tree-extra-cols, 0) * 40px), calc(416px + var(--na-si-tree-extra-cols, 0) * 64px))), calc(100vw - 420px - clamp(240px, var(--na-si-details-w, 300px), 640px)))) minmax(0, 1fr) clamp(240px, var(--na-si-details-w, 300px), 640px);
         grid-template-rows                 : minmax(0, 1fr);
         grid-template-areas                : 'tree view details';
     }
@@ -863,6 +866,45 @@
         border-left                        : 1px solid var(--na-si-rule);
     }
 
+    /* THE DIVIDERS | In its own window the tree's right edge and the Selection's left edge drag (0.0.2). Each sits
+       over the rule between two panes, 7 px wide, and shows blue under the pointer and while it is dragged */
+    #naSceneInspector .na-si-shell__split {
+        display                            : none;
+    }
+
+    #naSceneInspector.na-si-shell--window.has-views .na-si-shell__split {
+        display                            : block;
+        justify-self                       : start;
+        align-self                         : stretch;
+        width                              : 7px;
+        margin-left                        : -4px;
+        cursor                             : col-resize;
+        z-index                            : 4;
+        touch-action                       : none;
+        background                         : transparent;
+        transition                         : background 0.12s;
+    }
+
+    #naSceneInspector.na-si-shell--window .na-si-shell__split--tree {
+        grid-area                          : view;
+    }
+
+    #naSceneInspector.na-si-shell--window .na-si-shell__split--details {
+        grid-area                          : details;
+    }
+
+    #naSceneInspector.na-si-shell--window .na-si-shell__split:hover,
+    #naSceneInspector.is-splitting .na-si-shell__split:active {
+        background                         : var(--na-si-blue);
+        opacity                            : 0.45;
+    }
+
+    #naSceneInspector.is-splitting,
+    #naSceneInspector.is-splitting * {
+        cursor                             : col-resize !important;
+        user-select                        : none;
+    }
+
     /* No other view built yet: the tree takes the middle as well */
     #naSceneInspector.na-si-shell--window:not(.has-views) .na-si-shell__body {
         grid-template-columns              : minmax(0, 1fr) 340px;
@@ -876,9 +918,13 @@
     /* A narrow window: the Selection folds under the tree */
     @media (max-width: 1239px) {
         #naSceneInspector.na-si-shell--window.has-views .na-si-shell__body {
-            grid-template-columns          : minmax(340px, min(max(calc(420px + var(--na-si-tree-extra-cols, 0) * 40px), calc(416px + var(--na-si-tree-extra-cols, 0) * 64px)), calc(100vw - 480px))) minmax(0, 1fr);
+            grid-template-columns          : minmax(340px, min(var(--na-si-tree-w, max(calc(420px + var(--na-si-tree-extra-cols, 0) * 40px), calc(416px + var(--na-si-tree-extra-cols, 0) * 64px))), calc(100vw - 420px))) minmax(0, 1fr);
             grid-template-rows             : minmax(0, 1fr) minmax(0, auto);
             grid-template-areas            : 'tree view' 'details view';
+        }
+
+        #naSceneInspector.na-si-shell--window.has-views .na-si-shell__split--details {
+            display                        : none;                     /* <-- The Selection is under the tree here: one divider */
         }
 
         #naSceneInspector.na-si-shell--window.has-views .na-si-shell__pane--details {

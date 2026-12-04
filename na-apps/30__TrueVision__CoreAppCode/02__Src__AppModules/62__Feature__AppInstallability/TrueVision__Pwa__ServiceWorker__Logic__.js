@@ -34,6 +34,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 04-Dec-2026 - Version 1.22.19
+// - Token BUMPED to 2026-12-04-02 for v2.190.15 (the Scene Inspector's window
+//   has dividers between its panes: the shell, its stylesheet and the tree
+//   changed together, and an old cached stylesheet would leave the dividers
+//   unseen).
+//
 // 04-Dec-2026 - Version 1.22.18
 // - Token BUMPED to 2026-12-04-01 for v2.190.14 (the new Scene Inspector in
 //   72__System__SceneInspector). The Dev Tools door
@@ -939,7 +945,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-04-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-04-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
