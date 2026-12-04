@@ -1,0 +1,472 @@
+/* =============================================================================
+ * TRUEVISION3D - SCENE INSPECTOR - TREE STYLES
+ * =============================================================================
+ *
+ * FILE       : Na__SceneInspector__Styles__Tree__.css
+ * MODULE     : System - Scene Inspector
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : The tree view: its controls row, column header, the
+ *              virtualised rows (absolutely placed at a fixed height), the
+ *              figures with the sort column's share bar, and the empty state
+ * CREATED    : 04-Dec-2026
+ *
+ * DESCRIPTION:
+ * - Row height comes from --na-si-tree-row-h (set by the tree from the
+ *   density); the number of figure columns from --na-si-tree-cols, so the
+ *   header and every row share one grid.
+ * - Scoped to #naSceneInspector. Linked with the shell's sheet.
+ *
+ * -----------------------------------------------------------------------------
+ *
+ * DEVELOPMENT LOG:
+ * 04-Dec-2026 - Version 0.0.1 (TrueVision3D v2.190.14)
+ * - Initial build.
+ *
+ * ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The View and Its Controls
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-tree {
+        --na-si-tree-row-h                 : 26px;
+        --na-si-tree-cols                  : 2;
+        --na-si-tree-col-w                 : 64px;
+
+        position                           : relative;
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        display                            : flex;
+        flex-direction                     : column;
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-tree {
+        --na-si-tree-col-w                 : 58px;
+    }
+
+    #naSceneInspector .na-si-tree__controls {
+        position                           : relative;
+        flex                               : 0 0 36px;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        padding                            : 0 8px 0 12px;
+        border-bottom                      : 1px solid var(--na-si-rule);
+    }
+
+    #naSceneInspector .na-si-tree__control {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 5px;
+        font-size                          : 12px;
+        color                              : var(--na-si-muted);
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-tree__select {
+        height                             : 26px;
+        padding                            : 0 4px;
+        border                             : 1px solid var(--na-si-field);
+        border-radius                      : 6px;
+        background                         : #ffffff;
+        color                              : var(--na-si-ink);
+        font                               : inherit;
+        font-size                          : 12px;
+    }
+
+    #naSceneInspector .na-si-tree__control-spacer {
+        flex                               : 1 1 auto;
+    }
+
+    /* NO CONTROL CUT (F25) | The selects give way first; the Columns button never shrinks; under 470 px the title goes */
+    #naSceneInspector .na-si-shell__pane--tree {
+        container-type                     : inline-size;
+    }
+
+    #naSceneInspector .na-si-tree__control {
+        flex                               : 0 1 auto;
+        min-width                          : 0;
+    }
+
+    #naSceneInspector .na-si-tree__select {
+        min-width                          : 0;
+        max-width                          : 100%;
+    }
+
+    @container (max-width: 469px) {
+        #naSceneInspector .na-si-tree__control-title {
+            display                        : none;
+        }
+    }
+
+    /* UNDER 420 PX (DOCKED AT 380) | Columns is its icon (its tip and label say Columns), so the selects keep their words */
+    @container (max-width: 419px) {
+        #naSceneInspector .na-si-tree__cols-btn span {
+            display                        : none;
+        }
+    }
+
+    #naSceneInspector .na-si-tree__cols-btn {
+        flex                               : none;
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 4px;
+        height                             : 26px;
+        padding                            : 0 8px 0 6px;
+        border                             : 1px solid var(--na-si-rule);
+        border-radius                      : 6px;
+        background                         : #ffffff;
+        font-size                          : 12px;
+        cursor                             : pointer;
+    }
+
+    #naSceneInspector .na-si-tree__cols-menu {
+        position                           : absolute;
+        top                                : calc(100% + 4px);
+        right                              : 8px;
+        min-width                          : 180px;
+        padding                            : 6px;
+        background                         : #ffffff;
+        border                             : 1px solid var(--na-si-rule);
+        border-radius                      : 8px;
+        box-shadow                         : 0 6px 20px rgba(0, 0, 0, 0.16);
+        z-index                            : 4;
+    }
+
+    #naSceneInspector .na-si-tree__cols-menu[hidden] {
+        display                            : none;
+    }
+
+    #naSceneInspector .na-si-tree__cols-item {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        padding                            : 4px 6px;
+        border-radius                      : 4px;
+        font-size                          : 12.5px;
+        cursor                             : pointer;
+    }
+
+    #naSceneInspector .na-si-tree__cols-item:hover {
+        background                         : var(--na-si-hover);
+    }
+
+    #naSceneInspector .na-si-tree__cols-item--rule {
+        margin-top                         : 4px;
+        padding-top                        : 8px;
+        border-top                         : 1px solid var(--na-si-rule);
+        border-radius                      : 0;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Column Header
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-tree__control-title {
+        order                              : -1;
+        font-size                          : 11px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-tree__control-title {
+        display                            : none;                     /* <-- Docked, the tab already says Tree */
+    }
+
+    #naSceneInspector .na-si-tree__header {
+        flex                               : 0 0 26px;
+        border-bottom                      : 1px solid var(--na-si-rule);
+        background                         : var(--na-si-wash);
+        padding-right                      : 8px;                      /* <-- Room for the rows' scrollbar */
+    }
+
+    #naSceneInspector .na-si-tree__head-row {
+        display                            : grid;
+        grid-template-columns              : 24px minmax(0, 1fr) repeat(var(--na-si-tree-cols), var(--na-si-tree-col-w));
+        align-items                        : center;
+        height                             : 100%;
+        padding-left                       : 4px;
+    }
+
+    #naSceneInspector .na-si-tree__head-cell {
+        height                             : 100%;
+        padding                            : 0 10px 0 4px;
+        border                             : none;
+        background                         : none;
+        color                              : var(--na-si-muted);
+        font-size                          : 11px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.03em;
+        text-transform                     : uppercase;
+        text-align                         : right;
+        white-space                        : nowrap;
+        cursor                             : pointer;
+    }
+
+    #naSceneInspector .na-si-tree__head-cell--name {
+        text-align                         : left;
+    }
+
+    #naSceneInspector .na-si-tree__head-cell:hover {
+        color                              : var(--na-si-ink);
+    }
+
+    #naSceneInspector .na-si-tree__head-cell.is-sorted {
+        color                              : var(--na-si-ink);
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Rows (only those in view exist)
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-tree__scroll {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        overflow-y                         : scroll;
+        overflow-x                         : hidden;
+        overscroll-behavior                : contain;
+        scrollbar-width                    : thin;
+        outline                            : none;
+    }
+
+    #naSceneInspector .na-si-tree__scroll:focus-visible {
+        box-shadow                         : inset 0 0 0 2px var(--na-si-blue-wash);
+    }
+
+    #naSceneInspector .na-si-tree__spacer {
+        position                           : relative;
+        width                              : 100%;
+    }
+
+    #naSceneInspector .na-si-tree__row {
+        position                           : absolute;
+        left                               : 0;
+        right                              : 0;
+        height                             : var(--na-si-tree-row-h);
+        display                            : grid;
+        grid-template-columns              : minmax(0, 1fr) repeat(var(--na-si-tree-cols), var(--na-si-tree-col-w));
+        align-items                        : center;
+        font-size                          : 12.5px;
+        white-space                        : nowrap;
+        cursor                             : default;
+        user-select                        : none;
+    }
+
+    #naSceneInspector .na-si-tree__row:hover {
+        background                         : var(--na-si-wash);
+    }
+
+    #naSceneInspector .na-si-tree__row.is-selected {
+        background                         : var(--na-si-blue-wash);
+        box-shadow                         : inset 3px 0 0 var(--na-si-blue);
+    }
+
+    #naSceneInspector .na-si-tree__row.is-cursor {
+        outline                            : 1px dotted var(--na-si-field);
+        outline-offset                     : -1px;
+    }
+
+    #naSceneInspector .na-si-tree__row.is-dim .na-si-tree__label,
+    #naSceneInspector .na-si-tree__row.is-dim .na-si-tree__num {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-tree__row.is-flash {
+        animation                          : na-si-tree-flash 0.3s ease-out;
+    }
+
+    @keyframes na-si-tree-flash {
+        0%   { background : rgba(26, 127, 196, 0.35); }
+        100% { background : var(--na-si-blue-wash); }
+    }
+
+    #naSceneInspector .na-si-tree__row--group {
+        font-weight                        : 600;
+    }
+
+    #naSceneInspector .na-si-tree__name {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 2px;
+        min-width                          : 0;
+        height                             : 100%;
+    }
+
+    #naSceneInspector .na-si-tree__fold,
+    #naSceneInspector .na-si-tree__eye {
+        flex                               : 0 0 20px;
+        display                            : inline-flex;
+        align-items                        : center;
+        justify-content                    : center;
+        width                              : 20px;
+        height                             : 20px;
+        padding                            : 0;
+        border                             : none;
+        border-radius                      : 4px;
+        background                         : none;
+        color                              : var(--na-si-muted);
+        cursor                             : pointer;
+    }
+
+    #naSceneInspector .na-si-tree__fold:hover,
+    #naSceneInspector .na-si-tree__eye:hover {
+        background                         : var(--na-si-hover);
+        color                              : var(--na-si-ink);
+    }
+
+    #naSceneInspector .na-si-tree__fold svg {
+        transition                         : transform 0.12s;
+    }
+
+    #naSceneInspector .na-si-tree__fold.is-open svg {
+        transform                          : rotate(90deg);
+    }
+
+    #naSceneInspector .na-si-tree__eye.is-off {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-tree__eye.is-inherited {
+        opacity                            : 0.45;                     /* <-- Its own flag is on, a parent hides it */
+    }
+
+    #naSceneInspector .na-si-tree__fold-space,
+    #naSceneInspector .na-si-tree__eye-space {
+        flex                               : 0 0 20px;
+    }
+
+    #naSceneInspector .na-si-tree__glyph {
+        flex                               : 0 0 18px;
+        display                            : inline-flex;
+        justify-content                    : center;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .na-si-tree__label {
+        flex                               : 0 1 auto;
+        min-width                          : 0;
+        margin-left                        : 4px;
+        overflow                           : hidden;
+        white-space                        : nowrap;
+        text-overflow                      : ellipsis;                 /* <-- Names are cut in the middle by the script; a few pixels it misjudges still end in dots, never a bare cut (F31, V7) */
+    }
+
+    /* A NAME READ INTO PARTS | Bed · King · DaughtersBedroom, the cut and the context faint */
+    #naSceneInspector .na-si-name__sep {
+        margin                             : 0 4px;
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-name__cut {
+        margin                             : 0 2px;
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-name__ctx {
+        margin-left                        : 6px;
+        color                              : var(--na-si-faint);
+    }
+
+    /* LIBRARY CODE AND APP CHIPS */
+    #naSceneInspector .na-si-tree__lib {
+        flex                               : 0 0 auto;
+        margin-left                        : 4px;
+        padding                            : 0 5px;
+        border-radius                      : 4px;
+        background                         : rgba(23, 43, 58, 0.06);
+        color                              : var(--na-si-muted);
+        font-size                          : 10.5px;
+        font-variant-numeric               : tabular-nums;
+        line-height                        : 16px;
+    }
+
+    #naSceneInspector .na-si-tree__chip--app {
+        background                         : rgba(23, 43, 58, 0.08);
+        border-color                       : transparent;
+        border-radius                      : 9px;
+    }
+
+    #naSceneInspector .na-si-tree__label b {
+        font-weight                        : 700;
+        color                              : var(--na-si-ink);
+        background                         : rgba(26, 127, 196, 0.12);
+        border-radius                      : 2px;
+    }
+
+    #naSceneInspector .na-si-tree__chip {
+        flex                               : 0 0 auto;
+        margin-left                        : 6px;
+        padding                            : 0 6px;
+        border-radius                      : 9px;
+        background                         : rgba(23, 43, 58, 0.08);
+        border                             : none;
+        color                              : var(--na-si-muted);
+        font-size                          : 11px;
+        font-weight                        : 400;
+        line-height                        : 16px;
+    }
+
+    #naSceneInspector .na-si-tree__num.is-zero {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-tree__num {
+        position                           : relative;
+        height                             : 100%;
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : flex-end;
+        padding-right                      : 10px;
+        font-size                          : 12px;
+        font-weight                        : 400;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    #naSceneInspector .na-si-tree__bar {
+        position                           : absolute;
+        right                              : 10px;
+        bottom                             : 2px;
+        height                             : 3px;
+        max-width                          : calc(100% - 14px);
+        background                         : var(--na-si-share);
+        border-radius                      : 1px;
+    }
+
+    #naSceneInspector .na-si-tree__empty {
+        position                           : absolute;
+        left                               : 0;
+        right                              : 0;
+        top                                : 72px;
+        display                            : flex;
+        flex-direction                     : column;
+        align-items                        : center;
+        gap                                : 8px;
+        padding                            : 16px;
+        color                              : var(--na-si-muted);
+        font-size                          : 12.5px;
+        text-align                         : center;
+    }
+
+    #naSceneInspector .na-si-tree__empty[hidden] {
+        display                            : none;
+    }
+
+    #naSceneInspector .na-si-tree__empty-clear {
+        padding                            : 3px 12px;
+        border                             : 1px solid var(--na-si-field);
+        border-radius                      : 6px;
+        background                         : #ffffff;
+        font-size                          : 12px;
+        cursor                             : pointer;
+    }
+
+/* endregion ------------------------------------------------------------------- */

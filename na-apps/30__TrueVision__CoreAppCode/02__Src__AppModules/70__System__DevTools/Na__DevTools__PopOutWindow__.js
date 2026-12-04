@@ -57,6 +57,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 04-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.14)
+// - The window carries the page's icon link (its full address), as the
+//   page itself does.
+//
 // 26-Nov-2026 - Version 0.0.1 (TrueVision3D v2.189.10)
 // - Initial build, ported from ValeVision 3D.
 //
@@ -207,6 +211,16 @@
                 doc.head.appendChild(style);
             }
         });
+
+        // THE PAGE'S ICON | The window carries the page's own icon link
+        const icon = document.querySelector('link[rel~="icon"]');
+        if (icon && icon.href) {
+            const link = doc.createElement('link');
+            link.rel  = 'icon';
+            if (icon.type) link.type = icon.type;
+            link.href = icon.href;                                         // <-- The full address, as the stylesheets
+            doc.head.appendChild(link);
+        }
 
         // THE PAGE'S OWN VARIABLES | Set on <html> by script (header height and the like)
         doc.documentElement.style.cssText = document.documentElement.style.cssText;

@@ -34,6 +34,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 04-Dec-2026 - Version 1.22.18
+// - Token BUMPED to 2026-12-04-01 for v2.190.14 (the new Scene Inspector in
+//   72__System__SceneInspector). The Dev Tools door
+//   (Na__UiFeature__SceneInspector__Controls.js) now imports the new shell,
+//   and the old inspector's stylesheet is gone from the core index: a warm
+//   client pairing the new Index.html with an old cached door would fail.
+//   The inspector's three sheets join the precache.
+//
 // 02-Dec-2026 - Version 1.22.17
 // - Token BUMPED to 2026-12-02-01 for v2.190.12 (every 3D Model tab key in
 //   its hotkey file; Shift + 1 / 2 / 3 pick Orbit, Walk and Fly). Sixteen
@@ -931,7 +939,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-02-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-04-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
@@ -1031,7 +1039,11 @@
         '02__Src__AppModules/28__System__Entourage/10__Ui__Panels/Na__Entourage__Styles__Panels__.css',
         '02__Src__AppModules/22__System__SceneAssets/Na__SceneAssets__Styles__.css',
         // And the Presentation Scenes panel's, injected by its shell on first use (v2.189.10).
-        '02__Src__AppModules/21__System__PresentationMode/Na__PresentationMode__Styles__SceneManager__.css'
+        '02__Src__AppModules/21__System__PresentationMode/Na__PresentationMode__Styles__SceneManager__.css',
+        // And the Scene Inspector's, linked by its shell at its first open on an author's page (v2.190.14).
+        '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Shell__.css',
+        '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Tree__.css',
+        '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Views__.css'
     ];
     // ------------------------------------------------------------
 

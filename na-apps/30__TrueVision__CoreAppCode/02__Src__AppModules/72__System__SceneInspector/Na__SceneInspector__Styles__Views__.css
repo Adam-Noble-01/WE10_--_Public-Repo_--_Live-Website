@@ -1,0 +1,892 @@
+/* =============================================================================
+ * SCENE INSPECTOR - STYLES - VIEWS AND CHARTS
+ * =============================================================================
+ *
+ * FILE       : Na__SceneInspector__Styles__Views__.css
+ * MODULE     : System - Scene Inspector (72__System__SceneInspector)
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : The Overview, Treemap, Resources and Performance views and their charts
+ * CREATED    : 04-Dec-2026
+ *
+ * DESCRIPTION:
+ * - Values from the design contract v0.0.2 section 11 and its reference stylesheet
+ *   (SceneInspector__DesignReference__.css). Classes na-si-chart__* (charts) and
+ *   na-si-view-<name>__* (views), all under #naSceneInspector.
+ * - The chart colour tokens live here; the shell's sheet holds the shared ones
+ *   (ink, muted, faint, rule, wash, blue). The charts read these tokens at draw
+ *   time, so a colour has one home.
+ * - Linked by the shell at first open, before Pop Out (the window copies the
+ *   page's sheets once).
+ *
+ * -----------------------------------------------------------------------------
+ *
+ * DEVELOPMENT LOG:
+ * 04-Dec-2026 - Version 0.0.1
+ * - First version.
+ * - Round 4 (board post 5, V5): the hidden Show more line and button stay hidden.
+ * - Round 4 (board post 6, F37): a bar's where words hidden beside a cut name.
+ *
+ * ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Chart Tokens
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector {
+        --na-si-cat-1                      : #257de0;
+        --na-si-cat-2                      : #f47230;
+        --na-si-cat-3                      : #00b894;
+        --na-si-cat-other                  : #bdbdbd;
+        --na-si-heat-1                     : #84b9f3;
+        --na-si-heat-2                     : #338ced;
+        --na-si-heat-3                     : #2370cd;
+        --na-si-heat-4                     : #1757ac;
+        --na-si-heat-5                     : #0e3d7e;
+        --na-si-heat-zero                  : #d9d9d9;
+        --na-si-grid                       : #e7e7e7;
+        --na-si-axis                       : #c2c2c2;
+        --na-si-critical                   : #dc3c3d;
+        --na-si-tip-bg                     : rgba(23, 43, 58, 0.92);
+        --na-si-bar-row-h                  : 26px;
+        --na-si-table-row-h                : 34px;
+    }
+
+    #naSceneInspector.is-compact {
+        --na-si-bar-row-h                  : 22px;
+        --na-si-table-row-h                : 26px;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | A View's Frame
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-view {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        display                            : flex;
+        flex-direction                     : column;
+        overflow-y                         : auto;
+        overflow-x                         : hidden;
+        padding                            : 8px 12px 12px;
+        position                           : relative;
+    }
+
+    #naSceneInspector .na-si-view__section {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        min-height                         : 28px;
+        font-size                          : 11px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.05em;
+        text-transform                     : uppercase;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .na-si-view__sub {
+        text-transform                     : none;
+        letter-spacing                     : 0;
+        font-weight                        : 400;
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-view__spacer {
+        flex                               : 1 1 auto;
+    }
+
+    #naSceneInspector .na-si-view__note {
+        font-size                          : 11.5px;
+        color                              : var(--na-si-muted);
+        padding                            : 4px 0;
+    }
+
+    #naSceneInspector .na-si-view__empty {
+        padding                            : 24px 4px;
+        color                              : var(--na-si-faint);
+        font-size                          : 12.5px;
+    }
+
+    /* SEGMENTED CONTROL | Level, window length, sub-tabs */
+    #naSceneInspector .na-si-view__seg {
+        display                            : inline-flex;
+        border                             : 1px solid var(--na-si-field);
+        border-radius                      : 6px;
+        overflow                           : hidden;
+        text-transform                     : none;
+        letter-spacing                     : 0;
+        font-weight                        : 400;
+        flex                               : 0 0 auto;
+    }
+
+    #naSceneInspector .na-si-view__seg button {
+        padding                            : 2px 8px;
+        font-size                          : 11.5px;
+        border                             : none;
+        border-left                        : 1px solid var(--na-si-field);
+        background                         : none;
+        color                              : var(--na-si-ink);
+        cursor                             : pointer;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view__seg button:first-child {
+        border-left                        : none;
+    }
+
+    #naSceneInspector .na-si-view__seg button.is-active {
+        background                         : var(--na-si-ink);
+        color                              : #ffffff;
+        font-weight                        : 600;
+    }
+
+    /* A PLAIN BUTTON | Pause, Keep drawing, Show more */
+    #naSceneInspector .na-si-view__btn {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 6px;
+        height                             : var(--na-si-ctl-h);
+        padding                            : 0 10px;
+        border                             : 1px solid var(--na-si-rule);
+        border-radius                      : 6px;
+        background                         : none;
+        color                              : var(--na-si-ink);
+        font-size                          : 12px;
+        cursor                             : pointer;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view__btn:hover {
+        background                         : var(--na-si-hover);
+    }
+
+    #naSceneInspector .na-si-view__btn.is-on {
+        background                         : var(--na-si-ink);
+        border-color                       : var(--na-si-ink);
+        color                              : #ffffff;
+    }
+
+    /* PILL TABS | the Resources sub-tabs */
+    #naSceneInspector .na-si-view__pills {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        align-items                        : center;
+        gap                                : 6px;
+        padding                            : 2px 0 8px;
+    }
+
+    #naSceneInspector .na-si-view__pill {
+        padding                            : 4px 10px;
+        border                             : 1px solid var(--na-si-rule);
+        border-radius                      : 999px;
+        background                         : none;
+        font-size                          : 12.5px;
+        color                              : var(--na-si-ink);
+        cursor                             : pointer;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view__pill small {
+        color                              : var(--na-si-muted);
+        font-size                          : 12px;
+        margin-left                        : 3px;
+    }
+
+    #naSceneInspector .na-si-view__pill.is-active {
+        background                         : var(--na-si-ink);
+        border-color                       : var(--na-si-ink);
+        color                              : #ffffff;
+    }
+
+    #naSceneInspector .na-si-view__pill.is-active small {
+        color                              : rgba(255, 255, 255, 0.75);
+    }
+
+    /* FLAGS | Duplicate, No mips, Not indexed: always a word */
+    #naSceneInspector .na-si-view__flag {
+        flex                               : none;
+        display                            : inline-block;
+        padding                            : 0 6px;
+        border-radius                      : 4px;
+        font-size                          : 11px;
+        line-height                        : 18px;
+        background                         : var(--na-si-wash);
+        color                              : var(--na-si-ink);
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view__flag.is-problem {
+        background                         : #fff4f2;
+        color                              : var(--na-si-red);
+    }
+
+    #naSceneInspector .na-si-view__flag.is-critical {
+        background                         : #fff4f2;
+        color                              : var(--na-si-critical);
+        font-weight                        : 600;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Hover Tip
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-chart__tip {
+        position                           : absolute;
+        z-index                            : 5;
+        min-width                          : 150px;
+        max-width                          : 320px;
+        padding                            : 7px 10px;
+        border-radius                      : 5px;
+        background                         : var(--na-si-tip-bg);
+        color                              : #ffffff;
+        font-size                          : 11.5px;
+        line-height                        : 1.45;
+        pointer-events                     : none;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    #naSceneInspector .na-si-chart__tip[hidden] {
+        display                            : none;
+    }
+
+    #naSceneInspector .na-si-chart__tip-title {
+        font-weight                        : 600;
+        margin-bottom                      : 2px;
+        overflow-wrap                      : anywhere;
+    }
+
+    #naSceneInspector .na-si-chart__tip-row {
+        display                            : flex;
+        justify-content                    : space-between;
+        gap                                : 14px;
+    }
+
+    #naSceneInspector .na-si-chart__tip-row b {
+        font-weight                        : 600;
+        white-space                        : nowrap;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Bars
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-chart__bars {
+        display                            : flex;
+        flex-direction                     : column;
+    }
+
+    #naSceneInspector .na-si-chart__bar-row {
+        display                            : grid;
+        grid-template-columns              : var(--na-si-bar-label, 250px) minmax(40px, 1fr) 64px;
+        align-items                        : center;
+        column-gap                         : 10px;
+        height                             : var(--na-si-bar-row-h);
+        padding                            : 0 4px;
+        border-radius                      : 4px;
+        cursor                             : pointer;
+        outline                            : none;
+    }
+
+    #naSceneInspector .na-si-chart__bar-row:hover,
+    #naSceneInspector .na-si-chart__bar-row:focus-visible {
+        background                         : var(--na-si-wash);
+    }
+
+    #naSceneInspector .na-si-chart__bar-row.is-selected {
+        background                         : var(--na-si-blue-wash);
+        box-shadow                         : inset 3px 0 0 var(--na-si-blue);
+    }
+
+    #naSceneInspector .na-si-chart__bar-label {
+        min-width                          : 0;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        white-space                        : nowrap;
+        font-size                          : 12.5px;
+    }
+
+    #naSceneInspector .na-si-chart__bar-in {
+        color                              : var(--na-si-faint);
+        font-size                          : 11.5px;
+    }
+
+    #naSceneInspector .na-si-chart__bar-track {
+        height                             : 12px;
+        display                            : flex;
+        align-items                        : center;
+        min-width                          : 0;
+    }
+
+    #naSceneInspector .na-si-chart__bar {
+        height                             : 12px;
+        border-radius                      : 0 4px 4px 0;
+        background                         : var(--na-si-share);
+    }
+
+    #naSceneInspector .na-si-chart__bar-value {
+        text-align                         : right;
+        font-size                          : 12px;
+        white-space                        : nowrap;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    #naSceneInspector .na-si-chart__bar-value.is-zero {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-chart__legend {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        gap                                : 4px 14px;
+        padding                            : 6px 4px 2px;
+        font-size                          : 11.5px;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .na-si-chart__key {
+        display                            : inline-block;
+        width                              : 10px;
+        height                             : 10px;
+        border-radius                      : 2px;
+        margin-right                       : 6px;
+        vertical-align                     : -1px;
+    }
+
+    #naSceneInspector .na-si-chart__ramp {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 0;
+        margin-right                       : 6px;
+    }
+
+    #naSceneInspector .na-si-chart__ramp i {
+        display                            : inline-block;
+        width                              : 22px;
+        height                             : 10px;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Overview
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-view-overview__grid {
+        display                            : grid;
+        grid-template-columns              : repeat(auto-fit, minmax(440px, 1fr));
+        gap                                : 8px 24px;
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-view-overview__grid {
+        grid-template-columns              : minmax(0, 1fr);
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-view-overview {
+        --na-si-bar-label                  : 170px;
+    }
+
+    #naSceneInspector .na-si-view-overview__finding {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        min-height                         : 24px;
+        font-size                          : 12.5px;
+    }
+
+    #naSceneInspector .na-si-view-overview__finding button {
+        border                             : none;
+        background                         : none;
+        padding                            : 0;
+        color                              : var(--na-si-blue);
+        cursor                             : pointer;
+        font-size                          : 12.5px;
+        text-align                         : left;
+        white-space                        : normal;                 /* F34: a finding wraps; its figures are never cut */
+        line-height                        : 1.35;
+        min-width                          : 0;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Treemap
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-view-treemap {
+        overflow                           : hidden;
+    }
+
+    #naSceneInspector .na-si-view-treemap__crumbs {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 4px;
+        min-height                         : 28px;
+        font-size                          : 12.5px;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+    }
+
+    #naSceneInspector .na-si-view-treemap__crumbs button {
+        border                             : none;
+        background                         : none;
+        padding                            : 0;
+        color                              : var(--na-si-blue);
+        cursor                             : pointer;
+        font-size                          : 12.5px;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        max-width                          : 220px;
+    }
+
+    #naSceneInspector .na-si-view-treemap__crumbs .is-here {
+        color                              : var(--na-si-ink);
+        font-weight                        : 600;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    #naSceneInspector .na-si-view-treemap__crumbs .na-si-view-treemap__sep {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-view-treemap__map {
+        flex                               : 1 1 auto;
+        min-height                         : 200px;
+        position                           : relative;
+    }
+
+    #naSceneInspector .na-si-chart__treemap {
+        position                           : absolute;
+        inset                              : 0;
+        width                              : 100%;
+        height                             : 100%;
+        display                            : block;
+        outline                            : none;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Resources
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-view-resources__table {
+        width                              : 100%;
+        border-collapse                    : collapse;
+        table-layout                       : fixed;
+        font-size                          : 12.5px;
+    }
+
+    #naSceneInspector .na-si-view-resources__table th {
+        height                             : 26px;
+        padding                            : 0 8px;
+        font-size                          : 11px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+        color                              : var(--na-si-muted);
+        text-align                         : left;
+        border-bottom                      : 1px solid var(--na-si-rule);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        cursor                             : pointer;
+        user-select                        : none;
+    }
+
+    #naSceneInspector .na-si-view-resources__table th.is-sorted {
+        color                              : var(--na-si-ink);
+    }
+
+    #naSceneInspector .na-si-view-resources__table th.is-sorted::after {
+        content                            : ' \25BE';
+    }
+
+    #naSceneInspector .na-si-view-resources__table th.is-sorted.is-up::after {
+        content                            : ' \25B4';
+    }
+
+    #naSceneInspector .na-si-view-resources__table td {
+        height                             : var(--na-si-table-row-h);
+        padding                            : 0 8px;
+        border-bottom                      : 1px solid rgba(23, 43, 58, 0.06);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    #naSceneInspector .na-si-view-resources__table .r {
+        text-align                         : right;
+        font-size                          : 12px;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr {
+        cursor                             : pointer;
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr:hover td {
+        background                         : var(--na-si-wash);
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr.is-selected td {
+        background                         : var(--na-si-blue-wash);
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr.is-selected td:first-child {
+        box-shadow                         : inset 3px 0 0 var(--na-si-blue);
+    }
+
+    #naSceneInspector .na-si-view-resources__name {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 6px;
+        min-width                          : 0;
+    }
+
+    #naSceneInspector .na-si-view-resources__name-text {
+        overflow                           : hidden;
+        white-space                        : nowrap;
+        min-width                          : 0;
+        flex                               : 0 1 auto;
+    }
+
+    #naSceneInspector .na-si-view-resources__copies {
+        flex                               : 0 0 auto;
+        border                             : 1px solid var(--na-si-rule);
+        border-radius                      : 9px;
+        background                         : transparent;
+        color                              : var(--na-si-muted);
+        font                               : inherit;
+        font-size                          : 11px;
+        line-height                        : 16px;
+        padding                            : 0 7px;
+        cursor                             : pointer;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view-resources__copies:hover,
+    #naSceneInspector .na-si-view-resources__copies.is-open {
+        background                         : var(--na-si-wash);
+        color                              : var(--na-si-ink);
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr.is-copy td {
+        background                         : var(--na-si-wash);
+    }
+
+    #naSceneInspector .na-si-view-resources__table tbody tr.is-copy .na-si-view-resources__name {
+        padding-left                       : 14px;
+    }
+
+    #naSceneInspector .na-si-view-resources__swatch {
+        display                            : block;
+        width                              : 26px;
+        height                             : 26px;
+        border-radius                      : 4px;
+        border                             : 1px solid var(--na-si-rule);
+        background                         : var(--na-si-wash);
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-view-resources__table th,
+    #naSceneInspector.na-si-shell--docked .na-si-view-resources__table td {
+        padding                            : 0 4px;
+    }
+
+    #naSceneInspector.is-compact .na-si-view-resources__swatch {
+        width                              : 18px;
+        height                             : 18px;
+    }
+
+    #naSceneInspector .na-si-view-resources__more {
+        padding                            : 10px 0;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 10px;
+        font-size                          : 11.5px;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .is-zero,
+    #naSceneInspector .is-faint {
+        color                              : var(--na-si-faint);
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Performance
+ * ----------------------------------------------------------------------------- */
+
+    #naSceneInspector .na-si-view-performance__bar,
+    #naSceneInspector .na-si-view-performance .na-si-view__note {
+        flex                               : 0 0 auto;                       /* the view is a flex column: a wrapped bar must not shrink */
+    }
+
+    #naSceneInspector .na-si-view-performance__bar {
+        display                            : flex;
+        align-items                        : center;
+        flex-wrap                          : wrap;
+        gap                                : 8px;
+        min-height                         : 36px;
+    }
+
+    #naSceneInspector .na-si-view-performance .na-si-view__note:empty {
+        display                            : none;
+    }
+
+    #naSceneInspector .na-si-view-performance__charts {
+        display                            : flex;
+        flex-direction                     : column;
+        position                           : relative;
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+    }
+
+    #naSceneInspector .na-si-view-performance__row {
+        display                            : grid;
+        grid-template-columns              : minmax(0, 1fr) 112px;
+        grid-template-rows                 : 24px minmax(96px, 1fr);
+        grid-template-areas                : 'title title' 'plot side';
+        column-gap                         : 8px;
+        flex                               : 1 1 0;
+        min-height                         : 124px;
+    }
+
+    #naSceneInspector .na-si-view-performance__title {
+        grid-area                          : title;
+        align-self                         : end;
+        font-size                          : 11px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.05em;
+        text-transform                     : uppercase;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .na-si-view-performance__plot {
+        grid-area                          : plot;
+        position                           : relative;
+        min-height                         : 0;
+    }
+
+    #naSceneInspector .na-si-chart__series {
+        position                           : absolute;
+        inset                              : 0;
+        width                              : 100%;
+        height                             : 100%;
+        display                            : block;
+    }
+
+    #naSceneInspector .na-si-view-performance__side {
+        grid-area                          : side;
+        white-space                        : pre-line;
+        align-self                         : center;
+        text-align                         : right;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    #naSceneInspector .na-si-view-performance__now {
+        font-size                          : 15px;
+        font-weight                        : 600;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view-performance__stat {
+        font-size                          : 11.5px;
+        color                              : var(--na-si-muted);
+        white-space                        : pre;                    /* D9: its own line breaks kept ("GPU holds / 3,276 geom. / 30 textures"), never wrapped */
+    }
+
+    /* DOCKED | the side figures go under the title */
+    #naSceneInspector.na-si-shell--docked .na-si-view-performance__row {
+        grid-template-columns              : minmax(0, 1fr) 84px;
+    }
+
+    #naSceneInspector.na-si-shell--docked .na-si-view-performance__now {
+        font-size                          : 13px;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+/* -----------------------------------------------------------------------------
+ * REGION | Contract 0.0.3 Additions
+ * ----------------------------------------------------------------------------- */
+
+    /* The grey "N more categories" row: read, never pressed */
+    #naSceneInspector .na-si-chart__bar-row.is-more {
+        cursor                             : default;
+        color                              : var(--na-si-muted);
+    }
+
+    #naSceneInspector .na-si-chart__bar-row.is-more .na-si-chart__bar {
+        opacity                            : 0.6;
+    }
+
+    /* The "frames over" flag at the right of the Frame time title */
+    #naSceneInspector .na-si-view-performance__title {
+        display                            : flex;
+        align-items                        : flex-end;
+        gap                                : 8px;
+    }
+
+    /* Keep drawing: a switch with its word (design 3.6) */
+    #naSceneInspector .na-si-view__switch {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 7px;
+        height                             : 28px;
+        padding                            : 0 4px;
+        border                             : 0;
+        background                         : transparent;
+        color                              : var(--na-si-ink);
+        font                               : inherit;
+        font-size                          : 12.5px;
+        cursor                             : pointer;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-view__switch-track {
+        position                           : relative;
+        width                              : 28px;
+        height                             : 16px;
+        border-radius                      : 8px;
+        background                         : var(--na-si-rule);
+        transition                         : background 0.15s;
+    }
+
+    #naSceneInspector .na-si-view__switch-track::after {
+        content                            : '';
+        position                           : absolute;
+        top                                : 2px;
+        left                               : 2px;
+        width                              : 12px;
+        height                             : 12px;
+        border-radius                      : 50%;
+        background                         : #ffffff;
+        box-shadow                         : 0 1px 2px rgba(23, 43, 58, 0.3);
+        transition                         : left 0.15s;
+    }
+
+    #naSceneInspector .na-si-view__switch.is-on .na-si-view__switch-track {
+        background                         : var(--na-si-blue);
+    }
+
+    #naSceneInspector .na-si-view__switch.is-on .na-si-view__switch-track::after {
+        left                               : 14px;
+    }
+
+    #naSceneInspector .na-si-view__switch:focus-visible {
+        outline                            : 2px solid var(--na-si-blue);
+        outline-offset                     : 1px;
+        border-radius                      : 4px;
+    }
+
+    /* (i): what a chart counts, in its hover tip (Adam's rule: help in tips, never a standing note) */
+    #naSceneInspector .na-si-view__info {
+        display                            : inline-flex;
+        margin-left                        : 5px;
+        color                              : var(--na-si-faint);
+        cursor                             : help;
+        vertical-align                     : -2px;
+    }
+
+    #naSceneInspector .na-si-view__info:hover,
+    #naSceneInspector .na-si-view__info:focus-visible {
+        color                              : var(--na-si-ink);
+    }
+
+    #naSceneInspector .na-si-view__flag[hidden] {
+        display                            : none;
+    }
+
+    #naSceneInspector .na-si-view-performance__title .na-si-view__flag {
+        margin-left                        : auto;
+        text-transform                     : none;
+        letter-spacing                     : 0;
+    }
+
+    /* Names (design 3.3.1): the name is cut in the middle by the script and never by the browser; only the muted
+       words after it take the end ellipsis */
+    #naSceneInspector .na-si-chart__bar-label {
+        display                            : flex;
+        align-items                        : baseline;
+    }
+
+    #naSceneInspector .na-si-chart__bar-name {
+        flex                               : 0 0 auto;
+        white-space                        : nowrap;
+    }
+
+    #naSceneInspector .na-si-chart__bar-chip {
+        flex                               : 0 0 auto;
+        margin-left                        : 6px;
+        color                              : var(--na-si-faint);
+        font-size                          : 11.5px;
+    }
+
+    #naSceneInspector .na-si-chart__bar-in {
+        flex                               : 0 1 auto;
+        min-width                          : 0;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        white-space                        : pre;
+    }
+
+    #naSceneInspector .na-si-view .na-si-name__sep,
+    #naSceneInspector .na-si-view .na-si-name__cut {
+        color                              : var(--na-si-faint);
+    }
+
+    #naSceneInspector .na-si-view .na-si-name__ctx {
+        margin-left                        : 6px;
+        color                              : var(--na-si-faint);
+        font-size                          : 11.5px;
+    }
+
+/* endregion ------------------------------------------------------------------ */
+
+    /* A texture named from its use: the context faint after the name */
+    #naSceneInspector .na-si-view-resources__context {
+        color                              : var(--na-si-faint);
+        font-size                          : 11.5px;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        min-width                          : 0;
+        flex                               : 0 1 auto;
+    }
+
+    /* Resources (D8, F28): the (i) at the right end of the pills; one faint line over the Materials table */
+    #naSceneInspector .na-si-view-resources__info {
+        margin-left                        : auto;
+    }
+
+    #naSceneInspector .na-si-view-resources__kinds {
+        padding                            : 0 0 6px;
+        color                              : var(--na-si-faint);
+        font-size                          : 11.5px;
+    }
+
+    #naSceneInspector .na-si-view-resources__kinds[hidden] {
+        display                            : none;
+    }
+
+    /* V5 | The board's post 5: a hidden "Showing" line or "Show more" button stays hidden (display: flex beat the attribute);
+       F37: a bar's where words hidden beside a cut name */
+    #naSceneInspector .na-si-view-resources__more[hidden],
+    #naSceneInspector .na-si-chart__bar-in[hidden],
+    #naSceneInspector .na-si-view__btn[hidden] {
+        display                            : none;
+    }

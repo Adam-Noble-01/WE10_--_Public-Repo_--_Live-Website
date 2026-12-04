@@ -1,0 +1,24 @@
+{
+    "Meta__Description"                       : "TrueVision3D Scene Inspector: the Dev Tools inspector's tunables. Read once when an author first opens it; the shell holds a fallback copy. Units are in the keys.",
+    "Meta__Version"                           : "0.0.1",
+
+    "SceneInspector__Shell__DockedWidthPx"    : 440,
+    "SceneInspector__Shell__DockedMinWidthPx" : 380,
+    "SceneInspector__Shell__DockedMaxWidthPx" : 720,
+    "SceneInspector__Shell__WindowWidthPx"    : 1280,
+    "SceneInspector__Shell__WindowHeightPx"   : 900,
+    "SceneInspector__Shell__SayMs"            : 4500,
+    "SceneInspector__Shell__SkeletonAfterMs"  : 300,
+    "SceneInspector__Shell__WatchIntervalMs"  : 1000,
+
+    "SceneInspector__Tree__RowHeightPx"       : 26,
+    "SceneInspector__Tree__RowHeightCompactPx": 20,
+    "SceneInspector__Tree__OverscanRows"      : 12,
+    "SceneInspector__Tree__DefaultExpandDepth": 3,
+    "SceneInspector__Tree__InstanceMinCount"  : 2,
+    "SceneInspector__Tree__SearchDebounceMs"  : 120,
+
+    "SceneInspector__Link__FramePaddingFactor": 1.35,
+    "SceneInspector__Link__FrameDurationMs"   : 450,
+    "SceneInspector__Link__HighlightColourHex": "#1a7fc4"
+}

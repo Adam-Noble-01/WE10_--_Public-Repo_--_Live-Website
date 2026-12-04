@@ -2,6 +2,93 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.14  -  04-Dec-2026
+### The Scene Inspector Rebuilt: Docked on the Right or in a Window of Its Own, With a Readable Tree, a Selection Pane, Four Views and Heat in 3D
+
+**What Adam asked for** (04-Dec-2026)
+- "In ValeVision / TrueVision 3D add the same window pop out UI for scene inspector as the feature is wholly unusable
+  at the moment. ... deliver a vastly nicer and more functional scene inspector system which improved graphs and view
+  options for easy and dynamic visualisation of scenes easily by humans."
+
+**What was wrong**
+- The inspector was a flyout under the Dev Tools menu, 440 px of nested rows with saved names
+  (`Storey__FirstFloor__ProposedFurniture__MeshRoot`), nothing until Scan was pressed, and no way to see what is heavy
+  or why. It could not be popped out or docked.
+- Its markup sat in `Index.html` and its stylesheet in the core index, so every reader's page carried it.
+
+**Now**
+- **Two homes.** Dev Tools > Scene Inspector opens it docked on the right (resizable, 380 px and up), or in a window
+  of its own (Pop Out, `Na__DevWin__*`, as the Presentation Scenes panel), where it is a three-pane tool: the tree on
+  the left, a view in the middle, the Selection on the right. Dock brings it back with its tab, selection and options.
+  It opens where it was last. The carousel, toasts and top bar centre in the 3D view's free width while it is docked.
+- **The tree** reads names in words ("Furniture" with "first floor", "Console sideboard" with "part 2", "Meshes",
+  "Linework", "Scheme-01 design phase"), cut between words to fit. It has search (/), sort, Group by (Hierarchy,
+  Category, Storey, Material, Type, Library asset), Unfold to, Columns (triangles, line segments, vertices, draw calls,
+  memory) with a share bar, roll-up of copies (x N), and an eye to hide or show each row.
+- **The Selection** shows the name, its path, Frame, Isolate, Hide and Select parent, its facts (category, storey,
+  role, library asset, asset size), its cost against the scene and its materials, grouped and counted. Docked, and in a
+  window under 1240 px, it is one line until opened. With nothing selected it shows the scene's own figures.
+- **The 3D link:** Pick in 3D (P), Frame (F), Isolate (I), Hide (H), Restore and Close put back exactly what the
+  inspector hid, never what the app hid; linework follows its mesh. In a window 1240 px and wider, Pick in 3D,
+  Isolate and Heat in 3D carry their words after Colour by, behind a 1 px rule; docked they are icons with tips.
+- **Four views:** Overview (Heaviest, By category, By type, Worth a look), Treemap (zoom by press, Esc up), Resources
+  (geometries, materials, textures, copies) and Performance (frame time, draws and memory over time). Resources and
+  the Selection name a material the same way (one reader in Chart Core): an unnamed or "Default" one reads by its
+  category ("Main building model · default material").
+- **Figures measured per window:** a measuring canvas made in the popped-out window measured 0 px once that window
+  closed, so docked Resources cut its figures to "1...."; each window now measures with its own canvas, made again
+  on Pop Out and Dock.
+- **Heat in 3D:** the model painted by triangle density in five blues, the shell as glass, the linework hidden, with a
+  legend in the 3D view; Off, Close, a design phase switch and a render engine switch restore every object exactly.
+  Which categories are shell is read from the app's seams where the app gives it, else Heat's own tunables.
+- **Keys:** 1 to 5 switch the view and / searches while the last press was in the panel; a press in the 3D view gives
+  them back to the app.
+- **Export:** the tree as text (the old report), download .txt, tree CSV, objects CSV and JSON.
+- **The window carries the app's icon:** a popped-out window (the Scene Inspector's and Presentation Scenes') copies
+  the page's icon link, so the browser has no reason to ask the site root for an icon (`/favicon.ico`, which the
+  site does not have): a console 404 seen twice in testing, named by elimination and not reproduced.
+- **For a reader nothing loads:** the door is gated to authoring pages; the inspector's stylesheets are linked at its
+  first open. Closed, it costs nothing per frame.
+- Every old function keeps a home: Scan reads by itself, Hide All is the tree's eye, Restore All is Restore, Isolate
+  Pair is "Linework follows its mesh", the filter is Search, Copy Tree and Download .txt are in Export.
+
+**Files**
+- `02__Src__AppModules/72__System__SceneInspector/` (new, every file 0.0.1): `Na__SceneInspector__Shell__.js`,
+  `__View__Tree__.js`, `__DetailsPane__.js`, `__Names__.js`, `__Selection__.js`, `__SceneLink__.js`, `__AppSeams__.js`,
+  `__Icons__.js`, `__Report__.js`, `__ViewRegistry__.js`, `__Views__Index__.js`, `__Snapshot__.js`,
+  `__SnapshotIndex__.js`, `__Sampler__.js`, `__Heat__.js`, `__Chart__Core__.js`, `__Chart__Bars__.js`,
+  `__Chart__Treemap__.js`, `__Chart__TimeSeries__.js`, `__View__Overview__.js`, `__View__Treemap__.js`,
+  `__View__Resources__.js`, `__View__Performance__.js`, `__AppConfig__.json`, `__Styles__Shell__.css`,
+  `__Styles__Tree__.css`, `__Styles__Views__.css`
+- `02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneInspector__Controls.js` 1.1.1: now the door only
+- `02__Src__AppModules/70__System__DevTools/Na__DevTools__PopOutWindow__.js` 0.0.2: the window's icon link
+- `Index.html`: the old flyout markup gone; the door is given the camera, controls, renderer and toast
+- `03__Style__AppStylesheets/Na__CoreUi__Styles__Index__.css`: the old inspector's import gone
+- `03__Style__AppStylesheets/Na__UiFeature__Styles__SceneInspector__.css`: deleted
+- `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.18
+
+Service worker token: `2026-12-04-01` (the door imports the new shell and the old stylesheet is gone: a warm client
+with an old cached door would fail). The inspector's three stylesheets are precached.
+
+**Tested**
+- `tv3d_check`: 25 changed files clean; `Na__Verify__Exports__.mjs` and `Na__Verify__ModuleGraph__.mjs` pass
+  (the build on disk at 14:55; the window's icon at 15:41).
+- The window's icon, on a fresh page: the Scene Inspector's window (1280 x 900) and the Presentation Scenes window
+  each carry one icon link and both dock back.
+- On the MCP sandbox, SK02 (6,207 objects, on the graphics card) and JW02, as an author: docked at 440 and 380 and in
+  the window at 960, 1280 and 1920, with real presses; no control or figure cut, nothing of the app over the docked
+  panel; the tree's figures equal to an independent traverse (0 of 4,437 rows differ on SK02); Pop Out and Dock keep
+  the tab, the selection and the selected row in view; the keys stay in the panel; Heat on, off, Close while on and a
+  design phase switch while on leave every object's own material and visible flag; closed, no frame callback, timer
+  or listener runs; a reader's page loads no inspector file.
+- The team's MANAGER, VALIDATOR and designer passes are in the job folder
+  (`D:\99_Temp__TempFiles\Na__AgentJobs\2026-12-04__SceneInspector__PopOutUpgrade`).
+
+**Not tested**
+- Live GitHub Pages deployment (left uncommitted until Adam says to commit and push).
+- A real second screen: the window was tested at set sizes in the headless browser.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.13  -  02-Dec-2026
 ### Non-Indexed and Exempt (`MAT000E__`) Materials Match Default Whitecard `0.80` Linear Albedo
 
