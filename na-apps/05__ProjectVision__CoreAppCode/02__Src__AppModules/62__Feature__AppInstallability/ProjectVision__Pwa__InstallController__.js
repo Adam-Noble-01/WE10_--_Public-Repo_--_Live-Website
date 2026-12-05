@@ -60,6 +60,11 @@
 //   0.5 s (same 30 s and 3 min budgets). Adam: "There is too much of a delay
 //   before it appears. It should almost pop up straight away."
 //
+// 05-Dec-2026 - Version 1.0.3 (ProjectVision v0.5.10)
+// - On Chromium a stored install no longer ends the offer: it outlives an
+//   uninstall, which left the live hub silent. The browser's install event
+//   decides; with none, the reminder follows after the usual hold.
+//
 // =============================================================================
 
 (function () {
@@ -174,6 +179,19 @@
         if (platformId === platformIds.Unknown)             return false;                                                           // <-- Do not guess at unknown browsers
 
         return true;                                                                                                                // <-- Everything else gets the offer
+    }
+    // ---------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Suppression Options for the Active Handler
+    // ---------------------------------------------------------------
+    // Chromium fires its install event only when the app is not installed,
+    // so there the stored install (which outlives an uninstall) is ignored.
+    // ---------------------------------------------------------------
+    function ProjectVision__Pwa__InstallController__SuppressOptions() {
+        const chromiumHandler = window.ProjectVision__Pwa__Handler__Chromium || null;                                               // <-- Chromium handler, when present
+        const onChromium      = Boolean(chromiumHandler) && ProjectVision__Pwa__InstallController__ActiveHandler === chromiumHandler;
+        return { ignoreInstalled: onChromium };                                                                                     // <-- The browser decides there
     }
     // ---------------------------------------------------------------
 
@@ -320,7 +338,7 @@
         const platformId    = (ProjectVision__Pwa__InstallController__ActiveDescriptor || {}).platformId || '';                     // <-- Descriptor platform id
 
         if (window.ProjectVision__Pwa__SessionState
-            && window.ProjectVision__Pwa__SessionState.isSuppressed(platformId)) {
+            && window.ProjectVision__Pwa__SessionState.isSuppressed(platformId, ProjectVision__Pwa__InstallController__SuppressOptions())) {
             ProjectVision__Pwa__InstallController__MarkOfferDone('snoozed');                                                        // <-- Snoozed or installed: free the reminder
             return;
         }
@@ -483,7 +501,7 @@
         }
 
         if (window.ProjectVision__Pwa__SessionState
-            && window.ProjectVision__Pwa__SessionState.isSuppressed(descriptor.platformId)) {
+            && window.ProjectVision__Pwa__SessionState.isSuppressed(descriptor.platformId, ProjectVision__Pwa__InstallController__SuppressOptions())) {
             return 'snoozed';                                                                                                       // <-- Snoozed on this PC, or installed before
         }
 

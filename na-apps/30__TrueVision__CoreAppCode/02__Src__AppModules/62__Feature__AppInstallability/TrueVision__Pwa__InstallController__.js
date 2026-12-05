@@ -30,6 +30,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.17)
+// - On Chromium a stored install no longer stops the offer: it outlives an
+//   uninstall, which left the offer silent for good. The browser's install
+//   event decides (ProjectVision v0.5.10 did the same on the hub).
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release, ported from the ValeVision3D / Whitecardopedia PWA stack
 //   with TrueVision-specific sequencing around the full screen invitation.
@@ -174,7 +179,9 @@
         const platformId    = (TrueVision__Pwa__InstallController__ActiveDescriptor || {}).platformId || '';                        // <-- Descriptor platform id
 
         if (window.TrueVision__Pwa__SessionState
-            && window.TrueVision__Pwa__SessionState.isSuppressed(platformId)) {
+            && window.TrueVision__Pwa__SessionState.isSuppressed(platformId, {
+                ignoreInstalled: activeHandler === window.TrueVision__Pwa__Handler__Chromium                                        // <-- Chromium: its install event decides
+            })) {
             return;                                                                                                                 // <-- Snoozed or installed, stay quiet
         }
 

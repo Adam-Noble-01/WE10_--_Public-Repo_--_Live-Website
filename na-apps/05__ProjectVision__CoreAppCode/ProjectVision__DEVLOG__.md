@@ -6,6 +6,37 @@
 
 # -----------------------------------------------------------------------------
 
+## Project Vision - Version 0.5.10 - 05-Dec-2026
+
+### Fixed - The install offer stayed away for good once the app had been installed and removed
+
+#### Why
+- Adam, 05-Dec-2026, on the live hub after the v0.5.9 push: "No, that doesn't work. It just doesn't appear now. Just
+  the invoice thing's coming up. Test it yourself, live URL."
+- Live, in Chrome on Windows (SK02): Chrome had its install event ready (the app was not installed), but the hub's
+  stored state still said "installed" from a test install earlier that day. A stored install outlives an uninstall,
+  so the offer counted as done ('snoozed') and the invoice reminder came straight up.
+
+#### Now
+- On Chrome, Edge, Opera and Samsung Internet the browser decides: its install event only fires when the app is not
+  installed, so the stored install is ignored there and cleared the moment the event arrives. With no event (really
+  installed), the reminder follows after the usual 10 s hold. Safari and the other routes are unchanged.
+
+#### Files
+- `02__Src__AppModules/62__Feature__AppInstallability/`: `ProjectVision__Pwa__SessionState__.js` (1.0.1:
+  `isSuppressed(platformId, { ignoreInstalled })`, `clearInstalled()`), `...Handler__Chromium__.js` (1.0.2),
+  `...InstallController__.js` (1.0.3); `index.html` (the three tags at `?v=0.5.10`)
+
+#### Checked
+- Adam's own Chrome against the TrueVision MCP's web build, SK02, with the stale "installed" state planted: the card
+  came up over the dimmed hub, the stored install was cleared, the reminder waited; Not Now, then the reminder.
+  `node --check` on all three.
+
+#### Not checked
+- The live site itself until the push.
+
+# -----------------------------------------------------------------------------
+
 ## Project Vision - Version 0.5.9 - 05-Dec-2026
 
 ### Changed - The install offer appears almost at once

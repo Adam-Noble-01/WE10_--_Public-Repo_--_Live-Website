@@ -33,6 +33,10 @@
 //   bar. Adam: "This isn't obstructive enough. You can still click on the
 //   buttons. It should grey out and put a proper modal over."
 //
+// 05-Dec-2026 - Version 1.0.2 (ProjectVision v0.5.10)
+// - beforeinstallprompt clears a stored install: Chromium only fires it when
+//   the app is not installed, so an uninstalled app is offered again.
+//
 // =============================================================================
 
 (function () {
@@ -160,6 +164,9 @@
         window.addEventListener('beforeinstallprompt', (installPromptEvent) => {
             installPromptEvent.preventDefault();                                                                                    // <-- Suppress the browser mini-infobar
             ProjectVision__Pwa__Handler__Chromium__DeferredPromptEvent = installPromptEvent;                                        // <-- Cache the event for later
+            if (window.ProjectVision__Pwa__SessionState && window.ProjectVision__Pwa__SessionState.clearInstalled) {
+                window.ProjectVision__Pwa__SessionState.clearInstalled();                                                           // <-- Not installed now, whatever was stored
+            }
 
             if (ProjectVision__Pwa__Handler__Chromium__PendingShowRequested) {
                 ProjectVision__Pwa__Handler__Chromium__PendingShowRequested = false;                                                 // <-- Consume the pending request

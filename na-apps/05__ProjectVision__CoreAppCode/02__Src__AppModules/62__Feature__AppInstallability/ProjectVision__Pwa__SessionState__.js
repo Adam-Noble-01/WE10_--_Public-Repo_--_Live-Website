@@ -46,6 +46,11 @@
 //   for the per-project Project Vision app, with its own storage key; each
 //   project is keyed on its code alone, as its installed app is.
 //
+// 05-Dec-2026 - Version 1.0.1 (ProjectVision v0.5.10)
+// - isSuppressed(platformId, { ignoreInstalled }) and clearInstalled(). The
+//   stored install outlives an uninstall, so on Chromium the browser's own
+//   install event is the truth: it only fires when the app is not installed.
+//
 // =============================================================================
 
 (function () {
@@ -271,13 +276,14 @@
 
     // FUNCTION | Determine Whether the Prompt Should Be Suppressed Right Now
     // ------------------------------------------------------------
-    function ProjectVision__Pwa__SessionState__IsSuppressed(platformId) {
+    function ProjectVision__Pwa__SessionState__IsSuppressed(platformId, suppressOptions) {
         if (ProjectVision__Pwa__SessionState__ManualOverrideActive) return false;                                                    // <-- The client asked for it, always show
 
         const snapshot      = ProjectVision__Pwa__SessionState__ReadPlatformSnapshot(platformId);                                   // <-- Read the current snapshot
         const nowEpochMs    = Date.now();                                                                                           // <-- Current time
 
-        if (snapshot.installCompletedAt) return true;                                                                               // <-- This project is already installed
+        const ignoreInstalled = Boolean(suppressOptions && suppressOptions.ignoreInstalled);                                        // <-- Chromium: the browser knows better
+        if (snapshot.installCompletedAt && !ignoreInstalled) return true;                                                           // <-- This project is already installed
         if (ProjectVision__Pwa__SessionState__DismissedThisPageLoad) return true;                                                    // <-- Already said no during this page load
         if (snapshot.globalSuppressUntil && nowEpochMs < snapshot.globalSuppressUntil) return true;                                  // <-- Global suppression active
         if (snapshot.snoozeUntil && nowEpochMs < snapshot.snoozeUntil) return true;                                                  // <-- Localhost week-long snooze active
@@ -308,6 +314,18 @@
         ProjectVision__Pwa__SessionState__WriteRawState(stateObject);                                                               // <-- Persist back
 
         return { dismissCount: nextDismissCount, snoozeUntil: nextSnoozeUntil };                                                    // <-- Return the new snapshot
+    }
+    // ---------------------------------------------------------------
+
+
+    // FUNCTION | Forget a Stored Install (the App Was Uninstalled)
+    // ------------------------------------------------------------
+    function ProjectVision__Pwa__SessionState__ClearInstalled() {
+        const stateObject   = ProjectVision__Pwa__SessionState__ReadRawState();                                                     // <-- Load the full state
+        const projectEntry  = ProjectVision__Pwa__SessionState__ReadProjectEntry(stateObject);                                      // <-- Narrow to this project
+        if (!projectEntry.installCompletedAt) return;                                                                               // <-- Nothing stored
+        delete projectEntry.installCompletedAt;                                                                                     // <-- Offer again
+        ProjectVision__Pwa__SessionState__WriteRawState(stateObject);                                                               // <-- Persist
     }
     // ---------------------------------------------------------------
 
@@ -386,6 +404,7 @@
             isSuppressed            : ProjectVision__Pwa__SessionState__IsSuppressed,
             recordDismissal         : ProjectVision__Pwa__SessionState__RecordDismissal,
             markInstalled           : ProjectVision__Pwa__SessionState__MarkInstalled,
+            clearInstalled          : ProjectVision__Pwa__SessionState__ClearInstalled,
             suppressGlobally        : ProjectVision__Pwa__SessionState__SuppressGlobally,
             resetProject            : ProjectVision__Pwa__SessionState__ResetProject,
             resetAll                : ProjectVision__Pwa__SessionState__ResetAll,

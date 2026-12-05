@@ -2,6 +2,36 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.17  -  05-Dec-2026
+### The Install Offer Comes Back on Chrome After the App Is Removed
+
+**What Adam asked for** (05-Dec-2026)
+- After the same fault on the Project Hub (ProjectVision v0.5.10): "Yes, fix TrueVision".
+
+**What was wrong**
+- Installing stamps the project as installed in the browser's storage, and removing the app never clears it. From
+  then on the offer stayed silent for good, even though Chrome was ready to install again. Adam's own Chrome held
+  that stamp for Ascott Gardens.
+
+**Now**
+- On Chrome, Edge, Opera and Samsung Internet the browser decides: its install event only fires when the app is not
+  installed, so the stamp is ignored there and cleared the moment the event arrives. Safari and the manual routes are
+  unchanged.
+
+**Where**
+- `02__Src__AppModules/62__Feature__AppInstallability/`: `TrueVision__Pwa__SessionState__.js` (1.2.0:
+  `isSuppressed(platformId, { ignoreInstalled })`, `clearInstalled()`), `TrueVision__Pwa__Handler__Chromium__.js`
+  (1.0.2), `TrueVision__Pwa__InstallController__.js` (1.1.0); service worker token `2026-12-05-02`.
+
+**Tested**
+- The TrueVision MCP's web build, SK02, Windows Chromium: with the stamp planted the old check said suppressed and the
+  Chromium check did not; a stand-in install event cleared the stamp and the install card showed. `node --check` on
+  all four files.
+
+**Not tested**
+- A real Chrome after the push (opening TrueVision in a plain browser on this PC is refused: it would write live R2).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.16  -  05-Dec-2026
 ### The Install Offer Installs the Project's Own App, Which Opens on the Project Hub; a Project Hub Button Inside It
 

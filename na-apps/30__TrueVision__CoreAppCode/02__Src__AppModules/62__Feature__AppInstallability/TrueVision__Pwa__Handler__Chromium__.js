@@ -23,6 +23,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.17)
+// - beforeinstallprompt clears a stored install, and the bar's own check
+//   ignores it: Chromium only fires the event when the app is not installed.
+//
 // 05-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.16)
 // - On the live site the card offers the project app: it is named from the
 //   project app and says the icon opens the Project Hub, with this model,
@@ -137,7 +141,7 @@
         if (!window.TrueVision__Pwa__PromptUi) return;                                                                              // <-- Prompt UI not loaded yet
 
         if (window.TrueVision__Pwa__SessionState
-            && window.TrueVision__Pwa__SessionState.isSuppressed(TrueVision__Pwa__Handler__Chromium__PlatformIdContext)) {
+            && window.TrueVision__Pwa__SessionState.isSuppressed(TrueVision__Pwa__Handler__Chromium__PlatformIdContext, { ignoreInstalled: true })) {
             return;                                                                                                                 // <-- Snooze still running for this project
         }
 
@@ -163,6 +167,9 @@
         window.addEventListener('beforeinstallprompt', (installPromptEvent) => {
             installPromptEvent.preventDefault();                                                                                    // <-- Suppress the browser mini-infobar
             TrueVision__Pwa__Handler__Chromium__DeferredPromptEvent = installPromptEvent;                                           // <-- Cache the event for later
+            if (window.TrueVision__Pwa__SessionState && window.TrueVision__Pwa__SessionState.clearInstalled) {
+                window.TrueVision__Pwa__SessionState.clearInstalled();                                                              // <-- Not installed now, whatever was stored
+            }
 
             if (TrueVision__Pwa__Handler__Chromium__PendingShowRequested) {
                 TrueVision__Pwa__Handler__Chromium__PendingShowRequested = false;                                                    // <-- Consume the pending request
