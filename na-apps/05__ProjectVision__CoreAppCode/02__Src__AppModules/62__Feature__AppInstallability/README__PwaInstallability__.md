@@ -78,6 +78,8 @@ asks it.
      on screen 10 seconds after the hub is ready (Chromium with no install event yet). The controller sends
      `pv-install-offer-done` and sets `document.body.dataset.pvInstallOfferDone` to the reason;
   4. if the reminder is open after all, the card waits until it closes (up to 3 minutes);
+  Every automatic card is a modal over a dimmed, blurred hub (since v0.5.8; Chromium had a bottom bar), so the app
+  cards cannot be clicked round it. Clicking the backdrop counts as Not Now.
   5. the overdue notice (`#pvInvoiceOverdue`) never waits, because it restricts the project, and the offer gives up for
      the visit while it is up.
 - **Snooze, per project and per platform:** on the live site "Got It" or "Not Now" quiets it for that page load only;
@@ -88,8 +90,8 @@ asks it.
 
 | Platform | What the client sees | Handler |
 |---|---|---|
-| Windows, macOS, Linux and ChromeOS: Chrome, Edge, Opera | The one-tap install bar | `Chromium` |
-| Android: Chrome, Edge, Samsung Internet | The one-tap install bar | `Chromium` |
+| Windows, macOS, Linux and ChromeOS: Chrome, Edge, Opera | The install card over the dimmed hub; Install hands over to the browser's dialog | `Chromium` |
+| Android: Chrome, Edge, Samsung Internet | The install card over the dimmed hub; Install hands over to the browser's dialog | `Chromium` |
 | iPhone and iPad Safari | Share, then Add to Home Screen | `IosSafari` |
 | iPhone and iPad Chrome, Edge, Firefox (iOS 16.4 on) | Their own Share menu, with Copy Link and Safari as the fallback | `IosNonSafari` |
 | macOS Safari 17 on (Sonoma) | File, then Add to Dock | `MacSafari` |
@@ -102,7 +104,7 @@ browser (Chrome, Edge, Firefox). `ProjectVision__Pwa__PlatformDetector__.js` and
 
 ## 7. The Service Worker
 
-- `ProjectVision__Pwa__ServiceWorker__.js`, at the hub's root, scope the hub's folder. Chromium's one-tap bar wants a
+- `ProjectVision__Pwa__ServiceWorker__.js`, at the hub's root, scope the hub's folder. Chromium's one-tap install wants a
   worker covering the start address, so the hub registers it, and so does TrueVision.
 - **Network first, and it caches nothing:** a cached hub could show a client yesterday's invoice. Page loads go to the
   network (navigation preload where there is one); with no connection the worker answers with a small branded offline
@@ -144,7 +146,7 @@ one script tag that adds a small "Project Hub" button:
   `tv3d_open {app: "hub", env: "sandbox_web"}`, where the project app is on without the switch. That browser hides
   install cards with a stylesheet of its own and blocks every service worker, by design.
 - `node --check` every changed script; both platform detectors can be run in Node against user agents.
-- A real install, the worker registering and the one-tap bar need real devices: section 10.
+- A real install, the worker registering and the one-tap install need real devices: section 10.
 
 ## 10. After a Push: the Device Checklist
 
@@ -159,7 +161,7 @@ Open a client link such as `https://www.noble-architecture.com/na-apps/05__Proje
    screen on the hub; each app opens inside it with the Project Hub button.
 5. **iPhone, Chrome:** the card names Chrome's Share in the address bar. Add to Home Screen from there.
 6. **iPad, Safari:** as the iPhone; check the hub button clears each app's own controls.
-7. **Android, Chrome, and Samsung Internet:** the one-tap install bar or the hub's button. Install; check the app
+7. **Android, Chrome, and Samsung Internet:** the install card or the hub's button. Install; check the app
    drawer and that each app opens inside it.
 8. **TrueVision first:** open a project's TrueVision link and install from its offer. It must be the same app (the
    same name, opening on the hub): on the hub, Chrome's address bar then offers to open it, not to install another.

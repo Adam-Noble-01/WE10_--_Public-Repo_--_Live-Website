@@ -6,6 +6,33 @@
 
 # -----------------------------------------------------------------------------
 
+## Project Vision - Version 0.5.8 - 05-Dec-2026
+
+### Changed - The Chromium install offer is a modal over the dimmed hub, not a bottom bar
+
+#### Why
+- Adam, 05-Dec-2026, on the live hub: "This isn't obstructive enough. You can still click on the buttons. It should
+  grey out and put a proper modal over. Otherwise, people can just click straight into the apps, and it defeats the
+  purpose of clearing it and then the invoice thing coming up."
+
+#### Now
+- Chrome, Edge, Opera and Samsung Internet get the same centred card as every other platform: the hub dimmed and
+  blurred behind it, Not Now and Install, the picture guide link. Install still hands straight over to the browser's
+  own dialog. Clicking the backdrop or pressing Escape counts as Not Now, and the invoice reminder follows.
+
+#### Files
+- `02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__Chromium__.js` (1.0.1: the card
+  variant), `index.html` (its tag at `?v=0.5.8`), the folder's README (sections 5, 6, 7, 9 and 10)
+
+#### Checked
+- The TrueVision MCP's web build, SK02 on Windows Chromium with a stand-in install event: the card is modal
+  (`aria-modal`), and a click at the TrueVision card's centre lands on the backdrop. `node --check`.
+
+#### Not checked
+- A real Chrome or Android device after the push.
+
+# -----------------------------------------------------------------------------
+
 ## Project Vision - Version 0.5.7 - 05-Dec-2026
 
 ### Added - Each project installs as its own app, opening on the Project Hub

@@ -11,7 +11,8 @@
 //
 // DESCRIPTION:
 // - Captures the beforeinstallprompt event and defers the browser's own
-//   mini-infobar so a Noble Architecture styled bar can be shown instead.
+//   mini-infobar so a Noble Architecture styled card can be shown instead:
+//   a modal over the dimmed hub, so the cards cannot be clicked round it.
 // - Calls prompt() from inside the user's click on the primary action, which
 //   is the only place the browser will accept it.
 // - Reacts to appinstalled by permanently suppressing the prompt for THIS
@@ -26,6 +27,11 @@
 // 05-Dec-2026 - Version 1.0.0 (ProjectVision v0.5.7)
 // - Copied from TrueVision3D's TrueVision__Pwa__Handler__Chromium__.js (version 1.0.0)
 //   for the per-project Project Vision app. See this folder's README.
+//
+// 05-Dec-2026 - Version 1.0.1 (ProjectVision v0.5.8)
+// - The card layout (a modal over a dimmed backdrop) in place of the bottom
+//   bar. Adam: "This isn't obstructive enough. You can still click on the
+//   buttons. It should grey out and put a proper modal over."
 //
 // =============================================================================
 
@@ -67,7 +73,7 @@
             : 'Adds an icon that opens Project Vision straight from your home screen or desktop.';
 
         return {
-            variant                 : 'bar',                                                                                        // <-- Compact bottom bar
+            variant                 : 'card',                                                                                       // <-- v1.0.1: a modal over a dimmed hub, not a bar
             iconUrl                 : iconUrl,
             iconAltText             : contextData.appName,
             title                   : titleText,
