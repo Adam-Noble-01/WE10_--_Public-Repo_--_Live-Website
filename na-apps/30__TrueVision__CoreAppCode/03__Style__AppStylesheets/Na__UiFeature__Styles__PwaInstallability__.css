@@ -312,6 +312,20 @@
         line-height                        : 1.4;
         color                              : var(--UiPwaInstall_TextSecondary);
     }
+
+    .na-pwa-install__bar-help {
+        align-self                         : flex-start;
+        margin-top                         : 2px;
+        font-size                          : 0.79rem;
+        font-weight                        : 600;
+        color                              : var(--UiPwaInstall_AccentBlue);
+        text-decoration                    : underline;
+        text-underline-offset              : 2px;
+    }
+
+    .na-pwa-install__bar-help:hover {
+        color                              : var(--UiPwaInstall_AccentBlueHover);
+    }
     /* ------------------------------------------------------------ */
 
 /* endregion ---- */
@@ -330,7 +344,25 @@
     }
 
     .na-pwa-install__card .na-pwa-install__actions {
-        padding                            : 20px 24px 22px 24px;
+        padding                            : 18px 24px 12px 24px;
+    }
+
+    .na-pwa-install__help-row {
+        padding                            : 0 24px 18px 24px;
+        text-align                         : center;
+    }
+
+    .na-pwa-install__help-link {
+        display                            : inline-block;
+        font-size                          : 0.85rem;
+        font-weight                        : 600;
+        color                              : var(--UiPwaInstall_AccentBlue);
+        text-decoration                    : underline;
+        text-underline-offset              : 2px;
+    }
+
+    .na-pwa-install__help-link:hover {
+        color                              : var(--UiPwaInstall_AccentBlueHover);
     }
 
     .na-pwa-install__card .na-pwa-install__btn {

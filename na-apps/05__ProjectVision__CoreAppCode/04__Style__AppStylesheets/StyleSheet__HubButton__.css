@@ -1,0 +1,132 @@
+/* =============================================================================
+ * PROJECTVISION - PROJECT HUB BUTTON STYLES
+ * =============================================================================
+ *
+ * FILE       : StyleSheet__HubButton__.css
+ * NAMESPACE  : ProjectVision
+ * MODULE     : Project Hub Button Styles
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : The "Project Hub" button the installed project app shows in
+ *              TrueVision, Project Admin, IdeaVision and PlanVision
+ * CREATED    : 05-Dec-2026
+ *
+ * DESCRIPTION:
+ * - Linked by ProjectVision__ProjectApp__HubButton__.js only when the button
+ *   is shown, so it costs the apps nothing in a browser tab.
+ * - A dark blue pill fixed in the corner the app chose, clear of the notch
+ *   and the Home indicator through the safe-area insets; icon only on narrow
+ *   screens. Never printed.
+ * - Plain class names under pv-hub-button, so it cannot collide with an app's
+ *   own styles; the offsets and the layer come in as custom properties.
+ * - Layer 1500 by default: above an app's header and side bars (TrueVision's
+ *   and Project Admin's sit at 1005 and below), under its dialogs and loading
+ *   screens (Project Admin's at 2000, TrueVision's at 9998 and up), which
+ *   should cover it. An app may set its own with data-hub-button-layer.
+ *
+ * DEVELOPMENT LOG:
+ * 05-Dec-2026 - Version 1.0.0 (ProjectVision v0.5.7)
+ * - First build.
+ *
+ * =============================================================================
+ */
+
+
+/* #Region ---
+ * REGION | The Button
+ * ----- */
+
+    .pv-hub-button {
+        --pv-hub-button-gap                : 12px;                  /* <-- Distance from the screen edge */
+        position                           : fixed;
+        z-index                            : var(--pv-hub-button-layer, 1500);   /* <-- Above app chrome, under its dialogs */
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 8px;
+        padding                            : 8px 14px 8px 10px;
+        border-radius                      : 999px;
+        background                         : rgba(23, 43, 58, 0.92);
+        color                              : #ffffff;
+        font-family                        : 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        font-size                          : 13px;
+        font-weight                        : 600;
+        line-height                        : 1;
+        letter-spacing                     : 0.01em;
+        text-decoration                    : none;
+        box-shadow                         : 0 6px 18px rgba(23, 43, 58, 0.28),
+                                             0 0 0 1px rgba(255, 255, 255, 0.10);
+        -webkit-tap-highlight-color        : transparent;
+        transition                         : background 0.15s ease,
+                                             transform 0.15s ease;
+    }
+
+    .pv-hub-button:hover {
+        background                         : #24425a;
+        color                              : #ffffff;
+    }
+
+    .pv-hub-button:active {
+        transform                          : translateY(1px);
+    }
+
+    .pv-hub-button:focus-visible {
+        outline                            : 2px solid #ffffff;
+        outline-offset                     : 2px;
+    }
+
+    .pv-hub-button__icon {
+        width                              : 18px;
+        height                             : 18px;
+        flex                               : 0 0 auto;
+    }
+
+/* endregion ---- */
+
+
+/* #Region ---
+ * REGION | Corners (chosen per app on the script tag)
+ * ----- */
+
+    .pv-hub-button--top-left {
+        top                                : calc(env(safe-area-inset-top, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-y, 0px));
+        left                               : calc(env(safe-area-inset-left, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-x, 0px));
+    }
+
+    .pv-hub-button--top-right {
+        top                                : calc(env(safe-area-inset-top, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-y, 0px));
+        right                              : calc(env(safe-area-inset-right, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-x, 0px));
+    }
+
+    .pv-hub-button--bottom-left {
+        bottom                             : calc(env(safe-area-inset-bottom, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-y, 0px));
+        left                               : calc(env(safe-area-inset-left, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-x, 0px));
+    }
+
+    .pv-hub-button--bottom-right {
+        bottom                             : calc(env(safe-area-inset-bottom, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-y, 0px));
+        right                              : calc(env(safe-area-inset-right, 0px) + var(--pv-hub-button-gap) + var(--pv-hub-button-offset-x, 0px));
+    }
+
+/* endregion ---- */
+
+
+/* #Region ---
+ * REGION | Narrow Screens and Print
+ * ----- */
+
+    @media (max-width: 480px) {
+        .pv-hub-button {
+            padding                        : 9px;
+        }
+
+        .pv-hub-button__label {
+            display                        : none;                  /* <-- Icon only; the aria-label still names it */
+        }
+    }
+
+    @media print {
+        .pv-hub-button {
+            display                        : none;                  /* <-- Never on a printed quotation or drawing */
+        }
+    }
+
+/* endregion ---- */

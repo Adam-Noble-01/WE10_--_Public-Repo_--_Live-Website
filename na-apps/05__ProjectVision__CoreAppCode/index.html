@@ -10,8 +10,24 @@
     <!-- ----------------------------------------------------------------- -->
 
     <link rel="icon" type="image/svg+xml" href="https://www.noble-architecture.com/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonIcons/CommonIcon__NaLogoFavicon__SVG-h50mm.svg">
-    <link rel="apple-touch-icon" href="https://www.noble-architecture.com/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonIcons/CommonIcon__NaLogoFavicon__SVG-h50mm.svg">
+    <link rel="apple-touch-icon" sizes="192x192" href="https://www.noble-architecture.com/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonIcons/CommonIcon__NaLogoFavicon__PNG-h192px.png">
     <meta name="theme-color" content="#172b3a">
+
+    <!-- endregion -------------------------------------------------------- -->
+
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- REGION  |  PWA | One Installed App per Project (v0.5.7)          -->
+    <!-- ----------------------------------------------------------------- -->
+    <!-- NO STATIC MANIFEST LINK, EVER: Safari keeps the first manifest link
+         it meets. The builder injects this project's own manifest, made by
+         the project app module that TrueVision shares. Blocking, in this
+         order. See 62__Feature__AppInstallability/README__PwaInstallability__.md -->
+
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ProjectApp__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Url__Constructor__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ProjectContext__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Manifest__Builder__.js?v=0.5.7"></script>
 
     <!-- endregion -------------------------------------------------------- -->
 
@@ -22,6 +38,7 @@
 
     <link rel="stylesheet" href="04__Style__AppStylesheets/StyleSheet__ProjectVisionApp__.css">
     <link rel="stylesheet" href="04__Style__AppStylesheets/StyleSheet__InvoiceNotification__.css">
+    <link rel="stylesheet" href="04__Style__AppStylesheets/StyleSheet__PwaInstallability__.css?v=0.5.7">
 
     <!-- endregion -------------------------------------------------------- -->
 
@@ -128,6 +145,21 @@
                 <p class="pv-dev-tools__status" id="pvGenerateInviteEmailStatus" aria-live="polite"></p>
             </section>
 
+            <!-- Install This App: the install controller shows it wherever an install is possible (v0.5.7) -->
+            <div class="pv-install-row" id="pvInstallRow" hidden>
+                <button class="pv-install-button" id="pvInstallAppButton" type="button">
+                    <svg class="pv-install-button__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <rect x="5" y="1.6" width="10" height="16.8" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                        <line x1="10" y1="6" x2="10" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <polyline points="7.4,9.6 10,12.2 12.6,9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Install this app
+                </button>
+                <a class="pv-install-help-link" id="pvInstallHelpLink" href="install-app/index.html" target="_blank" rel="noopener">
+                    Need help installing? Step-by-step device guide &#8599;
+                </a>
+            </div>
+
             <!-- Footer -->
             <footer class="pv-footer">
                 &copy; 2026 Noble Architecture
@@ -161,13 +193,26 @@
     <!-- 1. URL Query System Module -->
     <script src="02__Src__AppModules/Na__AppUtils__UrlQuerySystem.js?v=0.5.6"></script>
 
-    <!-- 2. Invoice Notification Module -->
-    <script src="02__Src__AppModules/ProjectVision__InvoiceNotification__.js"></script>
+    <!-- 2. Invoice Notification Module: its reminder waits for the install offer (v0.5.7) -->
+    <script src="02__Src__AppModules/ProjectVision__InvoiceNotification__.js?v=0.5.7"></script>
 
     <!-- 3. PlanVision Card Module: TrueVision's published drawings, legacy PlanVision, or nothing yet -->
     <script src="02__Src__AppModules/ProjectVision__PlanVisionCard__.js"></script>
 
-    <!-- 4. Application Initialization -->
+    <!-- 4. PWA Install Modules: the offer, its platform handlers and the hub's service worker (v0.5.7) -->
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__PlatformDetector__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__SessionState__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__PromptUi__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__Chromium__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__IosSafari__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__IosNonSafari__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__MacSafari__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__GenericManual__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__Handler__InstalledStandalone__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__InstallController__.js?v=0.5.7"></script>
+    <script src="02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ServiceWorker__Registrar__.js?v=0.5.7"></script>
+
+    <!-- 5. Application Initialization -->
     <script>
     // =========================================================================
     // PROJECT VISION | Application Entry Point
@@ -414,6 +459,29 @@
 
             const projectYear = projectData.projectYear;
 
+            // THE INSTALLED APP | Hand the installer the index's folder and year, so the
+            // app's start address carries all three and its name is final (v0.5.7).
+            // refresh() injects the manifest now when the address had no folder, and
+            // leaves an unchanged one alone.
+            // @delegate: 62__Feature__AppInstallability/ProjectVision__Pwa__ProjectContext__.js
+            if (window.ProjectVision__Pwa__ProjectContext && window.ProjectVision__Pwa__Manifest) {
+                window.ProjectVision__Pwa__ProjectContext.setProjectData({
+                    projectName   : projectData.projectName,
+                    projectFolder : projectFolder,
+                    projectYear   : projectYear
+                });
+                window.ProjectVision__Pwa__Manifest.refresh();
+            }
+
+            const elInstallHelpLink = document.getElementById('pvInstallHelpLink');
+            if (elInstallHelpLink && window.ProjectVision__Pwa__ProjectApp && window.ProjectVision__Pwa__ProjectApp.buildInstallHelpUrl) {
+                elInstallHelpLink.href = window.ProjectVision__Pwa__ProjectApp.buildInstallHelpUrl({
+                    projectCode   : projectCode,
+                    projectFolder : projectFolder,
+                    yearCode      : projectYear
+                });
+            }
+
             const adminUrl = UrlQuerySystem.buildSubAppUrl(
                 context.appsBase, 'projectAdmin', projectCode, projectFolder, projectYear);
 
@@ -468,9 +536,19 @@
             showContent();
 
             // Check for unpaid invoices and display notifications
+            let invoiceCheck = null;
             if (window.NaProjectVision && window.NaProjectVision.InvoiceNotification) {
-                window.NaProjectVision.InvoiceNotification.initialise(context, projectData);
+                invoiceCheck = window.NaProjectVision.InvoiceNotification.initialise(context, projectData);
             }
+
+            // THE HUB IS READY | Sent once the cards are on screen and the invoice check
+            // has run (v0.5.7): an overdue notice is up by then, and the install offer
+            // stays off it. A pre-due reminder is not up yet: it waits for the install
+            // offer, which goes first. The body flag catches a controller that arms late.
+            Promise.resolve(invoiceCheck).catch(function () {}).then(function () {
+                document.body.dataset.pvHubReady = 'true';
+                window.dispatchEvent(new CustomEvent('pv-hub-ready'));
+            });
 
         } catch (err) {
             console.error('[ProjectVision] Initialization failed:', err);

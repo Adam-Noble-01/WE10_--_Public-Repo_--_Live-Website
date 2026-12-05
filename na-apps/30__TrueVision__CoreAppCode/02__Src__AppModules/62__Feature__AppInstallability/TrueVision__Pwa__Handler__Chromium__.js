@@ -23,6 +23,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.16)
+// - On the live site the card offers the project app: it is named from the
+//   project app and says the icon opens the Project Hub, with this model,
+//   the drawings and documents inside it.
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release, ported from the ValeVision3D / Whitecardopedia PWA stack.
 //
@@ -55,20 +60,25 @@
     function TrueVision__Pwa__Handler__Chromium__BuildPromptConfig() {
         const urlHelper     = window.TrueVision__Pwa__Url || null;                                                                  // <-- Absolute URL helper
         const contextData   = window.TrueVision__Pwa__ProjectContext.get();                                                         // <-- Project descriptor
+        const offer         = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
         const iconUrl       = urlHelper ? urlHelper.getIconUrls().icon192 : null;                                                   // <-- 192px app icon
 
-        const titleText     = contextData.displayName
-            ? `Install ${contextData.displayName}`                                                                                  // <-- "Install West Farm"
-            : 'Install TrueVision 3D';                                                                                              // <-- Generic install
+        const titleText     = offer.displayName
+            ? `Install ${offer.displayName}`                                                                                        // <-- "Install West Farm"
+            : `Install ${offer.productName}`;                                                                                       // <-- Generic install
 
-        const leadText      = contextData.displayName
+        let leadText        = contextData.displayName
             ? 'Adds an icon that opens straight into your model, with no browser bars in the way.'
             : 'Adds an icon that opens TrueVision straight from your home screen or desktop.';
+        if (offer.isProjectApp) {
+            leadText        = 'Adds an icon that opens your Project Hub - this 3D model, your drawings and documents - '            // <-- The project app (v2.190.16)
+                            + 'in its own window.';
+        }
 
         return {
             variant                 : 'bar',                                                                                        // <-- Compact bottom bar
             iconUrl                 : iconUrl,
-            iconAltText             : contextData.appName,
+            iconAltText             : offer.appName,
             title                   : titleText,
             lead                    : leadText,
             primaryActionLabel      : 'Install',

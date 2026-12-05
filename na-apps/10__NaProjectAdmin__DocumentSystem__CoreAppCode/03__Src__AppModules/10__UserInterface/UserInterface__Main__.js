@@ -19,6 +19,17 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 2.2.0
+// - Multi-Invoice Overview and Card Switcher
+//   - Replaced basic <select> invoice dropdown with an always-visible overview
+//     banner (combined total due, unpaid/overdue/settled count) and interactive
+//     invoice cards showing sequence, status badge, derived title, reference,
+//     due/paid date, and individual amount
+//   - Added companion bottom switcher prompt below the invoice document so
+//     clients scrolling to bank transfer details see remaining unpaid invoices
+//   - Updated default invoice selection to open the earliest overdue or first
+//     unpaid invoice rather than the last array entry
+//
 // 01-Feb-2026 - Version 2.1.0
 // - Cover Letter System (v0.6.0)
 //   - Added showCoverLetter() for personalised welcome page
@@ -50,6 +61,7 @@
         // ------------------------------------------------------------
         let currentView              = null;                         // <-- Currently displayed view
         let currentContractId        = null;                         // <-- Currently displayed contract
+        let currentInvoiceRef        = null;                         // <-- Currently displayed invoice ref
         let loadedQuotation          = null;                         // <-- Cached quotation data
         let loadedInvoices           = null;                         // <-- Cached invoice data
         let loadedSpecialTerms       = null;                         // <-- Cached special terms
@@ -464,28 +476,40 @@
         // ---------------------------------------------------------------
 
         // #region -------------------------------------------------------
-        // INVOICE SYSTEM | Show Invoices
+        // INVOICE SYSTEM | Show Invoices & Multi-Invoice Card Switcher
         // ---------------------------------------------------------------
 
             // FUNCTION | Show Invoice
             // ------------------------------------------------------------
-            async function showInvoice(invoiceRef) {
-                console.log('[UserInterfaceMain] Showing invoice...');
+            async function showInvoice(invoiceRef, options) {
+                console.log('[UserInterfaceMain] Showing invoice...', invoiceRef || '(default)');
 
                 const documentContainer = document.getElementById('document-container');
                 if (!documentContainer) return;
 
-                documentContainer.innerHTML = `
-                    <div class="na-doc" style="text-align: center; padding: 3rem;">
-                        <div class="loading-spinner"></div>
-                        <p class="loading-text">Loading invoice...</p>
-                    </div>
-                `;
+                const currentPath          = window.NaProjectAdmin.currentProjectPath || '';
+                const isSwitchingInPlace   = currentView === 'invoice' &&
+                                             Boolean(documentContainer.querySelector('.na-invoice-switcher'));
+
+                if (!isSwitchingInPlace) {
+                    documentContainer.innerHTML = `
+                        <div class="na-doc" style="text-align: center; padding: 3rem;">
+                            <div class="loading-spinner"></div>
+                            <p class="loading-text">Loading invoice...</p>
+                        </div>
+                    `;
+                }
 
                 try {
-                    const invoicesData = await loadInvoiceData();
+                    let invoicesData = (isSwitchingInPlace && loadedInvoices?._projectPath === currentPath)
+                        ? loadedInvoices
+                        : await loadInvoiceData();
 
-                    if (!invoicesData || !invoicesData.invoices || invoicesData.invoices.length === 0) {
+                    if (invoicesData && typeof invoicesData === 'object') {
+                        invoicesData._projectPath = currentPath;     // <-- Tag cache with project path
+                    }
+
+                    if (!invoicesData || !Array.isArray(invoicesData.invoices) || invoicesData.invoices.length === 0) {
                         documentContainer.innerHTML = `
                             <div class="na-doc" style="text-align: center; padding: 3rem;">
                                 <h2>No Invoices Available</h2>
@@ -494,49 +518,98 @@
                                 </p>
                             </div>
                         `;
-                        currentView = 'invoice';
+                        currentView       = 'invoice';
+                        currentInvoiceRef = null;
                         return;
                     }
 
-                    const targetRef = invoiceRef ||
-                                      window.NaProjectAdmin.App?.getUrlParams()?.invoice;
+                    const invoices  = invoicesData.invoices;
+                    const urlRef    = currentInvoiceRef === null
+                        ? window.NaProjectAdmin.App?.getUrlParams()?.invoice
+                        : null;
+                    const targetRef = invoiceRef || urlRef || currentInvoiceRef;
 
-                    let invoice = null;
-
-                    if (targetRef) {
-                        invoice = invoicesData.invoices.find(inv => inv.invoiceRef === targetRef);
-                    }
+                    let invoice = targetRef
+                        ? invoices.find(inv => inv.invoiceRef === targetRef)
+                        : null;
 
                     if (!invoice) {
-                        invoice = invoicesData.invoices[invoicesData.invoices.length - 1];
+                        invoice = selectDefaultInvoice(invoices);    // <-- Earliest overdue / first unpaid
                     }
 
-                    if (window.NaProjectAdmin.InvoiceRenderer) {
-                        const html = await window.NaProjectAdmin.InvoiceRenderer.renderAsync(invoice);
-                        documentContainer.innerHTML = html;
+                    currentInvoiceRef = invoice.invoiceRef || null;
 
-                        if (invoicesData.invoices.length > 1) {
-                            const selectorHtml = renderInvoiceSelector(invoicesData.invoices, invoice.invoiceRef);
-                            documentContainer.insertAdjacentHTML('afterbegin', selectorHtml);
-                            setupInvoiceSelectorHandlers(invoicesData.invoices);
+                    if (window.NaProjectAdmin.InvoiceRenderer) {
+                        const docHtml = await window.NaProjectAdmin.InvoiceRenderer.renderAsync(invoice);
+
+                        if (invoices.length > 1) {
+                            const summaries    = buildInvoiceSummaries(invoices);
+                            const switcherHtml = renderInvoiceSwitcher(summaries, invoice.invoiceRef);
+                            const footerHtml   = renderInvoiceFooterNav(summaries, invoice.invoiceRef);
+
+                            documentContainer.innerHTML = switcherHtml + docHtml + footerHtml;
+                            setupInvoiceSwitcherHandlers(documentContainer);
+                        } else {
+                            documentContainer.innerHTML = docHtml;
                         }
                     } else {
                         documentContainer.innerHTML = renderBasicInvoice(invoice);
                     }
 
-                    loadedInvoices = invoicesData;
-                    currentView = 'invoice';
+                    loadedInvoices    = invoicesData;
+                    currentView       = 'invoice';
                     currentContractId = null;
+
+                    window.NaProjectAdmin.Navigation?.setActiveItem?.('invoices');
+
+                    if (options?.scrollToTop === true) {
+                        const rect      = documentContainer.getBoundingClientRect();
+                        const targetTop = Math.max(0, rect.top + window.scrollY - 76);
+                        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+                    }
 
                 } catch (error) {
                     console.error('[UserInterfaceMain] Failed to load invoice:', error);
                     documentContainer.innerHTML = `
                         <div class="na-doc" style="text-align: center; padding: 3rem;">
                             <h2 style="color: var(--App_StatusError);">Error Loading Invoice</h2>
-                            <p>${error.message}</p>
+                            <p>${escapeHtml(error.message)}</p>
                         </div>
                     `;
                 }
+            }
+            // ---------------------------------------------------------------
+
+            // FUNCTION | Select Default Invoice (Overdue -> First Unpaid -> Latest)
+            // ------------------------------------------------------------
+            function selectDefaultInvoice(invoices) {
+                if (!invoices || invoices.length === 0) return null;
+
+                const InvoiceRenderer = window.NaProjectAdmin.InvoiceRenderer;
+                const unpaid          = invoices.filter(inv => inv.status !== 'paid');
+
+                if (unpaid.length > 0) {
+                    // Prefer the earliest overdue invoice if any are past due
+                    let earliestOverdue = null;
+                    let earliestTime    = Infinity;
+
+                    unpaid.forEach(inv => {
+                        const daysOverdue = InvoiceRenderer?.calculateDaysOverdue?.(inv.dueDate) ?? 0;
+                        if (daysOverdue > 0) {
+                            const parsed = InvoiceRenderer?.parseDateString?.(inv.dueDate);
+                            const time   = parsed ? parsed.getTime() : 0;
+                            if (time < earliestTime) {
+                                earliestTime    = time;
+                                earliestOverdue = inv;
+                            }
+                        }
+                    });
+
+                    if (earliestOverdue) return earliestOverdue;
+                    return unpaid[0];                                // <-- First unpaid in sequence
+                }
+
+                return invoices[invoices.length - 1];                // <-- All paid: show latest receipt
             }
             // ---------------------------------------------------------------
 
@@ -568,38 +641,351 @@
             }
             // ---------------------------------------------------------------
 
-            // FUNCTION | Render Invoice Selector
+            // FUNCTION | Build Enriched Invoice Summaries
             // ------------------------------------------------------------
-            function renderInvoiceSelector(invoices, activeRef) {
-                let options = '';
+            function buildInvoiceSummaries(invoices) {
+                const config          = window.NaProjectAdmin.ConfigManager?.getConfig();
+                const currencySymbol  = config?.AppConfig?.Features?.InvoiceSystem?.currencySymbol || '£';
+                const QuotationRender = window.NaProjectAdmin.QuotationRenderer;
+                const InvoiceRenderer = window.NaProjectAdmin.InvoiceRenderer;
+                const formatMoney     = QuotationRender?.formatMoney
+                    || ((sym, val) => `${sym}${Number(val || 0).toFixed(2)}`);
 
-                invoices.forEach(inv => {
-                    const selected = inv.invoiceRef === activeRef ? 'selected' : '';
-                    const status   = inv.status === 'paid' ? ' (Paid)' : '';
-                    options += `<option value="${inv.invoiceRef}" ${selected}>${inv.invoiceRef}${status}</option>`;
+                return invoices.map((inv, idx) => {
+                    const showVat = inv.totals?.vatApplicable === true;
+                    const vatRate = inv.totals?.vatRate ?? 0;
+                    const totals  = QuotationRender?.calculateTotals
+                        ? QuotationRender.calculateTotals(inv.lineItems || [], vatRate, showVat)
+                        : {
+                              subtotal   : inv.totals?.subtotal ?? 0,
+                              vat        : inv.totals?.vat ?? 0,
+                              grandTotal : inv.totals?.grandTotal ?? 0,
+                              vatRate    : vatRate,
+                              showVat    : showVat
+                          };
+
+                    const daysOverdue = inv.status !== 'paid'
+                        ? (InvoiceRenderer?.calculateDaysOverdue?.(inv.dueDate) ?? 0)
+                        : 0;
+
+                    let state         = 'unpaid';
+                    let badgeLabel    = 'Unpaid';
+                    let badgeModifier = 'na-invoice-status__badge--unpaid';
+                    let dateMeta      = inv.dueDate ? `Due ${inv.dueDate}` : 'Payment due';
+
+                    if (inv.status === 'paid') {
+                        state         = 'paid';
+                        badgeLabel    = 'Paid';
+                        badgeModifier = 'na-invoice-status__badge--paid';
+                        dateMeta      = inv.paidDate
+                            ? `Paid ${inv.paidDate}`
+                            : (inv.invoiceDate ? `Issued ${inv.invoiceDate}` : 'Settled');
+                    } else if (daysOverdue > 0) {
+                        state         = 'overdue';
+                        badgeLabel    = 'Overdue';
+                        badgeModifier = 'na-invoice-status__badge--overdue';
+                        dateMeta      = `${daysOverdue} day${daysOverdue === 1 ? '' : 's'} overdue`;
+                    }
+
+                    const copy = deriveInvoiceCardCopy(inv, totals);
+
+                    return {
+                        invoice        : inv,
+                        index          : idx,
+                        number         : idx + 1,
+                        ref            : inv.invoiceRef || `Invoice ${idx + 1}`,
+                        state          : state,
+                        daysOverdue    : daysOverdue,
+                        badgeLabel     : badgeLabel,
+                        badgeModifier  : badgeModifier,
+                        dateMeta       : dateMeta,
+                        title          : copy.title,
+                        subtitle       : copy.subtitle,
+                        grandTotal     : totals.grandTotal,
+                        currencySymbol : currencySymbol,
+                        formattedTotal : formatMoney(currencySymbol, totals.grandTotal)
+                    };
+                });
+            }
+            // ---------------------------------------------------------------
+
+            // FUNCTION | Derive Human-Readable Card Title & Subtitle
+            // ------------------------------------------------------------
+            function deriveInvoiceCardCopy(inv, totals) {
+                const allItems = Array.isArray(inv.lineItems) ? inv.lineItems : [];
+                const calcAmt  = window.NaProjectAdmin.QuotationRenderer?.calculateLineAmount
+                    || ((it) => (parseFloat(it.quantity) || 0) * (parseFloat(it.rate) || 0));
+
+                const positiveItems = allItems.filter(it => calcAmt(it) > 0);
+                const basisItems    = positiveItems.length > 0 ? positiveItems : allItems;
+                const explicitTitle = (inv.invoiceName || inv.title || '').trim();
+
+                const groups = [];
+                allItems.forEach(it => {
+                    const g = (it.group || it.phase || '').trim();
+                    if (g && g !== '_default' && !groups.includes(g)) {
+                        groups.push(g);
+                    }
                 });
 
+                const isHourly = positiveItems.length > 1 &&
+                                 positiveItems.every(it => /^hours?$/i.test((it.unit || '').trim()));
+
+                let title    = '';
+                let subtitle = '';
+
+                if (explicitTitle) {
+                    title = explicitTitle;
+                } else if (isHourly) {
+                    const netHours = allItems
+                        .filter(it => /^hours?$/i.test((it.unit || '').trim()) && (parseFloat(it.rate) || 0) !== 0)
+                        .reduce((sum, it) => sum + (parseFloat(it.quantity) || 0), 0);
+                    const hoursLabel = Number.isInteger(netHours)
+                        ? `${netHours} hrs`
+                        : `${parseFloat(netHours.toFixed(2))} hrs`;
+
+                    if (groups.length === 1) {
+                        const parts = groups[0].split('|').map(s => s.trim()).filter(Boolean);
+                        title    = parts.slice(0, 2).join(' · ') || groups[0];
+                        subtitle = `${parts[2] ? parts[2] + ' · ' : ''}${hoursLabel} billed`;
+                    } else if (groups.length > 1) {
+                        const parsed       = groups.map(g => g.split('|').map(s => s.trim()).filter(Boolean));
+                        const sessionNames = parsed.map(p => p[0]).filter(Boolean);
+                        const sharedStage  = parsed[0]?.[1] || '';
+                        title    = sessionNames.length > 0
+                            ? `${sessionNames.join(' & ')}${sharedStage ? ' · ' + sharedStage : ''}`
+                            : groups[0];
+                        subtitle = `${hoursLabel} across ${groups.length} sessions`;
+                    } else {
+                        title    = 'Design Services (Time Log)';
+                        subtitle = `${hoursLabel} across ${positiveItems.length} entries`;
+                    }
+                } else if (basisItems.length === 1) {
+                    title = (basisItems[0].description || inv.invoiceRef || 'Invoice').trim();
+                    const itemDesc   = basisItems[0].itemDescription || '';
+                    const stageMatch = itemDesc.match(/Stage Payment\s+\d+\s+of\s+\d+/i);
+                    if (stageMatch) {
+                        subtitle = stageMatch[0];
+                    }
+                } else if (basisItems.length > 1) {
+                    const firstDesc  = (basisItems[0].description || '').trim();
+                    const extraCount = basisItems.length - 1;
+                    title    = `${firstDesc} + ${extraCount} ${extraCount === 1 ? 'item' : 'items'}`;
+                    subtitle = basisItems.slice(1).map(it => (it.description || '').trim()).filter(Boolean).join(', ');
+                } else {
+                    title = inv.invoiceRef || 'Invoice';
+                }
+
+                if (totals.grandTotal > 0) {
+                    const vatTag = (totals.showVat && totals.vatRate > 0)
+                        ? `Inc. ${totals.vatRate}% VAT`
+                        : 'No VAT';
+                    subtitle = subtitle ? `${subtitle} · ${vatTag}` : vatTag;
+                }
+
+                return { title: title, subtitle: subtitle };
+            }
+            // ---------------------------------------------------------------
+
+            // FUNCTION | Render Multi-Invoice Overview & Card Switcher
+            // ------------------------------------------------------------
+            function renderInvoiceSwitcher(summaries, activeRef) {
+                const totalCount     = summaries.length;
+                const currencySymbol = summaries[0]?.currencySymbol || '£';
+                const formatMoney    = window.NaProjectAdmin.QuotationRenderer?.formatMoney
+                    || ((sym, val) => `${sym}${Number(val || 0).toFixed(2)}`);
+
+                const unpaidList     = summaries.filter(s => s.state !== 'paid');
+                const overdueList    = summaries.filter(s => s.state === 'overdue');
+                const paidList       = summaries.filter(s => s.state === 'paid');
+                const totalDue       = unpaidList.reduce((acc, s) => acc + s.grandTotal, 0);
+                const totalPaid      = paidList.reduce((acc, s) => acc + s.grandTotal, 0);
+
+                // Header status pill & plain-English guidance
+                let pillClass    = 'na-invoice-switcher__pill--paid';
+                let pillText     = `All ${totalCount} Paid`;
+                let guidanceText = `All ${totalCount} invoices on this project have been settled. Select any card below to view or download an invoice.`;
+
+                if (overdueList.length > 0) {
+                    pillClass = 'na-invoice-switcher__pill--overdue';
+                    pillText  = overdueList.length === unpaidList.length
+                        ? `${overdueList.length} Overdue`
+                        : `${unpaidList.length} Unpaid · ${overdueList.length} Overdue`;
+                    guidanceText = unpaidList.length > 1
+                        ? `You have ${unpaidList.length} separate invoices awaiting payment on this project. Select each card below to view its breakdown and reference.`
+                        : `1 invoice on this project is overdue. Select any card below to switch between invoices.`;
+                } else if (unpaidList.length > 1) {
+                    pillClass    = 'na-invoice-switcher__pill--due';
+                    pillText     = `${unpaidList.length} Awaiting Payment`;
+                    guidanceText = `You have ${unpaidList.length} separate invoices awaiting payment on this project. Select each card below to view its breakdown and reference.`;
+                } else if (unpaidList.length === 1) {
+                    pillClass    = 'na-invoice-switcher__pill--due';
+                    pillText     = `1 of ${totalCount} Unpaid`;
+                    guidanceText = `1 invoice is awaiting payment (${paidList.length} settled). Select any card below to switch between invoices.`;
+                }
+
+                // Right-hand combined balance summary
+                const hasUnpaid    = unpaidList.length > 0;
+                const balanceLabel = hasUnpaid
+                    ? (unpaidList.length > 1 ? 'Combined Total Due' : 'Balance Due')
+                    : 'Total Settled';
+                const balanceValue = hasUnpaid
+                    ? formatMoney(currencySymbol, totalDue)
+                    : formatMoney(currencySymbol, totalPaid);
+                const balanceMod   = overdueList.length > 0
+                    ? 'na-invoice-switcher__balance-amount--overdue'
+                    : (hasUnpaid ? 'na-invoice-switcher__balance-amount--due' : 'na-invoice-switcher__balance-amount--paid');
+                const balanceSub   = hasUnpaid
+                    ? (paidList.length > 0
+                        ? `Paid to date: ${formatMoney(currencySymbol, totalPaid)}`
+                        : (unpaidList.length > 1 ? `Across ${unpaidList.length} separate invoices` : '1 invoice due'))
+                    : `${totalCount} invoices settled`;
+
+                const gridClass = totalCount === 2
+                    ? 'na-invoice-switcher__grid na-invoice-switcher__grid--two'
+                    : 'na-invoice-switcher__grid na-invoice-switcher__grid--multi';
+
+                const iconSrc = '07__AppAssets__NaProjectAdmin/UiIcons__MenuIcons__NaAdminMenu/Icon__NaAdminMenu__Invoices__.svg';
+
+                const cardsHtml = summaries.map(s => {
+                    const isActive = s.ref === activeRef;
+                    const classes  = ['na-invoice-card'];
+
+                    if (isActive) {
+                        classes.push('na-invoice-card--active');
+                    } else if (s.state === 'overdue') {
+                        classes.push('na-invoice-card--overdue-attention');
+                    } else if (s.state === 'unpaid') {
+                        classes.push('na-invoice-card--unpaid-attention');
+                    } else {
+                        classes.push('na-invoice-card--settled');
+                    }
+
+                    return `
+                        <button type="button"
+                                class="${classes.join(' ')}"
+                                data-invoice-ref="${escapeHtml(s.ref)}"
+                                aria-pressed="${isActive ? 'true' : 'false'}"
+                                aria-label="Invoice ${s.number} of ${totalCount}: ${escapeHtml(s.title)}, ${escapeHtml(s.formattedTotal)}, ${escapeHtml(s.badgeLabel)}">
+                            <span class="na-invoice-card__top">
+                                <span class="na-invoice-card__seq">Invoice ${s.number} of ${totalCount}</span>
+                                <span class="na-invoice-status__badge ${s.badgeModifier}">${escapeHtml(s.badgeLabel)}</span>
+                            </span>
+                            <span class="na-invoice-card__body">
+                                <span class="na-invoice-card__title">${escapeHtml(s.title)}</span>
+                                ${s.subtitle ? `<span class="na-invoice-card__subtitle">${escapeHtml(s.subtitle)}</span>` : ''}
+                            </span>
+                            <span class="na-invoice-card__meta">
+                                <span class="na-invoice-card__ref">${escapeHtml(s.ref)}</span>
+                                <span class="na-invoice-card__dot">&middot;</span>
+                                <span class="na-invoice-card__date">${escapeHtml(s.dateMeta)}</span>
+                            </span>
+                            <span class="na-invoice-card__footer">
+                                <span class="na-invoice-card__amount">${escapeHtml(s.formattedTotal)}</span>
+                                <span class="na-invoice-card__cta ${isActive ? 'na-invoice-card__cta--active' : ''}">
+                                    ${isActive ? '&#8595; Viewing below' : 'View invoice &#8594;'}
+                                </span>
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+
                 return `
-                    <div style="padding: var(--App_SpacingMd) var(--App_SpacingXl); border-bottom: 1px solid var(--App_BorderLight); background: var(--App_BgTertiary);">
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--App_TextSecondary); margin-right: 0.5rem;">
-                            Select Invoice:
-                        </label>
-                        <select id="invoice-selector" style="padding: 0.375rem 0.75rem; border: 1px solid var(--App_BorderMedium); border-radius: var(--App_BorderRadius); font-size: 0.875rem;">
-                            ${options}
-                        </select>
+                    <section class="na-invoice-switcher" aria-label="Project invoices">
+                        <div class="na-invoice-switcher__header">
+                            <div class="na-invoice-switcher__intro">
+                                <div class="na-invoice-switcher__title-row">
+                                    <img class="na-invoice-switcher__icon" src="${iconSrc}" alt="">
+                                    <h2 class="na-invoice-switcher__title">Project Invoices</h2>
+                                    <span class="na-invoice-switcher__pill ${pillClass}">${escapeHtml(pillText)}</span>
+                                </div>
+                                <p class="na-invoice-switcher__subtitle">${escapeHtml(guidanceText)}</p>
+                            </div>
+                            <div class="na-invoice-switcher__balance">
+                                <span class="na-invoice-switcher__balance-label">${escapeHtml(balanceLabel)}</span>
+                                <span class="na-invoice-switcher__balance-amount ${balanceMod}">${escapeHtml(balanceValue)}</span>
+                                <span class="na-invoice-switcher__balance-sub">${escapeHtml(balanceSub)}</span>
+                            </div>
+                        </div>
+                        <div class="${gridClass}">
+                            ${cardsHtml}
+                        </div>
+                    </section>
+                `;
+            }
+            // ---------------------------------------------------------------
+
+            // FUNCTION | Render Companion Footer Prompt Below Invoice
+            // ------------------------------------------------------------
+            function renderInvoiceFooterNav(summaries, activeRef) {
+                if (!summaries || summaries.length <= 1) return '';
+
+                const active      = summaries.find(s => s.ref === activeRef) || summaries[0];
+                const otherUnpaid = summaries.filter(s => s.ref !== active.ref && s.state !== 'paid');
+
+                if (otherUnpaid.length > 0) {
+                    const nextAfterActive = otherUnpaid.find(s => s.index > active.index) || otherUnpaid[0];
+                    const countHeading    = otherUnpaid.length === 1
+                        ? '1 other unpaid invoice on this project'
+                        : `${otherUnpaid.length} other unpaid invoices on this project`;
+
+                    return `
+                        <div class="na-invoice-footer-nav na-invoice-footer-nav--due">
+                            <div class="na-invoice-footer-nav__info">
+                                <span class="na-invoice-footer-nav__title">${escapeHtml(countHeading)}</span>
+                                <span class="na-invoice-footer-nav__detail">
+                                    Invoice ${nextAfterActive.number} of ${summaries.length}:
+                                    <strong>${escapeHtml(nextAfterActive.title)}</strong>
+                                    (${escapeHtml(nextAfterActive.ref)}) &middot;
+                                    <strong>${escapeHtml(nextAfterActive.formattedTotal)}</strong>
+                                </span>
+                            </div>
+                            <button type="button"
+                                    class="btn btn--primary btn--small na-invoice-footer-nav__btn"
+                                    data-invoice-ref="${escapeHtml(nextAfterActive.ref)}"
+                                    data-scroll-top="true">
+                                View Invoice ${nextAfterActive.number} of ${summaries.length} &#8594;
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const nextIndex = (active.index + 1) % summaries.length;
+                const nextItem  = summaries[nextIndex];
+
+                return `
+                    <div class="na-invoice-footer-nav">
+                        <div class="na-invoice-footer-nav__info">
+                            <span class="na-invoice-footer-nav__detail">
+                                Viewing Invoice ${active.number} of ${summaries.length} &middot; ${escapeHtml(active.ref)}
+                            </span>
+                        </div>
+                        <button type="button"
+                                class="btn btn--secondary btn--small na-invoice-footer-nav__btn"
+                                data-invoice-ref="${escapeHtml(nextItem.ref)}"
+                                data-scroll-top="true">
+                            Switch to Invoice ${nextItem.number} of ${summaries.length} &#8594;
+                        </button>
                     </div>
                 `;
             }
             // ---------------------------------------------------------------
 
-            // FUNCTION | Setup Invoice Selector Handlers
+            // FUNCTION | Setup Invoice Switcher Click Handlers
             // ------------------------------------------------------------
-            function setupInvoiceSelectorHandlers(invoices) {
-                const selector = document.getElementById('invoice-selector');
-                if (!selector) return;
+            function setupInvoiceSwitcherHandlers(container) {
+                if (!container) return;
 
-                selector.addEventListener('change', async function() {
-                    await showInvoice(this.value);
+                container.querySelectorAll('[data-invoice-ref]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const targetRef = btn.dataset.invoiceRef;
+                        const scrollTop = btn.dataset.scrollTop === 'true';
+
+                        if (!targetRef) return;
+                        if (targetRef === currentInvoiceRef && !scrollTop) return;
+
+                        await showInvoice(targetRef, { scrollToTop: scrollTop });
+                    });
                 });
             }
             // ---------------------------------------------------------------
@@ -999,6 +1385,13 @@
             }
 
             /**
+             * Get Current Invoice Reference
+             */
+            function getCurrentInvoiceRef() {
+                return currentInvoiceRef;
+            }
+
+            /**
              * Get Loaded Quotation
              */
             function getLoadedQuotation() {
@@ -1032,6 +1425,7 @@
             showSignatureStatus      : showSignatureStatus,
             getCurrentView           : getCurrentView,
             getCurrentContractId     : getCurrentContractId,
+            getCurrentInvoiceRef     : getCurrentInvoiceRef,
             getLoadedQuotation       : getLoadedQuotation,
             getLoadedSpecialTerms    : getLoadedSpecialTerms,
             loadInvoiceData          : loadInvoiceData

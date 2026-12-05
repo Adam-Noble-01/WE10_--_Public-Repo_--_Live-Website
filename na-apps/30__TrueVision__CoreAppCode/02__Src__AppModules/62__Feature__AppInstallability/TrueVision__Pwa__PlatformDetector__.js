@@ -24,6 +24,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.16)
+// - ChromeOS joins the Linux Chromium family (its user agent says CrOS, not
+//   Linux), so a Chromebook gets the one-tap install bar.
+// - Chrome, Edge and Firefox on an iPad asking for the desktop site (a Mac
+//   user agent with touch) count as iOS other browsers, not Mac Safari, so
+//   they get their own Share steps. Both as the Project Hub's copy.
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release, ported from the ValeVision3D / Whitecardopedia PWA stack.
 //
@@ -70,6 +77,7 @@
     const UA_PATTERN_WINDOWS                    = /Windows NT/;                                                                     // <-- Windows OS
     const UA_PATTERN_MAC                        = /Macintosh/;                                                                      // <-- macOS UA marker
     const UA_PATTERN_LINUX                      = /Linux/;                                                                          // <-- Linux UA marker
+    const UA_PATTERN_CHROMEOS                   = /CrOS/;                                                                           // <-- ChromeOS (its UA does not say Linux)
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -166,6 +174,9 @@
         if (UA_PATTERN_CHROME_IOS.test(userAgent)) return true;                                                                     // <-- Chrome on iOS
         if (UA_PATTERN_EDGE_IOS.test(userAgent)) return true;                                                                       // <-- Edge on iOS
         if (UA_PATTERN_FIREFOX_IOS.test(userAgent)) return true;                                                                    // <-- Firefox on iOS
+        if (UA_PATTERN_CHROME.test(userAgent)) return true;                                                                         // <-- Chrome or Edge asking for the desktop site
+        if (UA_PATTERN_EDGE.test(userAgent)) return true;                                                                           // <-- Edge asking for the desktop site
+        if (UA_PATTERN_FIREFOX.test(userAgent)) return true;                                                                        // <-- Firefox asking for the desktop site
         return false;                                                                                                               // <-- Otherwise treated as Safari
     }
     // ---------------------------------------------------------------
@@ -259,8 +270,8 @@
             else if (UA_PATTERN_MAC.test(userAgent)) {
                 platformId          = PLATFORM_ID_CHROMIUM_DESKTOP_MAC;                                                             // <-- macOS Chromium family
             }
-            else if (UA_PATTERN_LINUX.test(userAgent)) {
-                platformId          = PLATFORM_ID_CHROMIUM_DESKTOP_LINUX;                                                           // <-- Linux Chromium family
+            else if (UA_PATTERN_LINUX.test(userAgent) || UA_PATTERN_CHROMEOS.test(userAgent)) {
+                platformId          = PLATFORM_ID_CHROMIUM_DESKTOP_LINUX;                                                           // <-- Linux and ChromeOS Chromium family
             }
         }
         else if (UA_PATTERN_FIREFOX.test(userAgent)) {

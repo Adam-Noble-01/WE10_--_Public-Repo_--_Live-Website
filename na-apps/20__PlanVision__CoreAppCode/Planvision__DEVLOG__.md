@@ -5,6 +5,26 @@
 
 # -----------------------------------------------------------------------------
 
+## PlanVision - Version 2.4.1 - 05-Dec-2026
+### Added - A PROJECT HUB BUTTON INSIDE THE INSTALLED PROJECT APP
+
+- Adam, 05-Dec-2026: each client installs their project as one app, the Project Hub, "sort of the level above rather
+  than the individual apps" (ProjectVision v0.5.7, TrueVision3D v2.190.16). PlanVision opens inside that app's window,
+  which has no browser back button (none at all on an iPhone or iPad).
+- One script tag at the end of `PlanVision__WebApp__Main__.html` adds a small "Project Hub" button that opens the
+  project's hub in the same window. Bottom right, lifted 40 px clear of the footer bar, on layer 12001 (the landing
+  register sits at 9997 and the footer at 12000); icon only on a phone, never printed.
+- It shows only inside the installed app, with a project in the address, and never inside the Studio's frame.
+  `?hub-button=on` shows it in a browser tab, for testing.
+- The script and its stylesheet live in the hub's folder, shared with TrueVision, Project Admin and IdeaVision:
+  `../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js`.
+- The version in the header reads 2.4.1 (the 2.3.1 entry below moved it to 2.4.0).
+
+**Files Modified**
+- `PlanVision__WebApp__Main__.html` - the hub button's script tag; the header's version
+
+# -----------------------------------------------------------------------------
+
 ## PlanVision - Version 2.3.1 - 18-Jul-2026
 ### Added - DESIGN & ACCESS STATEMENT HTML ROUTE (CRISP MARKDOWN-BUILT STATEMENTS)
 

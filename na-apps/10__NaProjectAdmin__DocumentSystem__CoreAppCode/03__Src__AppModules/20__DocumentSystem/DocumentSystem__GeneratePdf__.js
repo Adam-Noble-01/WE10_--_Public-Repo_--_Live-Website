@@ -18,6 +18,10 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.4
+// - Included active invoice reference in exported invoice PDF filenames so
+//   projects with multiple invoices save distinct PDF files
+//
 // 31-Jan-2026 - Version 1.0.3
 // - Bug Fixes
 //   - Added timeout protection to prevent infinite freeze
@@ -187,9 +191,10 @@
         // FUNCTION | Get Document Info
         // ------------------------------------------------------------
         function getDocumentInfo() {
-            const currentView = window.NaProjectAdmin.UserInterfaceMain?.getCurrentView();
-            const projectCode = window.NaProjectAdmin.App?.getCurrentProject();
-            const projectConfig = window.NaProjectAdmin.App?.getProjectConfig();
+            const currentView       = window.NaProjectAdmin.UserInterfaceMain?.getCurrentView();
+            const currentInvoiceRef = window.NaProjectAdmin.UserInterfaceMain?.getCurrentInvoiceRef?.();
+            const projectCode       = window.NaProjectAdmin.App?.getCurrentProject();
+            const projectConfig     = window.NaProjectAdmin.App?.getProjectConfig();
 
             let documentType = 'Document';
 
@@ -198,7 +203,7 @@
                     documentType = 'Quotation';
                     break;
                 case 'invoice':
-                    documentType = 'Invoice';
+                    documentType = currentInvoiceRef ? `Invoice_${currentInvoiceRef}` : 'Invoice';
                     break;
                 case 'terms':
                     documentType = 'Terms';

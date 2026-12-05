@@ -19,13 +19,20 @@
 // - Without this, a client on one of those browsers who taps "Install App"
 //   would get silence, which reads as a broken button. Explaining the route
 //   is far better than nothing.
-// - Firefox on desktop cannot install web apps at all, so it is told so
-//   plainly and pointed at Chrome or Edge rather than being sent on a hunt
-//   through a menu that has no such entry.
+// - Firefox on desktop cannot install this app (its Windows taskbar pinning,
+//   from Firefox 143, opens a site's front page, not this project), so it is
+//   told so plainly and pointed at Chrome or Edge, or Safari on a Mac, rather
+//   than being sent on a hunt through a menu that has no such entry.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.16)
+// - The Firefox, iPhone and iPad steps match the Project Hub's: Firefox is
+//   pointed at Chrome or Edge, or Safari on a Mac; an iPhone or iPad other
+//   browser uses its own Share menu (iOS 16.4 on).
+// - On the live site the card offers the project app, named from it.
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release.
 //
@@ -71,14 +78,15 @@
         }
 
         if (platformId === platformIds.FirefoxDesktop) {
+            const offer     = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
             return {
                 stepsTitle  : 'A note on Firefox',
                 steps       : [
-                    'Firefox on desktop cannot install web apps.',
-                    'Open this same link in Chrome, Edge or Safari.',
-                    'The install offer will appear there instead.'
+                    `Firefox cannot install ${offer.productName} as an app.`,
+                    'Open this same link in Chrome or Edge, or in Safari on a Mac.',
+                    'The install offer appears there instead.'
                 ],
-                closing     : 'Everything still works normally in Firefox - you just cannot pin it as an app.'
+                closing     : 'Everything still works in Firefox; it just cannot add the app icon.'
             };
         }
 
@@ -96,10 +104,10 @@
 
         if (descriptor.isAnyIosDevice) {
             return {
-                stepsTitle  : 'From Safari',
+                stepsTitle  : 'From the Share menu',
                 steps       : [
-                    'Open this page in Safari.',
-                    'Tap the Share button, then "Add to Home Screen".',
+                    'Tap the Share button - the square with an arrow pointing up.',
+                    'Choose "Add to Home Screen". If it is not in the list, open this page in Safari.',
                     'Tap "Add". The icon appears on your Home Screen.'
                 ],
                 closing     : null
@@ -123,22 +131,26 @@
     // ---------------------------------------------------------------
     function TrueVision__Pwa__Handler__GenericManual__BuildPromptConfig() {
         const urlHelper     = window.TrueVision__Pwa__Url || null;                                                                  // <-- Absolute URL helper
-        const contextData   = window.TrueVision__Pwa__ProjectContext.get();                                                         // <-- Project descriptor
+        const offer         = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
         const iconUrl       = urlHelper ? urlHelper.getIconUrls().icon192 : null;                                                   // <-- 192px app icon
         const instructions  = TrueVision__Pwa__Handler__GenericManual__BuildInstructions();                                          // <-- Browser specific steps
 
-        const leadText      = contextData.displayName
-            ? `Keep ${contextData.displayName} one tap away.`                                                                        // <-- Project specific lead
-            : 'Keep TrueVision 3D one tap away.';                                                                                    // <-- Generic lead
+        const leadText      = offer.displayName
+            ? `Keep ${offer.displayName} one tap away.`                                                                              // <-- Project specific lead
+            : `Keep ${offer.productName} one tap away.`;                                                                             // <-- Generic lead
 
-        const bodyText      = instructions.closing
-            || 'Installing gives you an icon that opens straight into your model, with no browser bars in the way, '
-             + 'and it loads faster every time after the first.';
+        const defaultBody   = offer.isProjectApp
+            ? 'Installing gives you an icon that opens your project in its own window - the drawings, documents, '                  // <-- The project app (v2.190.16), the hub's words
+              + '3D model and presentation board - with no browser bars in the way. Already installed it? Open it '
+              + 'from your Home Screen, desktop, Start menu or Dock.'
+            : 'Installing gives you an icon that opens straight into your model, with no browser bars in the way, '
+              + 'and it loads faster every time after the first.';
+        const bodyText      = instructions.closing || defaultBody;                                                                  // <-- Firefox's note wins
 
         return {
             variant                 : 'card',                                                                                       // <-- Centred instruction card
             iconUrl                 : iconUrl,
-            iconAltText             : contextData.appName,
+            iconAltText             : offer.appName,
             title                   : 'Install This App',
             lead                    : leadText,
             body                    : bodyText,

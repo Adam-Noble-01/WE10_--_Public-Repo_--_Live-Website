@@ -465,6 +465,351 @@
 /* endregion -------------------------------------------------- */
 
 /*  #Region --------------------------------------------------------
+ * REGION | Multi-Invoice Overview & Card Switcher (na-invoice-switcher)
+ * -------------------------------------------------------- */
+
+    .na-invoice-switcher {
+        background                 : linear-gradient(180deg, #f4f2ee 0%, var(--App_BgTertiary) 100%);
+        border-bottom              : 2px solid var(--App_BrandPrimary);
+        border-radius              : var(--App_BorderRadiusLg) var(--App_BorderRadiusLg) 0 0;
+        padding                    : var(--App_SpacingLg) var(--App_SpacingXl);
+    }
+
+    .na-invoice-switcher__header {
+        display                    : flex;
+        justify-content            : space-between;
+        align-items                : flex-start;
+        gap                        : var(--App_SpacingLg);
+        margin-bottom              : var(--App_SpacingMd);
+    }
+
+    .na-invoice-switcher__intro {
+        flex                       : 1;
+        min-width                  : 0;
+    }
+
+    .na-invoice-switcher__title-row {
+        display                    : flex;
+        align-items                : center;
+        flex-wrap                  : wrap;
+        gap                        : var(--App_SpacingSm);
+        margin-bottom              : 0.35rem;
+    }
+
+    .na-invoice-switcher__icon {
+        width                      : 20px;
+        height                     : 20px;
+        flex-shrink                : 0;
+        opacity                    : 0.85;
+    }
+
+    .na-invoice-switcher__title {
+        font-size                  : 1.125rem;
+        font-weight                : 600;
+        color                      : var(--App_BrandPrimary);
+        margin                     : 0;
+        line-height                : 1.3;
+    }
+
+    .na-invoice-switcher__pill {
+        display                    : inline-flex;
+        align-items                : center;
+        padding                    : 0.15rem 0.65rem;
+        border-radius              : 999px;
+        font-size                  : 0.75rem;
+        font-weight                : 600;
+        letter-spacing             : 0.02em;
+        line-height                : 1.4;
+    }
+
+    .na-invoice-switcher__pill--due {
+        background-color           : #fff3cd;
+        color                      : #856404;
+        border                     : 1px solid #e6b422;
+    }
+
+    .na-invoice-switcher__pill--overdue {
+        background-color           : #f8d7da;
+        color                      : #721c24;
+        border                     : 1px solid #dc3545;
+    }
+
+    .na-invoice-switcher__pill--paid {
+        background-color           : #d4edda;
+        color                      : #155724;
+        border                     : 1px solid #28a745;
+    }
+
+    .na-invoice-switcher__subtitle {
+        margin                     : 0;
+        font-size                  : 0.875rem;
+        line-height                : 1.5;
+        color                      : var(--App_TextSecondary);
+    }
+
+    .na-invoice-switcher__balance {
+        display                    : flex;
+        flex-direction             : column;
+        align-items                : flex-end;
+        text-align                 : right;
+        background-color           : var(--App_BgSecondary);
+        border                     : 1px solid var(--App_BorderMedium);
+        border-radius              : var(--App_BorderRadiusLg);
+        padding                    : 0.6rem 1rem;
+        flex-shrink                : 0;
+        box-shadow                 : 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .na-invoice-switcher__balance-label {
+        font-size                  : 0.6875rem;
+        font-weight                : 600;
+        text-transform             : uppercase;
+        letter-spacing             : 0.06em;
+        color                      : var(--App_TextMuted);
+        line-height                : 1.2;
+    }
+
+    .na-invoice-switcher__balance-amount {
+        font-size                  : 1.3125rem;
+        font-weight                : 700;
+        color                      : var(--App_BrandPrimary);
+        line-height                : 1.25;
+        margin                     : 0.1rem 0;
+    }
+
+    .na-invoice-switcher__balance-amount--overdue {
+        color                      : var(--App_StatusError);
+    }
+
+    .na-invoice-switcher__balance-amount--paid {
+        color                      : var(--App_StatusSuccess);
+    }
+
+    .na-invoice-switcher__balance-sub {
+        font-size                  : 0.75rem;
+        color                      : var(--App_TextSecondary);
+        line-height                : 1.2;
+    }
+
+    .na-invoice-switcher__grid {
+        display                    : grid;
+        gap                        : var(--App_SpacingMd);
+    }
+
+    .na-invoice-switcher__grid--two {
+        grid-template-columns      : repeat(2, minmax(0, 1fr));
+    }
+
+    .na-invoice-switcher__grid--multi {
+        grid-template-columns      : repeat(3, minmax(0, 1fr));
+    }
+
+    .na-invoice-card {
+        appearance                 : none;
+        display                    : flex;
+        flex-direction             : column;
+        justify-content            : space-between;
+        align-items                : stretch;
+        width                      : 100%;
+        text-align                 : left;
+        background-color           : var(--App_BgSecondary);
+        border                     : 1px solid var(--App_BorderMedium);
+        border-top                 : 4px solid var(--App_BorderMedium);
+        border-radius              : var(--App_BorderRadiusLg);
+        padding                    : 0.875rem 1rem;
+        cursor                     : pointer;
+        transition                 : border-color var(--App_TransitionFast),
+                                     box-shadow var(--App_TransitionFast),
+                                     background-color var(--App_TransitionFast),
+                                     transform var(--App_TransitionFast);
+        box-shadow                 : 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .na-invoice-card:hover,
+    .na-invoice-card:focus-visible {
+        border-color               : var(--App_BrandPrimary);
+        border-top-color           : var(--App_BrandPrimary);
+        box-shadow                 : 0 4px 12px rgba(85, 80, 65, 0.14);
+        outline                    : none;
+    }
+
+    .na-invoice-card--active {
+        background-color           : var(--App_BgSecondary);
+        border-color               : var(--App_BrandPrimary);
+        border-top-color           : var(--App_BrandPrimary);
+        box-shadow                 : 0 0 0 1px var(--App_BrandPrimary),
+                                     0 6px 16px rgba(85, 80, 65, 0.16);
+        cursor                     : default;
+    }
+
+    .na-invoice-card--unpaid-attention {
+        background-color           : #fffdf7;
+        border-color               : #dfbe6f;
+        border-top-color           : #d49b1a;
+    }
+
+    .na-invoice-card--overdue-attention {
+        background-color           : #fffafa;
+        border-color               : #e09b9b;
+        border-top-color           : var(--App_StatusError);
+    }
+
+    .na-invoice-card--settled {
+        background-color           : #fcfcfb;
+        border-color               : var(--App_BorderLight);
+        border-top-color           : #7ab892;
+    }
+
+    .na-invoice-card__top {
+        display                    : flex;
+        justify-content            : space-between;
+        align-items                : center;
+        gap                        : var(--App_SpacingXs);
+        margin-bottom              : 0.5rem;
+    }
+
+    .na-invoice-card__seq {
+        font-size                  : 0.72rem;
+        font-weight                : 600;
+        text-transform             : uppercase;
+        letter-spacing             : 0.05em;
+        color                      : var(--App_TextMuted);
+    }
+
+    .na-invoice-card--active .na-invoice-card__seq {
+        color                      : var(--App_BrandPrimary);
+    }
+
+    .na-invoice-card .na-invoice-status__badge {
+        padding                    : 0.12rem 0.5rem;
+        font-size                  : 0.6875rem;
+    }
+
+    .na-invoice-card__body {
+        display                    : block;
+        margin-bottom              : 0.6rem;
+    }
+
+    .na-invoice-card__title {
+        display                    : block;
+        font-size                  : 0.9375rem;
+        font-weight                : 600;
+        color                      : var(--App_TextPrimary);
+        line-height                : 1.35;
+    }
+
+    .na-invoice-card__subtitle {
+        display                    : block;
+        margin-top                 : 0.2rem;
+        font-size                  : 0.78rem;
+        color                      : var(--App_TextSecondary);
+        line-height                : 1.35;
+    }
+
+    .na-invoice-card__meta {
+        display                    : flex;
+        flex-wrap                  : wrap;
+        align-items                : center;
+        gap                        : 0.35rem;
+        font-size                  : 0.76rem;
+        color                      : var(--App_TextMuted);
+        margin-bottom              : 0.65rem;
+        margin-top                 : auto;
+    }
+
+    .na-invoice-card__ref {
+        font-family                : 'Consolas', 'Courier New', monospace;
+        font-size                  : 0.75rem;
+        color                      : var(--App_TextSecondary);
+    }
+
+    .na-invoice-card__footer {
+        display                    : flex;
+        justify-content            : space-between;
+        align-items                : center;
+        gap                        : var(--App_SpacingSm);
+        padding-top                : 0.55rem;
+        border-top                 : 1px solid var(--App_BorderLight);
+    }
+
+    .na-invoice-card__amount {
+        font-size                  : 1.0625rem;
+        font-weight                : 700;
+        color                      : var(--App_BrandPrimary);
+    }
+
+    .na-invoice-card__cta {
+        display                    : inline-flex;
+        align-items                : center;
+        font-size                  : 0.75rem;
+        font-weight                : 600;
+        color                      : var(--App_BrandPrimary);
+        background-color           : var(--App_BgSecondary);
+        border                     : 1px solid var(--App_BrandPrimary);
+        border-radius              : var(--App_BorderRadius);
+        padding                    : 0.18rem 0.55rem;
+        white-space                : nowrap;
+        transition                 : background-color var(--App_TransitionFast),
+                                     color var(--App_TransitionFast);
+    }
+
+    .na-invoice-card:not(.na-invoice-card--active):hover .na-invoice-card__cta {
+        background-color           : var(--App_BrandPrimary);
+        color                      : var(--App_TextLight);
+    }
+
+    .na-invoice-card__cta--active {
+        background-color           : var(--App_BgTertiary);
+        border-color               : transparent;
+        color                      : var(--App_BrandPrimary);
+    }
+
+    /* Companion footer bar below rendered invoice */
+    .na-invoice-footer-nav {
+        display                    : flex;
+        justify-content            : space-between;
+        align-items                : center;
+        gap                        : var(--App_SpacingMd);
+        padding                    : var(--App_SpacingMd) var(--App_SpacingXl);
+        background-color           : var(--App_BgTertiary);
+        border-top                 : 1px solid var(--App_BorderLight);
+        border-radius              : 0 0 var(--App_BorderRadiusLg) var(--App_BorderRadiusLg);
+    }
+
+    .na-invoice-footer-nav--due {
+        background-color           : #fff9e6;
+        border-top                 : 2px solid #e6b422;
+    }
+
+    .na-invoice-footer-nav__info {
+        display                    : flex;
+        flex-direction             : column;
+        gap                        : 0.15rem;
+        min-width                  : 0;
+    }
+
+    .na-invoice-footer-nav__title {
+        font-size                  : 0.8125rem;
+        font-weight                : 600;
+        text-transform             : uppercase;
+        letter-spacing             : 0.04em;
+        color                      : #856404;
+    }
+
+    .na-invoice-footer-nav__detail {
+        font-size                  : 0.875rem;
+        color                      : var(--App_TextPrimary);
+        line-height                : 1.45;
+    }
+
+    .na-invoice-footer-nav__btn {
+        flex-shrink                : 0;
+        white-space                : nowrap;
+    }
+
+/* endregion -------------------------------------------------- */
+
+/*  #Region --------------------------------------------------------
  * REGION | Quotation Picker (na-quotation-picker)
  * -------------------------------------------------------- */
 
@@ -784,6 +1129,57 @@
 
         .na-quotation-picker__card-name {
             font-size                  : 1rem;
+        }
+
+        /* --- Multi-invoice switcher mobile --- */
+        .na-invoice-switcher {
+            padding                    : var(--App_SpacingMd);
+        }
+
+        .na-invoice-switcher__header {
+            flex-direction             : column;
+            align-items                : stretch;
+            gap                        : var(--App_SpacingSm);
+        }
+
+        .na-invoice-switcher__balance {
+            display                    : grid;
+            grid-template-columns      : 1fr auto;
+            grid-template-areas        : "label amount"
+                                         "sub   amount";
+            align-items                : center;
+            column-gap                 : var(--App_SpacingMd);
+            row-gap                    : 0.1rem;
+            text-align                 : left;
+            padding                    : 0.65rem 0.9rem;
+        }
+
+        .na-invoice-switcher__balance-label {
+            grid-area                  : label;
+        }
+
+        .na-invoice-switcher__balance-sub {
+            grid-area                  : sub;
+        }
+
+        .na-invoice-switcher__balance-amount {
+            grid-area                  : amount;
+            margin                     : 0;
+        }
+
+        .na-invoice-switcher__grid--two,
+        .na-invoice-switcher__grid--multi {
+            grid-template-columns      : 1fr;
+        }
+
+        .na-invoice-footer-nav {
+            flex-direction             : column;
+            align-items                : stretch;
+            padding                    : var(--App_SpacingMd);
+        }
+
+        .na-invoice-footer-nav__btn {
+            width                      : 100%;
         }
     }
 

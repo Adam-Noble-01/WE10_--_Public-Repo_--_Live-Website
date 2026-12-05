@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<!-- =============================================================================
+     PROJECT VISION - INSTALL GUIDE SNIPPETS STUDIO
+     =============================================================================
+
+     FILE       : HelpSnippets__Studio__.html
+     AUTHOR     : Adam Noble - Noble Architecture
+     PURPOSE    : Render each step-by-step device diagram for
+                  05__ProjectVision__CoreAppCode/install-app/index.html, combining
+                  clean device and browser chrome with the REAL Project Vision Hub
+                  and TrueVision 3D pages inside same-origin iframes, plus orange
+                  highlight rings and numbered callout badges.
+     CREATED    : 05-Dec-2026
+
+     USAGE:
+       python HelpSnippets__Capture__.py               (captures all 25 WebP files)
+       python HelpSnippets__Capture__.py Mac-01        (captures matching snippets)
+
+     =============================================================================
+-->
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<title>Project Vision - Help Snippets Studio</title>
+<style>
+    @font-face {
+        font-family: 'Open Sans'; font-weight: 400;
+        src: url('/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonFonts/CommonFont-01__OpenSans__Regular__.ttf') format('truetype');
+    }
+    @font-face {
+        font-family: 'Open Sans'; font-weight: 600;
+        src: url('/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonFonts/CommonFont-01__OpenSans__SemiBold__.ttf') format('truetype');
+    }
+    @font-face {
+        font-family: 'Open Sans'; font-weight: 700;
+        src: url('/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonFonts/CommonFont-01__OpenSans__Bold__.ttf') format('truetype');
+    }
+
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        padding: 56px;
+        background: #e8eef3;
+        font-family: 'Open Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #1c2229;
+        -webkit-font-smoothing: antialiased;
+    }
+    #Snip { position: relative; display: inline-block; }
+    iframe.App { display: block; border: 0; background: #f7f9fb; }
+    svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    /* HIGHLIGHT RING & CALLOUT BADGE */
+    .Ring {
+        position: absolute;
+        border: 3.5px solid #ff8a00;
+        border-radius: 12px;
+        box-shadow: 0 0 0 5px rgba(255, 138, 0, 0.28), 0 4px 14px rgba(0, 0, 0, 0.18);
+        pointer-events: none;
+        z-index: 80;
+    }
+    .Tip {
+        position: absolute;
+        z-index: 85;
+        background: #172b3a;
+        color: #ffffff;
+        font: 700 13.5px/1.35 'Open Sans', 'Segoe UI', sans-serif;
+        padding: 7px 13px;
+        border-radius: 8px;
+        border: 2px solid #ff8a00;
+        white-space: nowrap;
+        box-shadow: 0 8px 22px rgba(23, 43, 58, 0.35);
+        pointer-events: none;
+    }
+
+    .PanelLabel {
+        font: 700 15px/1.3 'Open Sans', sans-serif;
+        color: #172b3a;
+        margin: 0 0 10px 2px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .PanelBadge {
+        display: inline-block;
+        background: #172b3a;
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        letter-spacing: 0.03em;
+    }
+    .Stack { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+    .SideBySide { display: flex; gap: 28px; align-items: flex-start; }
+
+    /* =========================================================================
+       WINDOWS: EDGE / CHROME / STANDALONE / WIN 11 & WIN 10 TASKBARS
+       ========================================================================= */
+    .WinBrowser {
+        width: 1080px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 18px 48px rgba(23, 43, 58, 0.26), 0 0 0 1px rgba(23, 43, 58, 0.14);
+        position: relative;
+    }
+    .Edge__Tabs { height: 40px; background: #dde3e9; display: flex; align-items: flex-end; padding-left: 10px; }
+    .Edge__Tab {
+        height: 32px; width: 255px; background: #ffffff; border-radius: 8px 8px 0 0;
+        display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12.5px; font-weight: 600; color: #172b3a;
+    }
+    .Edge__Tab img { width: 16px; height: 16px; border-radius: 3px; }
+    .Edge__Tab span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .Edge__Plus { width: 32px; height: 32px; display: grid; place-items: center; color: #4a5568; font-size: 18px; }
+    .Win__Ctl { margin-left: auto; display: flex; height: 40px; align-self: flex-start; }
+    .Win__Ctl i { width: 46px; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #333; }
+    .Edge__Bar {
+        height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+        background: #ffffff; border-bottom: 1px solid #dce3e8; color: #444;
+    }
+    .BarBtn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; color: #3b4856; }
+    .UrlPill {
+        flex: 1; height: 34px; border-radius: 17px; background: #f1f4f7;
+        display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px; font-size: 13.5px;
+    }
+    .UrlPill b { font-weight: 600; color: #172b3a; }
+    .UrlPill span { color: #6b7a8a; }
+    .UrlPill__Right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+    .BrowserDialog {
+        position: absolute; z-index: 45; width: 390px; background: #ffffff; border-radius: 10px; padding: 20px 22px;
+        box-shadow: 0 14px 38px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(0, 0, 0, 0.10);
+    }
+    .BrowserDialog h4 { margin: 0 0 14px; font-size: 16.5px; font-weight: 700; color: #172b3a; }
+    .BrowserDialog__App { display: flex; gap: 14px; align-items: center; padding: 10px 12px; background: #f5f8fa; border-radius: 8px; border: 1px solid #e2e8ee; }
+    .BrowserDialog__App img { width: 46px; height: 46px; border-radius: 10px; }
+    .BrowserDialog__App b { display: block; font-size: 14.5px; color: #172b3a; }
+    .BrowserDialog__App small { display: block; font-size: 12.5px; color: #6b7a8a; margin-top: 2px; }
+    .BrowserDialog__Actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .DlgBtn { font: 600 13.5px 'Open Sans', sans-serif; padding: 8px 20px; border-radius: 6px; border: 1px solid #cbd5e0; background: #fff; color: #333; }
+    .DlgBtn.is-primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+
+    .PwaTitleBar {
+        height: 38px; display: flex; align-items: center; gap: 10px; padding-left: 14px;
+        background: #172b3a; color: #ffffff; font-size: 13px; font-weight: 600;
+    }
+    .PwaTitleBar img { width: 18px; height: 18px; border-radius: 4px; background: #fff; padding: 1px; }
+    .PwaTitleBar .Win__Ctl { height: 38px; }
+    .PwaTitleBar .Win__Ctl i { color: #ffffff; height: 38px; }
+
+    /* WINDOWS 11 & WINDOWS 10 TASKBAR PANELS */
+    .WinDesk {
+        width: 920px; height: 250px; position: relative; border-radius: 10px; overflow: hidden;
+        box-shadow: 0 12px 32px rgba(23, 43, 58, 0.20), 0 0 0 1px rgba(23, 43, 58, 0.14);
+    }
+    .WinDesk--11 { background: linear-gradient(135deg, #cde1f6 0%, #7aa9da 48%, #2e598c 100%); }
+    .WinDesk--10 { background: linear-gradient(135deg, #1d3c6e 0%, #0f274c 60%, #081830 100%); }
+    .Task11 {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 50px;
+        background: rgba(243, 246, 250, 0.94); border-top: 1px solid rgba(0,0,0,0.10);
+        display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .Task10 {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 46px;
+        background: #101419; border-top: 1px solid rgba(255,255,255,0.10);
+        display: flex; justify-content: flex-start; align-items: center; gap: 4px; padding: 0 10px; color: #fff;
+    }
+    .TaskIcon { width: 40px; height: 38px; border-radius: 6px; display: grid; place-items: center; position: relative; }
+    .TaskIcon img { width: 26px; height: 26px; border-radius: 5px; background: #fff; padding: 1px; }
+    .TaskIcon i.app { width: 24px; height: 24px; border-radius: 5px; display: block; }
+    .TaskIcon.is-open::after {
+        content: ''; position: absolute; bottom: 2px; width: 16px; height: 3px; border-radius: 2px; background: #0f6cbd;
+    }
+    .Task10 .TaskIcon.is-open { background: rgba(255,255,255,0.14); }
+    .Task10 .TaskIcon.is-open::after { width: 32px; background: #60cdff; bottom: 0; }
+    .Task11__Search {
+        height: 32px; padding: 0 14px; border-radius: 16px; background: #fff; border: 1px solid #d5dde5;
+        display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #555;
+    }
+    .Task10__Search {
+        width: 210px; height: 34px; background: #ffffff; color: #333;
+        display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 12.5px; margin-right: 6px;
+    }
+    .JumpMenu {
+        position: absolute; width: 255px; border-radius: 9px; padding: 7px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.34); font-size: 13.5px;
+    }
+    .JumpMenu--light { background: rgba(252, 253, 255, 0.98); color: #1c2229; border: 1px solid rgba(0,0,0,0.08); }
+    .JumpMenu--dark  { background: #25282c; color: #f5f7fa; border: 1px solid rgba(255,255,255,0.14); }
+    .JumpRow { display: flex; gap: 11px; align-items: center; padding: 8px 10px; border-radius: 6px; font-weight: 500; }
+    .JumpRow.is-head { font-size: 12.5px; opacity: 0.8; font-weight: 600; }
+    .JumpRow img { width: 18px; height: 18px; border-radius: 4px; background: #fff; padding: 1px; }
+    .JumpMenu hr { border: 0; border-top: 1px solid rgba(128,128,128,0.25); margin: 4px 0; }
+
+    /* BROWSER MENU DROPDOWN */
+    .DropMenu {
+        position: absolute; width: 295px; background: #ffffff; border-radius: 9px; padding: 6px;
+        box-shadow: 0 12px 34px rgba(0,0,0,0.26), 0 0 0 1px rgba(0,0,0,0.09); font-size: 13.5px; z-index: 45;
+    }
+    .DropRow { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 6px; color: #1c2229; }
+    .DropRow__Left { display: flex; align-items: center; gap: 10px; }
+    .DropRow.is-hi { background: #eef4fa; font-weight: 600; color: #172b3a; }
+    .DropMenu hr { border: 0; border-top: 1px solid #e6ecf1; margin: 4px 0; }
+
+    /* =========================================================================
+       IPHONE (IOS 18 & IOS 26 SAFARI)
+       ========================================================================= */
+    .Iphone {
+        width: 414px; padding: 12px; border-radius: 58px; background: #1c1e22;
+        box-shadow: 0 18px 48px rgba(23, 43, 58, 0.34); position: relative;
+    }
+    .Iphone__Screen {
+        width: 390px; height: 820px; border-radius: 46px; overflow: hidden;
+        position: relative; background: #ffffff;
+    }
+    .IosStatus {
+        height: 50px; display: flex; align-items: center; justify-content: space-between;
+        padding: 6px 28px 0 34px; font: 700 15px -apple-system, 'Open Sans', sans-serif; position: relative; z-index: 5; background: #fff;
+    }
+    .DynamicIsland {
+        position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+        width: 118px; height: 32px; border-radius: 18px; background: #000; z-index: 6;
+    }
+    .HomeIndicator {
+        position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+        width: 132px; height: 5px; border-radius: 3px; background: #1c1e22; z-index: 12;
+    }
+    .Saf18Bar {
+        background: #f6f7f9; border-top: 1px solid #d8dee4; padding: 8px 14px 18px;
+    }
+    .Saf18Bar__Addr {
+        height: 40px; border-radius: 11px; background: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+        display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 14.5px; color: #1c2229;
+    }
+    .Saf18Bar__Tools {
+        display: flex; justify-content: space-around; align-items: center; height: 48px; color: #007aff; margin-top: 4px;
+    }
+    .Saf18Bar__Tools svg.i { width: 23px; height: 23px; }
+    .Saf26Bar {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 86px; padding: 10px 16px 0;
+        display: flex; gap: 10px; align-items: flex-start;
+        background: linear-gradient(transparent, rgba(245,247,250,0.96) 32%); z-index: 9;
+    }
+    .Saf26Circle {
+        width: 46px; height: 46px; border-radius: 23px; background: #ffffff;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.06); display: grid; place-items: center; color: #172b3a;
+    }
+    .Saf26Pill {
+        flex: 1; height: 46px; border-radius: 23px; background: #ffffff;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.06);
+        display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14.5px; font-weight: 600; color: #172b3a;
+    }
+    .DimLayer { position: absolute; inset: 0; background: rgba(15, 25, 36, 0.42); z-index: 15; }
+    .IosSheet {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: #f2f2f7; border-radius: 18px 18px 0 0; padding-bottom: 24px;
+    }
+    .IosGroup { background: #ffffff; border-radius: 12px; margin: 0 16px 12px; overflow: hidden; }
+    .IosRow {
+        display: flex; justify-content: space-between; align-items: center;
+        height: 46px; padding: 0 16px; font-size: 16px; color: #111; border-top: 1px solid #e5e5ea;
+    }
+    .IosRow:first-child { border-top: 0; }
+    .IosRow.is-hi { background: #eef5ff; font-weight: 600; }
+    .IosSwitch {
+        width: 50px; height: 30px; border-radius: 15px; background: #34c759; position: relative; display: inline-block;
+    }
+    .IosSwitch i {
+        position: absolute; right: 2px; top: 2px; width: 26px; height: 26px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.28);
+    }
+
+    /* =========================================================================
+       IPAD PRO ON IPADOS (LANDSCAPE SAFARI)
+       ========================================================================= */
+    .Ipad {
+        width: 1064px; padding: 14px; border-radius: 34px; background: #1e2024;
+        box-shadow: 0 20px 52px rgba(23, 43, 58, 0.32); position: relative;
+    }
+    .Ipad__Screen {
+        width: 1036px; height: 700px; border-radius: 22px; overflow: hidden;
+        position: relative; background: #f7f9fb;
+    }
+    .IpadStatus {
+        height: 28px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 20px; background: #f2f4f7; font: 600 12.5px -apple-system, 'Open Sans', sans-serif; color: #1c2229;
+    }
+    .IpadSafariBar {
+        height: 50px; background: #f2f4f7; border-bottom: 1px solid #d5dce3;
+        display: flex; align-items: center; gap: 10px; padding: 0 16px; color: #007aff; position: relative; z-index: 10;
+    }
+    .IpadAddr {
+        flex: 1; max-width: 520px; margin: 0 auto; height: 36px; border-radius: 10px; background: #e3e7ec;
+        display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #1c2229; font-size: 14px;
+    }
+    .IpadToolBtn {
+        width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: #007aff;
+    }
+    .IpadPopover {
+        position: absolute; top: 82px; right: 54px; width: 340px; z-index: 30;
+        background: #f2f2f7; border-radius: 16px; padding: 14px 0 6px;
+        box-shadow: 0 18px 48px rgba(0,0,0,0.32), 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .IpadPopover::before {
+        content: ''; position: absolute; top: -8px; right: 48px; width: 16px; height: 16px;
+        background: #f2f2f7; transform: rotate(45deg); border-left: 1px solid rgba(0,0,0,0.08); border-top: 1px solid rgba(0,0,0,0.08);
+    }
+    .IpadModal {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 440px; background: #f2f2f7; border-radius: 18px; overflow: hidden; z-index: 30;
+        box-shadow: 0 22px 54px rgba(0,0,0,0.38); padding-bottom: 14px;
+    }
+
+    /* =========================================================================
+       ANDROID PHONE & ANDROID TABLET
+       ========================================================================= */
+    .AndroidPhone {
+        width: 410px; padding: 10px; border-radius: 44px; background: #202124;
+        box-shadow: 0 18px 48px rgba(23, 43, 58, 0.34); position: relative;
+    }
+    .AndroidPhone__Screen {
+        width: 390px; height: 820px; border-radius: 34px; overflow: hidden; position: relative; background: #fff;
+    }
+    .AndroidStatus {
+        height: 32px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 20px; font: 600 13px 'Open Sans', sans-serif; background: #fff; color: #202124;
+    }
+    .ChromeMobileBar {
+        height: 54px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px;
+        background: #ffffff; border-bottom: 1px solid #e5e9ee; color: #3c4043;
+    }
+    .ChromeMobilePill {
+        flex: 1; height: 38px; border-radius: 19px; background: #f1f3f4;
+        display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14.5px; color: #202124;
+    }
+    .ChromeTabCount {
+        width: 22px; height: 22px; border: 2px solid #444; border-radius: 5px;
+        display: grid; place-items: center; font: 700 11px sans-serif;
+    }
+    .M3BottomSheet {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 25;
+        background: #ffffff; border-radius: 26px 26px 0 0; padding: 14px 24px 30px;
+        box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
+    }
+    .M3Handle { width: 36px; height: 4px; border-radius: 2px; background: #cbd0d6; margin: 0 auto 16px; }
+
+    .AndroidTablet {
+        width: 1064px; padding: 12px; border-radius: 28px; background: #202124;
+        box-shadow: 0 20px 52px rgba(23, 43, 58, 0.32); position: relative;
+    }
+    .AndroidTablet__Screen {
+        width: 1040px; height: 676px; border-radius: 18px; overflow: hidden; position: relative; background: #f7f9fb;
+    }
+
+    /* =========================================================================
+       MACBOOK ON MACOS (SAFARI & CHROME/EDGE + MAC DOCK)
+       ========================================================================= */
+    .MacScreen {
+        width: 1080px; border-radius: 12px; overflow: hidden; position: relative;
+        background: linear-gradient(155deg, #2b4c6f 0%, #1c3550 52%, #112236 100%);
+        box-shadow: 0 20px 52px rgba(23, 43, 58, 0.32), 0 0 0 1px rgba(23, 43, 58, 0.18);
+    }
+    .MacMenuBar {
+        height: 30px; background: rgba(246, 248, 250, 0.94); border-bottom: 1px solid rgba(0,0,0,0.10);
+        display: flex; align-items: center; gap: 4px; padding: 0 14px; font-size: 13.5px; color: #111; position: relative; z-index: 40;
+    }
+    .MacMenuItem { padding: 3px 9px; border-radius: 5px; font-weight: 500; }
+    .MacMenuItem.is-bold { font-weight: 700; }
+    .MacMenuItem.is-open { background: #0068da; color: #fff; font-weight: 600; }
+    .MacFileDropdown {
+        position: absolute; top: 32px; left: 92px; width: 245px; z-index: 50;
+        background: rgba(248, 249, 251, 0.98); border-radius: 9px; padding: 5px;
+        box-shadow: 0 14px 36px rgba(0,0,0,0.32), 0 0 0 1px rgba(0,0,0,0.12); font-size: 13.5px;
+    }
+    .MacFileRow { display: flex; justify-content: space-between; align-items: center; padding: 6px 11px; border-radius: 5px; color: #1c2229; }
+    .MacFileRow span.sc { color: #86919d; font-size: 12px; }
+    .MacFileRow.is-hi { background: #0068da; color: #ffffff; font-weight: 600; }
+    .MacFileRow.is-hi span.sc { color: rgba(255,255,255,0.85); }
+    .MacFileDropdown hr { border: 0; border-top: 1px solid #dcdfe4; margin: 4px 6px; }
+
+    .MacWindow {
+        margin: 18px 24px 24px; border-radius: 11px; overflow: hidden; background: #ffffff;
+        box-shadow: 0 16px 44px rgba(0,0,0,0.36), 0 0 0 1px rgba(0,0,0,0.12); position: relative;
+    }
+    .MacSafariToolbar {
+        height: 46px; background: #f3f4f6; border-bottom: 1px solid #dcdfe4;
+        display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    }
+    .TrafficLights { display: flex; gap: 8px; align-items: center; margin-right: 8px; }
+    .TrafficLights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+    .TrafficLights i.r { background: #ff5f57; }
+    .TrafficLights i.y { background: #febc2e; }
+    .TrafficLights i.g { background: #28c840; }
+
+    .MacDockDialog {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 440px; background: #f6f7f9; border-radius: 14px; padding: 22px 24px; z-index: 45;
+        box-shadow: 0 22px 54px rgba(0,0,0,0.40), 0 0 0 1px rgba(0,0,0,0.12);
+    }
+    .MacDockBar {
+        position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+        height: 76px; padding: 8px 16px; border-radius: 22px;
+        background: rgba(255, 255, 255, 0.24); backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        display: flex; align-items: center; gap: 14px; z-index: 35;
+    }
+    .MacDockIcon { width: 54px; height: 54px; border-radius: 13px; display: grid; place-items: center; position: relative; }
+    .MacDockIcon img { width: 54px; height: 54px; border-radius: 13px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.28); }
+    .MacDockIcon.is-active::after {
+        content: ''; position: absolute; bottom: -6px; width: 5px; height: 5px; border-radius: 50%; background: #ffffff;
+    }
+
+    /* HOME SCREEN GRIDS (IOS / IPAD / ANDROID) */
+    .DeviceHomeBg {
+        position: absolute; inset: 0;
+        background: linear-gradient(160deg, #325475 0%, #1c3349 55%, #112030 100%);
+    }
+    .AppGridPhone {
+        position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 66px);
+        justify-content: space-between; row-gap: 24px; padding: 72px 28px 0;
+    }
+    .AppGridTablet {
+        position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, 72px);
+        justify-content: space-around; row-gap: 32px; padding: 64px 60px 0;
+    }
+    .HomeTile { text-align: center; color: #ffffff; font-size: 12px; font-weight: 600; }
+    .HomeTile i {
+        display: block; width: 62px; height: 62px; border-radius: 15px; margin: 0 auto 6px;
+        background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .HomeTile img {
+        display: block; width: 62px; height: 62px; border-radius: 15px; margin: 0 auto 6px;
+        background: #ffffff; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
+    }
+    .HomeTile.is-round i, .HomeTile.is-round img { border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="Snip"></div>
+
+<script>
+(function () {
+    var Q           = new URLSearchParams(window.location.search);
+    var APP_TITLE   = 'The Demo House';
+    var FULL_NAME   = 'The Demo House - Project Vision';
+    var SHORT_NAME  = 'Demo House';
+    var HOST        = 'www.noble-architecture.com';
+    var PATH_TEXT   = '/na-apps/05__ProjectVision__CoreAppCode/?project=TV05';
+    var ICON        = '/na-apps/01__Assets__NaApps__CommonAssets/NaApps__CommonIcons/CommonIcon__NaLogoFavicon__PNG-h192px.png';
+    var HUB_URL     = '/na-apps/05__ProjectVision__CoreAppCode/index.html?project=TV05&project-folder=TV05__TheDemoHouse&year=26&pwa-test=on';
+    var TV3D_URL    = '/na-apps/30__TrueVision__CoreAppCode/Index.html?project=TV05&project-folder=TV05__TheDemoHouse&year=26&hub-button=on';
+    var SWATCHES    = ['#7b93a8', '#8ca3b5', '#698299', '#94a9ba', '#748da3', '#859cae', '#6d879e', '#8fa5b7'];
+
+    var I = {
+        back    : '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+        fwd     : '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+        reload  : '<svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
+        lock    : '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+        appAvail: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>',
+        monDown : '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg>',
+        dots    : '<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>',
+        vdots   : '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>',
+        bars    : '<svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+        share   : '<svg class="i" viewBox="0 0 24 24"><path d="M8 7l4-4 4 4M12 3v13"/><path d="M7 10H5v11h14V10h-2"/></svg>',
+        book    : '<svg class="i" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+        tabs    : '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>',
+        plusSq  : '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+        pin     : '<svg class="i" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7"/></svg>',
+        close   : '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        search  : '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+        star    : '<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3-5.5-3-5.5 3 1-6.3L3 9.7l6.2-.9z"/></svg>',
+        copy    : '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+        sidebar : '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+        home    : '<svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+        win11   : '<svg width="22" height="22" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" rx="1.4" fill="#0078d4"/><rect x="13" y="2" width="9" height="9" rx="1.4" fill="#0078d4"/><rect x="2" y="13" width="9" height="9" rx="1.4" fill="#0078d4"/><rect x="13" y="13" width="9" height="9" rx="1.4" fill="#0078d4"/></svg>',
+        win10   : '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M2 4.5l8-1.1v8H2v-6.9zm9-1.2L22 1.8v9.6H11V3.3zM2 12.6h8v8l-8-1.1v-6.9zm9 0h11v9.6L11 20.7v-8.1z"/></svg>',
+        apple   : '<svg width="15" height="17" viewBox="0 0 170 170"><path fill="#111" d="M150.4 130.3c-2.4 5.6-5.3 10.8-8.7 15.6-4.6 6.5-8.3 11-11.2 13.5-4.5 4.1-9.3 6.2-14.5 6.4-3.7 0-8.2-1.1-13.4-3.2-5.2-2.1-10-3.2-14.4-3.2-4.6 0-9.5 1.1-14.8 3.2-5.3 2.1-9.6 3.2-12.9 3.4-5 .2-10-1.9-14.9-6.5-3.2-2.8-7.1-7.5-11.7-14.1-5-7.1-9.1-15.3-12.3-24.7-3.4-10.1-5.1-19.9-5.1-29.4 0-10.9 2.7-20.3 8.2-28.2 4.3-6.2 10-11.1 17.1-14.7 7.1-3.6 14.8-5.5 23-5.6 4.5 0 10.4 1.4 17.7 4.1 7.3 2.7 12 4.1 14.1 4.1 1.6 0 6.8-1.6 15.6-4.8 8.4-3 15.5-4.3 21.3-3.8 15.7 1.3 27.6 7.5 35.6 18.6-14.1 8.6-21.1 20.6-20.9 36 .1 12 4.5 22 13.1 30 3.9 3.7 8.5 6.6 13.8 8.6-1.1 3.2-2.3 6.3-3.7 9.3zM119 32c0 9.4-3.4 18.2-10.3 26.3-8.3 9.7-18.3 15.3-29.2 14.4-.1-1.1-.2-2.3-.2-3.6 0-9 3.9-18.6 10.8-26.5 3.4-3.9 7.8-7.2 13.1-9.8 5.3-2.6 10.3-4 15.1-4.3.5 1.2.7 2.4.7 3.5z"/></svg>'
+    };
+
+    function hubFrame(w, h, mode) {
+        return '<iframe class="App" data-mode="' + (mode || 'clean') + '" width="' + w + '" height="' + h + '" src="' + HUB_URL + '"></iframe>';
+    }
+
+    function tvFrame(w, h) {
+        return '<iframe class="App" data-mode="tv3d" width="' + w + '" height="' + h + '" src="' + TV3D_URL + '"></iframe>';
+    }
+
+    function rel(el) {
+        var s = document.getElementById('Snip').getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
+    }
+
+    function ring(box, pad, radius) {
+        pad = pad == null ? 6 : pad;
+        var d = document.createElement('div');
+        d.className = 'Ring';
+        d.style.cssText = 'left:' + (box.x - pad) + 'px;top:' + (box.y - pad) + 'px;width:' + (box.w + 2 * pad) + 'px;height:' + (box.h + 2 * pad) + 'px;border-radius:' + (radius == null ? 12 : radius) + 'px';
+        document.getElementById('Snip').appendChild(d);
+        return box;
+    }
+
+    function ringSel(sel, pad, radius) {
+        var el = document.querySelector(sel);
+        return el ? ring(rel(el), pad, radius) : null;
+    }
+
+    function ringInFrame(sel, pad, radius) {
+        var f = document.querySelector('iframe.App');
+        var el = f && f.contentDocument && f.contentDocument.querySelector(sel);
+        if (!el) return null;
+        var fb = rel(f), r = el.getBoundingClientRect();
+        return ring({ x: fb.x + r.left, y: fb.y + r.top, w: r.width, h: r.height }, pad, radius);
+    }
+
+    function tip(text, x, y) {
+        var d = document.createElement('div');
+        d.className = 'Tip';
+        d.textContent = text;
+        d.style.left = Math.round(x) + 'px';
+        d.style.top = Math.round(y) + 'px';
+        document.getElementById('Snip').appendChild(d);
+        return d;
+    }
+
+    function edgeChrome(iconType) {
+        var addrIcon = iconType === 'chrome'
+            ? '<div class="BarBtn" id="ChromeInstallIcon">' + I.monDown + '</div>'
+            : '<div class="BarBtn" id="EdgeAppAvail">' + I.appAvail + '</div>';
+        var menuIcon = iconType === 'chrome'
+            ? '<div class="BarBtn" id="ChromeDots">' + I.vdots + '</div>'
+            : '<div class="BarBtn" id="EdgeDots">' + I.dots + '</div>';
+        return '<div class="Edge__Tabs"><div class="Edge__Tab"><img src="' + ICON + '"><span>' + APP_TITLE + ' | Project Vision</span>' +
+               I.close.replace('class="i"', 'class="i" style="width:14px;height:14px"') + '</div><div class="Edge__Plus">+</div>' +
+               '<div class="Win__Ctl"><i>&#8212;</i><i>&#9633;</i><i>&#10005;</i></div></div>' +
+               '<div class="Edge__Bar"><div class="BarBtn">' + I.back + '</div><div class="BarBtn">' + I.reload + '</div>' +
+               '<div class="UrlPill">' + I.lock + '<b>' + HOST + '</b><span>' + PATH_TEXT + '</span>' +
+               '<div class="UrlPill__Right">' + addrIcon + '<div class="BarBtn">' + I.star + '</div></div></div>' +
+               menuIcon + '</div>';
+    }
+
+    function iphoneShell(inner, dark) {
+        return '<div class="Iphone"><div class="Iphone__Screen"' + (dark ? ' style="background:#112030"' : '') + '>' +
+               '<div class="DynamicIsland"></div>' +
+               '<div class="IosStatus"' + (dark ? ' style="background:transparent;color:#fff"' : '') + '><span>9:41</span><span>5G &nbsp;&#9646;&#9646;&#9646;</span></div>' +
+               inner + '<div class="HomeIndicator"' + (dark ? ' style="background:#fff"' : '') + '></div></div></div>';
+    }
+
+    function homeGridHtml(gridClass, labels, roundIcons) {
+        return '<div class="' + gridClass + '">' + labels.map(function (label, idx) {
+            var isTarget = label === SHORT_NAME;
+            return '<div class="HomeTile' + (roundIcons ? ' is-round' : '') + '"' + (isTarget ? ' id="InstalledHomeIcon"' : '') + '>' +
+                   (isTarget ? '<img src="' + ICON + '">' : '<i style="background:' + SWATCHES[idx % SWATCHES.length] + '"></i>') +
+                   label + '</div>';
+        }).join('') + '</div>';
+    }
+
+    // =========================================================================
+    // ALL 25 DEVICE SNIPPETS
+    // =========================================================================
+    var SNIPS = {
+
+        // --- WINDOWS (5) ---
+        'Win-01-InstallBar': {
+            html: function () { return '<div class="WinBrowser">' + edgeChrome('edge') + hubFrame(1080, 620, 'bar') + '</div>'; },
+            mark: function () {
+                var b = ringInFrame('#naPwaInstallPromptPrimary', 6, 10);
+                if (b) tip('1. Click Install on the bar at the bottom', b.x - 195, b.y - 76);
+            }
+        },
+        'Win-02-BrowserConfirm': {
+            html: function () {
+                return '<div class="WinBrowser">' + edgeChrome('edge') + hubFrame(1080, 560, 'clean') +
+                       '<div class="BrowserDialog" style="top:92px;right:96px"><h4>Install ' + APP_TITLE + '</h4>' +
+                       '<div class="BrowserDialog__App"><img src="' + ICON + '"><div><b>' + FULL_NAME + '</b><small>' + HOST + '</small></div></div>' +
+                       '<div class="BrowserDialog__Actions"><button class="DlgBtn is-primary" id="WinConfirmBtn">Install</button><button class="DlgBtn">Not now</button></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#WinConfirmBtn', 6, 9);
+                if (b) tip('2. Click Install to confirm', b.x - 180, b.y + b.h + 14);
+            }
+        },
+        'Win-03-StandaloneWindow': {
+            html: function () {
+                return '<div class="WinBrowser"><div class="PwaTitleBar" id="StandaloneBar"><img src="' + ICON + '"><span>' + FULL_NAME + '</span>' +
+                       '<div class="Win__Ctl"><i>&#8212;</i><i>&#9633;</i><i>&#10005;</i></div></div>' + hubFrame(1080, 560, 'standalone') + '</div>';
+            },
+            mark: function () {
+                var b = ringSel('#StandaloneBar', 3, 8);
+                if (b) tip('Opens in its own clean window (no web address bar)', b.x + 280, b.y + b.h + 12);
+            }
+        },
+        'Win-04-PinTaskbar-Win11-Win10': {
+            html: function () {
+                var w11 = '<div><p class="PanelLabel"><span class="PanelBadge">Windows 11</span> Centred taskbar: right-click the open icon, then click Pin to taskbar</p>' +
+                          '<div class="WinDesk WinDesk--11">' +
+                          '<div class="JumpMenu JumpMenu--light" style="left:455px;bottom:60px">' +
+                          '<div class="JumpRow is-head"><img src="' + ICON + '">' + FULL_NAME + '</div><hr>' +
+                          '<div class="JumpRow" id="PinWin11">' + I.pin + 'Pin to taskbar</div>' +
+                          '<div class="JumpRow">' + I.close + 'Close window</div></div>' +
+                          '<div class="Task11"><div class="TaskIcon">' + I.win11 + '</div><div class="Task11__Search">' + I.search + 'Search</div>' +
+                          '<div class="TaskIcon"><i class="app" style="background:#3b82c4"></i></div>' +
+                          '<div class="TaskIcon"><i class="app" style="background:#2fa37a"></i></div>' +
+                          '<div class="TaskIcon is-open" id="IconWin11"><img src="' + ICON + '"></div></div></div></div>';
+
+                var w10 = '<div><p class="PanelLabel"><span class="PanelBadge">Windows 10</span> Bottom-left taskbar: right-click the open icon, then click Pin to taskbar</p>' +
+                          '<div class="WinDesk WinDesk--10">' +
+                          '<div class="JumpMenu JumpMenu--dark" style="left:295px;bottom:54px">' +
+                          '<div class="JumpRow is-head"><img src="' + ICON + '">' + FULL_NAME + '</div><hr>' +
+                          '<div class="JumpRow" id="PinWin10">' + I.pin + 'Pin to taskbar</div>' +
+                          '<div class="JumpRow">' + I.close + 'Close window</div></div>' +
+                          '<div class="Task10"><div class="TaskIcon">' + I.win10 + '</div><div class="Task10__Search">' + I.search + 'Type here to search</div>' +
+                          '<div class="TaskIcon"><i class="app" style="background:#3b82c4"></i></div>' +
+                          '<div class="TaskIcon"><i class="app" style="background:#e0a82e"></i></div>' +
+                          '<div class="TaskIcon is-open" id="IconWin10"><img src="' + ICON + '"></div></div></div></div>';
+
+                return '<div class="Stack">' + w11 + w10 + '</div>';
+            },
+            mark: function () {
+                ringSel('#PinWin11', 3, 8); ringSel('#IconWin11', 3, 8);
+                ringSel('#PinWin10', 3, 8); ringSel('#IconWin10', 3, 8);
+            }
+        },
+        'Win-05-AddressBarAndMenu': {
+            html: function () {
+                var edgeStrip = '<div><p class="PanelLabel"><span class="PanelBadge">Microsoft Edge</span> Click the App available icon in the address bar, or open &middot;&middot;&middot; &rarr; More tools &rarr; Apps</p>' +
+                                '<div class="WinBrowser" style="width:920px;height:230px;background:#f7f9fb">' + edgeChrome('edge') +
+                                '<div class="DropMenu" style="top:88px;right:12px">' +
+                                '<div class="DropRow"><span class="DropRow__Left">New tab</span><span>Ctrl+T</span></div>' +
+                                '<div class="DropRow"><span class="DropRow__Left">More tools &rsaquo; Apps &rsaquo;</span></div><hr>' +
+                                '<div class="DropRow is-hi" id="EdgeMenuInstall"><span class="DropRow__Left">' + I.appAvail + 'Install ' + APP_TITLE + '</span></div></div></div></div>';
+
+                var chromeStrip = '<div><p class="PanelLabel"><span class="PanelBadge">Google Chrome</span> Click the Install icon in the address bar, or open &#8942; &rarr; Cast, save and share</p>' +
+                                  '<div class="WinBrowser" style="width:920px;height:230px;background:#f7f9fb">' + edgeChrome('chrome') +
+                                  '<div class="DropMenu" style="top:88px;right:12px">' +
+                                  '<div class="DropRow"><span class="DropRow__Left">Bookmarks and lists</span><span>&rsaquo;</span></div>' +
+                                  '<div class="DropRow"><span class="DropRow__Left">Cast, save and share &rsaquo;</span></div><hr>' +
+                                  '<div class="DropRow is-hi" id="ChromeMenuInstall"><span class="DropRow__Left">' + I.monDown + 'Install page as app...</span></div></div></div></div>';
+
+                return '<div class="Stack">' + edgeStrip + chromeStrip + '</div>';
+            },
+            mark: function () {
+                var e = ringSel('#EdgeAppAvail', 4, 8);
+                if (e) tip('Or click here in address bar', e.x - 215, e.y + 42);
+                ringSel('#EdgeDots', 3, 8); ringSel('#EdgeMenuInstall', 2, 8);
+                var c = ringSel('#ChromeInstallIcon', 4, 8);
+                if (c) tip('Or click here in address bar', c.x - 215, c.y + 42);
+                ringSel('#ChromeDots', 3, 8); ringSel('#ChromeMenuInstall', 2, 8);
+            }
+        },
+
+        // --- IPHONE ON IOS (5) ---
+        'Iphone-01-SafariCard': {
+            html: function () {
+                return iphoneShell(hubFrame(390, 684, 'ios-iphone') +
+                       '<div class="Saf26Bar"><div class="Saf26Circle">' + I.back + '</div><div class="Saf26Pill">aA &nbsp;' + HOST + '</div><div class="Saf26Circle">' + I.dots + '</div></div>');
+            },
+            mark: function () {
+                var b = ringInFrame('.na-pwa-install__btn--secondary', 5, 10);
+                if (b) tip('1. Tap Got It to see Safari below', b.x + 52, b.y + b.h + 44);
+            }
+        },
+        'Iphone-02-ShareButton': {
+            html: function () {
+                var ios18 = '<div><p class="PanelLabel"><span class="PanelBadge">iOS 18 &amp; Bottom Bar</span> Tap Share in the bottom bar</p>' +
+                            '<div style="width:390px;border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(23,43,58,0.22);border:1px solid #d5dce3">' +
+                            '<div class="Saf18Bar"><div class="Saf18Bar__Addr"><b>aA</b><span>' + HOST + '</span>' + I.reload + '</div>' +
+                            '<div class="Saf18Bar__Tools"><span>' + I.back + '</span><span style="opacity:0.35">' + I.fwd + '</span>' +
+                            '<span id="Saf18Share" style="padding:6px 10px">' + I.share + '</span><span>' + I.book + '</span><span>' + I.tabs + '</span></div></div></div></div>';
+
+                var ios26 = '<div><p class="PanelLabel"><span class="PanelBadge">iOS 26 Compact Bar</span> Tap &middot;&middot;&middot; at bottom right, then tap Share</p>' +
+                            '<div style="width:390px;border-radius:24px;overflow:hidden;background:#eef2f6;padding-top:16px;position:relative;box-shadow:0 12px 32px rgba(23,43,58,0.22);border:1px solid #d5dce3">' +
+                            '<div class="IosGroup" style="margin:0 16px 96px 120px;box-shadow:0 8px 26px rgba(0,0,0,0.18)">' +
+                            '<div class="IosRow is-hi" id="Saf26ShareRow"><span>Share</span>' + I.share + '</div>' +
+                            '<div class="IosRow"><span>Add Bookmark</span>' + I.book + '</div>' +
+                            '<div class="IosRow"><span>Find on Page</span>' + I.search + '</div></div>' +
+                            '<div class="Saf26Bar" style="background:#f6f7f9;border-top:1px solid #d8dee4"><div class="Saf26Circle">' + I.back + '</div>' +
+                            '<div class="Saf26Pill">' + HOST + '</div><div class="Saf26Circle" id="Saf26MoreBtn">' + I.dots + '</div></div></div></div>';
+
+                return '<div class="Stack">' + ios18 + ios26 + '</div>';
+            },
+            mark: function () {
+                ringSel('#Saf18Share', 4, 12);
+                var m = ringSel('#Saf26MoreBtn', 4, 24);
+                var s = ringSel('#Saf26ShareRow', 2, 10);
+                if (m) tip('1. Tap ...', m.x - 95, m.y + 6);
+                if (s) tip('2. Tap Share', s.x - 118, s.y + 6);
+            }
+        },
+        'Iphone-03-AddToHomeScreen': {
+            html: function () {
+                return iphoneShell(hubFrame(390, 770, 'clean') + '<div class="DimLayer"></div>' +
+                       '<div class="IosSheet"><div style="display:flex;align-items:center;gap:12px;padding:18px 18px 14px">' +
+                       '<img src="' + ICON + '" style="width:44px;height:44px;border-radius:10px;background:#fff">' +
+                       '<div style="flex:1"><b style="font-size:15px;display:block">' + FULL_NAME + '</b><span style="font-size:12.5px;color:#6e6e73">' + HOST + '</span></div></div>' +
+                       '<div class="IosGroup">' +
+                       '<div class="IosRow"><span>Copy</span>' + I.copy + '</div>' +
+                       '<div class="IosRow"><span>Add Bookmark</span>' + I.book + '</div>' +
+                       '<div class="IosRow"><span>Add to Favourites</span>' + I.star + '</div>' +
+                       '<div class="IosRow is-hi" id="IphoneAddHomeRow"><span>Add to Home Screen</span>' + I.plusSq + '</div>' +
+                       '<div class="IosRow"><span>Find on Page</span>' + I.search + '</div></div></div>');
+            },
+            mark: function () {
+                var b = ringSel('#IphoneAddHomeRow', 3, 10);
+                if (b) tip('Scroll down and tap Add to Home Screen', b.x + 12, b.y - 44);
+            }
+        },
+        'Iphone-04-ConfirmAdd': {
+            html: function () {
+                return iphoneShell(hubFrame(390, 770, 'clean') + '<div class="DimLayer"></div>' +
+                       '<div class="IosSheet" style="height:680px">' +
+                       '<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 18px 20px;font-size:16.5px">' +
+                       '<span style="color:#007aff">Cancel</span><b>Add to Home Screen</b><span id="IphoneTopAddBtn" style="color:#007aff;font-weight:700;padding:4px 8px">Add</span></div>' +
+                       '<div class="IosGroup" style="display:flex;gap:14px;padding:14px;align-items:center">' +
+                       '<img src="' + ICON + '" style="width:60px;height:60px;border-radius:14px;background:#fff">' +
+                       '<div style="flex:1"><div style="font-size:16px;font-weight:600;border-bottom:1px solid #e5e5ea;padding-bottom:8px">' + SHORT_NAME + '</div>' +
+                       '<div style="font-size:13px;color:#6e6e73;padding-top:8px">' + HOST + '</div></div></div>' +
+                       '<div class="IosGroup"><div class="IosRow" id="IphoneWebAppToggle"><span>Open as Web App</span><span class="IosSwitch"><i></i></span></div></div>' +
+                       '<p style="margin:8px 24px;font-size:13px;color:#6e6e73">An icon will be added to your Home Screen so you can quickly open this project full screen.</p></div>');
+            },
+            mark: function () {
+                var a = ringSel('#IphoneTopAddBtn', 5, 10);
+                var w = ringSel('#IphoneWebAppToggle', 2, 10);
+                if (a) tip('Tap Add', a.x - 86, a.y + 2);
+                if (w) tip('Leave Open as Web App switched ON', w.x + 28, w.y + w.h + 14);
+            }
+        },
+        'Iphone-05-HomeScreen': {
+            html: function () {
+                var apps = ['Mail', 'Calendar', 'Photos', 'Camera', 'Maps', 'Clock', 'Notes', 'Safari', 'Files', 'Contacts', SHORT_NAME, 'Settings'];
+                return iphoneShell('<div class="DeviceHomeBg"></div>' + homeGridHtml('AppGridPhone', apps, false), true);
+            },
+            mark: function () {
+                var b = ringSel('#InstalledHomeIcon img', 7, 18);
+                if (b) tip('Open your project from your Home Screen', b.x - 195, b.y + b.h + 32);
+            }
+        },
+
+        // --- IPAD PRO ON IPADOS (4) ---
+        'Ipad-01-TopShareBar': {
+            html: function () {
+                return '<div class="Ipad"><div class="Ipad__Screen">' +
+                       '<div class="IpadStatus"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       '<div class="IpadSafariBar"><div class="IpadToolBtn">' + I.sidebar + '</div><div class="IpadToolBtn">' + I.back + '</div><div class="IpadToolBtn" style="opacity:0.35">' + I.fwd + '</div>' +
+                       '<div class="IpadAddr"><span>aA</span><b>' + HOST + '</b>' + I.reload + '</div>' +
+                       '<div class="IpadToolBtn" id="IpadShareBtn">' + I.share + '</div>' +
+                       '<div class="IpadToolBtn">' + I.book + '</div><div class="IpadToolBtn">' + I.tabs + '</div></div>' +
+                       hubFrame(1036, 622, 'clean') + '</div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#IpadShareBtn', 5, 10);
+                if (b) tip('1. On iPad, tap Share at the TOP RIGHT of Safari', b.x - 365, b.y + b.h + 14);
+            }
+        },
+        'Ipad-02-SharePopover': {
+            html: function () {
+                return '<div class="Ipad"><div class="Ipad__Screen">' +
+                       '<div class="IpadStatus"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       '<div class="IpadSafariBar"><div class="IpadToolBtn">' + I.sidebar + '</div><div class="IpadToolBtn">' + I.back + '</div><div class="IpadToolBtn" style="opacity:0.35">' + I.fwd + '</div>' +
+                       '<div class="IpadAddr"><span>aA</span><b>' + HOST + '</b>' + I.reload + '</div>' +
+                       '<div class="IpadToolBtn" style="background:#dde6f2">' + I.share + '</div>' +
+                       '<div class="IpadToolBtn">' + I.book + '</div><div class="IpadToolBtn">' + I.tabs + '</div></div>' +
+                       hubFrame(1036, 622, 'clean') +
+                       '<div class="IpadPopover">' +
+                       '<div style="display:flex;gap:12px;align-items:center;padding:4px 16px 12px"><img src="' + ICON + '" style="width:40px;height:40px;border-radius:9px;background:#fff">' +
+                       '<div><b style="font-size:14px;display:block">' + FULL_NAME + '</b><span style="font-size:12px;color:#6e6e73">' + HOST + '</span></div></div>' +
+                       '<div class="IosGroup"><div class="IosRow"><span>Copy</span>' + I.copy + '</div>' +
+                       '<div class="IosRow"><span>Add Bookmark</span>' + I.book + '</div>' +
+                       '<div class="IosRow is-hi" id="IpadAddHomeRow"><span>Add to Home Screen</span>' + I.plusSq + '</div>' +
+                       '<div class="IosRow"><span>Find on Page</span>' + I.search + '</div></div></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#IpadAddHomeRow', 3, 10);
+                if (b) tip('2. Tap Add to Home Screen in the drop-down menu', b.x - 365, b.y + 6);
+            }
+        },
+        'Ipad-03-ConfirmAddModal': {
+            html: function () {
+                return '<div class="Ipad"><div class="Ipad__Screen">' +
+                       '<div class="IpadStatus"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       '<div class="IpadSafariBar"><div class="IpadToolBtn">' + I.sidebar + '</div><div class="IpadAddr"><span>aA</span><b>' + HOST + '</b>' + I.reload + '</div></div>' +
+                       hubFrame(1036, 622, 'clean') + '<div class="DimLayer" style="top:78px"></div>' +
+                       '<div class="IpadModal">' +
+                       '<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:16.5px">' +
+                       '<span style="color:#007aff">Cancel</span><b>Add to Home Screen</b><span id="IpadConfirmAdd" style="color:#007aff;font-weight:700;padding:4px 8px">Add</span></div>' +
+                       '<div class="IosGroup" style="display:flex;gap:14px;padding:14px;align-items:center">' +
+                       '<img src="' + ICON + '" style="width:58px;height:58px;border-radius:13px;background:#fff">' +
+                       '<div style="flex:1"><div style="font-size:16px;font-weight:600;border-bottom:1px solid #e5e5ea;padding-bottom:8px">' + SHORT_NAME + '</div>' +
+                       '<div style="font-size:13px;color:#6e6e73;padding-top:8px">' + HOST + '</div></div></div>' +
+                       '<div class="IosGroup"><div class="IosRow"><span>Open as Web App</span><span class="IosSwitch"><i></i></span></div></div></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#IpadConfirmAdd', 5, 10);
+                if (b) tip('3. Tap Add at the top right of the box', b.x + b.w + 16, b.y + 2);
+            }
+        },
+        'Ipad-04-HomeScreen': {
+            html: function () {
+                var apps = ['Safari', 'Mail', 'Calendar', 'Photos', 'Maps', 'Notes', 'Files', 'FaceTime', SHORT_NAME, 'Books', 'Clock', 'Settings'];
+                return '<div class="Ipad"><div class="Ipad__Screen"><div class="DeviceHomeBg"></div>' +
+                       '<div class="IpadStatus" style="background:transparent;color:#fff;position:relative;z-index:2"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       homeGridHtml('AppGridTablet', apps, false) + '</div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#InstalledHomeIcon img', 8, 18);
+                if (b) tip('4. Tap your new project icon anytime on your iPad', b.x - 90, b.y + b.h + 34);
+            }
+        },
+
+        // --- ANDROID PHONE & TABLET (6) ---
+        'AndroidPhone-01-InstallBar': {
+            html: function () {
+                return '<div class="AndroidPhone"><div class="AndroidPhone__Screen">' +
+                       '<div class="AndroidStatus"><span>9:41</span><span>5G &nbsp;100%</span></div>' +
+                       '<div class="ChromeMobileBar">' + I.home + '<div class="ChromeMobilePill">' + I.lock + '<span>' + HOST + '</span></div><div class="ChromeTabCount">1</div>' + I.vdots + '</div>' +
+                       hubFrame(390, 734, 'bar') + '</div></div>';
+            },
+            mark: function () {
+                var b = ringInFrame('#naPwaInstallPromptPrimary', 5, 10);
+                if (b) tip('1. Tap Install at the bottom', b.x - 42, b.y - 172);
+            }
+        },
+        'AndroidPhone-02-ChromeSheet': {
+            html: function () {
+                return '<div class="AndroidPhone"><div class="AndroidPhone__Screen">' +
+                       '<div class="AndroidStatus"><span>9:41</span><span>5G &nbsp;100%</span></div>' +
+                       '<div class="ChromeMobileBar">' + I.home + '<div class="ChromeMobilePill">' + I.lock + '<span>' + HOST + '</span></div><div class="ChromeTabCount">1</div>' + I.vdots + '</div>' +
+                       hubFrame(390, 734, 'clean') + '<div class="DimLayer"></div>' +
+                       '<div class="M3BottomSheet"><div class="M3Handle"></div>' +
+                       '<div style="font-size:20px;font-weight:600;color:#202124;margin-bottom:16px">Install app</div>' +
+                       '<div style="display:flex;gap:14px;align-items:center"><img src="' + ICON + '" style="width:50px;height:50px;border-radius:12px;background:#f1f3f4;padding:2px">' +
+                       '<div><b style="font-size:16px;display:block;color:#202124">' + FULL_NAME + '</b><span style="font-size:13.5px;color:#5f6368">' + HOST + '</span></div></div>' +
+                       '<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;font-weight:600;font-size:14.5px">' +
+                       '<span style="padding:10px 18px;color:#0b57d0">Cancel</span>' +
+                       '<span id="AndroidSheetInstall" style="padding:10px 24px;border-radius:20px;background:#0b57d0;color:#fff">Install</span></div></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#AndroidSheetInstall', 5, 22);
+                if (b) tip('2. Tap Install to confirm', b.x - 165, b.y - 46);
+            }
+        },
+        'AndroidPhone-03-HomeScreen': {
+            html: function () {
+                var apps = ['Phone', 'Messages', 'Chrome', 'Camera', 'Gmail', 'Photos', 'Maps', 'Calendar', 'Files', 'Clock', SHORT_NAME, 'Settings'];
+                return '<div class="AndroidPhone"><div class="AndroidPhone__Screen"><div class="DeviceHomeBg"></div>' +
+                       '<div class="AndroidStatus" style="background:transparent;color:#fff;position:relative;z-index:2"><span>9:41</span><span>5G &nbsp;100%</span></div>' +
+                       homeGridHtml('AppGridPhone', apps, true) + '</div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#InstalledHomeIcon img', 7, 36);
+                if (b) tip('3. Open from your Home Screen', b.x - 170, b.y + b.h + 32);
+            }
+        },
+        'AndroidPhone-04-ChromeAndSamsungMenu': {
+            html: function () {
+                var chromeCard = '<div><p class="PanelLabel"><span class="PanelBadge">Google Chrome</span> Tap &#8942; then Add to Home screen</p>' +
+                                 '<div style="width:360px;height:320px;border-radius:22px;overflow:hidden;background:#eef2f6;position:relative;border:1px solid #d5dce3;box-shadow:0 12px 30px rgba(23,43,58,0.20)">' +
+                                 '<div class="ChromeMobileBar">' + I.home + '<div class="ChromeMobilePill">' + HOST + '</div><span id="ChromeKebab" style="padding:4px">' + I.vdots + '</span></div>' +
+                                 '<div class="DropMenu" style="top:58px;right:10px;width:250px">' +
+                                 '<div class="DropRow"><span class="DropRow__Left">New tab</span></div>' +
+                                 '<div class="DropRow"><span class="DropRow__Left">' + I.share + 'Share...</span></div>' +
+                                 '<div class="DropRow is-hi" id="ChromeDroidAdd"><span class="DropRow__Left">' + I.plusSq + 'Add to Home screen</span></div>' +
+                                 '<div class="DropRow"><span class="DropRow__Left">Settings</span></div></div></div></div>';
+
+                var samsungCard = '<div><p class="PanelLabel"><span class="PanelBadge">Samsung Internet</span> Tap &#8801; then Add page to &rarr; Home screen</p>' +
+                                  '<div style="width:360px;height:320px;border-radius:22px;overflow:hidden;background:#eef2f6;position:relative;border:1px solid #d5dce3;box-shadow:0 12px 30px rgba(23,43,58,0.20)">' +
+                                  '<div class="DropMenu" style="bottom:62px;right:12px;width:250px">' +
+                                  '<div class="DropRow"><span class="DropRow__Left">Bookmarks</span></div>' +
+                                  '<div class="DropRow is-hi" id="SamsungAddRow"><span class="DropRow__Left">' + I.plusSq + 'Add page to &rarr; Home screen</span></div>' +
+                                  '<div class="DropRow"><span class="DropRow__Left">Share</span></div></div>' +
+                                  '<div style="position:absolute;left:0;right:0;bottom:0;height:52px;background:#fff;border-top:1px solid #dce3e8;display:flex;justify-content:space-around;align-items:center;padding:0 14px">' +
+                                  I.back + I.fwd + I.home + I.tabs + '<span id="SamsungBars" style="padding:6px">' + I.bars + '</span></div></div></div>';
+
+                return '<div class="SideBySide">' + chromeCard + samsungCard + '</div>';
+            },
+            mark: function () {
+                ringSel('#ChromeKebab', 4, 16); ringSel('#ChromeDroidAdd', 2, 8);
+                ringSel('#SamsungBars', 4, 12); ringSel('#SamsungAddRow', 2, 8);
+            }
+        },
+        'AndroidTablet-01-InstallBar': {
+            html: function () {
+                return '<div class="AndroidTablet"><div class="AndroidTablet__Screen">' +
+                       '<div class="AndroidStatus" style="background:#e8eaed"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       '<div class="ChromeMobileBar" style="background:#f8f9fa">' + I.back + I.fwd + I.reload +
+                       '<div class="ChromeMobilePill" style="max-width:640px;margin:0 auto">' + I.lock + '<b>' + HOST + '</b><span style="color:#5f6368">' + PATH_TEXT + '</span></div>' +
+                       '<span style="padding:6px">' + I.vdots + '</span></div>' +
+                       hubFrame(1040, 590, 'bar') + '</div></div>';
+            },
+            mark: function () {
+                var b = ringInFrame('#naPwaInstallPromptPrimary', 6, 10);
+                if (b) tip('1. On your Android tablet, tap Install on the bottom bar', b.x - 310, b.y - 76);
+            }
+        },
+        'AndroidTablet-02-ConfirmAndHome': {
+            html: function () {
+                return '<div class="AndroidTablet"><div class="AndroidTablet__Screen">' +
+                       '<div class="AndroidStatus" style="background:#e8eaed"><span>9:41 &nbsp;Tue 5 Dec</span><span>Wi-Fi &nbsp;100%</span></div>' +
+                       '<div class="ChromeMobileBar" style="background:#f8f9fa">' + I.back + I.reload +
+                       '<div class="ChromeMobilePill" style="max-width:640px;margin:0 auto">' + I.lock + '<b>' + HOST + '</b></div>' + I.vdots + '</div>' +
+                       hubFrame(1040, 590, 'clean') + '<div class="DimLayer" style="top:86px"></div>' +
+                       '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;background:#fff;border-radius:24px;padding:24px 26px;z-index:30;box-shadow:0 20px 50px rgba(0,0,0,0.35)">' +
+                       '<div style="font-size:20px;font-weight:600;color:#202124;margin-bottom:16px">Install app</div>' +
+                       '<div style="display:flex;gap:14px;align-items:center"><img src="' + ICON + '" style="width:52px;height:52px;border-radius:12px;background:#f1f3f4;padding:2px">' +
+                       '<div><b style="font-size:16px;display:block">' + FULL_NAME + '</b><span style="font-size:13.5px;color:#5f6368">' + HOST + '</span></div></div>' +
+                       '<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;font-weight:600">' +
+                       '<span style="padding:10px 18px;color:#0b57d0">Cancel</span>' +
+                       '<span id="TabDroidConfirm" style="padding:10px 24px;border-radius:20px;background:#0b57d0;color:#fff">Install</span></div></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#TabDroidConfirm', 5, 22);
+                if (b) tip('2. Tap Install: the icon is added to your tablet Home Screen', b.x - 280, b.y + b.h + 16);
+            }
+        },
+
+        // --- MACBOOK ON MACOS (4) ---
+        'Mac-01-SafariMenuFileAddToDock': {
+            html: function () {
+                return '<div class="MacScreen">' +
+                       '<div class="MacMenuBar"><span>' + I.apple + '</span><span class="MacMenuItem is-bold">Safari</span>' +
+                       '<span class="MacMenuItem is-open" id="MacFileMenu">File</span><span class="MacMenuItem">Edit</span><span class="MacMenuItem">View</span>' +
+                       '<span class="MacMenuItem">History</span><span class="MacMenuItem">Bookmarks</span><span class="MacMenuItem">Window</span><span class="MacMenuItem">Help</span>' +
+                       '<span style="margin-left:auto;font-weight:600;font-size:12.5px">Tue 5 Dec &nbsp;9:41</span></div>' +
+                       '<div class="MacFileDropdown">' +
+                       '<div class="MacFileRow"><span>New Window</span><span class="sc">&#8984;N</span></div>' +
+                       '<div class="MacFileRow"><span>New Tab</span><span class="sc">&#8984;T</span></div><hr>' +
+                       '<div class="MacFileRow is-hi" id="MacAddToDockItem"><span>Add to Dock...</span></div>' +
+                       '<div class="MacFileRow"><span>Share</span><span>&rsaquo;</span></div><hr>' +
+                       '<div class="MacFileRow"><span>Print...</span><span class="sc">&#8984;P</span></div></div>' +
+                       '<div class="MacWindow"><div class="MacSafariToolbar"><div class="TrafficLights"><i class="r"></i><i class="y"></i><i class="g"></i></div>' +
+                       I.sidebar + I.back + '<div class="IpadAddr" style="max-width:480px">' + I.lock + '<b>' + HOST + '</b>' + I.reload + '</div>' +
+                       '<div id="MacToolbarShare" style="margin-left:auto;padding:5px;color:#444">' + I.share + '</div>' + I.plusSq + '</div>' +
+                       hubFrame(1032, 540, 'clean') + '</div></div>';
+            },
+            mark: function () {
+                ringSel('#MacFileMenu', 3, 6);
+                var b = ringSel('#MacAddToDockItem', 3, 8);
+                if (b) tip('1. Click File at the top-left of your Mac screen, then Add to Dock...', b.x + b.w + 16, b.y + 2);
+            }
+        },
+        'Mac-02-SafariAddToDockDialog': {
+            html: function () {
+                return '<div class="MacScreen">' +
+                       '<div class="MacMenuBar"><span>' + I.apple + '</span><span class="MacMenuItem is-bold">Safari</span><span class="MacMenuItem">File</span><span class="MacMenuItem">Edit</span><span style="margin-left:auto;font-weight:600;font-size:12.5px">Tue 5 Dec &nbsp;9:41</span></div>' +
+                       '<div class="MacWindow"><div class="MacSafariToolbar"><div class="TrafficLights"><i class="r"></i><i class="y"></i><i class="g"></i></div>' +
+                       '<div class="IpadAddr" style="max-width:480px">' + I.lock + '<b>' + HOST + '</b>' + I.reload + '</div></div>' +
+                       hubFrame(1032, 520, 'clean') + '<div class="DimLayer" style="top:46px"></div>' +
+                       '<div class="MacDockDialog"><h4 style="margin:0 0 16px;font-size:16.5px;color:#111">Add to Dock</h4>' +
+                       '<div style="display:flex;gap:16px;align-items:center;background:#fff;padding:14px;border-radius:10px;border:1px solid #dcdfe4">' +
+                       '<img src="' + ICON + '" style="width:58px;height:58px;border-radius:13px">' +
+                       '<div style="flex:1"><div style="font-size:14px;font-weight:600;padding:6px 10px;border:1px solid #b8c4d0;border-radius:6px;background:#fff">' + FULL_NAME + '</div>' +
+                       '<div style="font-size:12.5px;color:#6e6e73;margin-top:6px">' + HOST + '</div></div></div>' +
+                       '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">' +
+                       '<button class="DlgBtn">Cancel</button><button class="DlgBtn is-primary" id="MacDialogAddBtn" style="background:#0068da;border-color:#0068da">Add</button></div></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#MacDialogAddBtn', 5, 8);
+                if (b) tip('2. Click Add', b.x - 115, b.y + 2);
+            }
+        },
+        'Mac-03-MacDockInstalled': {
+            html: function () {
+                return '<div class="MacScreen" style="height:680px">' +
+                       '<div class="MacMenuBar"><span>' + I.apple + '</span><span class="MacMenuItem is-bold">' + FULL_NAME + '</span><span class="MacMenuItem">File</span><span class="MacMenuItem">Window</span><span style="margin-left:auto;font-weight:600;font-size:12.5px">Tue 5 Dec &nbsp;9:41</span></div>' +
+                       '<div class="MacWindow" style="margin:16px 40px 0"><div style="height:36px;background:#172b3a;color:#fff;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600">' +
+                       '<div class="TrafficLights"><i class="r"></i><i class="y"></i><i class="g"></i></div><span style="margin-left:8px">' + FULL_NAME + '</span></div>' +
+                       hubFrame(1000, 490, 'standalone') + '</div>' +
+                       '<div class="MacDockBar">' +
+                       '<div class="MacDockIcon"><i style="width:52px;height:52px;border-radius:12px;background:#3b82c4;display:block"></i></div>' +
+                       '<div class="MacDockIcon"><i style="width:52px;height:52px;border-radius:12px;background:#2fa37a;display:block"></i></div>' +
+                       '<div class="MacDockIcon"><i style="width:52px;height:52px;border-radius:12px;background:#e0a82e;display:block"></i></div>' +
+                       '<div class="MacDockIcon is-active" id="MacDockNaIcon"><img src="' + ICON + '"></div></div></div>';
+            },
+            mark: function () {
+                var b = ringSel('#MacDockNaIcon', 6, 16);
+                if (b) tip('3. Open anytime straight from your Mac Dock', b.x + b.w + 18, b.y + 8);
+            }
+        },
+        'Mac-04-ChromeEdgeInstall': {
+            html: function () {
+                return '<div class="MacScreen">' +
+                       '<div class="MacMenuBar"><span>' + I.apple + '</span><span class="MacMenuItem is-bold">Chrome</span><span class="MacMenuItem">File</span><span class="MacMenuItem">Edit</span><span style="margin-left:auto;font-weight:600;font-size:12.5px">Tue 5 Dec &nbsp;9:41</span></div>' +
+                       '<div class="MacWindow"><div class="Edge__Tabs" style="padding-left:14px"><div class="TrafficLights" style="align-self:center"><i class="r"></i><i class="y"></i><i class="g"></i></div>' +
+                       '<div class="Edge__Tab"><img src="' + ICON + '"><span>' + APP_TITLE + ' | Project Vision</span></div></div>' +
+                       '<div class="Edge__Bar"><div class="BarBtn">' + I.back + '</div><div class="BarBtn">' + I.reload + '</div>' +
+                       '<div class="UrlPill">' + I.lock + '<b>' + HOST + '</b><span>' + PATH_TEXT + '</span>' +
+                       '<div class="UrlPill__Right"><div class="BarBtn" id="MacChromeIcon">' + I.monDown + '</div></div></div><div class="BarBtn">' + I.vdots + '</div></div>' +
+                       hubFrame(1032, 540, 'bar') + '</div></div>';
+            },
+            mark: function () {
+                var b = ringInFrame('#naPwaInstallPromptPrimary', 6, 10);
+                var c = ringSel('#MacChromeIcon', 4, 8);
+                if (b) tip('1. In Chrome or Edge on Mac, click Install at the bottom', b.x - 355, b.y - 76);
+                if (c) tip('Or click Install in the address bar', c.x - 235, c.y + 42);
+            }
+        },
+
+        // --- SHARED POST-INSTALL NAVIGATION (1) ---
+        'Shared-01-ProjectHubButton': {
+            html: function () {
+                return '<div class="WinBrowser"><div class="PwaTitleBar"><img src="' + ICON + '"><span>' + FULL_NAME + '</span>' +
+                       '<div class="Win__Ctl"><i>&#8212;</i><i>&#9633;</i><i>&#10005;</i></div></div>' + tvFrame(1080, 580) + '</div>';
+            },
+            mark: function () {
+                var b = ringInFrame('#pvHubButton', 6, 22);
+                if (b) tip('Click Project Hub anytime to return to your 4 project apps', b.x, b.y - 54);
+            }
+        }
+    };
+
+    window.__snipList = Object.keys(SNIPS);
+    var current = SNIPS[Q.get('snip')];
+    if (!current) {
+        document.getElementById('Snip').innerHTML = '<p>Available snippets (' + window.__snipList.length + '): ' + window.__snipList.join(', ') + '</p>';
+        window.__snipReady = true;
+        return;
+    }
+
+    document.getElementById('Snip').innerHTML = current.html();
+
+    function configureHubFrame(doc, win, mode) {
+        if (!doc || !doc.head) return false;
+        if (!doc.getElementById('StudioCleanOverrides')) {
+            var st = doc.createElement('style');
+            st.id = 'StudioCleanOverrides';
+            st.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; } ' +
+                             '#pvDevTools, #pvInvoiceToast, #pvInvoiceOverdue { display: none !important; } ' +
+                             'html, body { overflow: hidden !important; }';
+            if (mode === 'standalone') {
+                st.textContent += ' #pvInstallRow, .na-pwa-install { display: none !important; }';
+            }
+            doc.head.appendChild(st);
+        }
+        if (doc.body && doc.body.dataset.pvHubReady !== 'true') return false;
+
+        // Light up IdeaVision too on the demo hub so all 4 project apps look complete
+        var ideaCard  = doc.getElementById('pvCardIdeaVision');
+        var ideaBadge = doc.getElementById('pvBadgeIdeaVision');
+        if (ideaCard && ideaBadge) {
+            ideaCard.classList.remove('pv-card--disabled');
+            ideaCard.href = '#';
+            ideaBadge.textContent = 'Available';
+            ideaBadge.className = 'pv-card__badge pv-card__badge--available';
+        }
+
+        if (mode === 'clean' || mode === 'standalone') {
+            if (win.ProjectVision__Pwa__PromptUi) win.ProjectVision__Pwa__PromptUi.hide();
+            return true;
+        }
+
+        if (mode === 'bar' && win.ProjectVision__Pwa__PromptUi) {
+            if (!doc.querySelector('.na-pwa-install__bar')) {
+                win.ProjectVision__Pwa__PromptUi.show({
+                    variant              : 'bar',
+                    iconUrl              : ICON,
+                    iconAltText          : FULL_NAME,
+                    title                : 'Install ' + APP_TITLE,
+                    lead                 : 'Adds an icon that opens your project in its own window, with no browser bars in the way.',
+                    primaryActionLabel   : 'Install',
+                    secondaryActionLabel : 'Not Now',
+                    onPrimary            : function () {},
+                    onDismiss            : function () {}
+                });
+            }
+            return Boolean(doc.querySelector('#naPwaInstallPromptPrimary'));
+        }
+
+        if (mode === 'ios-iphone' && win.ProjectVision__Pwa__Handler__IosSafari) {
+            if (!doc.querySelector('.na-pwa-install__card')) {
+                win.ProjectVision__Pwa__Handler__IosSafari.activate({ platformId: 'ios-safari-iphone', isIpadDevice: false });
+                win.ProjectVision__Pwa__Handler__IosSafari.requestShow();
+            }
+            return Boolean(doc.querySelector('.na-pwa-install__card'));
+        }
+
+        return true;
+    }
+
+    var startedAt = Date.now();
+    (function pollReady() {
+        var f = document.querySelector('iframe.App');
+        if (!f) {
+            if (current.mark) current.mark();
+            window.__snipReady = true;
+            return;
+        }
+        var doc = null, win = null;
+        try { doc = f.contentDocument; win = f.contentWindow; } catch (e) { doc = null; }
+        var mode = f.getAttribute('data-mode') || 'clean';
+        var done = false;
+
+        if (mode === 'tv3d') {
+            if (doc && doc.head && !doc.getElementById('StudioTvClean')) {
+                var st = doc.createElement('style');
+                st.id = 'StudioTvClean';
+                st.textContent = '#naDevToolsMenu, #naDevToolsBtn, [id*="DevTools"], .na-pwa-install { display: none !important; }';
+                doc.head.appendChild(st);
+            }
+            var hubBtn = doc && doc.getElementById('pvHubButton');
+            var ov = doc && doc.getElementById('loadingOverlay');
+            var ovGone = Boolean(ov && (ov.style.display === 'none' || getComputedStyle(ov).opacity === '0'));
+            done = Boolean(hubBtn && ovGone && Date.now() - startedAt > 4000);
+        } else {
+            done = configureHubFrame(doc, win, mode);
+        }
+
+        if (!done && Date.now() - startedAt < 22000) {
+            setTimeout(pollReady, 200);
+            return;
+        }
+
+        setTimeout(function () {
+            if (current.mark) current.mark();
+            window.__snipReady = true;
+        }, 250);
+    })();
+})();
+</script>
+</body>
+</html>

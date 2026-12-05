@@ -6,22 +6,28 @@
 // NAMESPACE  : TrueVision3D
 // MODULE     : TrueVision__Pwa__Handler__IosNonSafari
 // AUTHOR     : Adam Noble - Noble Architecture
-// PURPOSE    : Send iOS Chrome / Edge / Firefox clients to Safari to install
+// PURPOSE    : Install steps for iOS Chrome / Edge / Firefox clients
 // CREATED    : 27-Aug-2026
 //
 // DESCRIPTION:
-// - Every browser on iOS and iPadOS is required to use WebKit, but only Safari
-//   exposes the Add to Home Screen entry. A client who opened the project link
-//   from an email inside Chrome therefore cannot install without switching.
-// - iOS offers no reliable deep link that a third-party browser is guaranteed
-//   to honour, so the card offers a Copy Link action instead and explains the
-//   two-step switch.
-// - The link copied is the canonical project launch URL, so pasting it into
+// - Since iOS 16.4, Chrome, Edge and Firefox on iPhone and iPad can add a web
+//   app to the Home Screen from their own Share menu, the same WebKit route
+//   Safari uses. Chrome keeps its Share button in the address bar; Edge and
+//   Firefox keep Share in their browser menu. The card gives this browser's
+//   own steps.
+// - An older iPhone or iPad has no such entry, so the card still offers Copy
+//   Link: the link is the canonical project launch URL, so pasting it into
 //   Safari lands on exactly the right project.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.16)
+// - Rewritten for iOS 16.4 and later, as the Project Hub's copy: this
+//   browser's own Share steps first, Copy Link and Safari as the fallback.
+//   The card used to say only Safari could install.
+// - On the live site the card offers the project app, named from it.
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release, ported from the ValeVision3D / Whitecardopedia PWA stack.
 //
@@ -36,6 +42,7 @@
     // MODULE VARIABLES | Active Platform Context
     // ------------------------------------------------------------
     let TrueVision__Pwa__Handler__IosNonSafari__PlatformIdContext    = '';                                                          // <-- Active platform identifier
+    let TrueVision__Pwa__Handler__IosNonSafari__Descriptor           = null;                                                        // <-- Cached platform descriptor
     let TrueVision__Pwa__Handler__IosNonSafari__SuppressShow         = false;                                                       // <-- Suppress flag set by the controller
     let TrueVision__Pwa__Handler__IosNonSafari__LinkWasCopied        = false;                                                       // <-- Drives the confirmation re-render
     // ------------------------------------------------------------
@@ -57,33 +64,57 @@
     // ---------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Name Where This Browser Keeps Its Share Menu
+    // ---------------------------------------------------------------
+    function TrueVision__Pwa__Handler__IosNonSafari__GetShareStep() {
+        const descriptor    = TrueVision__Pwa__Handler__IosNonSafari__Descriptor || {};                                             // <-- Cached descriptor
+        const browserLabel  = descriptor.browserEngineLabel || '';                                                                  // <-- chrome, edge, firefox
+
+        if (browserLabel === 'chrome') {
+            return 'Tap the Share button in the address bar - the square with an arrow pointing up.';                               // <-- Chrome: Share in the address bar
+        }
+        if (browserLabel === 'edge' || browserLabel === 'firefox') {
+            return 'Open the browser menu and tap "Share".';                                                                        // <-- Edge and Firefox: Share in the menu
+        }
+        return 'Open the browser\'s Share menu - the square with an arrow pointing up.';                                            // <-- Any other iOS browser
+    }
+    // ---------------------------------------------------------------
+
+
     // HELPER FUNCTION | Build the Prompt Configuration
     // ---------------------------------------------------------------
     function TrueVision__Pwa__Handler__IosNonSafari__BuildPromptConfig() {
         const urlHelper     = window.TrueVision__Pwa__Url || null;                                                                  // <-- Absolute URL helper
-        const contextData   = window.TrueVision__Pwa__ProjectContext.get();                                                         // <-- Project descriptor
+        const offer         = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
+        const descriptor    = TrueVision__Pwa__Handler__IosNonSafari__Descriptor || {};                                             // <-- Cached descriptor
         const iconUrl       = urlHelper ? urlHelper.getIconUrls().icon192 : null;                                                   // <-- 192px app icon
         const wasCopied     = TrueVision__Pwa__Handler__IosNonSafari__LinkWasCopied;                                                // <-- Confirmation state
+        const deviceLabel   = descriptor.isIpadDevice ? 'iPad' : 'iPhone';                                                          // <-- Used in the copy
+
+        const projectLead   = offer.displayName
+            ? `Keep ${offer.displayName} one tap away.`                                                                              // <-- Project specific lead
+            : `Keep ${offer.productName} one tap away.`;                                                                             // <-- Generic lead
 
         const leadText      = wasCopied
-            ? 'Link copied. Now open Safari and paste it into the address bar.'                                                     // <-- Post-copy confirmation
-            : 'Installing on iPhone and iPad only works in Safari.';                                                                // <-- Opening explanation
+            ? 'Link copied. Open Safari, paste it into the address bar, then tap Share and "Add to Home Screen".'                   // <-- Post-copy confirmation
+            : projectLead;                                                                                                          // <-- Opening line
 
-        const projectPhrase = contextData.displayName ? contextData.displayName : 'TrueVision 3D';                                  // <-- Named project where known
+        const opensWhat     = offer.isProjectApp ? 'your project' : 'your model';                                                   // <-- The hub or the model
 
         return {
             variant                 : 'card',                                                                                       // <-- Centred instruction card
             iconUrl                 : iconUrl,
-            iconAltText             : contextData.appName,
-            title                   : 'Open in Safari to Install',
+            iconAltText             : offer.appName,
+            title                   : 'Add to Home Screen',
             lead                    : leadText,
-            body                    : `Apple only lets Safari add apps to the Home Screen. Copy the link to ${projectPhrase}, `
-                                    + 'open it in Safari, and you can install from there.',
-            stepsTitle              : 'Three steps',
+            body                    : `Adding this to your ${deviceLabel} Home Screen gives you an icon that opens ${opensWhat} `
+                                    + 'full screen, with no browser bars in the way. If "Add to Home Screen" is not in the '
+                                    + 'list, tap "Copy Link" and open the link in Safari instead.',
+            stepsTitle              : 'From this browser',
             steps                   : [
-                'Tap "Copy Link" below.',
-                'Open Safari, paste the link into the address bar and load the page.',
-                'In Safari, tap Share and choose "Add to Home Screen".'
+                TrueVision__Pwa__Handler__IosNonSafari__GetShareStep(),
+                'Choose "Add to Home Screen" - scroll down the list if you cannot see it.',
+                'Tap "Add". The icon appears on your Home Screen straight away.'
             ],
             primaryActionLabel      : wasCopied ? 'Link Copied' : 'Copy Link',
             secondaryActionLabel    : 'Got It',
@@ -161,6 +192,7 @@
     // ------------------------------------------------------------
     function TrueVision__Pwa__Handler__IosNonSafari__Activate(platformDescriptor) {
         TrueVision__Pwa__Handler__IosNonSafari__PlatformIdContext = (platformDescriptor && platformDescriptor.platformId) || 'ios-non-safari';
+        TrueVision__Pwa__Handler__IosNonSafari__Descriptor        = platformDescriptor || null;                                     // <-- Cache the descriptor for the steps
     }
     // ---------------------------------------------------------------
 
@@ -177,7 +209,7 @@
         }
 
         TrueVision__Pwa__Handler__IosNonSafari__LinkWasCopied = false;                                                              // <-- Always open in the pre-copy state
-        window.TrueVision__Pwa__PromptUi.show(TrueVision__Pwa__Handler__IosNonSafari__BuildPromptConfig());                         // <-- Render the redirect card
+        window.TrueVision__Pwa__PromptUi.show(TrueVision__Pwa__Handler__IosNonSafari__BuildPromptConfig());                         // <-- Render the instruction card
     }
     // ---------------------------------------------------------------
 

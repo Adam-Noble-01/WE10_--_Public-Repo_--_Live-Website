@@ -1252,7 +1252,10 @@
         .sidebar,
         .loading-overlay,
         .sign-document-section .btn,
-        .nav-menu {
+        .nav-menu,
+        .na-invoice-switcher,
+        .na-invoice-footer-nav,
+        .na-quotation-back-link {
             display                : none !important;
         }
         

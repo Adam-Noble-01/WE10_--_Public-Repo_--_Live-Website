@@ -2,6 +2,77 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.16  -  05-Dec-2026
+### The Install Offer Installs the Project's Own App, Which Opens on the Project Hub; a Project Hub Button Inside It
+
+**What Adam asked for** (05-Dec-2026)
+- "I want each client to have access to their dashboard with the different apps ... At the moment, the app only
+  installs TrueVision 3D per project, but I want it to install ProjectVision, sort of the level above rather than the
+  individual apps."
+- On the plan: "Yes build. Ensure it will be supported on Windows, on iOS, on Android, and on MacOS".
+
+**What was wrong**
+- Installing from TrueVision gave an app that opened one model and nothing else. The Project Hub, the client's front
+  door to the drawings, documents, IdeaVision board and Project Admin, could not be installed at all.
+
+**Now**
+- **On the live site the install offer is the project app** (ProjectVision v0.5.7): the same app the Project Hub
+  installs, one per project code, opening on the project's hub, its scope the whole `na-apps` folder, so TrueVision,
+  Project Admin, IdeaVision and PlanVision all open inside its window. Its manifest comes whole from the hub's
+  `ProjectVision__Pwa__ProjectApp__.js`, loaded first in `<head>`. The name comes from the project folder on both
+  pages ("Juggles Joint - Project Vision"), because the index's and the project data's names differ and Chromium asks
+  the client to approve a renamed app.
+- The registrar also registers the hub's service worker, which Chromium needs before it offers the install.
+- The install cards name the project app and say it opens the project. iPhone and iPad Chrome, Edge and Firefox get
+  their own Share steps (iOS 16.4 on), with Copy Link and Safari as the fallback, instead of "only Safari can
+  install"; Firefox on a desktop is pointed at Chrome or Edge, or Safari on a Mac; Mac Safari's card says Add to Dock
+  needs macOS Sonoma. ChromeOS gets the one-tap bar, and an iPad asking for the desktop site in Chrome, Edge or
+  Firefox gets its own browser's steps.
+- **A Project Hub button**, bottom left, inside the installed app only (`?hub-button=on` shows it anywhere, for
+  testing): the way back to the hub where there is no browser back button. Icon only on a phone.
+- On this PC's servers and inside the Studio's frame nothing changes: TrueVision keeps its own manifest, and
+  `?pwa-test=on` turns the project app on there for testing. Icons installed before keep working and still open the
+  model; Chromium offers the project app beside them.
+
+**Files**
+- `Index.html`: the project app module first in `<head>`; the hub button's tag after the install modules
+- `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__Manifest__Builder__.js` 1.2.0
+  (`isProjectApp`, `describeOffer`)
+- `.../TrueVision__Pwa__ServiceWorker__Registrar__.js` 1.4.0: the hub's worker
+- `.../TrueVision__Pwa__PlatformDetector__.js` 1.0.1: ChromeOS, desktop-site browsers on an iPad
+- `.../TrueVision__Pwa__Handler__Chromium__.js` 1.0.1, `...IosSafari__.js` 1.0.2, `...MacSafari__.js` 1.0.1,
+  `...IosNonSafari__.js` 1.1.0, `...GenericManual__.js` 1.0.1
+- `.../TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.20
+- `.../README__PwaInstallability__.md`: the project app section, the routing table, the file map
+- From ProjectVision v0.5.7, in the hub's folder: `ProjectVision__Pwa__ProjectApp__.js` 1.0.0,
+  `ProjectVision__ProjectApp__HubButton__.js` 1.0.0, `04__Style__AppStylesheets/StyleSheet__HubButton__.css` 1.0.0
+
+Service worker token: `2026-12-05-01`.
+
+**Tested** (the MCP's sandbox, JW02, web build at `tv3d-web.localhost`)
+- One manifest link, the project app's: id `.../05__ProjectVision__CoreAppCode/index.html?project=JW02`, start
+  address the hub with project, folder and year, scope `/na-apps/`, name "Juggles Joint - Project Vision", label
+  "Juggles"; the Home Screen meta tags match it.
+- The Project Hub button at 1600 x 900 (bottom left, clear of the scene strip) and on a phone (icon only); its link
+  opens the hub with project, folder and year. In a browser tab it stays hidden.
+- On an iPhone the offer is the project app (`describeOffer`: "Juggles Joint - Project Vision"), and the card reads
+  as the hub's does: "Add to Home Screen" with Safari's three steps. Its manifest's id and start address are the
+  hub's own, character for character.
+- Both platform detectors, the hub's and this one, with 31 real user agents: Windows Chrome, Edge, Opera and Firefox;
+  macOS Chrome, Edge, Safari and Firefox; iPhone Safari, Chrome, Edge and Firefox; iPad Safari (old and iPadOS user
+  agents), iPad Chrome, and Chrome, Edge and Firefox on an iPad asking for the desktop site; Android Chrome, Edge,
+  Samsung Internet, a tablet and Firefox; ChromeOS; Linux; installed windows on Windows, a Mac, an iPhone and
+  Android. Every one gets the right card, and the two detectors agree on all 31.
+- The hub's service worker run in Node: it takes over at once, page loads go to the network (through navigation
+  preload), no connection gives the branded offline page, and everything else is left to the browser (11 checks).
+- `node --check` on every changed script.
+
+**Not tested**
+- A real install on a device: Adam's checklist after the push.
+- The hub's worker registering in a real browser: the MCP's headless browser blocks every worker by design, and the
+  desktop app's browser pane would not fetch one. Chromium's one-tap bar waits on it, so the checklist covers it.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.15  -  04-Dec-2026
 ### The Scene Inspector's Window: Drag the Dividers to Size the Tree and the Selection; the Tree's Header Follows Its Columns
 

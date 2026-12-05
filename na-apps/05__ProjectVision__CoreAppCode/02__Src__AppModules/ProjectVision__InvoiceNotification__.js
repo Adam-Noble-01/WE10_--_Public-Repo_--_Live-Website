@@ -13,6 +13,12 @@
 // - Pre-due (0-7 days): dismissible toast overlay covering cards
 // - Overdue (past 7 days): non-dismissible red warning blocking cards
 // - Links directly to the invoice in the Project Admin tool
+// - initialise() returns a promise that settles once the check is done
+//   (ProjectVision v0.5.7): an overdue notice is on screen by then
+// - The install offer comes first (Adam, 05-Dec-2026: "Do the install app
+//   first, and then, if it's cleared, bring the invoice reminder up"), so the
+//   pre-due reminder waits for the install controller's whenOfferDone(). The
+//   overdue notice never waits: it restricts the project
 //
 // =============================================================================
 
@@ -35,9 +41,9 @@
         // FUNCTION | Initialise Notification System
         // ------------------------------------------------------------
         function initialise(context, projectData) {
-            if (!context || !projectData) return;
+            if (!context || !projectData) return Promise.resolve();
 
-            fetchInvoiceData(context, projectData)
+            return fetchInvoiceData(context, projectData)                                       // <-- v0.5.7: returned, so the hub knows when the check is done
                 .then(invoicesData => {
                     if (invoicesData && invoicesData.invoices) {
                         processUnpaidInvoices(invoicesData.invoices, context, projectData);
@@ -118,10 +124,26 @@
             cardGrid.style.position = 'relative';
 
             if (daysUntilDue < 0) {
-                renderOverdueNotification(cardGrid, mostUrgent, Math.abs(daysUntilDue), adminUrl);
+                renderOverdueNotification(cardGrid, mostUrgent, Math.abs(daysUntilDue), adminUrl);     // <-- At once: it restricts the project
             } else {
-                renderPreDueNotification(cardGrid, mostUrgent, daysUntilDue, adminUrl);
+                waitForInstallOffer().then(function() {                                                 // <-- v0.5.7: after the install card
+                    if (document.getElementById('pvInvoiceToast')) return;                             // <-- Never two reminders
+                    renderPreDueNotification(cardGrid, mostUrgent, daysUntilDue, adminUrl);
+                });
             }
+        }
+        // ---------------------------------------------------------------
+
+        // FUNCTION | Wait for the Install Offer to Be Done (v0.5.7)
+        // The install controller settles this once its card is cleared, or at
+        // once when no card is coming. Without the controller, nothing waits.
+        // ------------------------------------------------------------
+        function waitForInstallOffer() {
+            const installController = window.ProjectVision__Pwa__InstallController;
+            if (!installController || typeof installController.whenOfferDone !== 'function') {
+                return Promise.resolve();
+            }
+            return installController.whenOfferDone();
         }
         // ---------------------------------------------------------------
 

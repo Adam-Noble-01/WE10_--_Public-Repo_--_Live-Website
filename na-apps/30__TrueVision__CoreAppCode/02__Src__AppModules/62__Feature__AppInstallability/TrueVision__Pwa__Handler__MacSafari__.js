@@ -19,6 +19,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.16)
+// - On the live site the card offers the project app, named from it, in the
+//   hub's own words, and says Add to Dock needs macOS Sonoma (Safari 17) or
+//   later.
+//
 // 27-Aug-2026 - Version 1.0.0
 // - Initial release, ported from the ValeVision3D / Whitecardopedia PWA stack.
 //
@@ -47,21 +52,27 @@
     // ---------------------------------------------------------------
     function TrueVision__Pwa__Handler__MacSafari__BuildPromptConfig() {
         const urlHelper     = window.TrueVision__Pwa__Url || null;                                                                  // <-- Absolute URL helper
-        const contextData   = window.TrueVision__Pwa__ProjectContext.get();                                                         // <-- Project descriptor
+        const offer         = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
         const iconUrl       = urlHelper ? urlHelper.getIconUrls().icon192 : null;                                                   // <-- 192px app icon
 
-        const leadText      = contextData.displayName
-            ? `Keep ${contextData.displayName} in your Dock.`                                                                        // <-- Project specific lead
-            : 'Keep TrueVision 3D in your Dock.';                                                                                    // <-- Generic lead
+        const leadText      = offer.displayName
+            ? `Keep ${offer.displayName} in your Dock.`                                                                              // <-- Project specific lead
+            : `Keep ${offer.productName} in your Dock.`;                                                                             // <-- Generic lead
+
+        const bodyText      = offer.isProjectApp
+            ? 'Safari can add this to your Dock as its own app window - no tabs, no address bar - '                                 // <-- The project app (v2.190.16), the hub's words
+              + 'that opens this project every time. Add to Dock needs macOS Sonoma or later; on an '
+              + 'older Mac, open this link in Chrome or Edge to install it.'
+            : 'Safari can add this to your Dock as a proper app window - no tabs, no address bar, '
+              + 'just the model. It opens straight into this project every time.';
 
         return {
             variant                 : 'card',                                                                                       // <-- Centred instruction card
             iconUrl                 : iconUrl,
-            iconAltText             : contextData.appName,
+            iconAltText             : offer.appName,
             title                   : 'Add to Your Dock',
             lead                    : leadText,
-            body                    : 'Safari can add this to your Dock as a proper app window - no tabs, no address bar, '
-                                    + 'just the model. It opens straight into this project every time.',
+            body                    : bodyText,
             stepsTitle              : 'From the Safari menu bar',
             steps                   : [
                 'Click "File" in the menu bar at the top of the screen.',

@@ -3,6 +3,48 @@
 
 # =============================================================================
 
+## Admin & Doc System - Version 0.7.9 - 05-Dec-2026
+
+### Changed
+
+- **Multi-Invoice Overview and Card Switcher** - Replaces the plain `<select>` invoice dropdown when a project has more than one invoice (for example SK02, where a Concept Design stage fee and an Ordnance Survey pass-through invoice are due together)
+  - When `invoices.length > 1`, an overview banner above the invoice shows the unpaid, overdue, or settled count alongside a combined balance box (`Combined Total Due` across unpaid invoices, or `Total Settled` when all are paid) and plain-English guidance
+  - Every invoice on the project renders as an interactive card showing its sequence (`Invoice 1 of 2`), status badge (`Unpaid`, `Overdue`, `Paid`), human-readable title and subtitle derived from its line items or session groups, invoice reference, due or paid date, total amount, and active state (`Viewing below` vs `View invoice`)
+  - A companion footer prompt below the rendered invoice highlights any remaining unpaid invoice on the project so clients scrolling down to the bank transfer card can switch to the next invoice in one click
+  - Default invoice selection now opens the earliest overdue invoice, then the first unpaid invoice in sequence (so SK02 opens `INV-SK02-2026-001` at £2,040.00 first rather than `INV-SK02-2026-002` at £45.00), falling back to the latest invoice when all are settled; `?invoice=` deep-links still open the requested invoice directly with the full switcher visible above it
+  - Single-invoice projects keep the clean single-document view with no extra switcher chrome
+  - Sidebar navigation pluralises `Invoice` vs `Invoices` and includes the unpaid or overdue count in the badge when multiple invoices exist (`2 Due` on SK02)
+  - Both `.na-invoice-switcher` and `.na-invoice-footer-nav` sit outside `.na-doc` and are hidden under `@media print`, keeping printed pages and `html2pdf` exports clean; invoice PDF filenames now include the active invoice reference
+  - Decrypted client PII from Cloudflare R2 is cached per project in session memory so switching between invoices is immediate
+
+#### Files Modified
+
+- `03__Src__AppModules/10__UserInterface/UserInterface__Main__.js` - v2.2.0, multi-invoice overview, card switcher, footer prompt, default unpaid selection, `getCurrentInvoiceRef()`
+- `03__Src__AppModules/10__UserInterface/UserInterface__Navigation__.js` - v2.4.0, singular/plural `Invoice` / `Invoices` label and count-aware `Due` / `Overdue` badge
+- `03__Src__AppModules/20__DocumentSystem/DocumentSystem__QuotationRenderer__.js` - v1.2.2, per-project session cache for R2 client data
+- `03__Src__AppModules/20__DocumentSystem/DocumentSystem__GeneratePdf__.js` - v1.0.4, active invoice reference in exported PDF filename
+- `01__StyleSheets__AppStyles/StyleSheet__DocumentStyles__.css` - desktop and mobile styles for `.na-invoice-switcher`, `.na-invoice-card`, and `.na-invoice-footer-nav`
+- `01__StyleSheets__AppStyles/StyleSheet__Main__.css` - `@media print` exclusions for invoice and quotation switcher UI
+
+# =============================================================================
+
+## Admin & Doc System - Version 0.7.8 - 05-Dec-2026
+
+### Added
+
+- **A Project Hub button inside the installed project app** - the way back to the client's Project Hub
+  - Adam, 05-Dec-2026: each client installs their project as one app, the Project Hub, "sort of the level above rather than the individual apps" (ProjectVision v0.5.7, TrueVision3D v2.190.16). Project Admin opens inside that app's window, which has no browser back button (none at all on an iPhone or iPad)
+  - One script tag at the end of `index.html` adds a small "Project Hub" button, bottom right, clear of the sidebar; icon only on a phone, never printed. It opens the project's hub in the same window
+  - It shows only inside the installed app, with a project in the address, and never inside the Studio's frame. `?hub-button=on` shows it in a browser tab, for testing
+  - It sits under Project Admin's dialogs and loading screen (layer 1500, below their 2000 and 9999) and above the header and sidebar
+  - The script and its stylesheet live in the hub's folder, shared with TrueVision, IdeaVision and PlanVision: `../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js` and `../05__ProjectVision__CoreAppCode/04__Style__AppStylesheets/StyleSheet__HubButton__.css`
+
+#### Files Modified
+
+- `index.html` - the hub button's script tag (module group 11)
+
+# =============================================================================
+
 ## Admin & Doc System - Version 0.7.7 - 10-Oct-2026
 
 ### Fixed

@@ -29,6 +29,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.16)
+// - On the live site the card offers the project app, named from it, whose
+//   icon opens the project: drawings, documents, 3D model and board.
+//
 // 19-Sep-2026 - Version 1.0.1
 // - Header corrected. It said iOS bookmarks the page the client is standing
 //   on, which is only true with no manifest, and that belief is how every
@@ -63,31 +67,37 @@
     // ---------------------------------------------------------------
     function TrueVision__Pwa__Handler__IosSafari__BuildPromptConfig() {
         const urlHelper     = window.TrueVision__Pwa__Url || null;                                                                  // <-- Absolute URL helper
-        const contextData   = window.TrueVision__Pwa__ProjectContext.get();                                                         // <-- Project descriptor
+        const offer         = window.TrueVision__Pwa__Manifest.describeOffer();                                                     // <-- Which app, and its name
         const iconUrl       = urlHelper ? urlHelper.getIconUrls().icon192 : null;                                                   // <-- 192px app icon
 
         const isIpad        = TrueVision__Pwa__Handler__IosSafari__IsIpadDevice;                                                    // <-- Device branch
         const deviceLabel   = isIpad ? 'iPad' : 'iPhone';                                                                           // <-- Used in the copy
-        const shareLocation = isIpad
-            ? 'at the top of the Safari toolbar'                                                                                    // <-- iPad share button position
-            : 'at the bottom of the screen';                                                                                        // <-- iPhone share button position
+        const shareStepText = isIpad
+            ? 'Tap the Share button (the square with an arrow pointing up) at the top right of the Safari toolbar.'
+            : 'Tap the Share button (the square with an arrow pointing up) at the bottom of the screen. On newer iPhones, tap "..." first, then "Share".';
 
-        const leadText      = contextData.displayName
-            ? `Keep ${contextData.displayName} one tap away.`                                                                        // <-- Project specific lead
-            : 'Keep TrueVision 3D one tap away.';                                                                                    // <-- Generic lead
+        const leadText      = offer.displayName
+            ? `Keep ${offer.displayName} one tap away.`                                                                              // <-- Project specific lead
+            : `Keep ${offer.productName} one tap away.`;                                                                             // <-- Generic lead
+
+        const bodyText      = offer.isProjectApp
+            ? `Adding this to your ${deviceLabel} Home Screen gives you an icon that opens your `                                    // <-- The project app (v2.190.16)
+              + 'project full screen - the drawings, documents, 3D model and presentation board - '
+              + 'with no browser bars in the way.'
+            : `Adding this to your ${deviceLabel} Home Screen gives you an icon that opens straight `
+              + 'into your model, full screen, with no browser bars in the way. It also loads faster '
+              + 'every time after the first.';
 
         return {
             variant                 : 'card',                                                                                       // <-- Centred instruction card
             iconUrl                 : iconUrl,
-            iconAltText             : contextData.appName,
+            iconAltText             : offer.appName,
             title                   : 'Add to Home Screen',
             lead                    : leadText,
-            body                    : `Adding this to your ${deviceLabel} Home Screen gives you an icon that opens straight `
-                                    + 'into your model, full screen, with no browser bars in the way. It also loads faster '
-                                    + 'every time after the first.',
+            body                    : bodyText,
             stepsTitle              : `From Safari on your ${deviceLabel}`,
             steps                   : [
-                `Tap the Share button - the square with an arrow pointing up, ${shareLocation}.`,
+                shareStepText,
                 'Scroll down the share list and tap "Add to Home Screen".',
                 'Tap "Add". The icon appears on your Home Screen straight away.'
             ],

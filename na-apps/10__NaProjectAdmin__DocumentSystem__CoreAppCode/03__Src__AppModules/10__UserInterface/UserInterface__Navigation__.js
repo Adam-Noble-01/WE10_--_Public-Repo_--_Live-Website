@@ -20,6 +20,13 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 2.4.0
+// - Multi-Invoice Sidebar Clarity
+//   - Singular/plural label ('Invoice' vs 'Invoices') matching Quotation
+//   - Sidebar badge includes unpaid/overdue count when multiple invoices exist
+//     (e.g. '2 Due', '1 Due', '2 Overdue') so clients see multiple invoices
+//     before even opening the Invoices view
+//
 // 10-Oct-2026 - Version 2.3.0
 // - Editor Tools in the Studio
 //   - detectLocalDevMode() also accepts any server whose /api/health lists the
@@ -299,7 +306,7 @@
             if (invoiceNavStatus !== null) {
                 items.push({
                     id                   : 'invoices',
-                    label                : 'Invoices',
+                    label                : invoiceNavStatus.label      || 'Invoices',
                     icon                 : 'Invoices',               // <-- Receipt
                     action               : 'showInvoice',
                     badge                : invoiceNavStatus.badge      || null,
@@ -483,24 +490,36 @@
 
             if (!invoicesData?.invoices?.length) return null;
 
+            const totalCount      = invoicesData.invoices.length;
+            const hasMultiple     = totalCount > 1;
+            const label           = hasMultiple ? 'Invoices' : 'Invoice';
             const InvoiceRenderer = window.NaProjectAdmin.InvoiceRenderer;
-            let hasOverdue = false;
-            let hasDue     = false;
+
+            let overdueCount = 0;
+            let dueCount     = 0;
 
             for (const invoice of invoicesData.invoices) {
                 if (invoice.status === 'paid') continue;
 
                 const daysOverdue = InvoiceRenderer?.calculateDaysOverdue(invoice.dueDate) ?? 0;
                 if (daysOverdue > 0) {
-                    hasOverdue = true;
+                    overdueCount++;
                 } else {
-                    hasDue = true;
+                    dueCount++;
                 }
             }
 
-            if (hasOverdue) return { badge: 'Overdue', badgeClass: 'nav-menu__badge nav-menu__badge--error'   };
-            if (hasDue)     return { badge: 'Due',     badgeClass: 'nav-menu__badge nav-menu__badge--warning' };
-            return { badge: 'Paid', badgeClass: 'nav-menu__badge nav-menu__badge--paid' };
+            if (overdueCount > 0) {
+                const badge = hasMultiple ? `${overdueCount} Overdue` : 'Overdue';
+                return { label: label, badge: badge, badgeClass: 'nav-menu__badge nav-menu__badge--error' };
+            }
+
+            if (dueCount > 0) {
+                const badge = hasMultiple ? `${dueCount} Due` : 'Due';
+                return { label: label, badge: badge, badgeClass: 'nav-menu__badge nav-menu__badge--warning' };
+            }
+
+            return { label: label, badge: 'Paid', badgeClass: 'nav-menu__badge nav-menu__badge--paid' };
         }
         // ---------------------------------------------------------------
 

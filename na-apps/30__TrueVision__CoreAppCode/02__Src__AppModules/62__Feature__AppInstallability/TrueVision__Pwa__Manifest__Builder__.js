@@ -10,6 +10,23 @@
 // CREATED    : 27-Aug-2026
 //
 // DESCRIPTION:
+// - ON THE LIVE SITE THE INSTALL IS THE PROJECT APP (v2.190.16, Adam's plan,
+//   05-Dec-2026). Installing from TrueVision installs the same app the Project
+//   Hub installs: one app per project that opens on the hub, with TrueVision,
+//   the drawings and documents inside it. That manifest comes whole from
+//   ProjectVision__Pwa__ProjectApp (the hub's folder, loaded before this
+//   script in <head>), so both pages offer the identical app.
+//       id          -> .../05__ProjectVision__CoreAppCode/index.html?project=RB05
+//       start_url   -> the project's hub
+//       scope       -> .../na-apps/
+//       name        -> "West Farm - Project Vision"
+//   It applies where the project app's run policy allows an offer: the web,
+//   outside a frame, with a valid project code (or the test switch
+//   ?pwa-test=on). On this PC's servers and inside the Studio's frame, and if
+//   that module fails to load, TrueVision keeps its own per-project manifest
+//   below, exactly as before. Icons installed before v2.190.16 keep their own
+//   identity and still open the model.
+//
 // - THIS IS THE MODULE THAT MAKES EACH CLIENT'S INSTALL UNIQUE.
 //
 //   TrueVision is one static app serving every project, selected by query
@@ -53,6 +70,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.16)
+// - On the live site the manifest is the project app's, built by
+//   ProjectVision__Pwa__ProjectApp from the project, folder and year in the
+//   address: the install opens the Project Hub. TrueVision's own manifest is
+//   kept for this PC's servers, the Studio's frame and a missing module.
+// - isProjectApp() and describeOffer() tell the install cards which app they
+//   are offering and its name.
+// - The Home Screen meta tags take the label from the manifest built, so they
+//   always match it.
+//
 // 19-Sep-2026 - Version 1.1.0
 // - Fixed every iPhone, iPad and Mac Safari install opening an empty app.
 //   Index.html shipped a static link to the fallback manifest, this module
@@ -82,6 +109,7 @@
     const MANIFEST_LANGUAGE             = 'en-GB';                                                                                  // <-- UK English
     const MANIFEST_CATEGORIES           = ['business', 'productivity', 'utilities'];                                                // <-- Store category hints
     const MANIFEST_MIME_TYPE            = 'data:application/manifest+json,';                                                        // <-- Data URL prefix for an inline manifest
+    const MANIFEST_PRODUCT_NAME         = 'TrueVision 3D';                                                                          // <-- TrueVision's own app, where it is still offered
     // ------------------------------------------------------------
 
 
@@ -119,6 +147,77 @@
     // ---------------------------------------------------------------
 
 
+    // FUNCTION | Is This Page Offering the Project App?
+    // ------------------------------------------------------------
+    // True on the live site with a valid project code; false on this PC's
+    // servers, inside the Studio's frame, or when the project app module did
+    // not load. The install cards read it to word their offer.
+    function TrueVision__Pwa__Manifest__IsProjectApp() {
+        const projectApp    = window.ProjectVision__Pwa__ProjectApp || null;                                                        // <-- Loaded from the hub's folder in <head>
+        if (!projectApp) return false;                                                                                              // <-- Module missing: TrueVision's own app
+        if (!projectApp.isInstallAllowedHere()) return false;                                                                       // <-- Local server or the Studio's frame
+        return Boolean(projectApp.readProjectFromLocation().projectCode);                                                           // <-- A real XX00 code in the address
+    }
+    // ---------------------------------------------------------------
+
+
+    // HELPER FUNCTION | The Project App's Input, Read as the Hub Reads It
+    // ---------------------------------------------------------------
+    // The project, folder and year come from the address alone: no default
+    // year is guessed into the start address. The project data's name is used
+    // only when the address has no folder.
+    function TrueVision__Pwa__Manifest__ProjectAppInput(contextData) {
+        const fromAddress   = window.ProjectVision__Pwa__ProjectApp.readProjectFromLocation();                                      // <-- project, project-folder, year
+        return {
+            projectCode     : fromAddress.projectCode,
+            projectFolder   : fromAddress.projectFolder,
+            yearCode        : fromAddress.yearCode,
+            displayName     : (contextData && contextData.displayName) || null                                                      // <-- Only without a folder
+        };
+    }
+    // ---------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Build the Project App's Manifest
+    // ---------------------------------------------------------------
+    function TrueVision__Pwa__Manifest__BuildProjectAppObject(contextData) {
+        const projectApp    = window.ProjectVision__Pwa__ProjectApp;                                                                // <-- Checked by IsProjectApp
+        return projectApp.buildManifest(TrueVision__Pwa__Manifest__ProjectAppInput(contextData));                                   // <-- The same app the hub offers
+    }
+    // ---------------------------------------------------------------
+
+
+    // FUNCTION | Describe the App This Page Offers (for the Install Cards)
+    // ------------------------------------------------------------
+    // The cards name the app the manifest installs: the project app's name
+    // (from the project folder) on the live site, TrueVision's own elsewhere.
+    function TrueVision__Pwa__Manifest__DescribeOffer() {
+        const contextModule = window.TrueVision__Pwa__ProjectContext || null;                                                       // <-- Project context helper
+        const contextData   = contextModule ? contextModule.get() : {};                                                             // <-- Project descriptor
+
+        if (TrueVision__Pwa__Manifest__IsProjectApp()) {
+            const projectApp    = window.ProjectVision__Pwa__ProjectApp;                                                            // <-- Checked by IsProjectApp
+            const identity      = projectApp.buildIdentity(TrueVision__Pwa__Manifest__ProjectAppInput(contextData));                // <-- The project app's identity
+            if (identity) {
+                return {
+                    isProjectApp    : true,
+                    productName     : projectApp.PRODUCT_NAME,                                                                      // <-- "Project Vision"
+                    displayName     : identity.displayName,                                                                         // <-- "West Farm"
+                    appName         : identity.appName                                                                              // <-- "West Farm - Project Vision"
+                };
+            }
+        }
+
+        return {
+            isProjectApp    : false,
+            productName     : MANIFEST_PRODUCT_NAME,                                                                                // <-- "TrueVision 3D"
+            displayName     : contextData.displayName || null,                                                                      // <-- "West Farm"
+            appName         : contextData.appName || MANIFEST_PRODUCT_NAME                                                          // <-- "West Farm - TrueVision 3D"
+        };
+    }
+    // ---------------------------------------------------------------
+
+
     // FUNCTION | Build the Complete Manifest Object for the Current Project
     // ------------------------------------------------------------
     function TrueVision__Pwa__Manifest__BuildObject() {
@@ -127,6 +226,10 @@
         if (!urlHelper || !contextModule) return null;                                                                              // <-- Dependencies missing, caller falls back
 
         const contextData   = contextModule.get();                                                                                  // <-- Project descriptor
+        if (TrueVision__Pwa__Manifest__IsProjectApp()) {
+            return TrueVision__Pwa__Manifest__BuildProjectAppObject(contextData);                                                   // <-- The live site: the project app
+        }
+
         const launchUrl     = contextModule.getLaunchUrl();                                                                         // <-- Absolute Index.html plus launch query
         const scopeUrl      = urlHelper.getAppRoot();                                                                               // <-- Absolute app root
         const iconUrls      = urlHelper.getIconUrls();                                                                              // <-- Absolute shared icon URLs
@@ -309,15 +412,14 @@
             TrueVision__Pwa__Manifest__LastBuiltObject = manifestObject;                                                            // <-- Retain for diagnostics
             TrueVision__Pwa__Manifest__UpsertManifestLink(TrueVision__Pwa__Manifest__EncodeAsDataUrl(manifestObject));              // <-- Inject the inline manifest
 
-            const contextData    = window.TrueVision__Pwa__ProjectContext.get();                                                    // <-- Project descriptor
             const iconUrls       = window.TrueVision__Pwa__Url.getIconUrls();                                                       // <-- Absolute icon URLs
 
             TrueVision__Pwa__Manifest__UpsertAppleTouchIcon(iconUrls.icon192);                                                       // <-- iOS home-screen artwork
             TrueVision__Pwa__Manifest__UpsertMetaTag('apple-mobile-web-app-capable', 'yes');                                         // <-- iOS standalone launch
             TrueVision__Pwa__Manifest__UpsertMetaTag('mobile-web-app-capable', 'yes');                                               // <-- Modern equivalent
             TrueVision__Pwa__Manifest__UpsertMetaTag('apple-mobile-web-app-status-bar-style', MANIFEST_APPLE_STATUS_BAR);
-            TrueVision__Pwa__Manifest__UpsertMetaTag('apple-mobile-web-app-title', contextData.shortName);                            // <-- PER-PROJECT iOS home-screen label
-            TrueVision__Pwa__Manifest__UpsertMetaTag('application-name', contextData.shortName);                                      // <-- PER-PROJECT Windows / Android label
+            TrueVision__Pwa__Manifest__UpsertMetaTag('apple-mobile-web-app-title', manifestObject.short_name);                        // <-- PER-PROJECT iOS home-screen label, as the manifest
+            TrueVision__Pwa__Manifest__UpsertMetaTag('application-name', manifestObject.short_name);                                  // <-- PER-PROJECT Windows / Android label, as the manifest
 
             return true;                                                                                                            // <-- Inline manifest is live
         } catch (error) {
@@ -362,7 +464,9 @@
             refresh         : TrueVision__Pwa__Manifest__Refresh,
             buildObject     : TrueVision__Pwa__Manifest__BuildObject,
             getLastBuilt    : TrueVision__Pwa__Manifest__GetLastBuilt,
-            useFallbackFile : TrueVision__Pwa__Manifest__UseFallbackFile
+            useFallbackFile : TrueVision__Pwa__Manifest__UseFallbackFile,
+            isProjectApp    : TrueVision__Pwa__Manifest__IsProjectApp,
+            describeOffer   : TrueVision__Pwa__Manifest__DescribeOffer
         };
 
         TrueVision__Pwa__Manifest__WatchForCspBlock();                                                                              // <-- Arm the CSP degrade path first

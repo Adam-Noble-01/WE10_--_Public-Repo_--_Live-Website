@@ -159,7 +159,7 @@
             <div id="header">
                 <button id="toggleToolbarBtn">☰</button>
                 <span id="app-title" style="padding-left: 10px;">PlanVision
-                    <span style="font-size: 12px; color: #656565;">- Version 2.4.0</span>
+                    <span style="font-size: 12px; color: #656565;">- Version 2.4.1</span>
                 </span>
                 <img data-asset-src="NaApps__CommonGraphics/NaBrandGraphic__CompanyLogo__w2048xh500px__.png"
                     alt="Noble Architecture Logo">
@@ -1032,6 +1032,16 @@
     </script>
 
 <!-- endregion ---------------------------------------- -->
+
+    <!-- Project Hub Button (v2.4.1, 05-Dec-2026): the way back to the Project Hub inside the installed project app.
+         Shows only inside the installed app (?hub-button=on shows it anywhere, for testing). It lives
+         in the hub's folder, shared by every app the hub opens. Bottom right, lifted 40 px clear of the
+         footer bar (#footer, 41 px tall), with the Tools menu on the left; layer 12001, because the
+         landing register (9997) and the footer (12000) would otherwise cover it. -->
+    <script src="../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js?v=0.5.7"
+            data-hub-button-position="bottom-right"
+            data-hub-button-offset-y="40"
+            data-hub-button-layer="12001"></script>
 
 </body>
 

@@ -26,6 +26,12 @@
 //   from under a client watching a 200 MB model download would be brutal, and
 //   while the Layout Editor holds unsaved work, because it would take that
 //   work with it.
+// - When the page offers the project app (v2.190.16, TrueVision__Pwa__Manifest
+//   .isProjectApp()), it also registers the Project Hub's own service worker.
+//   That app's start address is the hub, and Chromium offers an install only
+//   when a worker with a fetch handler covers the start address. The hub's
+//   worker caches nothing; registering it from here is allowed because its
+//   scope, the hub's folder, sits inside its own script's folder.
 // - Ships two recovery routes for a stale install:
 //       window.TrueVision__Pwa__ClearCache()   - wipe caches and workers
 //       window.TrueVision__Pwa__PurgeApp()     - the above plus local storage
@@ -33,6 +39,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.4.0 (TrueVision3D v2.190.16)
+// - Registers the Project Hub's service worker as well when the page offers
+//   the project app, so Chromium can offer the install from TrueVision. Best
+//   effort: a failure is logged and TrueVision's own worker is unaffected.
+//
 // 29-Sep-2026 - Version 1.3.0
 // - The worker is registered with updateViaCache 'none'. Its logic lives in
 //   an imported script, and with the default ('imports') the update check
@@ -319,6 +330,28 @@
             })
             .catch((error) => {
                 console.warn('[TrueVision3D PWA] Service worker registration failed:', error);                                       // <-- Never break app boot
+            });
+
+        TrueVision__Pwa__ServiceWorker__Registrar__RegisterHubWorker();                                                             // <-- The project app's start address too
+    }
+    // ---------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Register the Project Hub's Worker for the Project App
+    // ---------------------------------------------------------------
+    function TrueVision__Pwa__ServiceWorker__Registrar__RegisterHubWorker() {
+        const manifestModule = window.TrueVision__Pwa__Manifest || null;                                                            // <-- Knows which app this page offers
+        const projectApp     = window.ProjectVision__Pwa__ProjectApp || null;                                                       // <-- The hub worker's address
+        if (!manifestModule || typeof manifestModule.isProjectApp !== 'function') return;                                           // <-- Older builder: nothing to do
+        if (!projectApp || !manifestModule.isProjectApp()) return;                                                                  // <-- TrueVision's own app here
+
+        const hubWorker      = projectApp.getHubServiceWorker();                                                                    // <-- { url, scope }
+        navigator.serviceWorker.register(hubWorker.url, { scope: hubWorker.scope, updateViaCache: 'none' })
+            .then((registration) => {
+                console.log(`[TrueVision3D PWA] Project Hub worker registered for the project app. Scope: ${registration.scope}`);
+            })
+            .catch((error) => {
+                console.warn('[TrueVision3D PWA] Project Hub worker registration failed:', error);                                   // <-- The install falls back to the browser menu
             });
     }
     // ---------------------------------------------------------------

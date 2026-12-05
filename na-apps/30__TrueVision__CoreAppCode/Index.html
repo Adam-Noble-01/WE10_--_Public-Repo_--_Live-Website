@@ -25,9 +25,16 @@
         runtime so each project installs as its OWN app, with its own name,
         its own icon and a launch URL that opens straight into that project.
 
-        These three scripts are BLOCKING and must stay in <head>. They inject
+        These four scripts are BLOCKING and must stay in <head>. They inject
         the per-project manifest link before the browser evaluates whether the
         page is installable.
+
+        ON THE LIVE SITE THE INSTALL IS THE PROJECT APP (v2.190.16): the same
+        one-per-project app the Project Hub installs, opening on the hub. Its
+        manifest comes whole from the hub's ProjectVision__Pwa__ProjectApp__.js,
+        the first script below, so both pages offer the identical app. On this
+        PC's servers and inside the Studio's frame TrueVision keeps its own
+        per-project manifest.
 
         THERE IS DELIBERATELY NO STATIC <link rel="manifest"> HERE - DO NOT ADD
         ONE. Safari (WebKit, since 15.4) fetches the FIRST manifest link it
@@ -46,6 +53,7 @@
     <meta name="apple-mobile-web-app-title" content="TrueVision 3D">
     <meta name="application-name" content="TrueVision 3D">
 
+    <script src="../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ProjectApp__.js?v=0.5.7"></script>
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__Url__Constructor__.js"></script>
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ProjectContext__.js"></script>
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__Manifest__Builder__.js"></script>
@@ -1009,6 +1017,17 @@
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__Handler__InstalledStandalone__.js"></script>
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__InstallController__.js"></script>
     <script src="02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Registrar__.js"></script>
+
+    <!--
+        THE PROJECT HUB BUTTON (v2.190.16). Inside the installed project app
+        there is no browser back button, so this adds a small "Project Hub"
+        button that opens the project's hub. It shows only inside the
+        installed app (?hub-button=on shows it anywhere, for testing), and it
+        lives in the hub's folder, shared by every app the hub opens.
+        @delegate: ../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js
+    -->
+    <script src="../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js?v=0.5.7"
+            data-hub-button-position="bottom-left"></script>
 
     <!-- endregion -------------------------------------------------------- -->
 

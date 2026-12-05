@@ -20,6 +20,10 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 05-Dec-2026 - Version 1.2.2
+// - Cached per-project decrypted client data in session memory so switching
+//   between multiple invoices or documents renders without repeat R2 calls
+//
 // 01-Feb-2026 - Version 1.2.1
 // - Simplified in-table phase subtotals (value only, no label)
 // - Added phase breakdown to totals section at bottom
@@ -50,6 +54,8 @@
 
     (function() {
         'use strict';
+
+        let cachedClientData         = { projectCode: null, data: null }; // <-- Per-project session cache
 
         // FUNCTION | Render Quotation (Synchronous - Legacy Support)
         // ------------------------------------------------------------
@@ -191,6 +197,10 @@
                     return null;
                 }
 
+                if (cachedClientData.projectCode === projectCode && cachedClientData.data) {
+                    return cachedClientData.data;                    // <-- Return cached project PII
+                }
+
                 // Get session token from App (generates one if authenticated)
                 let sessionToken = App.getSessionToken?.();
 
@@ -212,6 +222,7 @@
 
                 if (result && result.success === true) {
                     console.log('[QuotationRenderer] Client data retrieved from Cloudflare');
+                    cachedClientData = { projectCode: projectCode, data: result.data };
                     return result.data;
                 }
 

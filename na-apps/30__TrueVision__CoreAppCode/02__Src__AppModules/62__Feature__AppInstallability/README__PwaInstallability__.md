@@ -18,6 +18,48 @@ So the manifest is built at runtime, per project, and injected as a `data:` URL.
 
 ---
 
+## Since v2.190.16 (05-Dec-2026): the install is the project app
+
+Adam, 05-Dec-2026: the install is ProjectVision, "sort of the level above rather
+than the individual apps". On the live site, installing from TrueVision installs
+the same app the Project Hub installs: **one app per project, opening on the
+project's hub**, with TrueVision, Project Admin, IdeaVision and PlanVision all
+inside its window.
+
+| | The project app (the live site) | TrueVision's own app (this PC, the Studio) |
+|---|---|---|
+| `id` | `.../05__ProjectVision__CoreAppCode/index.html?project=RB05` | the TrueVision launch URL |
+| `start_url` | the project's hub | the model |
+| `scope` | `.../na-apps/` | the TrueVision folder |
+| `name` | `West Farm - Project Vision` | `West Farm - TrueVision 3D` |
+
+- The manifest comes whole from the hub's
+  `05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ProjectApp__.js`,
+  loaded first in `Index.html`'s `<head>`. Both pages build the identical
+  manifest, so a project is one app whichever page it is installed from.
+- **The name comes from the project folder**, on both pages: the master index's
+  name and the project data's name differ, and Chromium asks the client to
+  approve any change to an installed app's name.
+- `TrueVision__Pwa__Manifest.isProjectApp()` says which app the page offers;
+  `describeOffer()` gives the install cards its name and words.
+- The registrar also registers the hub's service worker, because Chromium
+  offers an install only when a worker covers the start address (the hub).
+- The run policy is the project app's: no project app on `localhost`,
+  `127.0.0.1`, `0.0.0.0`, `file:` or inside a frame (the Studio), where
+  TrueVision keeps its own manifest; `?pwa-test=on` (or localStorage
+  `ProjectVision__Pwa__TestSwitch = 'on'`) turns the project app on anywhere.
+  `*.localhost` counts as the web.
+- TrueVision icons installed before v2.190.16 keep their own identity and still
+  open the model; Chromium offers the project app beside them.
+- Inside the installed app a **Project Hub** button (bottom left) opens the
+  hub: `ProjectVision__ProjectApp__HubButton__.js`, one tag at the end of
+  `Index.html`. `?hub-button=on` shows it in a browser tab, for testing.
+
+The hub's own installer is described in its folder's
+`README__PwaInstallability__.md`.
+
+---
+
 ## How the per-project identity works
 
 `TrueVision__Pwa__ProjectContext__.js` reads the query string and derives:
@@ -147,12 +189,12 @@ suppression state says.
 
 | Platform | Handler | What the client sees |
 |---|---|---|
-| Chrome / Edge / Opera / Samsung (desktop + Android) | `Chromium` | Compact bottom bar, one tap, real `beforeinstallprompt` |
+| Chrome / Edge / Opera / Samsung (Windows, macOS, Linux, ChromeOS, Android) | `Chromium` | Compact bottom bar, one tap, real `beforeinstallprompt` |
 | iPhone / iPad Safari | `IosSafari` | Instruction card; Share button located correctly per device |
-| macOS Safari | `MacSafari` | File → Add to Dock |
-| iOS Chrome / Edge / Firefox | `IosNonSafari` | "Only Safari can install", with Copy Link |
+| macOS Safari | `MacSafari` | File, then Add to Dock (macOS Sonoma, Safari 17, or later) |
+| iOS Chrome / Edge / Firefox (also an iPad asking for the desktop site) | `IosNonSafari` | This browser's own Share steps (iOS 16.4 on), with Copy Link and Safari as the fallback |
 | Firefox Android, anything unclassified | `GenericManual` | Browser-menu instructions |
-| Firefox desktop | `GenericManual` | Told plainly it cannot install |
+| Firefox desktop | `GenericManual` | Told plainly it cannot install; pointed at Chrome or Edge, or Safari on a Mac |
 | Already installed | `InstalledStandalone` | Nothing — unless a Safari icon launches with no project, then the "add it again" card |
 
 ---
@@ -220,6 +262,8 @@ TrueVision__Pwa__InstallController.requestShow()           // force the prompt
 | `TrueVision__Pwa__InstallController__.js` | Picks the handler, governs timing |
 | `TrueVision__Pwa__ServiceWorker__Registrar__.js` | Registration + update reload |
 | `TrueVision__Pwa__ServiceWorker__Logic__.js` | Caching brain |
+| `../../../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__ProjectApp__.js` | The project app's identity and manifest, and its run policy (the hub's folder) |
+| `../../../05__ProjectVision__CoreAppCode/02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__ProjectApp__HubButton__.js` | The Project Hub button inside the installed app (the hub's folder) |
 
 Styles live in
 `03__Style__AppStylesheets/Na__UiFeature__Styles__PwaInstallability__.css`.

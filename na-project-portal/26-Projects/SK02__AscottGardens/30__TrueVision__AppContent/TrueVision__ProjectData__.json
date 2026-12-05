@@ -127,1536 +127,207 @@
         "SceneSync__FolderName": "SceneSync__SketchUpSceneData",
         "SceneSync__BaseUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData",
         "SceneSync__ManifestUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData/TrueVision__SceneSyncData__Manifest__.json",
-        "SceneSync__ExportedIso": "2026-12-03T07:43:53+0000",
+        "SceneSync__ExportedIso": "2026-12-05T16:49:33+0000",
         "SceneSync__SceneCount": 33
+    },
+    "PresentationMode__SavedCameraScenes": {
+        "PresentationMode__SavedCameraScenes__Enabled": true,
+        "PresentationMode__SavedCameraScenes__Scenes": [
+            {
+                "PresentationMode__Scene__Id": "Scene_001",
+                "PresentationMode__Scene__Name": "Front Elevation",
+                "PresentationMode__Scene__Order": 1,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": 13000,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": 19454
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": -3.141592653589793,
+                        "Camera__DefaultRotation__RotY": -1.0463424719089046e-16,
+                        "Camera__DefaultRotation__RotZ": -3.141592653589793
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_001.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_001",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            },
+            {
+                "PresentationMode__Scene__Id": "Scene_002",
+                "PresentationMode__Scene__Name": "Rear Elevation",
+                "PresentationMode__Scene__Order": 2,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": 13000,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": -48454
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": 0,
+                        "Camera__DefaultRotation__RotY": 0,
+                        "Camera__DefaultRotation__RotZ": 0
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_002.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_002",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            },
+            {
+                "PresentationMode__Scene__Id": "Scene_003",
+                "PresentationMode__Scene__Name": "Left Side Elevation",
+                "PresentationMode__Scene__Order": 3,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": -20954,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": -14500
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": 0,
+                        "Camera__DefaultRotation__RotY": 1.5707963267948966,
+                        "Camera__DefaultRotation__RotZ": 0
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_003.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_003",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            },
+            {
+                "PresentationMode__Scene__Id": "Scene_004",
+                "PresentationMode__Scene__Name": "Right Side Elevation",
+                "PresentationMode__Scene__Order": 4,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": 46954,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": -14500
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": 0,
+                        "Camera__DefaultRotation__RotY": -1.5707963267948966,
+                        "Camera__DefaultRotation__RotZ": 0
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_004.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_004",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            },
+            {
+                "PresentationMode__Scene__Id": "Scene_005",
+                "PresentationMode__Scene__Name": "Front Garden Boundary Wall Elevation",
+                "PresentationMode__Scene__Order": 5,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": 13000,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": 19454
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": -3.141592653589793,
+                        "Camera__DefaultRotation__RotY": -1.0463424719089046e-16,
+                        "Camera__DefaultRotation__RotZ": -3.141592653589793
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_005.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_005",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            },
+            {
+                "PresentationMode__Scene__Id": "Scene_006",
+                "PresentationMode__Scene__Name": "Left Roadside Boundary Wall Elevation",
+                "PresentationMode__Scene__Order": 6,
+                "PresentationMode__Scene__CameraPosition": {
+                    "Camera__DefaultPos": {
+                        "Camera__DefaultPos__PosX": -20954,
+                        "Camera__DefaultPos__PosY": -4705,
+                        "Camera__DefaultPos__PosZ": -14500
+                    },
+                    "Camera__DefaultRotation": {
+                        "Camera__DefaultRotation__RotX": 0,
+                        "Camera__DefaultRotation__RotY": 1.5707963267948966,
+                        "Camera__DefaultRotation__RotZ": 0
+                    },
+                    "Camera__DefaultMisc": {
+                        "Camera__DefaultMisc__Fov": 48.5
+                    }
+                },
+                "PresentationMode__Scene__OrbitHelperCubePosition": {
+                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
+                    "OrbitHelperCube__Position__PosX": 13000,
+                    "OrbitHelperCube__Position__PosY": -4705,
+                    "OrbitHelperCube__Position__PosZ": -14500
+                },
+                "PresentationMode__Scene__GroupId": "Group_005",
+                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_006.webp",
+                "PresentationMode__Scene__ElevationId": "Elevation_006",
+                "PresentationMode__Scene__LayoutEditorOnly": true
+            }
+        ],
+        "PresentationMode__SavedCameraScenes__Groups": [
+            {
+                "PresentationMode__Group__Id": "Group_005",
+                "PresentationMode__Group__Name": "Elevations",
+                "PresentationMode__Group__Order": 7,
+                "PresentationMode__Group__Enabled": true
+            }
+        ],
+        "PresentationMode__SavedCameraScenes__DefaultSceneId": "Scene_001",
+        "PresentationMode__SavedCameraScenes__Description": "Optional per-project saved camera scenes for Presentation Mode. Camera position and orbit target values are integer millimetres; rotations and FOV use the same format as Camera__DefaultPosition. Scenes are split into named Groups; Scene Order restarts at 1 within each group. A scene with PresentationMode__Scene__LayoutEditorOnly set true is available to the Layout Editor and the Dev menu but is hidden from the viewer carousel; the key is omitted when false. A scene may carry PresentationMode__Scene__Lighting, its own sun and fill light, holding only the settings that differ from the app's default lighting; the key is omitted when the scene uses the default."
     },
     "Navmode__EnabledModes": {
         "Navmode__EnabledModes__Walk": true,
         "Navmode__EnabledModes__Fly": true
-    },
-    "Vegetation__SceneData": {
-        "Vegetation__SceneData__SchemaVersion": 1,
-        "Vegetation__SceneData__Enabled": true,
-        "Vegetation__SceneData__ShowByDefault": true,
-        "Vegetation__SceneData__DefaultTransparencyPercent": 60,
-        "Vegetation__SceneData__ShowOnLiveDrawings": false,
-        "Vegetation__SceneData__LineRules": {
-            "Vegetation__LineRules__LineWeightPx": 0.8,
-            "Vegetation__LineRules__InnerWeightShare": 0.8,
-            "Vegetation__LineRules__InnerArcsFactor": 1,
-            "Vegetation__LineRules__HooksFactor": 1,
-            "Vegetation__LineRules__CurlsFactor": 1,
-            "Vegetation__LineRules__PenLiftsFactor": 1,
-            "Vegetation__LineRules__ScallopSizeFactor": 1,
-            "Vegetation__LineRules__SmallBumpsFactor": 1,
-            "Vegetation__LineRules__Advanced": {
-                "Vegetation__LineRulesAdvanced__SegmentPx": 4,
-                "Vegetation__LineRulesAdvanced__LodSkipPx": 1,
-                "Vegetation__LineRulesAdvanced__LodInnerArcsPx": 6,
-                "Vegetation__LineRulesAdvanced__LodHooksPx": 3,
-                "Vegetation__LineRulesAdvanced__LodCurlsPx": 5,
-                "Vegetation__LineRulesAdvanced__LodBladesPx": 7,
-                "Vegetation__LineRulesAdvanced__FillWallShare": 1,
-                "Vegetation__LineRulesAdvanced__FillTone": 0.975,
-                "Vegetation__LineRulesAdvanced__DepthBias": 3e-05
-            }
-        },
-        "Vegetation__SceneData__Tools": {
-            "Vegetation__Tools__Linear": {
-                "Vegetation__Path__PaletteUid": "",
-                "Vegetation__Path__PlantScale": 1,
-                "Vegetation__Path__SpacingMm": 1150,
-                "Vegetation__Path__Curved": false,
-                "Vegetation__Path__Advanced": {
-                    "Vegetation__PathAdvanced__RotationVariationDeg": 12,
-                    "Vegetation__PathAdvanced__ScaleVariationPercent": 10,
-                    "Vegetation__PathAdvanced__HeightVariationPercent": 8,
-                    "Vegetation__PathAdvanced__SpacingVariationPercent": 15,
-                    "Vegetation__PathAdvanced__SideOffsetMm": 60,
-                    "Vegetation__PathAdvanced__DepthAcrossMm": 0,
-                    "Vegetation__PathAdvanced__HeightFitMm": 0,
-                    "Vegetation__PathAdvanced__AlignToPath": true,
-                    "Vegetation__PathAdvanced__FitLastPlant": true
-                }
-            },
-            "Vegetation__Tools__Brush": {
-                "Vegetation__Brush__PaletteUid": "",
-                "Vegetation__Brush__PlantScale": 1,
-                "Vegetation__Brush__RadiusMm": 900,
-                "Vegetation__Brush__DensityPerSquareM": 0.9,
-                "Vegetation__Brush__RotationVariationDeg": 180,
-                "Vegetation__Brush__ScaleVariationPercent": 10,
-                "Vegetation__Brush__MaxSlopeDeg": 35,
-                "Vegetation__Brush__MinSpacingMm": 650,
-                "Vegetation__Brush__SameHeightOnly": true,
-                "Vegetation__Brush__SameHeightMm": 200
-            },
-            "Vegetation__Tools__Place": {
-                "Vegetation__Place__PlantScale": 1
-            }
-        },
-        "Vegetation__SceneData__Assets": {
-            "VVL_07_1011": {
-                "Asset__Id": "VVL_07_1011",
-                "Asset__Name": "Upright Shrub",
-                "Asset__Description": "A taller, looser shrub with a broken outline: smaller clumps, leaf tips on the edge and deep notches. Lifts the rhythm of a planter run.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "04-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "101",
-                    "Identity__Item": 1,
-                    "Identity__Name": "UprightShrub",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "BallCluster",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 5,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 12,
-                    "Placement__HeightVariationPercent": 10,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 700,
-                    "Placement__DefaultWeight": 25
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "shrub",
-                        "upright",
-                        "tall",
-                        "loose",
-                        "leafy"
-                    ],
-                    "Catalogue__Season": "AllYear",
-                    "Catalogue__BotanicalName": null
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 1050,
-                    "Size__DepthMm": 950,
-                    "Size__HeightMm": 1500,
-                    "Size__JitterShare": 0.12
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Upright",
-                    "Masses__CountMin": 4,
-                    "Masses__CountMax": 6,
-                    "Masses__ScallopChordMinMm": 55,
-                    "Masses__ScallopChordMaxMm": 190,
-                    "Masses__ScallopDepth": 0.58,
-                    "Masses__ScallopSkew": 1.4,
-                    "Masses__TipShare": 0.45
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 55,
-                    "Clumps__RadiusMaxMm": 120,
-                    "Clumps__Skew": 1.35,
-                    "Clumps__Spacing": 0.9,
-                    "Clumps__ReachMin": 0.98,
-                    "Clumps__ReachMax": 1.3,
-                    "Clumps__ScallopDepth": 0.26,
-                    "Clumps__TipShare": 0.45,
-                    "Clumps__Ellipse": 0.12,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.4,
-                    "Nubs__RadiusMinMm": 22,
-                    "Nubs__RadiusMaxMm": 42
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.12,
-                    "Line__InteriorSpanDeg": 80,
-                    "Line__TailChance": 0.7,
-                    "Line__TailMinRad": 0.3,
-                    "Line__TailMaxRad": 1.25,
-                    "Line__CurlChance": 0.3,
-                    "Line__CurlAmount": 0.62,
-                    "Line__BreakChance": 0.08,
-                    "Line__CuspHookChance": 0.5,
-                    "Line__CuspHookMinMm": 40,
-                    "Line__CuspHookMaxMm": 130,
-                    "Line__SpurShare": 0.26
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 1,
-                    "Tufts__HeightMinMm": 260,
-                    "Tufts__HeightMaxMm": 420,
-                    "Tufts__BladesMin": 5,
-                    "Tufts__BladesMax": 7,
-                    "Tufts__BladeWidthMm": 30
-                }
-            },
-            "VVL_07_1012": {
-                "Asset__Id": "VVL_07_1012",
-                "Asset__Name": "Upright Shrub (No Grass)",
-                "Asset__Description": "A taller, looser shrub with a broken outline: smaller clumps, leaf tips on the edge and deep notches, with no grass tufts at its foot. Lifts the rhythm of a planter run.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "06-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "101",
-                    "Identity__Item": 2,
-                    "Identity__Name": "UprightShrub",
-                    "Identity__Variant": "Var-02"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "BallCluster",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 5,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 12,
-                    "Placement__HeightVariationPercent": 10,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 700,
-                    "Placement__DefaultWeight": 25
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "shrub",
-                        "upright",
-                        "tall",
-                        "loose",
-                        "leafy"
-                    ],
-                    "Catalogue__Season": "AllYear",
-                    "Catalogue__BotanicalName": null
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 1050,
-                    "Size__DepthMm": 950,
-                    "Size__HeightMm": 1500,
-                    "Size__JitterShare": 0.12
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Upright",
-                    "Masses__CountMin": 4,
-                    "Masses__CountMax": 6,
-                    "Masses__ScallopChordMinMm": 55,
-                    "Masses__ScallopChordMaxMm": 190,
-                    "Masses__ScallopDepth": 0.58,
-                    "Masses__ScallopSkew": 1.4,
-                    "Masses__TipShare": 0.45
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 55,
-                    "Clumps__RadiusMaxMm": 120,
-                    "Clumps__Skew": 1.35,
-                    "Clumps__Spacing": 0.9,
-                    "Clumps__ReachMin": 0.98,
-                    "Clumps__ReachMax": 1.3,
-                    "Clumps__ScallopDepth": 0.26,
-                    "Clumps__TipShare": 0.45,
-                    "Clumps__Ellipse": 0.12,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.4,
-                    "Nubs__RadiusMinMm": 22,
-                    "Nubs__RadiusMaxMm": 42
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.12,
-                    "Line__InteriorSpanDeg": 80,
-                    "Line__TailChance": 0.7,
-                    "Line__TailMinRad": 0.3,
-                    "Line__TailMaxRad": 1.25,
-                    "Line__CurlChance": 0.3,
-                    "Line__CurlAmount": 0.62,
-                    "Line__BreakChance": 0.08,
-                    "Line__CuspHookChance": 0.5,
-                    "Line__CuspHookMinMm": 40,
-                    "Line__CuspHookMaxMm": 130,
-                    "Line__SpurShare": 0.26
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 260,
-                    "Tufts__HeightMaxMm": 420,
-                    "Tufts__BladesMin": 5,
-                    "Tufts__BladesMax": 7,
-                    "Tufts__BladeWidthMm": 30
-                }
-            },
-            "VVL_07_1061": {
-                "Asset__Id": "VVL_07_1061",
-                "Asset__Name": "Multi-Stem Shrub",
-                "Asset__Description": "A tall shrub on three to five clear stems that lean out from one foot into a light, open canopy: the stems show below and through it. For the back of a border, a corner against a wall, or a feature in a planter. From Adam's reference photos, 17-Nov-2026.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "17-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "106",
-                    "Identity__Item": 1,
-                    "Identity__Name": "MultiStemShrub",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "MultiStem",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 6,
-                    "Proxy__SectorCount": 12
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 10,
-                    "Placement__HeightVariationPercent": 10,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 1600,
-                    "Placement__DefaultWeight": 6
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "shrub",
-                        "multi-stem",
-                        "small tree",
-                        "open",
-                        "feature",
-                        "border",
-                        "screening"
-                    ],
-                    "Catalogue__Season": "Summer",
-                    "Catalogue__BotanicalName": null
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 2000,
-                    "Size__DepthMm": 1800,
-                    "Size__HeightMm": 2500,
-                    "Size__JitterShare": 0.08
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Vase",
-                    "Masses__CountMin": 10,
-                    "Masses__CountMax": 13,
-                    "Masses__ScallopChordMinMm": 60,
-                    "Masses__ScallopChordMaxMm": 180,
-                    "Masses__ScallopDepth": 0.5,
-                    "Masses__ScallopSkew": 1.35,
-                    "Masses__TipShare": 0.35
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 40,
-                    "Clumps__RadiusMaxMm": 80,
-                    "Clumps__Skew": 1.25,
-                    "Clumps__Spacing": 0.95,
-                    "Clumps__ReachMin": 0.95,
-                    "Clumps__ReachMax": 1.12,
-                    "Clumps__ScallopDepth": 0.28,
-                    "Clumps__TipShare": 0.45,
-                    "Clumps__Ellipse": 0.12,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.35,
-                    "Nubs__RadiusMinMm": 18,
-                    "Nubs__RadiusMaxMm": 36
-                },
-                "Asset__Stems": {
-                    "Stems__CountMin": 4,
-                    "Stems__CountMax": 6,
-                    "Stems__WidthMinMm": 30,
-                    "Stems__WidthMaxMm": 50,
-                    "Stems__FootSpreadShare": 0.1,
-                    "Stems__CanopyBaseShare": 0.32,
-                    "Stems__BranchShare": 0.8
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.3,
-                    "Line__InteriorSpanDeg": 85,
-                    "Line__TailChance": 0.6,
-                    "Line__TailMinRad": 0.3,
-                    "Line__TailMaxRad": 1.2,
-                    "Line__CurlChance": 0.3,
-                    "Line__CurlAmount": 0.6,
-                    "Line__BreakChance": 0.12,
-                    "Line__CuspHookChance": 0.45,
-                    "Line__CuspHookMinMm": 40,
-                    "Line__CuspHookMaxMm": 130,
-                    "Line__SpurShare": 0.3
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 0,
-                    "Tufts__HeightMaxMm": 0,
-                    "Tufts__BladesMin": 0,
-                    "Tufts__BladesMax": 0,
-                    "Tufts__BladeWidthMm": 0
-                }
-            },
-            "VVL_07_1051": {
-                "Asset__Id": "VVL_07_1051",
-                "Asset__Name": "Lavender",
-                "Asset__Description": "A low cushion of fine narrow leaves with flower spikes on slender stems above it, tallest in the middle and leaning out to the edge: English lavender in flower, for the front of a border, edging a path or a planter. From Adam's reference photos, 17-Nov-2026.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "17-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "105",
-                    "Identity__Item": 1,
-                    "Identity__Name": "Lavender",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "SpikedClump",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 4,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 10,
-                    "Placement__HeightVariationPercent": 10,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 450,
-                    "Placement__DefaultWeight": 20
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "lavender",
-                        "flowering",
-                        "spikes",
-                        "aromatic",
-                        "edging",
-                        "border",
-                        "planter"
-                    ],
-                    "Catalogue__Season": "Summer",
-                    "Catalogue__BotanicalName": "Lavandula angustifolia"
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 700,
-                    "Size__DepthMm": 650,
-                    "Size__HeightMm": 600,
-                    "Size__JitterShare": 0.08
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Mound",
-                    "Masses__CountMin": 3,
-                    "Masses__CountMax": 5,
-                    "Masses__ScallopChordMinMm": 30,
-                    "Masses__ScallopChordMaxMm": 90,
-                    "Masses__ScallopDepth": 0.45,
-                    "Masses__ScallopSkew": 1.3,
-                    "Masses__TipShare": 0.35
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 28,
-                    "Clumps__RadiusMaxMm": 50,
-                    "Clumps__Skew": 1.2,
-                    "Clumps__Spacing": 0.95,
-                    "Clumps__ReachMin": 0.95,
-                    "Clumps__ReachMax": 1.08,
-                    "Clumps__ScallopDepth": 0.32,
-                    "Clumps__TipShare": 0.65,
-                    "Clumps__Ellipse": 0.1,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.3,
-                    "Nubs__RadiusMinMm": 10,
-                    "Nubs__RadiusMaxMm": 20
-                },
-                "Asset__Spikes": {
-                    "Spikes__CountMin": 24,
-                    "Spikes__CountMax": 32,
-                    "Spikes__CushionWidthShare": 0.85,
-                    "Spikes__CushionHeightShare": 0.55,
-                    "Spikes__Splay": 1,
-                    "Spikes__TopMinShare": 0.72,
-                    "Spikes__LengthMinMm": 70,
-                    "Spikes__LengthMaxMm": 105,
-                    "Spikes__WhorlRadiusMinMm": 9,
-                    "Spikes__WhorlRadiusMaxMm": 12,
-                    "Spikes__WhorlStepShare": 1.5,
-                    "Spikes__WhorlScallopDepth": 0.2,
-                    "Spikes__StemWidthMm": 4
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.1,
-                    "Line__InteriorSpanDeg": 80,
-                    "Line__TailChance": 0.4,
-                    "Line__TailMinRad": 0.25,
-                    "Line__TailMaxRad": 0.9,
-                    "Line__CurlChance": 0.25,
-                    "Line__CurlAmount": 0.55,
-                    "Line__BreakChance": 0.05,
-                    "Line__CuspHookChance": 0.35,
-                    "Line__CuspHookMinMm": 15,
-                    "Line__CuspHookMaxMm": 50,
-                    "Line__SpurShare": 0.3
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 0,
-                    "Tufts__HeightMaxMm": 0,
-                    "Tufts__BladesMin": 0,
-                    "Tufts__BladesMax": 0,
-                    "Tufts__BladeWidthMm": 0
-                }
-            },
-            "VVL_07_3001": {
-                "Asset__Id": "VVL_07_3001",
-                "Asset__Name": "Arching Grass",
-                "Asset__Description": "An ornamental grass: fine blades from a tight crown, the middle ones near upright and tallest, the outer ones arching out and over to the ground. For the front of a border or a planter's edge. From Adam's reference photos, 17-Nov-2026. Only Asset__Fountain draws it: its masses, clumps and nubs are not read.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "17-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Grasses",
-                    "Identity__Family": "300",
-                    "Identity__Item": 1,
-                    "Identity__Name": "ArchingGrass",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "GrassFountain",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 4,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 12,
-                    "Placement__HeightVariationPercent": 12,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 450,
-                    "Placement__DefaultWeight": 15
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "grass",
-                        "ornamental",
-                        "arching",
-                        "fountain",
-                        "soft",
-                        "edging",
-                        "border",
-                        "planter"
-                    ],
-                    "Catalogue__Season": "AllYear",
-                    "Catalogue__BotanicalName": null
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 750,
-                    "Size__DepthMm": 750,
-                    "Size__HeightMm": 650,
-                    "Size__JitterShare": 0.1
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Mound",
-                    "Masses__CountMin": 1,
-                    "Masses__CountMax": 1,
-                    "Masses__ScallopChordMinMm": 40,
-                    "Masses__ScallopChordMaxMm": 80,
-                    "Masses__ScallopDepth": 0.3,
-                    "Masses__ScallopSkew": 1,
-                    "Masses__TipShare": 0.5
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 30,
-                    "Clumps__RadiusMaxMm": 50,
-                    "Clumps__Skew": 1,
-                    "Clumps__Spacing": 1,
-                    "Clumps__ReachMin": 0.95,
-                    "Clumps__ReachMax": 1.05,
-                    "Clumps__ScallopDepth": 0.3,
-                    "Clumps__TipShare": 0.5,
-                    "Clumps__Ellipse": 0.1,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0,
-                    "Nubs__RadiusMinMm": 10,
-                    "Nubs__RadiusMaxMm": 20
-                },
-                "Asset__Fountain": {
-                    "Fountain__BladesMin": 32,
-                    "Fountain__BladesMax": 44,
-                    "Fountain__CrownShare": 0.28,
-                    "Fountain__HeightMinShare": 0.55,
-                    "Fountain__ReachMinShare": 0.2,
-                    "Fountain__ReachMaxShare": 1,
-                    "Fountain__DroopMinShare": 0.25,
-                    "Fountain__DroopMaxShare": 0.9,
-                    "Fountain__BladeWidthMm": 8
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.1,
-                    "Line__InteriorSpanDeg": 80,
-                    "Line__TailChance": 0.3,
-                    "Line__TailMinRad": 0.25,
-                    "Line__TailMaxRad": 0.8,
-                    "Line__CurlChance": 0.2,
-                    "Line__CurlAmount": 0.5,
-                    "Line__BreakChance": 0.05,
-                    "Line__CuspHookChance": 0.3,
-                    "Line__CuspHookMinMm": 15,
-                    "Line__CuspHookMaxMm": 40,
-                    "Line__SpurShare": 0.2
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 0,
-                    "Tufts__HeightMaxMm": 0,
-                    "Tufts__BladesMin": 0,
-                    "Tufts__BladesMax": 0,
-                    "Tufts__BladeWidthMm": 0
-                }
-            },
-            "VVL_07_1041": {
-                "Asset__Id": "VVL_07_1041",
-                "Asset__Name": "Annabelle Hydrangea",
-                "Asset__Description": "A rounded mound of broad pointed leaves carrying big round white flower heads over its top and front, each head drawn whole against the leaves behind it. Drawn from Adam's reference photos of a border against a rendered wall, 17-Nov-2026.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "17-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "104",
-                    "Identity__Item": 1,
-                    "Identity__Name": "AnnabelleHydrangea",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "FloweringMound",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 5,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 12,
-                    "Placement__HeightVariationPercent": 8,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 900,
-                    "Placement__DefaultWeight": 15
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "ornamental",
-                        "flowering",
-                        "hydrangea",
-                        "annabelle",
-                        "white",
-                        "mound",
-                        "border",
-                        "planter"
-                    ],
-                    "Catalogue__Season": "Summer",
-                    "Catalogue__BotanicalName": "Hydrangea arborescens 'Annabelle'"
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 1200,
-                    "Size__DepthMm": 1100,
-                    "Size__HeightMm": 1050,
-                    "Size__JitterShare": 0.08
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Mound",
-                    "Masses__CountMin": 4,
-                    "Masses__CountMax": 6,
-                    "Masses__ScallopChordMinMm": 50,
-                    "Masses__ScallopChordMaxMm": 150,
-                    "Masses__ScallopDepth": 0.4,
-                    "Masses__ScallopSkew": 1.3,
-                    "Masses__TipShare": 0.25
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 55,
-                    "Clumps__RadiusMaxMm": 100,
-                    "Clumps__Skew": 1.1,
-                    "Clumps__Spacing": 0.95,
-                    "Clumps__ReachMin": 0.94,
-                    "Clumps__ReachMax": 1.06,
-                    "Clumps__ScallopDepth": 0.35,
-                    "Clumps__TipShare": 0.7,
-                    "Clumps__Ellipse": 0.1,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.25,
-                    "Nubs__RadiusMinMm": 20,
-                    "Nubs__RadiusMaxMm": 38
-                },
-                "Asset__Heads": {
-                    "Heads__CountMin": 16,
-                    "Heads__CountMax": 22,
-                    "Heads__RadiusMinMm": 85,
-                    "Heads__RadiusMaxMm": 130,
-                    "Heads__ReachMin": 1,
-                    "Heads__ReachMax": 1.15,
-                    "Heads__UpMin": 0,
-                    "Heads__LowShare": 0.4,
-                    "Heads__Spacing": 0.85,
-                    "Heads__ScallopChordMinMm": 20,
-                    "Heads__ScallopChordMaxMm": 34,
-                    "Heads__ScallopDepth": 0.3,
-                    "Heads__Ellipse": 0.05,
-                    "Heads__MarkShare": 0.65
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.2,
-                    "Line__InteriorSpanDeg": 60,
-                    "Line__TailChance": 0.5,
-                    "Line__TailMinRad": 0.25,
-                    "Line__TailMaxRad": 1,
-                    "Line__CurlChance": 0.3,
-                    "Line__CurlAmount": 0.6,
-                    "Line__BreakChance": 0.06,
-                    "Line__CuspHookChance": 0.4,
-                    "Line__CuspHookMinMm": 30,
-                    "Line__CuspHookMaxMm": 100,
-                    "Line__SpurShare": 0.25
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 0,
-                    "Tufts__HeightMaxMm": 0,
-                    "Tufts__BladesMin": 0,
-                    "Tufts__BladesMax": 0,
-                    "Tufts__BladeWidthMm": 0
-                }
-            },
-            "VVL_07_1031": {
-                "Asset__Id": "VVL_07_1031",
-                "Asset__Name": "Mophead Hydrangea",
-                "Asset__Description": "A soft ornamental shrub carrying big round flower heads over its leaves: a loose mound with bold circles in the outline and through the middle, for a border or a large planter.",
-                "Asset__Meta": {
-                    "Meta__Version": "1.0.0",
-                    "Meta__Created": "04-Nov-2026",
-                    "Meta__Author": "Adam Noble - Noble Architecture",
-                    "Meta__Status": "Active"
-                },
-                "Asset__Identity": {
-                    "Identity__CollectionCode": "07",
-                    "Identity__Type": "Shrubs",
-                    "Identity__Family": "103",
-                    "Identity__Item": 1,
-                    "Identity__Name": "MopheadHydrangea",
-                    "Identity__Variant": "Var-01"
-                },
-                "Asset__Generator": {
-                    "Generator__Name": "BallCluster",
-                    "Generator__Version": 1
-                },
-                "Asset__Proxy": {
-                    "Proxy__Shape": "Dome",
-                    "Proxy__RingCount": 5,
-                    "Proxy__SectorCount": 10
-                },
-                "Asset__Placement": {
-                    "Placement__RotationVariationDeg": 180,
-                    "Placement__ScaleVariationPercent": 12,
-                    "Placement__HeightVariationPercent": 8,
-                    "Placement__AlignToPath": false,
-                    "Placement__StretchAlongPath": false,
-                    "Placement__MinSpacingMm": 1100,
-                    "Placement__DefaultWeight": 15
-                },
-                "Asset__Catalogue": {
-                    "Catalogue__Keywords": [
-                        "ornamental",
-                        "flowering",
-                        "hydrangea",
-                        "mound",
-                        "border",
-                        "planter"
-                    ],
-                    "Catalogue__Season": "Summer",
-                    "Catalogue__BotanicalName": null
-                },
-                "Asset__Size": {
-                    "Size__WidthMm": 1300,
-                    "Size__DepthMm": 1200,
-                    "Size__HeightMm": 1050,
-                    "Size__JitterShare": 0.08
-                },
-                "Asset__Masses": {
-                    "Masses__Layout": "Mound",
-                    "Masses__CountMin": 4,
-                    "Masses__CountMax": 6,
-                    "Masses__ScallopChordMinMm": 60,
-                    "Masses__ScallopChordMaxMm": 170,
-                    "Masses__ScallopDepth": 0.42,
-                    "Masses__ScallopSkew": 1.3,
-                    "Masses__TipShare": 0.1
-                },
-                "Asset__Clumps": {
-                    "Clumps__RadiusMinMm": 88,
-                    "Clumps__RadiusMaxMm": 148,
-                    "Clumps__Skew": 0.9,
-                    "Clumps__Spacing": 1.02,
-                    "Clumps__ReachMin": 0.94,
-                    "Clumps__ReachMax": 1.08,
-                    "Clumps__ScallopDepth": 0.24,
-                    "Clumps__TipShare": 0,
-                    "Clumps__Ellipse": 0.06,
-                    "Clumps__Wobble": 0.02
-                },
-                "Asset__Nubs": {
-                    "Nubs__Share": 0.42,
-                    "Nubs__RadiusMinMm": 20,
-                    "Nubs__RadiusMaxMm": 42
-                },
-                "Asset__Line": {
-                    "Line__InteriorChance": 0.62,
-                    "Line__InteriorSpanDeg": 150,
-                    "Line__TailChance": 0.46,
-                    "Line__TailMinRad": 0.2,
-                    "Line__TailMaxRad": 0.9,
-                    "Line__CurlChance": 0.34,
-                    "Line__CurlAmount": 0.6,
-                    "Line__BreakChance": 0.06,
-                    "Line__CuspHookChance": 0.34,
-                    "Line__CuspHookMinMm": 30,
-                    "Line__CuspHookMaxMm": 95,
-                    "Line__SpurShare": 0.1
-                },
-                "Asset__Tufts": {
-                    "Tufts__CountMin": 0,
-                    "Tufts__CountMax": 0,
-                    "Tufts__HeightMinMm": 0,
-                    "Tufts__HeightMaxMm": 0,
-                    "Tufts__BladesMin": 0,
-                    "Tufts__BladesMax": 0,
-                    "Tufts__BladeWidthMm": 0
-                }
-            }
-        },
-        "Vegetation__SceneData__Palettes": [],
-        "Vegetation__SceneData__Paths": [],
-        "Vegetation__SceneData__Plops": [
-            {
-                "Vegetation__Plop__Uid": "A0001",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 8390,
-                "Vegetation__Plop__PositionMm": [
-                    18041,
-                    -150,
-                    -31844
-                ],
-                "Vegetation__Plop__YawDeg": 178,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0002",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 56657,
-                "Vegetation__Plop__PositionMm": [
-                    16940,
-                    -150,
-                    -31824
-                ],
-                "Vegetation__Plop__YawDeg": 60,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0003",
-                "Vegetation__Plop__AssetId": "VVL_07_1061",
-                "Vegetation__Plop__Seed": 36380,
-                "Vegetation__Plop__PositionMm": [
-                    15846,
-                    -150,
-                    -31381
-                ],
-                "Vegetation__Plop__YawDeg": 178,
-                "Vegetation__Plop__SizeMm": [
-                    2000,
-                    1800,
-                    2500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0004",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 98578,
-                "Vegetation__Plop__PositionMm": [
-                    14788,
-                    -150,
-                    -31759
-                ],
-                "Vegetation__Plop__YawDeg": 39,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0005",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 44836,
-                "Vegetation__Plop__PositionMm": [
-                    13863,
-                    -150,
-                    -31606
-                ],
-                "Vegetation__Plop__YawDeg": 2,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0006",
-                "Vegetation__Plop__AssetId": "VVL_07_1061",
-                "Vegetation__Plop__Seed": 79532,
-                "Vegetation__Plop__PositionMm": [
-                    12988,
-                    -150,
-                    -30815
-                ],
-                "Vegetation__Plop__YawDeg": -54,
-                "Vegetation__Plop__SizeMm": [
-                    2000,
-                    1800,
-                    2500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0007",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 42384,
-                "Vegetation__Plop__PositionMm": [
-                    10958,
-                    -150,
-                    -30238
-                ],
-                "Vegetation__Plop__YawDeg": -94,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0008",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 78479,
-                "Vegetation__Plop__PositionMm": [
-                    9998,
-                    -150,
-                    -29703
-                ],
-                "Vegetation__Plop__YawDeg": 95,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0009",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 59409,
-                "Vegetation__Plop__PositionMm": [
-                    9036,
-                    -150,
-                    -29167
-                ],
-                "Vegetation__Plop__YawDeg": 57,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0010",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 93267,
-                "Vegetation__Plop__PositionMm": [
-                    17740,
-                    -150,
-                    -31160
-                ],
-                "Vegetation__Plop__YawDeg": 46,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0011",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 41454,
-                "Vegetation__Plop__PositionMm": [
-                    17180,
-                    -150,
-                    -31160
-                ],
-                "Vegetation__Plop__YawDeg": 17,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0012",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 77107,
-                "Vegetation__Plop__PositionMm": [
-                    16620,
-                    -150,
-                    -31160
-                ],
-                "Vegetation__Plop__YawDeg": 75,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0013",
-                "Vegetation__Plop__AssetId": "VVL_07_3001",
-                "Vegetation__Plop__Seed": 15824,
-                "Vegetation__Plop__PositionMm": [
-                    14865,
-                    -150,
-                    -30955
-                ],
-                "Vegetation__Plop__YawDeg": -69,
-                "Vegetation__Plop__SizeMm": [
-                    750,
-                    750,
-                    650
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0014",
-                "Vegetation__Plop__AssetId": "VVL_07_3001",
-                "Vegetation__Plop__Seed": 86487,
-                "Vegetation__Plop__PositionMm": [
-                    14309,
-                    -150,
-                    -30688
-                ],
-                "Vegetation__Plop__YawDeg": 94,
-                "Vegetation__Plop__SizeMm": [
-                    750,
-                    750,
-                    650
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0015",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 95225,
-                "Vegetation__Plop__PositionMm": [
-                    13814,
-                    -150,
-                    -30322
-                ],
-                "Vegetation__Plop__YawDeg": -159,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0016",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 78048,
-                "Vegetation__Plop__PositionMm": [
-                    13395,
-                    -150,
-                    -29871
-                ],
-                "Vegetation__Plop__YawDeg": 170,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0017",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 81826,
-                "Vegetation__Plop__PositionMm": [
-                    13069,
-                    -150,
-                    -29349
-                ],
-                "Vegetation__Plop__YawDeg": -62,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0018",
-                "Vegetation__Plop__AssetId": "VVL_07_3001",
-                "Vegetation__Plop__Seed": 33262,
-                "Vegetation__Plop__PositionMm": [
-                    12845,
-                    -150,
-                    -28775
-                ],
-                "Vegetation__Plop__YawDeg": -134,
-                "Vegetation__Plop__SizeMm": [
-                    750,
-                    750,
-                    650
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0019",
-                "Vegetation__Plop__AssetId": "VVL_07_1041",
-                "Vegetation__Plop__Seed": 34839,
-                "Vegetation__Plop__PositionMm": [
-                    12782,
-                    -150,
-                    -29735
-                ],
-                "Vegetation__Plop__YawDeg": 84,
-                "Vegetation__Plop__SizeMm": [
-                    1200,
-                    1100,
-                    1050
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0020",
-                "Vegetation__Plop__AssetId": "VVL_07_1031",
-                "Vegetation__Plop__Seed": 87389,
-                "Vegetation__Plop__PositionMm": [
-                    11776,
-                    -150,
-                    -29177
-                ],
-                "Vegetation__Plop__YawDeg": -141,
-                "Vegetation__Plop__SizeMm": [
-                    1300,
-                    1200,
-                    1050
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0021",
-                "Vegetation__Plop__AssetId": "VVL_07_1041",
-                "Vegetation__Plop__Seed": 61848,
-                "Vegetation__Plop__PositionMm": [
-                    10652,
-                    -150,
-                    -28837
-                ],
-                "Vegetation__Plop__YawDeg": -81,
-                "Vegetation__Plop__SizeMm": [
-                    1200,
-                    1100,
-                    1050
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0022",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 83661,
-                "Vegetation__Plop__PositionMm": [
-                    22215,
-                    -150,
-                    -26748
-                ],
-                "Vegetation__Plop__YawDeg": -94,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0023",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 39206,
-                "Vegetation__Plop__PositionMm": [
-                    22173,
-                    -150,
-                    -27847
-                ],
-                "Vegetation__Plop__YawDeg": 166,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0024",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 66918,
-                "Vegetation__Plop__PositionMm": [
-                    22005,
-                    -150,
-                    -27060
-                ],
-                "Vegetation__Plop__YawDeg": 27,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0025",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 78183,
-                "Vegetation__Plop__PositionMm": [
-                    18342,
-                    -287,
-                    -1262
-                ],
-                "Vegetation__Plop__YawDeg": -85,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0026",
-                "Vegetation__Plop__AssetId": "VVL_07_1041",
-                "Vegetation__Plop__Seed": 69883,
-                "Vegetation__Plop__PositionMm": [
-                    19391,
-                    -288,
-                    -1220
-                ],
-                "Vegetation__Plop__YawDeg": 170,
-                "Vegetation__Plop__SizeMm": [
-                    1200,
-                    1100,
-                    1050
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0027",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 27753,
-                "Vegetation__Plop__PositionMm": [
-                    20489,
-                    -291,
-                    -1124
-                ],
-                "Vegetation__Plop__YawDeg": -143,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0028",
-                "Vegetation__Plop__AssetId": "VVL_07_1031",
-                "Vegetation__Plop__Seed": 39453,
-                "Vegetation__Plop__PositionMm": [
-                    21592,
-                    -289,
-                    -1198
-                ],
-                "Vegetation__Plop__YawDeg": 129,
-                "Vegetation__Plop__SizeMm": [
-                    1300,
-                    1200,
-                    1050
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0029",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 84380,
-                "Vegetation__Plop__PositionMm": [
-                    22558,
-                    -290,
-                    -1160
-                ],
-                "Vegetation__Plop__YawDeg": 109,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0030",
-                "Vegetation__Plop__AssetId": "VVL_07_1041",
-                "Vegetation__Plop__Seed": 21321,
-                "Vegetation__Plop__PositionMm": [
-                    22613,
-                    -260,
-                    -2470
-                ],
-                "Vegetation__Plop__YawDeg": 108,
-                "Vegetation__Plop__SizeMm": [
-                    1200,
-                    1100,
-                    1050
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0031",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 63391,
-                "Vegetation__Plop__PositionMm": [
-                    22689,
-                    -234,
-                    -3569
-                ],
-                "Vegetation__Plop__YawDeg": -67,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0032",
-                "Vegetation__Plop__AssetId": "VVL_07_1031",
-                "Vegetation__Plop__Seed": 58479,
-                "Vegetation__Plop__PositionMm": [
-                    22594,
-                    -209,
-                    -4670
-                ],
-                "Vegetation__Plop__YawDeg": -109,
-                "Vegetation__Plop__SizeMm": [
-                    1300,
-                    1200,
-                    1050
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0033",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 32454,
-                "Vegetation__Plop__PositionMm": [
-                    22712,
-                    -183,
-                    -5769
-                ],
-                "Vegetation__Plop__YawDeg": -41,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0034",
-                "Vegetation__Plop__AssetId": "VVL_07_1041",
-                "Vegetation__Plop__Seed": 11500,
-                "Vegetation__Plop__PositionMm": [
-                    22661,
-                    -158,
-                    -6870
-                ],
-                "Vegetation__Plop__YawDeg": 166,
-                "Vegetation__Plop__SizeMm": [
-                    1200,
-                    1100,
-                    1050
-                ],
-                "Vegetation__Plop__Scale": 0.85
-            },
-            {
-                "Vegetation__Plop__Uid": "A0035",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 78341,
-                "Vegetation__Plop__PositionMm": [
-                    22523,
-                    -169,
-                    -6376
-                ],
-                "Vegetation__Plop__YawDeg": -112,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0036",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 28288,
-                "Vegetation__Plop__PositionMm": [
-                    22511,
-                    -195,
-                    -5256
-                ],
-                "Vegetation__Plop__YawDeg": -2,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0037",
-                "Vegetation__Plop__AssetId": "VVL_07_3001",
-                "Vegetation__Plop__Seed": 68610,
-                "Vegetation__Plop__PositionMm": [
-                    22498,
-                    -221,
-                    -4136
-                ],
-                "Vegetation__Plop__YawDeg": -174,
-                "Vegetation__Plop__SizeMm": [
-                    750,
-                    750,
-                    650
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0038",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 3357,
-                "Vegetation__Plop__PositionMm": [
-                    22486,
-                    -247,
-                    -3016
-                ],
-                "Vegetation__Plop__YawDeg": 60,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0039",
-                "Vegetation__Plop__AssetId": "VVL_07_3001",
-                "Vegetation__Plop__Seed": 62895,
-                "Vegetation__Plop__PositionMm": [
-                    22474,
-                    -273,
-                    -1897
-                ],
-                "Vegetation__Plop__YawDeg": 123,
-                "Vegetation__Plop__SizeMm": [
-                    750,
-                    750,
-                    650
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0040",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 31987,
-                "Vegetation__Plop__PositionMm": [
-                    20798,
-                    -286,
-                    -1311
-                ],
-                "Vegetation__Plop__YawDeg": -21,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0041",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 96967,
-                "Vegetation__Plop__PositionMm": [
-                    17980,
-                    -282,
-                    -1503
-                ],
-                "Vegetation__Plop__YawDeg": 15,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
-                ]
-            }
-        ]
     },
     "LayoutEditor__DrawingsData": {
         "LayoutEditor__DrawingsData__Description": "TrueVision-owned drawing definitions: floor plans, elevations and sections with their markup, and Layout Editor sheets. Distances are integer millimetres.",
@@ -19962,200 +18633,1529 @@
             "North__SetIso": "2026-12-03T16:25:00.000Z"
         }
     },
-    "PresentationMode__SavedCameraScenes": {
-        "PresentationMode__SavedCameraScenes__Enabled": true,
-        "PresentationMode__SavedCameraScenes__Scenes": [
-            {
-                "PresentationMode__Scene__Id": "Scene_001",
-                "PresentationMode__Scene__Name": "Front Elevation",
-                "PresentationMode__Scene__Order": 1,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": 13000,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": 19454
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": -3.141592653589793,
-                        "Camera__DefaultRotation__RotY": -1.0463424719089046e-16,
-                        "Camera__DefaultRotation__RotZ": -3.141592653589793
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_001.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_001",
-                "PresentationMode__Scene__LayoutEditorOnly": true
-            },
-            {
-                "PresentationMode__Scene__Id": "Scene_002",
-                "PresentationMode__Scene__Name": "Rear Elevation",
-                "PresentationMode__Scene__Order": 2,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": 13000,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": -48454
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": 0,
-                        "Camera__DefaultRotation__RotY": 0,
-                        "Camera__DefaultRotation__RotZ": 0
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_002.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_002",
-                "PresentationMode__Scene__LayoutEditorOnly": true
-            },
-            {
-                "PresentationMode__Scene__Id": "Scene_003",
-                "PresentationMode__Scene__Name": "Left Side Elevation",
-                "PresentationMode__Scene__Order": 3,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": -20954,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": -14500
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": 0,
-                        "Camera__DefaultRotation__RotY": 1.5707963267948966,
-                        "Camera__DefaultRotation__RotZ": 0
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_003.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_003",
-                "PresentationMode__Scene__LayoutEditorOnly": true
-            },
-            {
-                "PresentationMode__Scene__Id": "Scene_004",
-                "PresentationMode__Scene__Name": "Right Side Elevation",
-                "PresentationMode__Scene__Order": 4,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": 46954,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": -14500
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": 0,
-                        "Camera__DefaultRotation__RotY": -1.5707963267948966,
-                        "Camera__DefaultRotation__RotZ": 0
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_004.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_004",
-                "PresentationMode__Scene__LayoutEditorOnly": true
-            },
-            {
-                "PresentationMode__Scene__Id": "Scene_005",
-                "PresentationMode__Scene__Name": "Front Garden Boundary Wall Elevation",
-                "PresentationMode__Scene__Order": 5,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": 13000,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": 19454
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": -3.141592653589793,
-                        "Camera__DefaultRotation__RotY": -1.0463424719089046e-16,
-                        "Camera__DefaultRotation__RotZ": -3.141592653589793
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_005.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_005",
-                "PresentationMode__Scene__LayoutEditorOnly": true
-            },
-            {
-                "PresentationMode__Scene__Id": "Scene_006",
-                "PresentationMode__Scene__Name": "Left Roadside Boundary Wall Elevation",
-                "PresentationMode__Scene__Order": 6,
-                "PresentationMode__Scene__CameraPosition": {
-                    "Camera__DefaultPos": {
-                        "Camera__DefaultPos__PosX": -20954,
-                        "Camera__DefaultPos__PosY": -4705,
-                        "Camera__DefaultPos__PosZ": -14500
-                    },
-                    "Camera__DefaultRotation": {
-                        "Camera__DefaultRotation__RotX": 0,
-                        "Camera__DefaultRotation__RotY": 1.5707963267948966,
-                        "Camera__DefaultRotation__RotZ": 0
-                    },
-                    "Camera__DefaultMisc": {
-                        "Camera__DefaultMisc__Fov": 48.5
-                    }
-                },
-                "PresentationMode__Scene__OrbitHelperCubePosition": {
-                    "OrbitHelperCube__Position__Description": "Elevation view centre. Values are integer millimetres; convert to 3D units in code.",
-                    "OrbitHelperCube__Position__PosX": 13000,
-                    "OrbitHelperCube__Position__PosY": -4705,
-                    "OrbitHelperCube__Position__PosZ": -14500
-                },
-                "PresentationMode__Scene__GroupId": "Group_005",
-                "PresentationMode__Scene__ThumbnailUrl": "PresentationMode/Thumbnails/Scene_006.webp",
-                "PresentationMode__Scene__ElevationId": "Elevation_006",
-                "PresentationMode__Scene__LayoutEditorOnly": true
+    "Vegetation__SceneData": {
+        "Vegetation__SceneData__SchemaVersion": 1,
+        "Vegetation__SceneData__Enabled": true,
+        "Vegetation__SceneData__ShowByDefault": true,
+        "Vegetation__SceneData__DefaultTransparencyPercent": 60,
+        "Vegetation__SceneData__ShowOnLiveDrawings": false,
+        "Vegetation__SceneData__LineRules": {
+            "Vegetation__LineRules__LineWeightPx": 0.8,
+            "Vegetation__LineRules__InnerWeightShare": 0.8,
+            "Vegetation__LineRules__InnerArcsFactor": 1,
+            "Vegetation__LineRules__HooksFactor": 1,
+            "Vegetation__LineRules__CurlsFactor": 1,
+            "Vegetation__LineRules__PenLiftsFactor": 1,
+            "Vegetation__LineRules__ScallopSizeFactor": 1,
+            "Vegetation__LineRules__SmallBumpsFactor": 1,
+            "Vegetation__LineRules__Advanced": {
+                "Vegetation__LineRulesAdvanced__SegmentPx": 4,
+                "Vegetation__LineRulesAdvanced__LodSkipPx": 1,
+                "Vegetation__LineRulesAdvanced__LodInnerArcsPx": 6,
+                "Vegetation__LineRulesAdvanced__LodHooksPx": 3,
+                "Vegetation__LineRulesAdvanced__LodCurlsPx": 5,
+                "Vegetation__LineRulesAdvanced__LodBladesPx": 7,
+                "Vegetation__LineRulesAdvanced__FillWallShare": 1,
+                "Vegetation__LineRulesAdvanced__FillTone": 0.975,
+                "Vegetation__LineRulesAdvanced__DepthBias": 3e-05
             }
-        ],
-        "PresentationMode__SavedCameraScenes__Groups": [
-            {
-                "PresentationMode__Group__Id": "Group_005",
-                "PresentationMode__Group__Name": "Elevations",
-                "PresentationMode__Group__Order": 7,
-                "PresentationMode__Group__Enabled": true
+        },
+        "Vegetation__SceneData__Tools": {
+            "Vegetation__Tools__Linear": {
+                "Vegetation__Path__PaletteUid": "",
+                "Vegetation__Path__PlantScale": 1,
+                "Vegetation__Path__SpacingMm": 1150,
+                "Vegetation__Path__Curved": false,
+                "Vegetation__Path__Advanced": {
+                    "Vegetation__PathAdvanced__RotationVariationDeg": 12,
+                    "Vegetation__PathAdvanced__ScaleVariationPercent": 10,
+                    "Vegetation__PathAdvanced__HeightVariationPercent": 8,
+                    "Vegetation__PathAdvanced__SpacingVariationPercent": 15,
+                    "Vegetation__PathAdvanced__SideOffsetMm": 60,
+                    "Vegetation__PathAdvanced__DepthAcrossMm": 0,
+                    "Vegetation__PathAdvanced__HeightFitMm": 0,
+                    "Vegetation__PathAdvanced__AlignToPath": true,
+                    "Vegetation__PathAdvanced__FitLastPlant": true
+                }
+            },
+            "Vegetation__Tools__Brush": {
+                "Vegetation__Brush__PaletteUid": "",
+                "Vegetation__Brush__PlantScale": 1,
+                "Vegetation__Brush__RadiusMm": 900,
+                "Vegetation__Brush__DensityPerSquareM": 0.9,
+                "Vegetation__Brush__RotationVariationDeg": 180,
+                "Vegetation__Brush__ScaleVariationPercent": 10,
+                "Vegetation__Brush__MaxSlopeDeg": 35,
+                "Vegetation__Brush__MinSpacingMm": 650,
+                "Vegetation__Brush__SameHeightOnly": true,
+                "Vegetation__Brush__SameHeightMm": 200
+            },
+            "Vegetation__Tools__Place": {
+                "Vegetation__Place__PlantScale": 1
             }
-        ],
-        "PresentationMode__SavedCameraScenes__DefaultSceneId": "Scene_001",
-        "PresentationMode__SavedCameraScenes__Description": "Optional per-project saved camera scenes for Presentation Mode. Camera position and orbit target values are integer millimetres; rotations and FOV use the same format as Camera__DefaultPosition. Scenes are split into named Groups; Scene Order restarts at 1 within each group. A scene with PresentationMode__Scene__LayoutEditorOnly set true is available to the Layout Editor and the Dev menu but is hidden from the viewer carousel; the key is omitted when false. A scene may carry PresentationMode__Scene__Lighting, its own sun and fill light, holding only the settings that differ from the app's default lighting; the key is omitted when the scene uses the default."
+        },
+        "Vegetation__SceneData__Assets": {
+            "VVL_07_1011": {
+                "Asset__Id": "VVL_07_1011",
+                "Asset__Name": "Upright Shrub",
+                "Asset__Description": "A taller, looser shrub with a broken outline: smaller clumps, leaf tips on the edge and deep notches. Lifts the rhythm of a planter run.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "04-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "101",
+                    "Identity__Item": 1,
+                    "Identity__Name": "UprightShrub",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "BallCluster",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 5,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 12,
+                    "Placement__HeightVariationPercent": 10,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 700,
+                    "Placement__DefaultWeight": 25
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "shrub",
+                        "upright",
+                        "tall",
+                        "loose",
+                        "leafy"
+                    ],
+                    "Catalogue__Season": "AllYear",
+                    "Catalogue__BotanicalName": null
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 1050,
+                    "Size__DepthMm": 950,
+                    "Size__HeightMm": 1500,
+                    "Size__JitterShare": 0.12
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Upright",
+                    "Masses__CountMin": 4,
+                    "Masses__CountMax": 6,
+                    "Masses__ScallopChordMinMm": 55,
+                    "Masses__ScallopChordMaxMm": 190,
+                    "Masses__ScallopDepth": 0.58,
+                    "Masses__ScallopSkew": 1.4,
+                    "Masses__TipShare": 0.45
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 55,
+                    "Clumps__RadiusMaxMm": 120,
+                    "Clumps__Skew": 1.35,
+                    "Clumps__Spacing": 0.9,
+                    "Clumps__ReachMin": 0.98,
+                    "Clumps__ReachMax": 1.3,
+                    "Clumps__ScallopDepth": 0.26,
+                    "Clumps__TipShare": 0.45,
+                    "Clumps__Ellipse": 0.12,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.4,
+                    "Nubs__RadiusMinMm": 22,
+                    "Nubs__RadiusMaxMm": 42
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.12,
+                    "Line__InteriorSpanDeg": 80,
+                    "Line__TailChance": 0.7,
+                    "Line__TailMinRad": 0.3,
+                    "Line__TailMaxRad": 1.25,
+                    "Line__CurlChance": 0.3,
+                    "Line__CurlAmount": 0.62,
+                    "Line__BreakChance": 0.08,
+                    "Line__CuspHookChance": 0.5,
+                    "Line__CuspHookMinMm": 40,
+                    "Line__CuspHookMaxMm": 130,
+                    "Line__SpurShare": 0.26
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 1,
+                    "Tufts__HeightMinMm": 260,
+                    "Tufts__HeightMaxMm": 420,
+                    "Tufts__BladesMin": 5,
+                    "Tufts__BladesMax": 7,
+                    "Tufts__BladeWidthMm": 30
+                }
+            },
+            "VVL_07_1012": {
+                "Asset__Id": "VVL_07_1012",
+                "Asset__Name": "Upright Shrub (No Grass)",
+                "Asset__Description": "A taller, looser shrub with a broken outline: smaller clumps, leaf tips on the edge and deep notches, with no grass tufts at its foot. Lifts the rhythm of a planter run.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "06-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "101",
+                    "Identity__Item": 2,
+                    "Identity__Name": "UprightShrub",
+                    "Identity__Variant": "Var-02"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "BallCluster",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 5,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 12,
+                    "Placement__HeightVariationPercent": 10,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 700,
+                    "Placement__DefaultWeight": 25
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "shrub",
+                        "upright",
+                        "tall",
+                        "loose",
+                        "leafy"
+                    ],
+                    "Catalogue__Season": "AllYear",
+                    "Catalogue__BotanicalName": null
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 1050,
+                    "Size__DepthMm": 950,
+                    "Size__HeightMm": 1500,
+                    "Size__JitterShare": 0.12
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Upright",
+                    "Masses__CountMin": 4,
+                    "Masses__CountMax": 6,
+                    "Masses__ScallopChordMinMm": 55,
+                    "Masses__ScallopChordMaxMm": 190,
+                    "Masses__ScallopDepth": 0.58,
+                    "Masses__ScallopSkew": 1.4,
+                    "Masses__TipShare": 0.45
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 55,
+                    "Clumps__RadiusMaxMm": 120,
+                    "Clumps__Skew": 1.35,
+                    "Clumps__Spacing": 0.9,
+                    "Clumps__ReachMin": 0.98,
+                    "Clumps__ReachMax": 1.3,
+                    "Clumps__ScallopDepth": 0.26,
+                    "Clumps__TipShare": 0.45,
+                    "Clumps__Ellipse": 0.12,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.4,
+                    "Nubs__RadiusMinMm": 22,
+                    "Nubs__RadiusMaxMm": 42
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.12,
+                    "Line__InteriorSpanDeg": 80,
+                    "Line__TailChance": 0.7,
+                    "Line__TailMinRad": 0.3,
+                    "Line__TailMaxRad": 1.25,
+                    "Line__CurlChance": 0.3,
+                    "Line__CurlAmount": 0.62,
+                    "Line__BreakChance": 0.08,
+                    "Line__CuspHookChance": 0.5,
+                    "Line__CuspHookMinMm": 40,
+                    "Line__CuspHookMaxMm": 130,
+                    "Line__SpurShare": 0.26
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 260,
+                    "Tufts__HeightMaxMm": 420,
+                    "Tufts__BladesMin": 5,
+                    "Tufts__BladesMax": 7,
+                    "Tufts__BladeWidthMm": 30
+                }
+            },
+            "VVL_07_1061": {
+                "Asset__Id": "VVL_07_1061",
+                "Asset__Name": "Multi-Stem Shrub",
+                "Asset__Description": "A tall shrub on three to five clear stems that lean out from one foot into a light, open canopy: the stems show below and through it. For the back of a border, a corner against a wall, or a feature in a planter. From Adam's reference photos, 17-Nov-2026.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "17-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "106",
+                    "Identity__Item": 1,
+                    "Identity__Name": "MultiStemShrub",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "MultiStem",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 6,
+                    "Proxy__SectorCount": 12
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 10,
+                    "Placement__HeightVariationPercent": 10,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 1600,
+                    "Placement__DefaultWeight": 6
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "shrub",
+                        "multi-stem",
+                        "small tree",
+                        "open",
+                        "feature",
+                        "border",
+                        "screening"
+                    ],
+                    "Catalogue__Season": "Summer",
+                    "Catalogue__BotanicalName": null
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 2000,
+                    "Size__DepthMm": 1800,
+                    "Size__HeightMm": 2500,
+                    "Size__JitterShare": 0.08
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Vase",
+                    "Masses__CountMin": 10,
+                    "Masses__CountMax": 13,
+                    "Masses__ScallopChordMinMm": 60,
+                    "Masses__ScallopChordMaxMm": 180,
+                    "Masses__ScallopDepth": 0.5,
+                    "Masses__ScallopSkew": 1.35,
+                    "Masses__TipShare": 0.35
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 40,
+                    "Clumps__RadiusMaxMm": 80,
+                    "Clumps__Skew": 1.25,
+                    "Clumps__Spacing": 0.95,
+                    "Clumps__ReachMin": 0.95,
+                    "Clumps__ReachMax": 1.12,
+                    "Clumps__ScallopDepth": 0.28,
+                    "Clumps__TipShare": 0.45,
+                    "Clumps__Ellipse": 0.12,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.35,
+                    "Nubs__RadiusMinMm": 18,
+                    "Nubs__RadiusMaxMm": 36
+                },
+                "Asset__Stems": {
+                    "Stems__CountMin": 4,
+                    "Stems__CountMax": 6,
+                    "Stems__WidthMinMm": 30,
+                    "Stems__WidthMaxMm": 50,
+                    "Stems__FootSpreadShare": 0.1,
+                    "Stems__CanopyBaseShare": 0.32,
+                    "Stems__BranchShare": 0.8
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.3,
+                    "Line__InteriorSpanDeg": 85,
+                    "Line__TailChance": 0.6,
+                    "Line__TailMinRad": 0.3,
+                    "Line__TailMaxRad": 1.2,
+                    "Line__CurlChance": 0.3,
+                    "Line__CurlAmount": 0.6,
+                    "Line__BreakChance": 0.12,
+                    "Line__CuspHookChance": 0.45,
+                    "Line__CuspHookMinMm": 40,
+                    "Line__CuspHookMaxMm": 130,
+                    "Line__SpurShare": 0.3
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 0,
+                    "Tufts__HeightMaxMm": 0,
+                    "Tufts__BladesMin": 0,
+                    "Tufts__BladesMax": 0,
+                    "Tufts__BladeWidthMm": 0
+                }
+            },
+            "VVL_07_1051": {
+                "Asset__Id": "VVL_07_1051",
+                "Asset__Name": "Lavender",
+                "Asset__Description": "A low cushion of fine narrow leaves with flower spikes on slender stems above it, tallest in the middle and leaning out to the edge: English lavender in flower, for the front of a border, edging a path or a planter. From Adam's reference photos, 17-Nov-2026.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "17-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "105",
+                    "Identity__Item": 1,
+                    "Identity__Name": "Lavender",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "SpikedClump",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 4,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 10,
+                    "Placement__HeightVariationPercent": 10,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 450,
+                    "Placement__DefaultWeight": 20
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "lavender",
+                        "flowering",
+                        "spikes",
+                        "aromatic",
+                        "edging",
+                        "border",
+                        "planter"
+                    ],
+                    "Catalogue__Season": "Summer",
+                    "Catalogue__BotanicalName": "Lavandula angustifolia"
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 700,
+                    "Size__DepthMm": 650,
+                    "Size__HeightMm": 600,
+                    "Size__JitterShare": 0.08
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Mound",
+                    "Masses__CountMin": 3,
+                    "Masses__CountMax": 5,
+                    "Masses__ScallopChordMinMm": 30,
+                    "Masses__ScallopChordMaxMm": 90,
+                    "Masses__ScallopDepth": 0.45,
+                    "Masses__ScallopSkew": 1.3,
+                    "Masses__TipShare": 0.35
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 28,
+                    "Clumps__RadiusMaxMm": 50,
+                    "Clumps__Skew": 1.2,
+                    "Clumps__Spacing": 0.95,
+                    "Clumps__ReachMin": 0.95,
+                    "Clumps__ReachMax": 1.08,
+                    "Clumps__ScallopDepth": 0.32,
+                    "Clumps__TipShare": 0.65,
+                    "Clumps__Ellipse": 0.1,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.3,
+                    "Nubs__RadiusMinMm": 10,
+                    "Nubs__RadiusMaxMm": 20
+                },
+                "Asset__Spikes": {
+                    "Spikes__CountMin": 24,
+                    "Spikes__CountMax": 32,
+                    "Spikes__CushionWidthShare": 0.85,
+                    "Spikes__CushionHeightShare": 0.55,
+                    "Spikes__Splay": 1,
+                    "Spikes__TopMinShare": 0.72,
+                    "Spikes__LengthMinMm": 70,
+                    "Spikes__LengthMaxMm": 105,
+                    "Spikes__WhorlRadiusMinMm": 9,
+                    "Spikes__WhorlRadiusMaxMm": 12,
+                    "Spikes__WhorlStepShare": 1.5,
+                    "Spikes__WhorlScallopDepth": 0.2,
+                    "Spikes__StemWidthMm": 4
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.1,
+                    "Line__InteriorSpanDeg": 80,
+                    "Line__TailChance": 0.4,
+                    "Line__TailMinRad": 0.25,
+                    "Line__TailMaxRad": 0.9,
+                    "Line__CurlChance": 0.25,
+                    "Line__CurlAmount": 0.55,
+                    "Line__BreakChance": 0.05,
+                    "Line__CuspHookChance": 0.35,
+                    "Line__CuspHookMinMm": 15,
+                    "Line__CuspHookMaxMm": 50,
+                    "Line__SpurShare": 0.3
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 0,
+                    "Tufts__HeightMaxMm": 0,
+                    "Tufts__BladesMin": 0,
+                    "Tufts__BladesMax": 0,
+                    "Tufts__BladeWidthMm": 0
+                }
+            },
+            "VVL_07_3001": {
+                "Asset__Id": "VVL_07_3001",
+                "Asset__Name": "Arching Grass",
+                "Asset__Description": "An ornamental grass: fine blades from a tight crown, the middle ones near upright and tallest, the outer ones arching out and over to the ground. For the front of a border or a planter's edge. From Adam's reference photos, 17-Nov-2026. Only Asset__Fountain draws it: its masses, clumps and nubs are not read.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "17-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Grasses",
+                    "Identity__Family": "300",
+                    "Identity__Item": 1,
+                    "Identity__Name": "ArchingGrass",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "GrassFountain",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 4,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 12,
+                    "Placement__HeightVariationPercent": 12,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 450,
+                    "Placement__DefaultWeight": 15
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "grass",
+                        "ornamental",
+                        "arching",
+                        "fountain",
+                        "soft",
+                        "edging",
+                        "border",
+                        "planter"
+                    ],
+                    "Catalogue__Season": "AllYear",
+                    "Catalogue__BotanicalName": null
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 750,
+                    "Size__DepthMm": 750,
+                    "Size__HeightMm": 650,
+                    "Size__JitterShare": 0.1
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Mound",
+                    "Masses__CountMin": 1,
+                    "Masses__CountMax": 1,
+                    "Masses__ScallopChordMinMm": 40,
+                    "Masses__ScallopChordMaxMm": 80,
+                    "Masses__ScallopDepth": 0.3,
+                    "Masses__ScallopSkew": 1,
+                    "Masses__TipShare": 0.5
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 30,
+                    "Clumps__RadiusMaxMm": 50,
+                    "Clumps__Skew": 1,
+                    "Clumps__Spacing": 1,
+                    "Clumps__ReachMin": 0.95,
+                    "Clumps__ReachMax": 1.05,
+                    "Clumps__ScallopDepth": 0.3,
+                    "Clumps__TipShare": 0.5,
+                    "Clumps__Ellipse": 0.1,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0,
+                    "Nubs__RadiusMinMm": 10,
+                    "Nubs__RadiusMaxMm": 20
+                },
+                "Asset__Fountain": {
+                    "Fountain__BladesMin": 32,
+                    "Fountain__BladesMax": 44,
+                    "Fountain__CrownShare": 0.28,
+                    "Fountain__HeightMinShare": 0.55,
+                    "Fountain__ReachMinShare": 0.2,
+                    "Fountain__ReachMaxShare": 1,
+                    "Fountain__DroopMinShare": 0.25,
+                    "Fountain__DroopMaxShare": 0.9,
+                    "Fountain__BladeWidthMm": 8
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.1,
+                    "Line__InteriorSpanDeg": 80,
+                    "Line__TailChance": 0.3,
+                    "Line__TailMinRad": 0.25,
+                    "Line__TailMaxRad": 0.8,
+                    "Line__CurlChance": 0.2,
+                    "Line__CurlAmount": 0.5,
+                    "Line__BreakChance": 0.05,
+                    "Line__CuspHookChance": 0.3,
+                    "Line__CuspHookMinMm": 15,
+                    "Line__CuspHookMaxMm": 40,
+                    "Line__SpurShare": 0.2
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 0,
+                    "Tufts__HeightMaxMm": 0,
+                    "Tufts__BladesMin": 0,
+                    "Tufts__BladesMax": 0,
+                    "Tufts__BladeWidthMm": 0
+                }
+            },
+            "VVL_07_1041": {
+                "Asset__Id": "VVL_07_1041",
+                "Asset__Name": "Annabelle Hydrangea",
+                "Asset__Description": "A rounded mound of broad pointed leaves carrying big round white flower heads over its top and front, each head drawn whole against the leaves behind it. Drawn from Adam's reference photos of a border against a rendered wall, 17-Nov-2026.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "17-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "104",
+                    "Identity__Item": 1,
+                    "Identity__Name": "AnnabelleHydrangea",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "FloweringMound",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 5,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 12,
+                    "Placement__HeightVariationPercent": 8,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 900,
+                    "Placement__DefaultWeight": 15
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "ornamental",
+                        "flowering",
+                        "hydrangea",
+                        "annabelle",
+                        "white",
+                        "mound",
+                        "border",
+                        "planter"
+                    ],
+                    "Catalogue__Season": "Summer",
+                    "Catalogue__BotanicalName": "Hydrangea arborescens 'Annabelle'"
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 1200,
+                    "Size__DepthMm": 1100,
+                    "Size__HeightMm": 1050,
+                    "Size__JitterShare": 0.08
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Mound",
+                    "Masses__CountMin": 4,
+                    "Masses__CountMax": 6,
+                    "Masses__ScallopChordMinMm": 50,
+                    "Masses__ScallopChordMaxMm": 150,
+                    "Masses__ScallopDepth": 0.4,
+                    "Masses__ScallopSkew": 1.3,
+                    "Masses__TipShare": 0.25
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 55,
+                    "Clumps__RadiusMaxMm": 100,
+                    "Clumps__Skew": 1.1,
+                    "Clumps__Spacing": 0.95,
+                    "Clumps__ReachMin": 0.94,
+                    "Clumps__ReachMax": 1.06,
+                    "Clumps__ScallopDepth": 0.35,
+                    "Clumps__TipShare": 0.7,
+                    "Clumps__Ellipse": 0.1,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.25,
+                    "Nubs__RadiusMinMm": 20,
+                    "Nubs__RadiusMaxMm": 38
+                },
+                "Asset__Heads": {
+                    "Heads__CountMin": 16,
+                    "Heads__CountMax": 22,
+                    "Heads__RadiusMinMm": 85,
+                    "Heads__RadiusMaxMm": 130,
+                    "Heads__ReachMin": 1,
+                    "Heads__ReachMax": 1.15,
+                    "Heads__UpMin": 0,
+                    "Heads__LowShare": 0.4,
+                    "Heads__Spacing": 0.85,
+                    "Heads__ScallopChordMinMm": 20,
+                    "Heads__ScallopChordMaxMm": 34,
+                    "Heads__ScallopDepth": 0.3,
+                    "Heads__Ellipse": 0.05,
+                    "Heads__MarkShare": 0.65
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.2,
+                    "Line__InteriorSpanDeg": 60,
+                    "Line__TailChance": 0.5,
+                    "Line__TailMinRad": 0.25,
+                    "Line__TailMaxRad": 1,
+                    "Line__CurlChance": 0.3,
+                    "Line__CurlAmount": 0.6,
+                    "Line__BreakChance": 0.06,
+                    "Line__CuspHookChance": 0.4,
+                    "Line__CuspHookMinMm": 30,
+                    "Line__CuspHookMaxMm": 100,
+                    "Line__SpurShare": 0.25
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 0,
+                    "Tufts__HeightMaxMm": 0,
+                    "Tufts__BladesMin": 0,
+                    "Tufts__BladesMax": 0,
+                    "Tufts__BladeWidthMm": 0
+                }
+            },
+            "VVL_07_1031": {
+                "Asset__Id": "VVL_07_1031",
+                "Asset__Name": "Mophead Hydrangea",
+                "Asset__Description": "A soft ornamental shrub carrying big round flower heads over its leaves: a loose mound with bold circles in the outline and through the middle, for a border or a large planter.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "04-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "07",
+                    "Identity__Type": "Shrubs",
+                    "Identity__Family": "103",
+                    "Identity__Item": 1,
+                    "Identity__Name": "MopheadHydrangea",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "BallCluster",
+                    "Generator__Version": 1
+                },
+                "Asset__Proxy": {
+                    "Proxy__Shape": "Dome",
+                    "Proxy__RingCount": 5,
+                    "Proxy__SectorCount": 10
+                },
+                "Asset__Placement": {
+                    "Placement__RotationVariationDeg": 180,
+                    "Placement__ScaleVariationPercent": 12,
+                    "Placement__HeightVariationPercent": 8,
+                    "Placement__AlignToPath": false,
+                    "Placement__StretchAlongPath": false,
+                    "Placement__MinSpacingMm": 1100,
+                    "Placement__DefaultWeight": 15
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "ornamental",
+                        "flowering",
+                        "hydrangea",
+                        "mound",
+                        "border",
+                        "planter"
+                    ],
+                    "Catalogue__Season": "Summer",
+                    "Catalogue__BotanicalName": null
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 1300,
+                    "Size__DepthMm": 1200,
+                    "Size__HeightMm": 1050,
+                    "Size__JitterShare": 0.08
+                },
+                "Asset__Masses": {
+                    "Masses__Layout": "Mound",
+                    "Masses__CountMin": 4,
+                    "Masses__CountMax": 6,
+                    "Masses__ScallopChordMinMm": 60,
+                    "Masses__ScallopChordMaxMm": 170,
+                    "Masses__ScallopDepth": 0.42,
+                    "Masses__ScallopSkew": 1.3,
+                    "Masses__TipShare": 0.1
+                },
+                "Asset__Clumps": {
+                    "Clumps__RadiusMinMm": 88,
+                    "Clumps__RadiusMaxMm": 148,
+                    "Clumps__Skew": 0.9,
+                    "Clumps__Spacing": 1.02,
+                    "Clumps__ReachMin": 0.94,
+                    "Clumps__ReachMax": 1.08,
+                    "Clumps__ScallopDepth": 0.24,
+                    "Clumps__TipShare": 0,
+                    "Clumps__Ellipse": 0.06,
+                    "Clumps__Wobble": 0.02
+                },
+                "Asset__Nubs": {
+                    "Nubs__Share": 0.42,
+                    "Nubs__RadiusMinMm": 20,
+                    "Nubs__RadiusMaxMm": 42
+                },
+                "Asset__Line": {
+                    "Line__InteriorChance": 0.62,
+                    "Line__InteriorSpanDeg": 150,
+                    "Line__TailChance": 0.46,
+                    "Line__TailMinRad": 0.2,
+                    "Line__TailMaxRad": 0.9,
+                    "Line__CurlChance": 0.34,
+                    "Line__CurlAmount": 0.6,
+                    "Line__BreakChance": 0.06,
+                    "Line__CuspHookChance": 0.34,
+                    "Line__CuspHookMinMm": 30,
+                    "Line__CuspHookMaxMm": 95,
+                    "Line__SpurShare": 0.1
+                },
+                "Asset__Tufts": {
+                    "Tufts__CountMin": 0,
+                    "Tufts__CountMax": 0,
+                    "Tufts__HeightMinMm": 0,
+                    "Tufts__HeightMaxMm": 0,
+                    "Tufts__BladesMin": 0,
+                    "Tufts__BladesMax": 0,
+                    "Tufts__BladeWidthMm": 0
+                }
+            }
+        },
+        "Vegetation__SceneData__Palettes": [],
+        "Vegetation__SceneData__Paths": [],
+        "Vegetation__SceneData__Plops": [
+            {
+                "Vegetation__Plop__Uid": "A0001",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 8390,
+                "Vegetation__Plop__PositionMm": [
+                    18041,
+                    -150,
+                    -31844
+                ],
+                "Vegetation__Plop__YawDeg": 178,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0002",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 56657,
+                "Vegetation__Plop__PositionMm": [
+                    16940,
+                    -150,
+                    -31824
+                ],
+                "Vegetation__Plop__YawDeg": 60,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0003",
+                "Vegetation__Plop__AssetId": "VVL_07_1061",
+                "Vegetation__Plop__Seed": 36380,
+                "Vegetation__Plop__PositionMm": [
+                    15846,
+                    -150,
+                    -31381
+                ],
+                "Vegetation__Plop__YawDeg": 178,
+                "Vegetation__Plop__SizeMm": [
+                    2000,
+                    1800,
+                    2500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0004",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 98578,
+                "Vegetation__Plop__PositionMm": [
+                    14788,
+                    -150,
+                    -31759
+                ],
+                "Vegetation__Plop__YawDeg": 39,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0005",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 44836,
+                "Vegetation__Plop__PositionMm": [
+                    13863,
+                    -150,
+                    -31606
+                ],
+                "Vegetation__Plop__YawDeg": 2,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0006",
+                "Vegetation__Plop__AssetId": "VVL_07_1061",
+                "Vegetation__Plop__Seed": 79532,
+                "Vegetation__Plop__PositionMm": [
+                    12988,
+                    -150,
+                    -30815
+                ],
+                "Vegetation__Plop__YawDeg": -54,
+                "Vegetation__Plop__SizeMm": [
+                    2000,
+                    1800,
+                    2500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0007",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 42384,
+                "Vegetation__Plop__PositionMm": [
+                    10958,
+                    -150,
+                    -30238
+                ],
+                "Vegetation__Plop__YawDeg": -94,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0008",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 78479,
+                "Vegetation__Plop__PositionMm": [
+                    9998,
+                    -150,
+                    -29703
+                ],
+                "Vegetation__Plop__YawDeg": 95,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0009",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 59409,
+                "Vegetation__Plop__PositionMm": [
+                    9036,
+                    -150,
+                    -29167
+                ],
+                "Vegetation__Plop__YawDeg": 57,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0010",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 93267,
+                "Vegetation__Plop__PositionMm": [
+                    17740,
+                    -150,
+                    -31160
+                ],
+                "Vegetation__Plop__YawDeg": 46,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0011",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 41454,
+                "Vegetation__Plop__PositionMm": [
+                    17180,
+                    -150,
+                    -31160
+                ],
+                "Vegetation__Plop__YawDeg": 17,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0012",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 77107,
+                "Vegetation__Plop__PositionMm": [
+                    16620,
+                    -150,
+                    -31160
+                ],
+                "Vegetation__Plop__YawDeg": 75,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0013",
+                "Vegetation__Plop__AssetId": "VVL_07_3001",
+                "Vegetation__Plop__Seed": 15824,
+                "Vegetation__Plop__PositionMm": [
+                    14865,
+                    -150,
+                    -30955
+                ],
+                "Vegetation__Plop__YawDeg": -69,
+                "Vegetation__Plop__SizeMm": [
+                    750,
+                    750,
+                    650
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0014",
+                "Vegetation__Plop__AssetId": "VVL_07_3001",
+                "Vegetation__Plop__Seed": 86487,
+                "Vegetation__Plop__PositionMm": [
+                    14309,
+                    -150,
+                    -30688
+                ],
+                "Vegetation__Plop__YawDeg": 94,
+                "Vegetation__Plop__SizeMm": [
+                    750,
+                    750,
+                    650
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0015",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 95225,
+                "Vegetation__Plop__PositionMm": [
+                    13814,
+                    -150,
+                    -30322
+                ],
+                "Vegetation__Plop__YawDeg": -159,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0016",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 78048,
+                "Vegetation__Plop__PositionMm": [
+                    13395,
+                    -150,
+                    -29871
+                ],
+                "Vegetation__Plop__YawDeg": 170,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0017",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 81826,
+                "Vegetation__Plop__PositionMm": [
+                    13069,
+                    -150,
+                    -29349
+                ],
+                "Vegetation__Plop__YawDeg": -62,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0018",
+                "Vegetation__Plop__AssetId": "VVL_07_3001",
+                "Vegetation__Plop__Seed": 33262,
+                "Vegetation__Plop__PositionMm": [
+                    12845,
+                    -150,
+                    -28775
+                ],
+                "Vegetation__Plop__YawDeg": -134,
+                "Vegetation__Plop__SizeMm": [
+                    750,
+                    750,
+                    650
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0019",
+                "Vegetation__Plop__AssetId": "VVL_07_1041",
+                "Vegetation__Plop__Seed": 34839,
+                "Vegetation__Plop__PositionMm": [
+                    12782,
+                    -150,
+                    -29735
+                ],
+                "Vegetation__Plop__YawDeg": 84,
+                "Vegetation__Plop__SizeMm": [
+                    1200,
+                    1100,
+                    1050
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0020",
+                "Vegetation__Plop__AssetId": "VVL_07_1031",
+                "Vegetation__Plop__Seed": 87389,
+                "Vegetation__Plop__PositionMm": [
+                    11776,
+                    -150,
+                    -29177
+                ],
+                "Vegetation__Plop__YawDeg": -141,
+                "Vegetation__Plop__SizeMm": [
+                    1300,
+                    1200,
+                    1050
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0021",
+                "Vegetation__Plop__AssetId": "VVL_07_1041",
+                "Vegetation__Plop__Seed": 61848,
+                "Vegetation__Plop__PositionMm": [
+                    10652,
+                    -150,
+                    -28837
+                ],
+                "Vegetation__Plop__YawDeg": -81,
+                "Vegetation__Plop__SizeMm": [
+                    1200,
+                    1100,
+                    1050
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0022",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 83661,
+                "Vegetation__Plop__PositionMm": [
+                    22215,
+                    -150,
+                    -26748
+                ],
+                "Vegetation__Plop__YawDeg": -94,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0023",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 39206,
+                "Vegetation__Plop__PositionMm": [
+                    22173,
+                    -150,
+                    -27847
+                ],
+                "Vegetation__Plop__YawDeg": 166,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0024",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 66918,
+                "Vegetation__Plop__PositionMm": [
+                    22005,
+                    -150,
+                    -27060
+                ],
+                "Vegetation__Plop__YawDeg": 27,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0025",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 78183,
+                "Vegetation__Plop__PositionMm": [
+                    18342,
+                    -287,
+                    -1262
+                ],
+                "Vegetation__Plop__YawDeg": -85,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0026",
+                "Vegetation__Plop__AssetId": "VVL_07_1041",
+                "Vegetation__Plop__Seed": 69883,
+                "Vegetation__Plop__PositionMm": [
+                    19391,
+                    -288,
+                    -1220
+                ],
+                "Vegetation__Plop__YawDeg": 170,
+                "Vegetation__Plop__SizeMm": [
+                    1200,
+                    1100,
+                    1050
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0027",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 27753,
+                "Vegetation__Plop__PositionMm": [
+                    20489,
+                    -291,
+                    -1124
+                ],
+                "Vegetation__Plop__YawDeg": -143,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0028",
+                "Vegetation__Plop__AssetId": "VVL_07_1031",
+                "Vegetation__Plop__Seed": 39453,
+                "Vegetation__Plop__PositionMm": [
+                    21592,
+                    -289,
+                    -1198
+                ],
+                "Vegetation__Plop__YawDeg": 129,
+                "Vegetation__Plop__SizeMm": [
+                    1300,
+                    1200,
+                    1050
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0029",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 84380,
+                "Vegetation__Plop__PositionMm": [
+                    22558,
+                    -290,
+                    -1160
+                ],
+                "Vegetation__Plop__YawDeg": 109,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0030",
+                "Vegetation__Plop__AssetId": "VVL_07_1041",
+                "Vegetation__Plop__Seed": 21321,
+                "Vegetation__Plop__PositionMm": [
+                    22613,
+                    -260,
+                    -2470
+                ],
+                "Vegetation__Plop__YawDeg": 108,
+                "Vegetation__Plop__SizeMm": [
+                    1200,
+                    1100,
+                    1050
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0031",
+                "Vegetation__Plop__AssetId": "VVL_07_1012",
+                "Vegetation__Plop__Seed": 63391,
+                "Vegetation__Plop__PositionMm": [
+                    22689,
+                    -234,
+                    -3569
+                ],
+                "Vegetation__Plop__YawDeg": -67,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0032",
+                "Vegetation__Plop__AssetId": "VVL_07_1031",
+                "Vegetation__Plop__Seed": 58479,
+                "Vegetation__Plop__PositionMm": [
+                    22594,
+                    -209,
+                    -4670
+                ],
+                "Vegetation__Plop__YawDeg": -109,
+                "Vegetation__Plop__SizeMm": [
+                    1300,
+                    1200,
+                    1050
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0033",
+                "Vegetation__Plop__AssetId": "VVL_07_1011",
+                "Vegetation__Plop__Seed": 32454,
+                "Vegetation__Plop__PositionMm": [
+                    22712,
+                    -183,
+                    -5769
+                ],
+                "Vegetation__Plop__YawDeg": -41,
+                "Vegetation__Plop__SizeMm": [
+                    1050,
+                    950,
+                    1500
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0034",
+                "Vegetation__Plop__AssetId": "VVL_07_1041",
+                "Vegetation__Plop__Seed": 11500,
+                "Vegetation__Plop__PositionMm": [
+                    22661,
+                    -158,
+                    -6870
+                ],
+                "Vegetation__Plop__YawDeg": 166,
+                "Vegetation__Plop__SizeMm": [
+                    1200,
+                    1100,
+                    1050
+                ],
+                "Vegetation__Plop__Scale": 0.85
+            },
+            {
+                "Vegetation__Plop__Uid": "A0035",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 78341,
+                "Vegetation__Plop__PositionMm": [
+                    22523,
+                    -169,
+                    -6376
+                ],
+                "Vegetation__Plop__YawDeg": -112,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0036",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 28288,
+                "Vegetation__Plop__PositionMm": [
+                    22511,
+                    -195,
+                    -5256
+                ],
+                "Vegetation__Plop__YawDeg": -2,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0037",
+                "Vegetation__Plop__AssetId": "VVL_07_3001",
+                "Vegetation__Plop__Seed": 68610,
+                "Vegetation__Plop__PositionMm": [
+                    22498,
+                    -221,
+                    -4136
+                ],
+                "Vegetation__Plop__YawDeg": -174,
+                "Vegetation__Plop__SizeMm": [
+                    750,
+                    750,
+                    650
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0038",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 3357,
+                "Vegetation__Plop__PositionMm": [
+                    22486,
+                    -247,
+                    -3016
+                ],
+                "Vegetation__Plop__YawDeg": 60,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0039",
+                "Vegetation__Plop__AssetId": "VVL_07_3001",
+                "Vegetation__Plop__Seed": 62895,
+                "Vegetation__Plop__PositionMm": [
+                    22474,
+                    -273,
+                    -1897
+                ],
+                "Vegetation__Plop__YawDeg": 123,
+                "Vegetation__Plop__SizeMm": [
+                    750,
+                    750,
+                    650
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0040",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 31987,
+                "Vegetation__Plop__PositionMm": [
+                    20798,
+                    -286,
+                    -1311
+                ],
+                "Vegetation__Plop__YawDeg": -21,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            },
+            {
+                "Vegetation__Plop__Uid": "A0041",
+                "Vegetation__Plop__AssetId": "VVL_07_1051",
+                "Vegetation__Plop__Seed": 96967,
+                "Vegetation__Plop__PositionMm": [
+                    17980,
+                    -282,
+                    -1503
+                ],
+                "Vegetation__Plop__YawDeg": 15,
+                "Vegetation__Plop__SizeMm": [
+                    700,
+                    650,
+                    600
+                ]
+            }
+        ]
     },
     "Entourage__SceneData": {
         "Entourage__SceneData__SchemaVersion": 1,
@@ -20634,6 +20634,137 @@
                         "169,50.5 177.9,55.8 184.2,59.4"
                     ]
                 }
+            },
+            "VVL_60_0301": {
+                "Asset__Id": "VVL_60_0301",
+                "Asset__Name": "Man Walking",
+                "Asset__Description": "Flat silhouette of a man, 1.80 m tall and 628 mm wide. Always turns to face the camera, as it does in SketchUp.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "05-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "60",
+                    "Identity__Type": "People",
+                    "Identity__Family": "030",
+                    "Identity__Item": 1,
+                    "Identity__Name": "Man",
+                    "Identity__Variant": "Var-01"
+                },
+                "Asset__Source": {
+                    "Source__SketchUpFile": "60_0301__SceneEntourage__SilhouettePerson__Man__1.8m-Height__Var-01__.skp",
+                    "Source__Note": "Converted from the core component library, which stays the master of this drawing. Its grey material is left behind: the app fills a figure with the walls' own brightness."
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "FlatFigure",
+                    "Generator__Version": 1
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "person",
+                        "man",
+                        "walking",
+                        "casual"
+                    ]
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 628,
+                    "Size__HeightMm": 1800
+                },
+                "Asset__Figure": {
+                    "Figure__Kind": "Silhouette",
+                    "Figure__OutlineMm": "-45.6,26.1 -44,17.4 -44,1.6 -4.4,1.6 -0.4,7.1 10.3,4.8 16.2,0 78,0 95.5,15.8 106.6,28.5 112.9,55.4 114.9,66.5 119.2,77.6 120.8,109.2 125.6,123.5 132.7,159.1 142.2,197.1 151.7,277.8 156.5,339.6 156.5,510.6 161.2,529.5 166,558 175.5,605.5 180.3,667.3 185,738.5 189.8,767 194.5,862 195.3,891.3 201.7,895.2 199.3,985.5 194.5,1009.2 189.8,1080.5 184.2,1181 189.8,1185 196.9,1180.2 201.7,1168.3 204,1128 213.5,1061.5 223.1,990.2 227.8,938 230.2,873.9 232.6,866.8 231.8,780.5 241.3,777.3 246.8,781.3 250.8,796.3 256.3,800.3 263.5,797.9 263.5,790.8 260.3,782.1 250.8,763.1 250.8,752 266.6,756.7 274.6,763.1 284.1,772.6 287.2,781.3 289.6,788.4 299.9,794.7 306.2,807.4 308.6,833.5 304.7,877 313.4,881 311,888.1 313.4,961.7 314.2,983.1 313.4,1018.7 308.6,1090 303.9,1130.3 299.1,1180.2 294.4,1204 289.6,1223 287.2,1239.6 281.3,1249.1 287.2,1258.6 280.1,1294.2 270.6,1329.8 265.8,1346.4 263.5,1372.6 256.3,1386.8 253.9,1405.8 234.9,1443.8 234.9,1453.3 218.3,1472.3 192.2,1491.3 182.6,1491.3 149.4,1510.3 139.8,1510.3 111.3,1524.5 105,1526.1 108.2,1556.2 112.9,1565.7 119.2,1583.1 135.1,1591 135.1,1605.3 125.6,1624.3 128,1645.7 128,1697.9 124,1717.7 131.9,1722.4 144.6,1738.3 144.6,1752.5 138.3,1760.4 127.2,1768.3 120.8,1781 106.6,1781 100.2,1784.2 82.8,1785.8 73.3,1795.2 16.2,1795.2 6.7,1800 -21.8,1785.8 -31.3,1776.2 -37.6,1773.1 -48.7,1765.2 -64.6,1738.3 -67.8,1731.9 -71.7,1678.9 -69.3,1652.8 -59.8,1633.8 -59.8,1614.8 -48.7,1598.9 -50.3,1557.8 -67.8,1537.2 -75.7,1532.5 -88.3,1529.3 -102.6,1529.3 -120,1518.2 -137.5,1511.9 -148.6,1508.7 -157.3,1505.5 -173.9,1491.3 -195.3,1481.8 -207.2,1472.3 -208.8,1464.4 -235.7,1420 -235.7,1410.5 -245.2,1396.3 -245.2,1382.1 -278.5,1315.6 -281.7,1288.7 -271.4,1282.3 -266.6,1275.2 -271.4,1256.2 -278.5,1220.6 -281.7,1214.2 -283.3,1196.8 -286.4,1190.5 -288,1158.8 -291.2,1152.5 -302.3,1097.1 -305.5,1090.8 -309.4,1061.5 -314.2,1014 -314.2,881 -307,876.2 -304.7,862 -302.3,816.9 -290.4,799.1 -284.9,786.8 -265.8,767.8 -256.3,766.2 -250,764.6 -231,755.1 -213.5,756.7 -213.5,767.8 -231,783.6 -238.1,788.4 -250,807.4 -247.6,833.5 -240.5,826.4 -228.6,802.6 -221.5,797.9 -208.8,799.5 -207.2,816.9 -221.5,835.9 -223.8,847.8 -226.2,869.1 -236.9,888.1 -235.7,921.4 -226.2,935.6 -224.6,948.3 -221.5,954.6 -219.9,972 -216.7,978.4 -210.4,1024.3 -207.2,1030.6 -205.6,1086 -202.4,1092.3 -200.9,1105 -192.9,1120.8 -190.6,1137.5 -188.2,1158.8 -178.7,1173.1 -171.6,1199.2 -162,1201.6 -157.3,1161.2 -157.3,1037.7 -159.7,997.4 -162.8,991 -166.8,947.5 -167.6,875.5 -152.5,871.5 -157.3,743.3 -152.5,719.5 -147.8,683.9 -143,669.7 -140.7,655.4 -131.1,636.4 -128.8,610.3 -121.6,579.4 -112.1,560.4 -109.7,536.7 -105,522.4 -102.6,508.2 -93.1,493.9 -90.7,474.9 -88.3,451.2 -78.8,432.2 -77.3,425.9 -88.3,413.2 -90.7,401.3 -88.3,389.4 -86,363.3 -76.5,332.4 -67,289.7 -61.4,278.6 -57.5,258.8 -47.9,225.6 -45.6,213.7 -36,194.7 -36,180.5 -20.2,155.2 -24.2,121.1 -24.2,102.1 -29.7,98.2 -33.7,64.1 -36,52.2 -34.5,45.9 -42.4,34.8"
+                }
+            },
+            "VVL_60_0325": {
+                "Asset__Id": "VVL_60_0325",
+                "Asset__Name": "Woman Side On, Arms Folded",
+                "Asset__Description": "Flat silhouette of a woman, 1.72 m tall and 367 mm wide. Always turns to face the camera, as it does in SketchUp.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "05-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "60",
+                    "Identity__Type": "People",
+                    "Identity__Family": "032",
+                    "Identity__Item": 5,
+                    "Identity__Name": "Woman",
+                    "Identity__Variant": "Var-05"
+                },
+                "Asset__Source": {
+                    "Source__SketchUpFile": "60_0325__SceneEntourage__SilhouettePerson__Woman__1.72m-Height__Var-05__.skp",
+                    "Source__Note": "Converted from the core component library, which stays the master of this drawing. Its grey material is left behind: the app fills a figure with the walls' own brightness."
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "FlatFigure",
+                    "Generator__Version": 1
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "person",
+                        "woman",
+                        "standing",
+                        "side on",
+                        "arms folded"
+                    ]
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 367,
+                    "Size__HeightMm": 1720
+                },
+                "Asset__Figure": {
+                    "Figure__Kind": "Silhouette",
+                    "Figure__OutlineMm": "-83.2,261.9 -78.6,230 -76.4,209.5 -74.1,202.7 -74.1,184.4 -79.4,180.7 -90,164 -93.1,157.9 -92.3,134.3 -97.6,130.6 -108.3,118.4 -106.8,15.2 -96.1,12.1 -90,9.1 -64.2,6.1 -55.9,2.3 -26.2,0 5.7,0 28.5,0 46.7,9.1 67.2,11.4 99.9,15.2 106,18.2 126.5,20.5 131.1,34.1 131.1,72.9 122.7,89.6 83.2,95.6 74.1,104.8 65,127.5 54.3,139.7 48.2,150.3 46.7,173.1 41,182.2 44.5,220.9 49,243.7 53.6,280.1 58.1,298.3 62.7,330.2 67.2,348.4 71.8,384.8 76.4,403.1 80.9,453.1 85.5,507.8 87.8,542 96.9,560.2 96.9,569.3 106,583 106,601.2 115.1,614.8 117.4,649 122,694.5 124.2,719.6 118.2,725.6 124.2,728.7 144.8,735.5 158.4,740.1 165.3,744.6 160.7,756 158.4,772 153.9,790.2 149.3,808.4 144.8,876.7 144.8,931.4 144.8,958.7 142.5,974.6 133.3,988.3 131.1,1006.5 124.2,1020.1 122.7,1041.4 114,1052 112.8,1070.2 108.3,1083.9 99.9,1099.1 104.5,1108.2 112.1,1114.3 117.4,1122.6 122.7,1131 130.3,1135.5 137.9,1129.5 153.9,1131.7 172.1,1136.3 178.9,1140.8 183.5,1147.7 183.5,1184.1 172.9,1205.4 167.6,1216 165.3,1234.2 149.3,1266.1 142.5,1288.9 126.5,1320.7 124.2,1334.4 113.6,1355.7 108.3,1366.3 96.9,1389 96.9,1398.2 80.2,1413.3 78.6,1420.9 72.6,1424 61.9,1431.6 23.9,1452.8 21.7,1459.6 21.7,1505.2 46.7,1507.5 55.9,1516.6 57.4,1528.7 60.4,1534.8 65,1562.1 78.6,1578.1 65,1603.1 65,1625.9 58.9,1635 58.1,1685.1 28.5,1712.4 1.1,1717 -4.9,1720 -60.4,1719.2 -71.8,1717 -90,1707.9 -112.8,1689.6 -115.9,1683.6 -135.6,1648.7 -135.6,1507.5 -138.7,1501.4 -153.9,1471 -153.9,1461.9 -163,1452.8 -165.3,1441.4 -170.6,1433.1 -175.1,1424 -183.5,1391.3 -183.5,1350.3 -178.9,1332.1 -178.9,1295.7 -179.7,1281.3 -150.4,1279.8 -149.3,1252.4 -140.2,1234.2 -137.9,1213.7 -133.3,1197.8 -128,1187.1 -119.7,1170.5 -115.1,1156.8 -103.7,1134 -106,1054.3 -108.3,1042.9 -106.8,1036.9 -117.4,1020.1 -117.4,1006.5 -120.4,1000.4 -131.1,970.1 -134.1,964 -137.9,935.9 -137.9,876.7 -133.3,844.8 -128.8,822 -124.2,799.3 -119.7,758.3 -117.4,733.2 -99.2,724.1 -87.8,721.9 -92.3,503.2 -96.9,485 -101.4,466.8 -106,448.6 -106,375.7 -101.4,352.9 -96.9,325.6 -92.3,305.1"
+                }
+            },
+            "VVL_60_0305": {
+                "Asset__Id": "VVL_60_0305",
+                "Asset__Name": "Man Holding a Folder",
+                "Asset__Description": "Flat silhouette of a man, 1.77 m tall and 632 mm wide. Always turns to face the camera, as it does in SketchUp.",
+                "Asset__Meta": {
+                    "Meta__Version": "1.0.0",
+                    "Meta__Created": "05-Nov-2026",
+                    "Meta__Author": "Adam Noble - Noble Architecture",
+                    "Meta__Status": "Active"
+                },
+                "Asset__Identity": {
+                    "Identity__CollectionCode": "60",
+                    "Identity__Type": "People",
+                    "Identity__Family": "030",
+                    "Identity__Item": 5,
+                    "Identity__Name": "Man",
+                    "Identity__Variant": "Var-05"
+                },
+                "Asset__Source": {
+                    "Source__SketchUpFile": "60_0305__SceneEntourage__SilhouettePerson__Man__1.77m-Height__Var-05__.skp",
+                    "Source__Note": "Converted from the core component library, which stays the master of this drawing. Its grey material is left behind: the app fills a figure with the walls' own brightness."
+                },
+                "Asset__Generator": {
+                    "Generator__Name": "FlatFigure",
+                    "Generator__Version": 1
+                },
+                "Asset__Catalogue": {
+                    "Catalogue__Keywords": [
+                        "person",
+                        "man",
+                        "standing",
+                        "folder",
+                        "carrying"
+                    ]
+                },
+                "Asset__Size": {
+                    "Size__WidthMm": 632,
+                    "Size__HeightMm": 1770
+                },
+                "Asset__Figure": {
+                    "Figure__Kind": "Silhouette",
+                    "Figure__OutlineMm": "86.8,1735.7 79.4,1740.6 47.5,1765.1 10.6,1767.5 -1.6,1770 -8.2,1766.7 -26.2,1760.2 -32.8,1756.9 -42.6,1752 -54,1743.8 -63.9,1738.9 -75.3,1725.8 -75.3,1706.2 -78.6,1699.7 -82.7,1684.1 -87.6,1659.6 -87.6,1615.4 -82.7,1576.2 -77,1521.3 -104.8,1505 -119.5,1505 -129.4,1495.2 -137.6,1493.5 -146.6,1490.3 -155.6,1487 -168.7,1485.4 -178.5,1475.5 -188.3,1475.5 -208,1465.7 -217.8,1451 -217.8,1436.3 -221.1,1429.7 -227.6,1406.8 -230.9,1400.3 -235.8,1390.5 -239.9,1370 -247.3,1343 -257.1,1328.3 -259.6,1306.2 -268.6,1280.9 -271.8,1271.9 -275.1,1262.9 -279.2,1237.5 -289,1203.2 -293.9,1183.5 -298,1153.3 -301.3,1144.3 -304.6,1135.3 -306.2,1117.3 -316.1,1097.7 -313.6,1073.1 -303.8,1058.4 -298.9,1043.7 -293.1,1032.2 -259.6,965.2 -220.2,886.6 -210.4,722.2 -205.5,663.3 -200.6,614.3 -195.7,545.6 -190.8,501.4 -190.8,403.2 -195.7,349.3 -195.7,310 -190.8,270.7 -185.9,221.7 -180.9,182.4 -176,103.9 -171.1,59.7 -167,39.3 -150.7,31.1 -144.1,22.9 -141.7,8.2 -132.7,0 -36,0.8 -36,96.5 -36,194.7 -40.9,209.4 -43.4,275.6 -48.3,327.2 -53.2,388.5 -54,423.7 -50.8,430.2 -43.4,467 -39.3,492.4 -36,498.9 -33.6,575 -28.7,599.5 -24.6,654.3 -14.7,657.6 -1.6,641.2 0.8,621.6 3.3,597.1 13.1,582.4 13.1,567.6 22.9,552.9 30.3,521 30.3,491.6 32.7,449.9 29.5,443.3 25.4,413.1 15.6,368.9 10.6,339.4 5.7,285.5 0.8,167.7 -4.1,89.2 -4.1,74.4 -4.1,0.8 49.9,0.8 64.7,0.8 153.1,0.8 177.7,0.8 217.8,4.9 217,20.4 194.9,27.8 153.1,47.4 144.1,50.7 133.5,62.2 132.6,75.2 144.1,78.5 148.2,172.6 153.1,256 155.6,361.5 165.4,376.2 167.8,427.8 172.8,457.2 177.7,491.6 177.7,540.6 172.8,570.1 167.8,599.5 162.9,641.2 158,663.3 153.1,702.6 150.7,842.5 175.2,832.6 193.2,834.3 194.9,847.4 206.3,865.4 209.6,871.9 209.6,886.6 221.1,909.5 224.3,916.1 235.8,953.7 239.1,960.2 248.9,979.9 251.4,992.1 256.3,1006.9 258.7,1019.1 268.6,1033.9 270.2,1051.9 275.1,1061.7 280.8,1070.7 289.8,1105.8 294.8,1115.7 300.5,1124.7 304.6,1140.2 307.9,1146.7 315.2,1173.7 316.1,1194.2 293.1,1205.6 286.6,1208.9 253.8,1225.3 247.3,1228.5 209.6,1244.9 199.8,1254.7 189.9,1254.7 170.3,1269.4 170.3,1279.2 180.1,1294 177.7,1330.8 172.8,1384.8 170.3,1426.5 160.5,1441.2 135.9,1446.1 129.4,1449.4 96.6,1465.7 72,1470.6 57.3,1480.5 57.3,1505 68.8,1518.1 80.2,1526.3 90.1,1531.2 101.5,1554.1 108.1,1591.7 111.3,1598.2 118.7,1630.1 123.6,1689 126.1,1706.2 117.9,1712.7 109.7,1719.3"
+                }
             }
         },
         "Entourage__SceneData__Figures": [
@@ -20645,6 +20776,16 @@
                     9664,
                     0,
                     -24091
+                ]
+            },
+            {
+                "Entourage__Figure__Uid": "E0002",
+                "Entourage__Figure__AssetId": "VVL_60_0501",
+                "Entourage__Figure__Seed": 804486771,
+                "Entourage__Figure__PositionMm": [
+                    14153,
+                    0,
+                    -9780
                 ]
             }
         ]

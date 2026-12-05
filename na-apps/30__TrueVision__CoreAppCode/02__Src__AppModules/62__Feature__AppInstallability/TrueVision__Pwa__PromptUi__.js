@@ -77,6 +77,9 @@
     const CLASS_BAR_TEXT                = 'na-pwa-install__bar-text';                                                               // <-- Bar text column
     const CLASS_BAR_TITLE               = 'na-pwa-install__bar-title';                                                              // <-- Bar title line
     const CLASS_BAR_BODY                = 'na-pwa-install__bar-body';                                                               // <-- Bar supporting line
+    const CLASS_HELP_ROW                = 'na-pwa-install__help-row';                                                               // <-- Card footer row for the picture guide link
+    const CLASS_HELP_LINK               = 'na-pwa-install__help-link';                                                              // <-- Illustrated install guide link (card)
+    const CLASS_BAR_HELP_LINK           = 'na-pwa-install__bar-help';                                                               // <-- Illustrated install guide link (bar)
     // ------------------------------------------------------------
 
 
@@ -216,6 +219,34 @@
 // REGION | Variant Builders
 // -----------------------------------------------------------------------------
 
+    // HELPER FUNCTION | Resolve the Illustrated Install Guide Link
+    // ---------------------------------------------------------------
+    function TrueVision__Pwa__PromptUi__ResolveHelpUrl(promptConfig) {
+        if (promptConfig && promptConfig.allowWhenInstalled) return null;                                                           // <-- Notice cards inside an installed app need no install guide
+        if (promptConfig && promptConfig.hideHelpLink) return null;                                                                 // <-- Caller opted out explicitly
+        if (promptConfig && promptConfig.helpUrl) return String(promptConfig.helpUrl);                                              // <-- Caller-supplied URL wins
+        const manifestMod   = window.TrueVision__Pwa__Manifest || null;
+        if (manifestMod && typeof manifestMod.isProjectApp === 'function' && !manifestMod.isProjectApp()) return null;              // <-- Only offer the ProjectVision guide when offering the project app
+        const projectApp    = window.ProjectVision__Pwa__ProjectApp || null;                                                        // <-- Shared project app module
+        if (!projectApp || typeof projectApp.buildInstallHelpUrl !== 'function') return null;
+        return projectApp.buildInstallHelpUrl();                                                                                    // <-- Per-project, per-device guide address
+    }
+    // ---------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Build an Illustrated Guide Anchor Element
+    // ---------------------------------------------------------------
+    function TrueVision__Pwa__PromptUi__BuildHelpAnchor(helpUrl, className, labelText) {
+        if (!helpUrl) return null;
+        const anchorElement     = TrueVision__Pwa__PromptUi__CreateElement('a', className, labelText);                              // <-- Plain link, opens in a new tab
+        anchorElement.href      = helpUrl;
+        anchorElement.target    = '_blank';
+        anchorElement.rel       = 'noopener';
+        return anchorElement;
+    }
+    // ---------------------------------------------------------------
+
+
     // HELPER FUNCTION | Build the Centred Card Layout
     // ---------------------------------------------------------------
     function TrueVision__Pwa__PromptUi__BuildCardLayout(promptConfig, dismissCallback) {
@@ -235,6 +266,14 @@
 
         cardElement.appendChild(bodyElement);                                                                                       // <-- Mount the body
         cardElement.appendChild(TrueVision__Pwa__PromptUi__BuildActions(promptConfig, dismissCallback));                            // <-- Mount the actions
+
+        const helpUrl           = TrueVision__Pwa__PromptUi__ResolveHelpUrl(promptConfig);                                          // <-- Illustrated device guide URL
+        if (helpUrl) {
+            const helpRow       = TrueVision__Pwa__PromptUi__CreateElement('div', CLASS_HELP_ROW);
+            const helpLabel     = promptConfig.helpLabel || 'Need help? Open step-by-step picture guide \u2197';
+            helpRow.appendChild(TrueVision__Pwa__PromptUi__BuildHelpAnchor(helpUrl, CLASS_HELP_LINK, helpLabel));
+            cardElement.appendChild(helpRow);
+        }
 
         return cardElement;                                                                                                         // <-- Return the card
     }
@@ -298,6 +337,13 @@
         const textElement       = TrueVision__Pwa__PromptUi__CreateElement('div', CLASS_BAR_TEXT);                                  // <-- Text column
         if (promptConfig.title) textElement.appendChild(TrueVision__Pwa__PromptUi__CreateElement('div', CLASS_BAR_TITLE, promptConfig.title));
         if (promptConfig.lead)  textElement.appendChild(TrueVision__Pwa__PromptUi__CreateElement('div', CLASS_BAR_BODY, promptConfig.lead));
+
+        const helpUrl           = TrueVision__Pwa__PromptUi__ResolveHelpUrl(promptConfig);                                          // <-- Illustrated device guide URL
+        if (helpUrl) {
+            const barHelpLabel  = promptConfig.barHelpLabel || 'Show me how \u2197';
+            textElement.appendChild(TrueVision__Pwa__PromptUi__BuildHelpAnchor(helpUrl, CLASS_BAR_HELP_LINK, barHelpLabel));
+        }
+
         barElement.appendChild(textElement);
 
         barElement.appendChild(TrueVision__Pwa__PromptUi__BuildActions(promptConfig, dismissCallback));                             // <-- Mount the actions

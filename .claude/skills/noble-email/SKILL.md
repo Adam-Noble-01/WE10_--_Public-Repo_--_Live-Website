@@ -89,7 +89,7 @@ opaque").
   final report with every question last; the sessions stay open.
 - **Before splitting any work, read the full rule:** "The Full Rule" in
   `D:\08__Cloud__Repo__AgentSkills__Private\SKILLS__DelegationRule.md`, and the MANAGER playbook at
-  `D:\08__Cloud__Repo__AgentSkills__Private\10-mcp-sketchup-3d-modeling-expert\mcp-sketchup-3d-modeling-expert\references\manager-playbook.md`.
+  `D:\08__Cloud__Repo__AgentSkills__Private\10-mcp-sketchup-3d-modeling-expert\mcp-sketchup-3d-modeling-expert\references\3d-general-modelling-manager-playbook.md`.
 <!-- /NA-DELEGATION-RULE -->
 
 ## Paths
