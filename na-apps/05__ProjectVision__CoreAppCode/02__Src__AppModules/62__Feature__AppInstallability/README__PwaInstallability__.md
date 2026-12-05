@@ -71,7 +71,8 @@ asks it.
   if it's cleared, bring the invoice reminder up. Otherwise, it just feels a bit aggressive". The two never stack:
   1. the hub's ready event, `pv-hub-ready`, sent once the cards are on screen and the invoice check has run
      (`document.body.dataset.pvHubReady` catches a controller that arms late);
-  2. a 3.5 second settle, then the card. The pre-due reminder (`#pvInvoiceToast`) waits for it, through the
+  2. half a second, then the card (since v0.5.9; Chromium's shows the moment its install event arrives, checked every
+     half second). The pre-due reminder (`#pvInvoiceToast`) waits for it, through the
      controller's `whenOfferDone()`;
   3. the reminder shows once the card is cleared (Got It, Not Now, the close button, Escape, an install), or at once
      when no card is coming: installed, snoozed, no automatic route on that browser, installs off on this PC, or no card

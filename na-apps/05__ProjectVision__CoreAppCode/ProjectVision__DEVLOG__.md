@@ -6,6 +6,27 @@
 
 # -----------------------------------------------------------------------------
 
+## Project Vision - Version 0.5.9 - 05-Dec-2026
+
+### Changed - The install offer appears almost at once
+
+#### Why
+- Adam, 05-Dec-2026: "There is too much of a delay before it appears. It should almost pop up straight away."
+
+#### Now
+- The card shows half a second after the hub is ready (it was 3.5 s). On Chromium, which needs its install event
+  first, it is retried every half second instead of every two, so it shows the moment the browser is ready. The 30 s
+  and 3 minute budgets, the invoice reminder waiting behind it and the 10 s hold are unchanged.
+
+#### Files
+- `02__Src__AppModules/62__Feature__AppInstallability/ProjectVision__Pwa__InstallController__.js` (1.0.2),
+  `index.html` (its tag at `?v=0.5.9`), the folder's README (section 5)
+
+#### Checked
+- The TrueVision MCP's web build, JW02 on an iPhone: the card 0.54 s after the hub's ready event. `node --check`.
+
+# -----------------------------------------------------------------------------
+
 ## Project Vision - Version 0.5.8 - 05-Dec-2026
 
 ### Changed - The Chromium install offer is a modal over the dimmed hub, not a bottom bar

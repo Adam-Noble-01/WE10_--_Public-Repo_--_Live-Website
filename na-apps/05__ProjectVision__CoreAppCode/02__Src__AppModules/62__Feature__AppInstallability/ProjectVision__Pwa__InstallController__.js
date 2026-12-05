@@ -55,6 +55,11 @@
 //   reminder once the card is cleared or once no card is coming. A fault in
 //   start-up frees it too, so the reminder can never be lost.
 //
+// 05-Dec-2026 - Version 1.0.2 (ProjectVision v0.5.9)
+// - Shows almost at once: a 0.5 s settle instead of 3.5 s, and retries every
+//   0.5 s (same 30 s and 3 min budgets). Adam: "There is too much of a delay
+//   before it appears. It should almost pop up straight away."
+//
 // =============================================================================
 
 (function () {
@@ -67,10 +72,10 @@
     // ------------------------------------------------------------
     const CONTROLLER_HUB_READY_EVENT        = 'pv-hub-ready';                                                                       // <-- Sent by the hub once its cards are on screen
     const CONTROLLER_HUB_READY_FLAG         = 'pvHubReady';                                                                         // <-- body data flag, for a controller that arms late
-    const CONTROLLER_SETTLE_DELAY_MS        = 3500;                                                                                 // <-- Let the client see the cards first
-    const CONTROLLER_RETRY_INTERVAL_MS      = 2000;                                                                                 // <-- Retry cadence
-    const CONTROLLER_MAX_RETRY_ATTEMPTS     = 15;                                                                                   // <-- Real attempts, i.e. 30 s of warm-up grace
-    const CONTROLLER_MAX_BLOCKED_POLLS      = 90;                                                                                   // <-- Extra polls while the invoice reminder is open (3 min)
+    const CONTROLLER_SETTLE_DELAY_MS        = 500;                                                                                  // <-- v1.0.2: almost at once (Adam: "It should almost pop up straight away")
+    const CONTROLLER_RETRY_INTERVAL_MS      = 500;                                                                                  // <-- Retry cadence: shows as soon as Chromium is ready
+    const CONTROLLER_MAX_RETRY_ATTEMPTS     = 60;                                                                                   // <-- Real attempts, i.e. 30 s of warm-up grace
+    const CONTROLLER_MAX_BLOCKED_POLLS      = 360;                                                                                  // <-- Extra polls while the invoice reminder is open (3 min)
     const CONTROLLER_REMINDER_HOLD_MS       = 10000;                                                                                // <-- Longest the reminder waits for a card that has not appeared
     const CONTROLLER_CLEARED_WATCH_MS       = 300;                                                                                  // <-- How often an open card is checked for being cleared
     // ------------------------------------------------------------
