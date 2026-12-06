@@ -1,13 +1,12 @@
 {
     "invoices": [
         {
-            "invoiceRef": "INV-SK02-2026-001",
-            "invoiceDate": "06-Dec-2026",
-            "dueDate": "12-Dec-2026",
-            "status": "unpaid",
-            "projectAddress": "",
-            "projectDescription": "Concept Design Services - Two Storey Side Extension on the corner side with a First Floor Rear Projection, Single Storey Rear Extension across the full width of the house replacing the Existing Conservatory to form an open plan Kitchen and Dining Room, conversion of the Existing Garage, a remodelled Entrance Hall and Staircase, a wider Lounge, and a new Boundary Fence along the road.",
             "clientDataStorage": "cloudflare-r2-encrypted",
+            "createdDate": "09/11/2026, 18:23:10",
+            "dueDate": "12-Dec-2026",
+            "invoiceDate": "06-Dec-2026",
+            "invoiceRef": "INV-SK02-2026-001",
+            "lastModified": "06/12/2026, 17:21:29",
             "lineItems": [
                 {
                     "description": "Design Phase - 01 : Concept Design",
@@ -17,25 +16,26 @@
                     "unit": "item"
                 }
             ],
-            "totals": {
-                "subtotal": 1700,
-                "vatApplicable": true,
-                "vatRate": 20,
-                "vat": 340,
-                "grandTotal": 2040
-            },
             "personalNote": "Thank you for your business. We hope you are satisfied with the service received from Noble Architecture.",
-            "createdDate": "09/11/2026, 18:23:10",
-            "lastModified": "01/12/2026, 08:46:00"
+            "projectAddress": "",
+            "projectDescription": "Concept Design Services - Two Storey Side Extension on the corner side with a First Floor Rear Projection, Single Storey Rear Extension across the full width of the house replacing the Existing Conservatory to form an open plan Kitchen and Dining Room, conversion of the Existing Garage, a remodelled Entrance Hall and Staircase, a wider Lounge, and a new Boundary Fence along the road.",
+            "status": "paid",
+            "totals": {
+                "grandTotal": 2040,
+                "subtotal": 1700,
+                "vat": 340,
+                "vatApplicable": true,
+                "vatRate": 20
+            },
+            "paidDate": "06-Dec-2026"
         },
         {
-            "invoiceRef": "INV-SK02-2026-002",
-            "invoiceDate": "06-Dec-2026",
-            "dueDate": "12-Dec-2026",
-            "status": "unpaid",
-            "projectAddress": "",
-            "projectDescription": "Third party pass-through cost - Ordnance Survey mapping data for 32 Ascott Gardens.",
             "clientDataStorage": "cloudflare-r2-encrypted",
+            "createdDate": "09/11/2026, 18:26:01",
+            "dueDate": "12-Dec-2026",
+            "invoiceDate": "06-Dec-2026",
+            "invoiceRef": "INV-SK02-2026-002",
+            "lastModified": "06/12/2026, 17:21:31",
             "lineItems": [
                 {
                     "description": "OS Mapping Data",
@@ -45,16 +45,18 @@
                     "unit": "item"
                 }
             ],
-            "totals": {
-                "subtotal": 45,
-                "vatApplicable": false,
-                "vatRate": 0,
-                "vat": 0,
-                "grandTotal": 45
-            },
             "personalNote": "Thank you for your business. We hope you are satisfied with the service received from Noble Architecture.",
-            "createdDate": "09/11/2026, 18:26:01",
-            "lastModified": "01/12/2026, 08:46:00"
+            "projectAddress": "",
+            "projectDescription": "Third party pass-through cost - Ordnance Survey mapping data for 32 Ascott Gardens.",
+            "status": "paid",
+            "totals": {
+                "grandTotal": 45,
+                "subtotal": 45,
+                "vat": 0,
+                "vatApplicable": false,
+                "vatRate": 0
+            },
+            "paidDate": "06-Dec-2026"
         }
     ]
 }
