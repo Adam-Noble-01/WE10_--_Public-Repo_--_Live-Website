@@ -81,6 +81,11 @@ NA__ENTLIB__NAMES = {
     "60_0325": ("Woman Side On, Arms Folded",    ["standing", "side on", "arms folded"]),
     "60_0326": ("Woman in a Skirt, Arms Folded", ["standing", "skirt", "arms folded"]),
     "60_0500": ("Labrador, Sitting",             ["dog", "labrador", "sitting", "pet"]),
+    "60_0502": ("Dachshund, Walking",            ["dog", "dachshund", "sausage dog", "walking", "pet"]),
+    "60_0503": ("Labradoodle, Walking",          ["dog", "labradoodle", "walking", "pet"]),
+    "60_0504": ("Pug, Walking",                  ["dog", "pug", "walking", "pet"]),
+    "60_0505": ("King Charles Spaniel, Walking", ["dog", "king charles spaniel", "cavalier", "spaniel", "walking", "pet"]),
+    "60_0506": ("Jack Russell Terrier, Walking", ["dog", "jack russell terrier", "jack russell", "terrier", "walking", "pet"]),
 }
 
 # endregion -------------------------------------------------------------------
@@ -254,7 +259,16 @@ def Na__EntLibTool__Convert(path, force):
         words, keywords = NA__ENTLIB__NAMES.get(number, (" ".join(name_segment.split("-")), []))
         kind_words = ({"Man": ["person", "man"], "Woman": ["person", "woman"]}.get(name_segment, ["person"]) if type_name == "People" else ["animal"])
         metres = "%.2f m tall" % (height_mm / 1000.0)
-        noun = {"Man": "a man", "Woman": "a woman", "Labrador": "a labrador, sitting"}.get(name_segment, words.lower())
+        noun = {
+            "Man": "a man",
+            "Woman": "a woman",
+            "Labrador": "a labrador, sitting",
+            "Dachshund": "a dachshund (sausage dog), walking",
+            "Labradoodle": "a labradoodle, walking",
+            "Pug": "a pug, walking",
+            "KingCharlesSpaniel": "a king charles spaniel, walking",
+            "JackRussellTerrier": "a jack russell terrier, walking",
+        }.get(name_segment, words.lower())
         drawn = "Flat silhouette" if figure["Figure__Kind"] == "Silhouette" else "Line drawing"
         file_name = re.sub(r"[^A-Za-z0-9-]", "", name_segment)
 

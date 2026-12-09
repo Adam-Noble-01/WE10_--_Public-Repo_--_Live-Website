@@ -2,6 +2,37 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.18  -  09-Dec-2026
+### Five New Walking Dog Entourage Assets
+
+**What Adam asked for** (09-Dec-2026)
+- "Create a new asset in the same conventions for a sausage dog, a pug, and a labradoodle ... next add king charles spaniel and jack russel terriror ... run that same asset creation pipeline then push to ValeVision and Truevision all new doggies"
+
+**Now**
+- Added five new 2D camera-facing line-drawing dog entourage assets in sequence after the existing Labrador (`VVL_60_0501`), byte-identical to ValeVision 3D v2.99.29 and sourced from SketchUp CoreLib (`60_0502` to `60_0506`):
+  - `VVL_60_0502` Dachshund, Walking (`620 x 350 mm`)
+  - `VVL_60_0503` Labradoodle, Walking (`985 x 750 mm`)
+  - `VVL_60_0504` Pug, Walking (`525 x 400 mm`)
+  - `VVL_60_0505` King Charles Spaniel, Walking (`719 x 430 mm`)
+  - `VVL_60_0506` Jack Russell Terrier, Walking (`486 x 420 mm`)
+
+**Files**
+- `54__Entourage__AssetLibrary/Na__Entourage__BuildUtil__Library__.py`
+- `54__Entourage__AssetLibrary/EntourageLibrary__Index__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0502__Animals__Dachshund__Var-01__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0503__Animals__Labradoodle__Var-01__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0504__Animals__Pug__Var-01__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0505__Animals__KingCharlesSpaniel__Var-01__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0506__Animals__JackRussellTerrier__Var-01__.json`
+- Service worker token: unchanged (no module exports changed; static asset JSON files only).
+
+**Tested**
+- `Na__Entourage__BuildUtil__Library__.py validate` and `index --check` (18 assets, 0 errors, 0 warnings); `tv3d_check` passed; byte-identical to the ValeVision 3D assets verified live in headless Edge on `64616__Garnett`.
+
+**Not tested**
+- Live GitHub Pages edge propagation (takes several minutes after push to `main`).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.17  -  05-Dec-2026
 ### The Install Offer Comes Back on Chrome After the App Is Removed
 

@@ -230,6 +230,101 @@
                 "sitting",
                 "pet"
             ]
+        },
+        {
+            "Asset__Id": "VVL_60_0502",
+            "Asset__Name": "Dachshund, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0502__Animals__Dachshund__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 620,
+            "Asset__HeightMm": 350,
+            "Asset__Keywords": [
+                "animal",
+                "dog",
+                "dachshund",
+                "sausage dog",
+                "walking",
+                "pet"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_60_0503",
+            "Asset__Name": "Labradoodle, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0503__Animals__Labradoodle__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 985,
+            "Asset__HeightMm": 750,
+            "Asset__Keywords": [
+                "animal",
+                "dog",
+                "labradoodle",
+                "walking",
+                "pet"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_60_0504",
+            "Asset__Name": "Pug, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0504__Animals__Pug__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 525,
+            "Asset__HeightMm": 400,
+            "Asset__Keywords": [
+                "animal",
+                "dog",
+                "pug",
+                "walking",
+                "pet"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_60_0505",
+            "Asset__Name": "King Charles Spaniel, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0505__Animals__KingCharlesSpaniel__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 719,
+            "Asset__HeightMm": 430,
+            "Asset__Keywords": [
+                "animal",
+                "dog",
+                "king charles spaniel",
+                "cavalier",
+                "spaniel",
+                "walking",
+                "pet"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_60_0506",
+            "Asset__Name": "Jack Russell Terrier, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0506__Animals__JackRussellTerrier__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 486,
+            "Asset__HeightMm": 420,
+            "Asset__Keywords": [
+                "animal",
+                "dog",
+                "jack russell terrier",
+                "jack russell",
+                "terrier",
+                "walking",
+                "pet"
+            ]
         }
     ]
 }
