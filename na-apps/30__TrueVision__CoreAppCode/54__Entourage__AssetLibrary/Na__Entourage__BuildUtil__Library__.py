@@ -86,6 +86,8 @@ NA__ENTLIB__NAMES = {
     "60_0504": ("Pug, Walking",                  ["dog", "pug", "walking", "pet"]),
     "60_0505": ("King Charles Spaniel, Walking", ["dog", "king charles spaniel", "cavalier", "spaniel", "walking", "pet"]),
     "60_0506": ("Jack Russell Terrier, Walking", ["dog", "jack russell terrier", "jack russell", "terrier", "walking", "pet"]),
+    "60_0511": ("Domestic Shorthair Cat, Walking", ["cat", "domestic shorthair", "tabby", "walking", "pet"]),
+    "60_0512": ("Persian Cat, Walking",          ["cat", "persian", "fluffy", "walking", "pet"]),
 }
 
 # endregion -------------------------------------------------------------------
@@ -268,6 +270,8 @@ def Na__EntLibTool__Convert(path, force):
             "Pug": "a pug, walking",
             "KingCharlesSpaniel": "a king charles spaniel, walking",
             "JackRussellTerrier": "a jack russell terrier, walking",
+            "DomesticShorthair": "a domestic shorthair cat, walking",
+            "Persian": "a persian cat, walking",
         }.get(name_segment, words.lower())
         drawn = "Flat silhouette" if figure["Figure__Kind"] == "Silhouette" else "Line drawing"
         file_name = re.sub(r"[^A-Za-z0-9-]", "", name_segment)

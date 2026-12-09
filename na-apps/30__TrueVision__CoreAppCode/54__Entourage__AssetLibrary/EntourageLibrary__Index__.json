@@ -325,6 +325,44 @@
                 "walking",
                 "pet"
             ]
+        },
+        {
+            "Asset__Id": "VVL_60_0511",
+            "Asset__Name": "Domestic Shorthair Cat, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0511__Animals__DomesticShorthair__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 486,
+            "Asset__HeightMm": 400,
+            "Asset__Keywords": [
+                "animal",
+                "cat",
+                "domestic shorthair",
+                "tabby",
+                "walking",
+                "pet"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_60_0512",
+            "Asset__Name": "Persian Cat, Walking",
+            "Asset__File": "60__SceneEntourage/VVL_60_0512__Animals__Persian__Var-01__.json",
+            "Asset__CollectionLabel": "Entourage",
+            "Asset__TypeLabel": "Animals",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 490,
+            "Asset__HeightMm": 400,
+            "Asset__Keywords": [
+                "animal",
+                "cat",
+                "persian",
+                "fluffy",
+                "walking",
+                "pet"
+            ]
         }
     ]
 }

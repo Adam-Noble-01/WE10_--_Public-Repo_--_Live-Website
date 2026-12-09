@@ -2,6 +2,31 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.19  -  09-Dec-2026
+### Two New Walking Cat Entourage Assets
+
+**What Adam asked for** (09-Dec-2026)
+- "Add cats next ... run that same fast process and push both"
+
+**Now**
+- Added two new 2D camera-facing line-drawing cat entourage assets in family `051` (`60_0511`, `60_0512`), byte-identical to ValeVision 3D v2.99.30, scaled uniformly to `400 mm` overall height including the raised tail, with external whiskers preserved at inner lineweight:
+  - `VVL_60_0511` Domestic Shorthair Cat, Walking (`486 x 400 mm`, ears `353 mm`)
+  - `VVL_60_0512` Persian Cat, Walking (`490 x 400 mm`, ears `312 mm`)
+
+**Files**
+- `54__Entourage__AssetLibrary/Na__Entourage__BuildUtil__Library__.py`
+- `54__Entourage__AssetLibrary/EntourageLibrary__Index__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0511__Animals__DomesticShorthair__Var-01__.json`
+- `54__Entourage__AssetLibrary/60__SceneEntourage/VVL_60_0512__Animals__Persian__Var-01__.json`
+- Service worker token: unchanged (static asset JSON files only).
+
+**Tested**
+- `Na__Entourage__BuildUtil__Library__.py validate` and `index --check` (20 assets, 0 errors, 0 warnings); `tv3d_check` passed; byte-identical to the ValeVision 3D assets verified live in headless Edge on `64616__Garnett`.
+
+**Not tested**
+- Live GitHub Pages edge propagation (takes several minutes after push to `main`).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.18  -  09-Dec-2026
 ### Five New Walking Dog Entourage Assets
 
