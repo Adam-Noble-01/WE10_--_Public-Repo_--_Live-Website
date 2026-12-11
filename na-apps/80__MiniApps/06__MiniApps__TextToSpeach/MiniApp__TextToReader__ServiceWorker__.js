@@ -5,37 +5,39 @@
 
 // REGION | Configuration
 // --------------------------------------------------------
-const Na__Reader__ShellCacheName = "NaTextToReader__Shell__v1.9.7";
+const Na__Reader__ShellCacheName = "NaTextToReader__Shell__v1.9.8";
 const Na__Reader__RuntimeBase = "./02__PhononRuntime/";
 const Na__Reader__ShellFiles = [
     "./MiniApp__TextToReader__Main__.html",
     // Versioned like the scripts: Main.js asks for the config by its release's ?v=
-    "./MiniApp__TextToReader__AppConfig__.json?v=1.9.7",
+    "./MiniApp__TextToReader__AppConfig__.json?v=1.9.8",
     "./MiniApp__TextToReader__Manifest__.webmanifest",
-    "./MiniApp__TextToReader__Style__.css?v=1.9.7",
-    "./MiniApp__TextToReader__MarkdownStyle__.css?v=1.9.7",
-    "./MiniApp__TextToReader__ReadAloud__.css?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__Main__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__FileUpload__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__DragDrop__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__OcrModal__.js?v=1.9.7",
+    "./MiniApp__TextToReader__Style__.css?v=1.9.8",
+    "./MiniApp__TextToReader__MarkdownStyle__.css?v=1.9.8",
+    "./MiniApp__TextToReader__ReadAloud__.css?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__Main__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__FileUpload__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__DragDrop__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__OcrModal__.js?v=1.9.8",
     // The OCR module starts its worker with its own ?v=, so the worker is cached in that form
-    "./01__AppModules/MiniApp__TextToReader__PdfOcrWorker__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__CsvTable__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__Highlight__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__Sections__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__SourceModal__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__WordJump__.js?v=1.9.7",
-    "./01__AppModules/MiniApp__TextToReader__UserConfig__.js?v=1.9.7",
+    "./01__AppModules/MiniApp__TextToReader__PdfOcrWorker__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__HtmlRender__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__KeyNav__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__CsvTable__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__Highlight__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__Sections__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__SourceModal__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__WordJump__.js?v=1.9.8",
+    "./01__AppModules/MiniApp__TextToReader__UserConfig__.js?v=1.9.8",
     "./01__AppAssets__TextToReader/UiIcons__MenuIcons__ReadAloud/Icon__ReadAloud__Play__.svg",
     "./01__AppAssets__TextToReader/UiIcons__MenuIcons__ReadAloud/Icon__ReadAloud__Pause__.svg",
     "./01__AppAssets__TextToReader/UiIcons__MenuIcons__ReadAloud/Icon__ReadAloud__PlayFromStart__.svg",
@@ -117,9 +119,15 @@ const Na__Reader__OcrBase = "./05__PaddleOcrRuntime/";
 // these headers. GitHub Pages cannot set them, so every same-origin response this
 // worker hands out carries them. Model files come from cdn.noble-architecture.com,
 // which answers with CORS, as require-corp needs.
+// 1.9.8: credentialless where the browser has it (Chromium, Firefox), as the dev server
+// already sends, so an HTML document's pictures on a server with no cross-origin headers
+// (the Vale server) still load. WebKit (Safari, every iPhone browser) has no credentialless
+// and keeps require-corp; its blocked pictures show as an alt-text box (HtmlRender__.js).
+const Na__Reader__IsWebKitOnly = /AppleWebKit/.test(self.navigator.userAgent) &&
+    !/Chrome|Chromium|Edg\//.test(self.navigator.userAgent);
 const Na__Reader__IsolationHeaders = {
     "Cross-Origin-Opener-Policy"   : "same-origin",
-    "Cross-Origin-Embedder-Policy" : "require-corp",
+    "Cross-Origin-Embedder-Policy" : Na__Reader__IsWebKitOnly ? "require-corp" : "credentialless",
     "Cross-Origin-Resource-Policy" : "same-origin"
 };
 // endregion -------------------------------------------------------------------

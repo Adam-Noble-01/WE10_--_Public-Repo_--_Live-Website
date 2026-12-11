@@ -3,7 +3,7 @@
         "NaMiniApp__AppTitle": "Text To Reader",
         "NaMiniApp__AppSubTitle": "Reader Utils",
         "NaMiniApp__Created": "19-Sep-2026",
-        "NaMiniApp__Version": "1.9.7"
+        "NaMiniApp__Version": "1.9.8"
     },
     "NaMiniApp__Assets": {
         "NaMiniApp__MarkedEsmUrl": "./02__PhononRuntime/marked.esm.js"
@@ -13,6 +13,8 @@
             ".md",
             ".markdown",
             ".txt",
+            ".html",
+            ".htm",
             ".pdf"
         ],
         "NaMiniApp__MobileScrollBreakpoint": 768,
@@ -20,8 +22,8 @@
     },
     "NaMiniApp__DragDrop": {
         "OverlayTitle": "Drop to read",
-        "OverlayHint": "Markdown, text or PDF file",
-        "UnsupportedText": "That file type can't be read here. Drop a Markdown, text or PDF file.",
+        "OverlayHint": "Markdown, text, HTML or PDF file",
+        "UnsupportedText": "That file type can't be read here. Drop a Markdown, text, HTML or PDF file.",
         "MultipleText": "Opened {name}. {count} other dropped files were left."
     },
     "NaMiniApp__Pdf": {
@@ -42,18 +44,19 @@
         "NaMiniApp__PageTitle": "Text To Reader Utility",
         "NaMiniApp__TabEdit": "Edit",
         "NaMiniApp__TabRead": "Read",
-        "NaMiniApp__InputPlaceholder": "Paste your text (WhatsApp or Markdown) here...",
+        "NaMiniApp__InputPlaceholder": "Paste your text (WhatsApp, Markdown or HTML) here...",
         "NaMiniApp__UploadButton": "Open text: paste from clipboard or open a file",
         "NaMiniApp__SourceTitle": "What would you like to read?",
         "NaMiniApp__SourcePaste": "Paste from clipboard",
-        "NaMiniApp__SourceFile": "Open Markdown / text / PDF file",
+        "NaMiniApp__SourceFile": "Open Markdown / text / HTML / PDF file",
+        "NaMiniApp__PickerDescription": "Markdown, text, HTML or PDF",
         "NaMiniApp__SourceLater": "Not now",
         "NaMiniApp__ClipboardEmpty": "The clipboard has no text. Copy some text first, or open a file.",
         "NaMiniApp__ClipboardBlockedPlaceholder": "The browser did not allow clipboard access. Paste your text here (Ctrl+V or long-press), then tap Read.",
         "NaMiniApp__FooterText": "© 2026 Noble Architecture | All Rights Reserved",
         "NaMiniApp__StatusLoadedPrefix": "Loaded",
         "NaMiniApp__StatusUnsupportedPrefix": "Unsupported file type",
-        "NaMiniApp__StatusUnsupportedSuffix": "Please choose a .md, .txt or .pdf file.",
+        "NaMiniApp__StatusUnsupportedSuffix": "Please choose a .md, .txt, .html or .pdf file.",
         "NaMiniApp__StatusReadErrorPrefix": "Error reading file",
         "NaMiniApp__PdfOpening": "Opening PDF \"{name}\"…",
         "NaMiniApp__PdfReading": "Reading PDF: page {page} of {pages}",

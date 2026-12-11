@@ -4,7 +4,7 @@
 //
 // FILE    : MiniApp__TextToReader__FileUpload__.js
 // AUTHOR  : Adam Noble - Noble Architecture
-// PURPOSE : Load a local Markdown, text or PDF file into the input textarea
+// PURPOSE : Load a local Markdown, text, HTML or PDF file into the input textarea
 // CREATED : 19-Sep-2026
 //
 // =============================================================================
@@ -104,13 +104,16 @@ async function Na__TextToReader__HandleFileInputChange(Na__Event, Na__Config) {
 // ------------------------------------------------------------
 async function Na__TextToReader__PickWithFilePicker(Na__Config) {
     // One file type holding both, so PDFs show without switching the picker's filter
-    const Na__TextExtensions = Na__Config.acceptedExtensions.filter((Na__Extension) => Na__Extension !== ".pdf");
+    const Na__HtmlExtensions = Na__Config.acceptedExtensions.filter((Na__Extension) => /^\.x?html?$/.test(Na__Extension));
+    const Na__TextExtensions = Na__Config.acceptedExtensions.filter((Na__Extension) =>
+        Na__Extension !== ".pdf" && !Na__HtmlExtensions.includes(Na__Extension));
     const Na__Accept = { "text/plain": Na__TextExtensions };
+    if (Na__HtmlExtensions.length) Na__Accept["text/html"] = Na__HtmlExtensions;
     if (Na__Config.acceptedExtensions.includes(".pdf")) Na__Accept["application/pdf"] = [".pdf"];
     const Na__Options = {
         id    : Na__TextToReader__PickerId,
         types : [{
-            description : Na__Accept["application/pdf"] ? "Markdown, text or PDF" : "Markdown or text",
+            description : Na__Config.uiText.NaMiniApp__PickerDescription || "Markdown, text, HTML or PDF",
             accept      : Na__Accept
         }]
     };
@@ -227,7 +230,7 @@ export function Na__TextToReader__IsSupportedFile(Na__File) {
 
 // FUNCTION | OpenFile - The one way in for a file, from the picker or a drop
 // ------------------------------------------------------------
-// Routes .md / .markdown / .txt to the editor and .pdf to the controller's PDF reader,
+// Routes .md / .markdown / .txt / .html / .htm to the editor (HTML renders as HTML) and .pdf to the controller's PDF reader,
 // reports an unsupported type in the source modal's status line, and keeps the last-file
 // record. Na__Options.handle (a FileSystemFileHandle from a drop, optional) becomes the
 // last-folder handle, as the picker's does; Na__Options.source is "picker" or "drop".

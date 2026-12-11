@@ -60,10 +60,10 @@
         <link rel="stylesheet"
               href="../../../assets/AD02_-_STYL_-_Common_-_StyleSheets/AD02_30_-_STYL_-_Core-Default-Web-Utility-App-Stylesheet.css" />
         <!-- ?v= : see REGION | Versioned App Files at the foot of the body -->
-        <link rel="stylesheet" href="MiniApp__TextToReader__Style__.css?v=1.9.7" />
+        <link rel="stylesheet" href="MiniApp__TextToReader__Style__.css?v=1.9.8" />
         <!-- @delegate: MiniApp__TextToReader__MarkdownStyle__.css -->
-        <link rel="stylesheet" href="MiniApp__TextToReader__MarkdownStyle__.css?v=1.9.7" />
-        <link rel="stylesheet" href="MiniApp__TextToReader__ReadAloud__.css?v=1.9.7" />
+        <link rel="stylesheet" href="MiniApp__TextToReader__MarkdownStyle__.css?v=1.9.8" />
+        <link rel="stylesheet" href="MiniApp__TextToReader__ReadAloud__.css?v=1.9.8" />
     </head>
 <!-- endregion -------------------------------------------------------- -->
 
@@ -104,11 +104,11 @@
                             <input id="js__fileUploadInput"
                                    class="TTR__upload-input"
                                    type="file"
-                                   accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf"
+                                   accept=".md,.markdown,.txt,.html,.htm,.pdf,text/markdown,text/plain,text/html,application/pdf"
                                    hidden />
                             <div id="js__uploadFileButton"
                                  class="TTR__upload-icon-button"
-                                 title="Open Markdown / Text / PDF File">
+                                 title="Open Markdown / Text / HTML / PDF File">
                                 <svg class="TTR__upload-icon"
                                      viewBox="0 0 24 24"
                                      fill="none"
@@ -386,29 +386,31 @@
             <script type="importmap">
             {
                 "imports": {
-                    "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js"       : "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__FileUpload__.js"     : "./01__AppModules/MiniApp__TextToReader__FileUpload__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js"    : "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__DragDrop__.js"       : "./01__AppModules/MiniApp__TextToReader__DragDrop__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js"         : "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__OcrModal__.js"       : "./01__AppModules/MiniApp__TextToReader__OcrModal__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js" : "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js" : "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__CsvTable__.js"       : "./01__AppModules/MiniApp__TextToReader__CsvTable__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js": "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js"      : "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js"  : "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__Highlight__.js"      : "./01__AppModules/MiniApp__TextToReader__Highlight__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__Sections__.js"       : "./01__AppModules/MiniApp__TextToReader__Sections__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__SourceModal__.js"    : "./01__AppModules/MiniApp__TextToReader__SourceModal__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__WordJump__.js"       : "./01__AppModules/MiniApp__TextToReader__WordJump__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__UserConfig__.js"     : "./01__AppModules/MiniApp__TextToReader__UserConfig__.js?v=1.9.7",
-                    "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js"    : "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js?v=1.9.7"
+                    "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js"       : "./01__AppModules/MiniApp__TextToReader__ViewTabs__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__FileUpload__.js"     : "./01__AppModules/MiniApp__TextToReader__FileUpload__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js"    : "./01__AppModules/MiniApp__TextToReader__PdfRenderer__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__DragDrop__.js"       : "./01__AppModules/MiniApp__TextToReader__DragDrop__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js"         : "./01__AppModules/MiniApp__TextToReader__PdfOcr__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__OcrModal__.js"       : "./01__AppModules/MiniApp__TextToReader__OcrModal__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js" : "./01__AppModules/MiniApp__TextToReader__MarkdownRender__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__HtmlRender__.js"     : "./01__AppModules/MiniApp__TextToReader__HtmlRender__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__KeyNav__.js"         : "./01__AppModules/MiniApp__TextToReader__KeyNav__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js" : "./01__AppModules/MiniApp__TextToReader__WhatsAppParser__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__CsvTable__.js"       : "./01__AppModules/MiniApp__TextToReader__CsvTable__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js": "./01__AppModules/MiniApp__TextToReader__CompactTransport__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js"      : "./01__AppModules/MiniApp__TextToReader__ReadAloud__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js"  : "./01__AppModules/MiniApp__TextToReader__SpeechEngines__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__Highlight__.js"      : "./01__AppModules/MiniApp__TextToReader__Highlight__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__Sections__.js"       : "./01__AppModules/MiniApp__TextToReader__Sections__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__SourceModal__.js"    : "./01__AppModules/MiniApp__TextToReader__SourceModal__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__WordJump__.js"       : "./01__AppModules/MiniApp__TextToReader__WordJump__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__UserConfig__.js"     : "./01__AppModules/MiniApp__TextToReader__UserConfig__.js?v=1.9.8",
+                    "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js"    : "./01__AppModules/MiniApp__TextToReader__ActivityLog__.js?v=1.9.8"
                 }
             }
             </script>
 
-            <script type="module" src="01__AppModules/MiniApp__TextToReader__Main__.js?v=1.9.7"></script>
+            <script type="module" src="01__AppModules/MiniApp__TextToReader__Main__.js?v=1.9.8"></script>
         <!-- endregion ---------------------------------------------------- -->
     </body>
 <!-- endregion -------------------------------------------------------- -->

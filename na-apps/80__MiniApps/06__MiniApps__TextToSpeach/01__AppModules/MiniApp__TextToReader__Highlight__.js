@@ -13,7 +13,7 @@
 
 // REGION | State
 // --------------------------------------------------------
-const Na__Highlight__BlockSelector = "p,li,h1,h2,h3,h4,h5,h6,td,th,blockquote,pre,dd,dt,figcaption,caption,tr,div";
+export const Na__Highlight__BlockSelector = "p,li,h1,h2,h3,h4,h5,h6,td,th,blockquote,pre,dd,dt,figcaption,caption,tr,div";   // KeyNav__.js: a paragraph
 const Na__Highlight__SkipSelector = "script,style,noscript,.TTR__w";
 const Na__Highlight__Abbreviations = new Set(["mr", "mrs", "ms", "dr", "st", "e.g", "i.e", "etc", "vs", "no", "approx", "inc", "ltd"]);
 

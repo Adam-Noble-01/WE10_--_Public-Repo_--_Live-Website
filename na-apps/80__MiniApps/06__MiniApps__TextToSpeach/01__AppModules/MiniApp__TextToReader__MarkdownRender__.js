@@ -4,7 +4,7 @@
 //
 // FILE    : MiniApp__TextToReader__MarkdownRender__.js
 // AUTHOR  : Adam Noble - Noble Architecture
-// PURPOSE : Run the WhatsApp -> CSV -> Marked.js render pipeline
+// PURPOSE : Run the WhatsApp -> CSV -> Marked.js render pipeline, or the HTML one
 // CREATED : 19-Sep-2026
 //
 // =============================================================================
@@ -23,6 +23,12 @@ import {
     Na__TextToReader__ProcessCsvBlocks,
     Na__TextToReader__ReplaceCsvPlaceholders
 } from "./MiniApp__TextToReader__CsvTable__.js";
+
+// @delegate: ./MiniApp__TextToReader__HtmlRender__.js (a whole HTML document is shown as HTML)
+import {
+    Na__TextToReader__IsHtmlDocument,
+    Na__TextToReader__RenderHtmlDocument
+} from "./MiniApp__TextToReader__HtmlRender__.js";
 
 // endregion -------------------------------------------------------------------
 
@@ -43,6 +49,11 @@ export async function Na__TextToReader__LoadMarkedLibrary(Na__MarkedEsmUrl) {
 // FUNCTION | Convert raw input into rendered HTML
 // ------------------------------------------------------------
 export function Na__TextToReader__RenderInputToHtml(Na__RawText, Na__MarkedParse, Na__AppConfig) {
+    // An HTML document (an email, a saved page) is shown as it looks, made safe
+    if (Na__TextToReader__IsHtmlDocument(Na__RawText)) {
+        return Na__TextToReader__RenderHtmlDocument(Na__RawText);
+    }
+
     const Na__UiText      = Na__AppConfig.NaMiniApp__UiText;
     const Na__CleanedText = Na__TextToReader__ParseWhatsAppMessages(
         Na__RawText,

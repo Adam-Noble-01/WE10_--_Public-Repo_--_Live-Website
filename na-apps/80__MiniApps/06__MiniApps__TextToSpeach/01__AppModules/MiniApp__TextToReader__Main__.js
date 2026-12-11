@@ -45,6 +45,12 @@ import {
     Na__TextToReader__BuildErrorHtml
 } from "./MiniApp__TextToReader__MarkdownRender__.js";
 
+// @delegate: ./MiniApp__TextToReader__HtmlRender__.js (an HTML document's pictures that fail to load)
+import { Na__TextToReader__InitialiseHtmlImages } from "./MiniApp__TextToReader__HtmlRender__.js";
+
+// @delegate: ./MiniApp__TextToReader__KeyNav__.js (arrow keys jump by sentence, paragraph, page)
+import { Na__TextToReader__InitialiseKeyNav } from "./MiniApp__TextToReader__KeyNav__.js";
+
 // @delegate: ./MiniApp__TextToReader__UserConfig__.js
 import { Na__TextToReader__LoadUserConfig } from "./MiniApp__TextToReader__UserConfig__.js";
 
@@ -688,6 +694,8 @@ async function Na__TextToReader__BootstrapApp() {
         stop    : document.getElementById("js__audioStop"),
         onPaste : Na__TextToReader__PasteFromMenu
     });
+    Na__TextToReader__InitialiseHtmlImages(Na__TextToReader__Dom.Na__Output);
+    Na__TextToReader__InitialiseKeyNav(Na__TextToReader__Dom.Na__Output);
     Na__TextToReader__RegisterEventListeners();
     Na__TextToReader__InitialiseCompactTransport();
     Na__TextToReader__InitialiseFullscreen(document.getElementById("js__fullscreenButton"));

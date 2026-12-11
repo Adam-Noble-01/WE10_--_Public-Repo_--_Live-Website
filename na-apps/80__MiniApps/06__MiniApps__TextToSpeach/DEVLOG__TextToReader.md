@@ -1,5 +1,5 @@
 =================================================
-TEXT TO READER - WhatsApp, Markdown And CSV
+TEXT TO READER - WhatsApp, Markdown, CSV, HTML And PDF
 =================================================
 
 DEVELOPMENT LOG
@@ -652,3 +652,53 @@ LEGACY SOURCE
     and has no image under it is dropped, noted in its page comment.
   - Not yet checked on Adam's Android phone (tiny OCR tier, speed and memory).
   - Version 1.9.7 in the HTML (every ?v=), the AppConfig and the service worker.
+
+----------------------------------------------------------------
+1.9.8 - 11-Dec-2026 |  HTML Documents And Arrow-Key Hotkeys
+  - Opens .html and .htm files (picker, drop, or a pasted document starting with a doctype or
+    <html>) and shows them as they look: an Outlook email keeps its table layout, inline styles,
+    pictures and buttons. Edit shows the HTML source; Read renders it.
+  - New module 01__AppModules/MiniApp__TextToReader__HtmlRender__.js. MarkdownRender hands a
+    whole HTML document to it instead of Marked. Only a doctype or <html> start counts, so
+    Markdown holding the odd tag stays Markdown.
+  - Made safe with the browser's own parser: scripts, styles, frames, forms, media and SVG are
+    removed, with event attributes, ids, javascript:/vbscript: links and non-image data: URLs.
+    Links open in a new tab (noopener). Comments and hidden text (display:none,
+    visibility:hidden, mso-hide:all, hidden, aria-hidden) are dropped so they are not read.
+  - Read-aloud reads it like any article: sentence and word highlights, Read from here, the
+    sections. Checked on the Harvey email to James: 1,081 words, 98 sentences, played with the
+    highlight following.
+  - Styles: the Markdown rules in MarkdownStyle__.css now sit in @scope (.MAIN__output) to
+    (.TTR__html-document), with :scope for the article, so they stop at an HTML document.
+    A blanket reset was tried first and failed: it also wipes HTML's own width, align and
+    bgcolor attributes, which every email relies on. The sheet widens to 1040 px for HTML.
+    On a phone the email's layout cells stack, as mobile mail apps do.
+  - Pictures: a picture that will not load becomes a dashed box with its alt text, drawn by CSS
+    so it is not read aloud.
+  - Service worker: Cross-Origin-Embedder-Policy is now credentialless (as the dev server
+    already sent) instead of require-corp, except in WebKit (Safari and every iPhone browser),
+    which has no credentialless. Pictures on a server with no cross-origin headers (the Vale
+    server) load under credentialless; under require-corp they show the alt-text box. The page
+    stayed cross-origin isolated on the dev server.
+  - Mouse wheel (Adam, 11-Dec-2026: "on pc i cant scoll"): the email wrapper had overflow-x auto,
+    which makes it a scroll box of its own (overflow-y computes to auto too), and Chrome can
+    send a wheel gesture to that box instead of the page. Now overflow-x clip, overflow-y
+    visible: no nested scroll box. Not reproduced in the browser pane before the fix; scrolling
+    checked with the real wheel after it.
+  Arrow-key hotkeys (new module 01__AppModules/MiniApp__TextToReader__KeyNav__.js):
+  - Read view, computer: Left / Right = previous / next sentence; Up / Down = start of the
+    previous / next paragraph; Shift+Up / Shift+Down = previous / next page.
+  - A PDF's pages are its real pages, from the <!-- Page n --> markers already in the article
+    (Shift+Up goes to the start of this page first, then the page before). Markdown and HTML
+    have no pages, so a page is a screenful (85% of the window).
+  - A paragraph is the sentence's block, the same BlockSelector the highlight uses (now
+    exported from Highlight__.js).
+  - Jumps go through PlayFromWord, so they play from the sentence's start and cross sections.
+    With no audio prepared the article scrolls to the sentence. Quick presses count on from the
+    last jump while a section is still loading (2.5 s).
+  - Keys are left alone in the editor, the seek bar, menus and open dialogs, the Edit tab, and
+    with Ctrl, Alt or Cmd; Shift+Left / Right still select text.
+  - Checked on the Harvey email (sentence, paragraph and screenful jumps) and the 4-page text
+    PDF (Page 1 to 2 to 3 and back).
+  - Version 1.9.8 in the HTML (every ?v=), the AppConfig and the service worker. Not yet checked
+    with the real service worker on GitHub Pages, nor on an iPhone.

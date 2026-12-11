@@ -3,7 +3,7 @@
    =============================================================================
 
    FILE    : MiniApp__TextToReader__MarkdownStyle__.css
-   PURPOSE : Rendered-Markdown styles for .MAIN__output, scoped from the
+   PURPOSE : Rendered-Markdown (and HTML document) styles for .MAIN__output, scoped from the
              Typora A4 document theme so Read/Simple match NA Markdown standards
    CREATED : 19-Sep-2026
 
@@ -172,15 +172,19 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 }
 /* endregion ---------------------------------------------------------------- */
 
+/* Scoped (1.9.8): these Markdown rules stop at an HTML document (.TTR__html-document), so an
+   opened email keeps its own look, including its width, align and bgcolor attributes.
+   Inside @scope the article is :scope (a plain .MAIN__output would be looked for below it). */
+@scope (.MAIN__output) to (.TTR__html-document) {
 /* -----------------------------------------------------------------------------
    REGION | Standard Text
    -------------------------------------------------------------------------- */
-.MAIN__output {
+:scope {
     font-family                          : var(--NaMd_FontFamily);
     color                                : var(--NaMd_Col_Body);
 }
 
-.MAIN__output p {
+:scope p {
     margin-top                           : 00.00mm;
     margin-right                         : 00.00mm;
     margin-bottom                        : 03.50mm;
@@ -195,15 +199,15 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     word-break                           : break-word;
 }
 
-.MAIN__output b,
-.MAIN__output strong {
+:scope b,
+:scope strong {
     color                                : var(--NaMd_Col_Heading);
     font-family                          : var(--NaMd_FontFamily);
     font-weight                          : 500;
 }
 
-.MAIN__output i,
-.MAIN__output em {
+:scope i,
+:scope em {
     color                                : var(--NaMd_Col_Italic);
     font-family                          : var(--NaMd_FontFamily);
     font-size                            : 08.00pt;
@@ -214,12 +218,12 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 /* -----------------------------------------------------------------------------
    REGION | Headings — Open Sans Medium, brand umber
    -------------------------------------------------------------------------- */
-.MAIN__output h1,
-.MAIN__output h2,
-.MAIN__output h3,
-.MAIN__output h4,
-.MAIN__output h5,
-.MAIN__output h6 {
+:scope h1,
+:scope h2,
+:scope h3,
+:scope h4,
+:scope h5,
+:scope h6 {
     margin-right                         : 00.00mm;
     margin-left                          : 00.00mm;
     color                                : var(--NaMd_Col_Heading);
@@ -227,42 +231,42 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     font-weight                          : 500;
 }
 
-.MAIN__output h1 {
+:scope h1 {
     margin-top                           : 08.00mm;
     margin-bottom                        : 03.00mm;
     font-size                            : var(--NaMd_Size_H1);
     line-height                          : 1.00;
 }
 
-.MAIN__output h2 {
+:scope h2 {
     margin-top                           : 06.00mm;
     margin-bottom                        : 02.00mm;
     font-size                            : var(--NaMd_Size_H2);
     line-height                          : 1.40;
 }
 
-.MAIN__output h3 {
+:scope h3 {
     margin-top                           : 05.00mm;
     margin-bottom                        : 02.00mm;
     font-size                            : var(--NaMd_Size_H3);
     line-height                          : 1.40;
 }
 
-.MAIN__output h4 {
+:scope h4 {
     margin-top                           : 07.00mm;
     margin-bottom                        : 01.50mm;
     font-size                            : var(--NaMd_Size_H4);
     line-height                          : 1.00;
 }
 
-.MAIN__output h5 {
+:scope h5 {
     margin-top                           : 05.00mm;
     margin-bottom                        : 01.00mm;
     font-size                            : var(--NaMd_Size_H5);
     line-height                          : 1.00;
 }
 
-.MAIN__output h6 {
+:scope h6 {
     margin-top                           : 02.00mm;
     margin-bottom                        : 01.00mm;
     color                                : var(--NaMd_Col_Muted);
@@ -274,7 +278,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 /* -----------------------------------------------------------------------------
    REGION | Unordered Lists — Square Markers
    -------------------------------------------------------------------------- */
-.MAIN__output ul {
+:scope ul {
     list-style-type                      : none;
     margin-top                           : 02.00mm;
     margin-bottom                        : 03.50mm;
@@ -285,7 +289,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     line-height                          : 1.40;
 }
 
-.MAIN__output ul li {
+:scope ul li {
     position                             : relative;
     margin-bottom                        : 00.00mm;
     padding-left                         : 04.50mm;
@@ -296,7 +300,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 }
 
 /* Child combinator: a numbered list inside a bullet list keeps full-size numbers */
-.MAIN__output ul > li::before {
+:scope ul > li::before {
     content                              : "\25A0";
     position                             : absolute;
     left                                 : 00.00mm;
@@ -316,7 +320,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
    column) counts on from its start: MarkdownRender__.js gives such a list
    --NaMd_OlStart (start - 1), which every other list resets to 0.
    -------------------------------------------------------------------------- */
-.MAIN__output ol {
+:scope ol {
     --NaMd_OlStart                       : 0;
     list-style-type                      : none;
     margin-top                           : 02.00mm;
@@ -328,14 +332,14 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     counter-reset                        : item var(--NaMd_OlStart);
 }
 
-.MAIN__output ol li {
+:scope ol li {
     position                             : relative;
     display                              : block;
     margin-bottom                        : 01.00mm;
     padding-left                         : 06.00mm;
 }
 
-.MAIN__output ol > li::before {
+:scope ol > li::before {
     content                              : counter(item) ".";
     counter-increment                    : item;
     position                             : absolute;
@@ -343,33 +347,33 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     top                                  : 00.00mm;
 }
 
-.MAIN__output ol ol {
+:scope ol ol {
     margin-top                           : 01.00mm;
     margin-bottom                        : 01.00mm;
     padding-left                         : 00.00mm;
     counter-reset                        : subitem var(--NaMd_OlStart);
 }
 
-.MAIN__output ol ol > li {
+:scope ol ol > li {
     padding-left                         : 08.50mm;
 }
 
-.MAIN__output ol ol > li::before {
+:scope ol ol > li::before {
     content                              : counter(item) "." counter(subitem);
     counter-increment                    : subitem;
     left                                 : 00.00mm;
 }
 
-.MAIN__output ol ol ol {
+:scope ol ol ol {
     padding-left                         : 00.00mm;
     counter-reset                        : subsubitem var(--NaMd_OlStart);
 }
 
-.MAIN__output ol ol ol > li {
+:scope ol ol ol > li {
     padding-left                         : 11.00mm;
 }
 
-.MAIN__output ol ol ol > li::before {
+:scope ol ol ol > li::before {
     content                              : counter(item) "." counter(subitem) "." counter(subsubitem);
     counter-increment                    : subsubitem;
     left                                 : 00.00mm;
@@ -379,15 +383,15 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 /* -----------------------------------------------------------------------------
    REGION | Tables
    -------------------------------------------------------------------------- */
-.MAIN__output table {
+:scope table {
     width                                : 100%;
     margin-top                           : 00.00mm;
     margin-bottom                        : 02.00mm;
     border-collapse                      : collapse;
 }
 
-.MAIN__output th,
-.MAIN__output td {
+:scope th,
+:scope td {
     padding-top                          : 01.25mm;
     padding-right                        : 01.00mm;
     padding-bottom                       : 01.25mm;
@@ -397,7 +401,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     vertical-align                       : top;
 }
 
-.MAIN__output th {
+:scope th {
     height                               : 08.00mm;
     background-color                     : var(--NaMd_Col_TableHeader);
     color                                : var(--NaMd_Col_Heading);
@@ -406,16 +410,16 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     text-align                           : left;
 }
 
-.MAIN__output td {
+:scope td {
     background-color                     : inherit;
 }
 
-.MAIN__output tr:nth-child(even) td {
+:scope tr:nth-child(even) td {
     background-color                     : var(--NaMd_Col_TableStripe);
 }
 
-.MAIN__output td:first-child,
-.MAIN__output th:first-child {
+:scope td:first-child,
+:scope th:first-child {
     white-space                          : normal;
 }
 /* endregion ---------------------------------------------------------------- */
@@ -423,7 +427,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
 /* -----------------------------------------------------------------------------
    REGION | Rules, Links, Highlight, Code
    -------------------------------------------------------------------------- */
-.MAIN__output hr {
+:scope hr {
     border                               : none;
     border-top                           : 00.26mm solid var(--NaMd_Col_Rule);
     margin-top                           : 07.50mm;
@@ -433,7 +437,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     opacity                              : 0.5;
 }
 
-.MAIN__output mark {
+:scope mark {
     padding                              : 00.85mm;
     margin-top                           : 01.50mm;
     border-radius                        : 00.50em;
@@ -442,22 +446,22 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     line-height                          : 1.25;
 }
 
-.MAIN__output a {
+:scope a {
     color                                : var(--NaMd_Col_Link);
     font-size                            : 08.00pt;
     text-decoration                      : none;
 }
 
-.MAIN__output a:visited {
+:scope a:visited {
     color                                : var(--NaMd_Col_Link);
 }
 
-.MAIN__output a:hover {
+:scope a:hover {
     color                                : var(--NaMd_Col_LinkHover);
     text-decoration                      : underline;
 }
 
-.MAIN__output pre {
+:scope pre {
     margin-top                           : 03.00mm;
     margin-bottom                        : 03.50mm;
     padding-top                          : 02.50mm;
@@ -470,7 +474,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     color                                : var(--NaMd_Col_Body);
 }
 
-.MAIN__output code {
+:scope code {
     font-family                          : "Courier New", Courier, monospace;
     font-size                            : 09.00pt;
     background-color                     : var(--NaMd_Col_CodeBg);
@@ -482,7 +486,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     color                                : var(--NaMd_Col_Body);
 }
 
-.MAIN__output pre code {
+:scope pre code {
     padding-top                          : 0;
     padding-right                        : 0;
     padding-bottom                       : 0;
@@ -490,7 +494,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     background-color                     : transparent;
 }
 
-.MAIN__output blockquote {
+:scope blockquote {
     margin-top                           : 03.00mm;
     margin-right                         : 00.00mm;
     margin-bottom                        : 03.50mm;
@@ -503,6 +507,7 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
     color                                : var(--NaMd_Col_Muted);
 }
 /* endregion ---------------------------------------------------------------- */
+}
 
 /* -----------------------------------------------------------------------------
    REGION | Mobile — No A4 Paper Chrome; Tighter Read Type
@@ -537,41 +542,42 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
         font-size                        : 08.50pt;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output p,
-    body[data-ttr-mode="read"] .MAIN__output li {
+    @scope (.MAIN__output) to (.TTR__html-document) {
+    body[data-ttr-mode="read"] :scope p,
+    body[data-ttr-mode="read"] :scope li {
         font-size                        : 08.50pt;
         margin-bottom                    : 02.00mm;
         line-height                      : 1.35;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output h1 {
+    body[data-ttr-mode="read"] :scope h1 {
         font-size                        : 14.00pt;
         margin-top                       : 04.00mm;
         margin-bottom                    : 02.00mm;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output h2 {
+    body[data-ttr-mode="read"] :scope h2 {
         font-size                        : 11.50pt;
         margin-top                       : 04.00mm;
         margin-bottom                    : 01.50mm;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output h3 {
+    body[data-ttr-mode="read"] :scope h3 {
         font-size                        : 10.00pt;
         margin-top                       : 03.50mm;
         margin-bottom                    : 01.50mm;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output h4,
-    body[data-ttr-mode="read"] .MAIN__output h5,
-    body[data-ttr-mode="read"] .MAIN__output h6 {
+    body[data-ttr-mode="read"] :scope h4,
+    body[data-ttr-mode="read"] :scope h5,
+    body[data-ttr-mode="read"] :scope h6 {
         font-size                        : 09.00pt;
         margin-top                       : 03.00mm;
         margin-bottom                    : 01.00mm;
     }
 
-    body[data-ttr-mode="read"] .MAIN__output ul,
-    body[data-ttr-mode="read"] .MAIN__output ol {
+    body[data-ttr-mode="read"] :scope ul,
+    body[data-ttr-mode="read"] :scope ol {
         margin-bottom                    : 02.00mm;
     }
 
@@ -580,32 +586,108 @@ body[data-ttr-mode="read"] .MAIN__output > h1:first-child {
        right on phones, for browser-drawn markers. These lists draw their own,
        so the numbers went off screen, and nested text ran past the right edge.
        Number columns are in em so they follow the type (Read 8.5 pt, Simple 11 pt). */
-    .MAIN__output ul,
-    .MAIN__output ol,
-    .MAIN__output ol ol,
-    .MAIN__output ol ol ol {
+    :scope ul,
+    :scope ol,
+    :scope ol ol,
+    :scope ol ol ol {
         margin-left                      : 00.00mm;
         margin-right                     : 00.00mm;
         padding-left                     : 00.00mm;
     }
 
-    .MAIN__output ul > li,
-    .MAIN__output ol > li {
+    :scope ul > li,
+    :scope ol > li {
         padding-left                     : 01.75em;
     }
 
-    .MAIN__output ol ol > li {
+    :scope ol ol > li {
         padding-left                     : 02.25em;
     }
 
-    .MAIN__output ol ol ol > li {
+    :scope ol ol ol > li {
         padding-left                     : 03.00em;
     }
 
-    .MAIN__output ol > li::before,
-    .MAIN__output ol ol > li::before,
-    .MAIN__output ol ol ol > li::before {
+    :scope ol > li::before,
+    :scope ol ol > li::before,
+    :scope ol ol ol > li::before {
         left                             : 00.00mm;
+    }
+    }
+}
+/* endregion ---------------------------------------------------------------- */
+
+/* -----------------------------------------------------------------------------
+   REGION | HTML Documents (1.9.8)
+   An opened .html file (an Outlook email, a saved page) is shown as it looks:
+   the Markdown rules are scoped to stop at .TTR__html-document (@scope above),
+   so only the document's own inline styles, its attributes and the browser
+   defaults apply. The read-aloud spans (.TTR__s, .TTR__w) keep their highlight
+   styles. The sheet widens to fit a 960 px email. See 01__AppModules/MiniApp__TextToReader__HtmlRender__.js.
+   -------------------------------------------------------------------------- */
+.MAIN__output .TTR__html-document {
+    font-family                          : Arial, Helvetica, sans-serif;
+    font-size                            : 16px;
+    line-height                          : normal;
+    color                                : #222222;
+    overflow-wrap                        : break-word;
+    /* clip, never auto: auto made the email its own scroll box, which can take the mouse
+       wheel from the page (Adam, 11-Dec-2026: "on pc i cant scoll") */
+    overflow-x                           : clip;
+    overflow-y                           : visible;
+}
+
+.MAIN__output .TTR__html-document .TTR__html-image-missing {
+    display                              : block;
+    box-sizing                           : border-box;
+    width                                : 100%;
+    margin                               : 0 auto;
+    padding                              : 12px 16px;
+    border                               : 1px dashed #b4b4b4;
+    background-color                     : #fafafa;
+    color                                : #787878;
+    font-family                          : Arial, Helvetica, sans-serif;
+    font-size                            : 13px;
+    line-height                          : 1.4;
+    text-align                           : center;
+}
+
+.MAIN__output .TTR__html-document .TTR__html-image-missing::after {
+    content                              : attr(data-alt);
+}
+
+body[data-ttr-mode="read"] .MAIN__container:has(.TTR__html-document) {
+    max-width                            : 1040px;
+}
+
+body[data-ttr-mode="read"] .MAIN__output:has(> .TTR__html-document) {
+    width                                : 1040px;
+    max-width                            : 100%;
+    padding-top                          : 08.00mm;
+    padding-right                        : 08.00mm;
+    padding-bottom                       : 12.00mm;
+    padding-left                         : 08.00mm;
+}
+
+@media screen and (max-width: 768px) {
+    body[data-ttr-mode="read"] .MAIN__output:has(> .TTR__html-document) {
+        padding-top                      : 02.00mm;
+        padding-right                    : 01.00mm;
+        padding-bottom                   : 08.00mm;
+        padding-left                     : 01.00mm;
+    }
+
+    /* A phone stacks an email's layout cells, as mobile email clients do: side-by-side
+       columns (logo and title, label and text) read top to bottom instead of squeezing */
+    .MAIN__output .TTR__html-document table,
+    .MAIN__output .TTR__html-document tbody,
+    .MAIN__output .TTR__html-document tr,
+    .MAIN__output .TTR__html-document td,
+    .MAIN__output .TTR__html-document th {
+        display                          : block;
+        box-sizing                       : border-box;
+        width                            : auto;
+        max-width                        : 100%;
     }
 }
 /* endregion ---------------------------------------------------------------- */
