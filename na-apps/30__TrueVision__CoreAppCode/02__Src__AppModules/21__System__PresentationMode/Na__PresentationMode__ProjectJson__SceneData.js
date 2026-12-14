@@ -23,15 +23,27 @@
 //   scene flagged PresentationMode__Scene__LayoutEditorOnly is a real scene
 //   with a real camera that the model viewer must never offer, so every
 //   viewer-facing accessor here drops it and the authoring accessor keeps it.
+// - Says whether a scene goes without the project's annotations
+//   (PresentationMode__Scene__HideAnnotations): HidesAnnotations for a scene,
+//   SceneHidesAnnotations for the scene on show or one by id.
 // - Pure data layer - no DOM, no camera operations.
 //
 // INTEGRATION:
 // - Called from Na__AppFlow__LoadingSequence.js after projectData is fetched.
 // - Consumed by Na__PresentationMode__UI__SceneCarousel.js and the dev editor.
+// - Read by ../18__System__Annotations/Na__Annotations__.js through a namespace
+//   import, so an older cached copy of this file never stops the page starting.
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.2.2 (TrueVision3D v2.190.21, from ValeVision3D v2.99.36's 1.4.2)
+// - Annotations per scene, as in ValeVision 3D. Adam, 11-Dec-2026: "a toggle so you can select
+//   which scenes you do and don't see the annotations and drawn objects in". A scene may carry
+//   PresentationMode__Scene__HideAnnotations (true; absent means its notes and drawn volumes
+//   show), unticked in its Advanced section. Added HIDE_ANNOTATIONS_KEY, HidesAnnotations and
+//   SceneHidesAnnotations, which 18__System__Annotations reads.
+//
 // 26-Nov-2026 - Version 1.2.1 (TrueVision3D v2.189.10)
 // - GetActiveProjectFolder: the folder the active config was adopted for,
 //   so the carousel keeps its scene across a mid-edit re-dispatch of the
@@ -118,6 +130,16 @@
     // scene and the project JSON stays free of keys that say "default".
     // ------------------------------------------------------------
     const Na__PresentationMode__LAYOUT_ONLY_KEY   = 'PresentationMode__Scene__LayoutEditorOnly';     // <-- Per-scene viewer-hidden flag
+    // ------------------------------------------------------------
+
+
+    // MODULE CONSTANTS | The Per-Scene Annotations Flag
+    // ------------------------------------------------------------
+    // ABSENT KEY MEANS SHOWN: only an explicit true hides a project's notes and
+    // drawn volumes while the scene is on show, so every scene saved before the
+    // option existed shows them as it always did.
+    // ------------------------------------------------------------
+    const Na__PresentationMode__HIDE_ANNOTATIONS_KEY = 'PresentationMode__Scene__HideAnnotations';   // <-- Per-scene: notes and drawn volumes are not shown in this scene (absent means shown)
     // ------------------------------------------------------------
 
 
@@ -219,6 +241,33 @@
     function Na__PresentationMode__ProjectJson__FilterViewerScenes(scenes) {
         if (!Array.isArray(scenes)) return [];
         return scenes.filter(scene => !Na__PresentationMode__ProjectJson__IsLayoutEditorOnlyScene(scene));
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does This Scene Go Without the Annotations?
+    // ------------------------------------------------------------
+    // True ONLY for an explicit true, so every scene saved before the option
+    // existed shows its project's notes and drawn volumes as it always did.
+    // ------------------------------------------------------------
+    function Na__PresentationMode__ProjectJson__HidesAnnotations(scene) {
+        return Boolean(scene) && scene[Na__PresentationMode__HIDE_ANNOTATIONS_KEY] === true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does the Scene on Show (or the One Named) Go Without the Annotations?
+    // ------------------------------------------------------------
+    // sceneId: a scene being applied now; without one, the scene on show, and
+    // before any has been picked the scene the model opens on. False with no
+    // scenes at all.
+    // ------------------------------------------------------------
+    function Na__PresentationMode__ProjectJson__SceneHidesAnnotations(sceneId) {
+        const config = Na__PresentationMode__ActiveConfig;
+        if (!config) return false;
+        const id = sceneId || Na__PresentationMode__ActiveSceneId;
+        const scene = id ? Na__PresentationMode__ProjectJson__GetSceneById(config, id) : Na__PresentationMode__ProjectJson__GetDefaultScene(config);
+        return Na__PresentationMode__ProjectJson__HidesAnnotations(scene);
     }
     // ------------------------------------------------------------
 
@@ -518,7 +567,10 @@
         Na__PresentationMode__ProjectJson__GetAllAuthoredScenes,
         Na__PresentationMode__ProjectJson__IsLayoutEditorOnlyScene,
         Na__PresentationMode__ProjectJson__BroadcastScenesChanged,
+        Na__PresentationMode__ProjectJson__HidesAnnotations,
+        Na__PresentationMode__ProjectJson__SceneHidesAnnotations,
         Na__PresentationMode__LAYOUT_ONLY_KEY       as Na__PresentationMode__ProjectJson__LAYOUT_ONLY_KEY,
+        Na__PresentationMode__HIDE_ANNOTATIONS_KEY  as Na__PresentationMode__ProjectJson__HIDE_ANNOTATIONS_KEY,
         Na__PresentationMode__SCHEMA_DESCRIPTION    as Na__PresentationMode__ProjectJson__SCHEMA_DESCRIPTION
     };
     // ------------------------------------------------------------

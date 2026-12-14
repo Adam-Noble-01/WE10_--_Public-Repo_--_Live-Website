@@ -31,6 +31,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.7.6 (v2.190.21)
+// - Annotations (18__System__Annotations, ported from ValeVision 3D v2.99.35): the project's
+//   Annotations__SceneData is dispatched after the plants' and people's, with or without a key,
+//   and is on Na__DevSavedKeys, so localhost lays the R2 copy over the local one. Not on
+//   Na__DevKeysAbsentAtDefault: there is no Remove All, a save always writes the whole key.
+//
 // 01-Dec-2026 - Version 1.7.5 (v2.190.11)
 // - Fixtures (cupboard doors and drawers that open on a press only): the
 //   fixtures category groups go to the door system with the door groups
@@ -564,7 +570,8 @@
         'LayoutEditor__DrawingRegister',         // <-- The drawing register: numbering and revisions, saved with the drawings (v2.184.3)
         'CrossSection__SceneData',               // <-- Section cuts by scene, saved with the drawings (v2.184.3)
         'Vegetation__SceneData',                 // <-- Linework plants: their paths, strokes, palettes and line rules (v2.185.0)
-        'Entourage__SceneData'                   // <-- Camera-facing people and their line rules (v2.185.0)
+        'Entourage__SceneData',                  // <-- Camera-facing people and their line rules (v2.185.0)
+        'Annotations__SceneData'                 // <-- Notes pinned to the model and drawn volumes, Save Annotations (v2.190.21)
     ];
     // ------------------------------------------------------------
 
@@ -1387,6 +1394,14 @@
         }));
         window.dispatchEvent(new CustomEvent('na-entourage-scenedata-loaded', {
             detail : { sceneData : (Na__ProjectData__Full && Na__ProjectData__Full['Entourage__SceneData']) || null }
+        }));
+
+        // TELL THE ANNOTATIONS DOOR (ported from ValeVision 3D v2.99.35): notes and drawn
+        // volumes, told with or without a key, as the plants and people are. The door
+        // loads nothing more until the model is whole.
+        // @delegate: ../18__System__Annotations/Na__Annotations__.js
+        window.dispatchEvent(new CustomEvent('na-annotations-scenedata-loaded', {
+            detail : { sceneData : (Na__ProjectData__Full && Na__ProjectData__Full['Annotations__SceneData']) || null }
         }));
 
         // THE MODEL GATE | The drawings are out; the model's own files wait here

@@ -34,6 +34,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.22.21
+// - Token BUMPED to 2026-12-14-01 for v2.190.21 (annotations, ported from
+//   ValeVision 3D: Index.html, the loader, the scene editor and scene data, the
+//   snapshot renderer and the hotkey file changed together with a new module
+//   folder, and an old cached loader would never tell the new door). The new
+//   annotations stylesheet joins the precache list. The token before it,
+//   2026-12-12-01, was v2.190.20's (the Measurements box's scale list).
+//
 // 05-Dec-2026 - Version 1.22.20
 // - Token BUMPED to 2026-12-05-01 for v2.190.16 (the install offer is the
 //   per-project Project Vision app: Index.html, the manifest builder, the
@@ -951,7 +959,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-05-02';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-14-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
@@ -1055,7 +1063,10 @@
         // And the Scene Inspector's, linked by its shell at its first open on an author's page (v2.190.14).
         '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Shell__.css',
         '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Tree__.css',
-        '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Views__.css'
+        '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Views__.css',
+        // And the annotations' (notes, the measurements box, size chips), injected on
+        // first use by the annotations system (v2.190.21).
+        '02__Src__AppModules/18__System__Annotations/10__Ui__Panels/Na__Annotations__Styles__.css'
     ];
     // ------------------------------------------------------------
 

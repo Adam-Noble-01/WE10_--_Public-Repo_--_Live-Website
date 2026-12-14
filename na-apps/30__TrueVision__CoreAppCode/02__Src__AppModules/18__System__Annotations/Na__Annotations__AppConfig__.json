@@ -1,0 +1,98 @@
+{
+    "Annotations__AppConfig__Meta": {
+        "Meta__FileName"    : "Na__Annotations__AppConfig__.json",
+        "Meta__Description" : "The annotations system's defaults: notes pinned to the model, and drawn volumes with their line and face styles. A project's Annotations__SceneData is born with a full copy of the scene data block, and from then on the project's own values win. Nothing here is fetched on a project with nothing placed, unless staff open the menu.",
+        "Meta__Version"     : "0.0.1",
+        "Meta__Created"     : "11-Dec-2026",
+        "Meta__Author"      : "Adam Noble - Noble Architecture",
+
+        "Meta__WhySameKeys" : "The keys of Annotations__SceneData__Config are exactly the keys in a project's record, so a default is one grep from where it is saved.",
+        "Meta__Units"       : "Every length is integer mm. A saved position is integer mm in three.js axes (X right, Y up, Z towards the viewer of a Front view)."
+    },
+
+    "Annotations__SceneData__Config": {
+        "Annotations__SceneData__Description"          : "What a project's object starts with. ShowByDefault is where every viewer opens the project: staff set it by moving Show Annotations and saving, as people, plants and furnishings.",
+        "Annotations__SceneData__SchemaVersion"        : 1,
+        "Annotations__SceneData__EnabledByDefault"     : true,
+        "Annotations__SceneData__EnabledByDefaultNote" : "On for every project. Only a saved Enabled false turns a project off, for everyone.",
+        "Annotations__SceneData__ShowByDefault"        : true
+    },
+
+    "Annotations__NoteKinds__Config": {
+        "Annotations__NoteKinds__Description" : "The kinds of note a member of staff may add, in the order the panel offers them. Colour is the note's badge and leader. ClientVisibleByDefault is only where a new note's tick starts: each note keeps its own.",
+        "Annotations__NoteKinds__Default"     : "GeneralNote",
+        "Annotations__NoteKinds__List"        : [
+            { "NoteKind__Key": "GeneralNote",     "NoteKind__Label": "General Note",      "NoteKind__Colour": "#172b3a", "NoteKind__ClientVisibleByDefault": true  },
+            { "NoteKind__Key": "StructuralNote",  "NoteKind__Label": "Structural Note",   "NoteKind__Colour": "#c62a1f", "NoteKind__ClientVisibleByDefault": true  },
+            { "NoteKind__Key": "BuilderNote",     "NoteKind__Label": "Builder Note",      "NoteKind__Colour": "#b5651d", "NoteKind__ClientVisibleByDefault": true  },
+            { "NoteKind__Key": "DesignNote",      "NoteKind__Label": "Design Note",       "NoteKind__Colour": "#2f6f8f", "NoteKind__ClientVisibleByDefault": true  },
+            { "NoteKind__Key": "InternalNote",    "NoteKind__Label": "Internal Note",     "NoteKind__Colour": "#6b6f76", "NoteKind__ClientVisibleByDefault": false }
+        ]
+    },
+
+    "Annotations__Notes__Config": {
+        "Annotations__Notes__Description"          : "How a note's card stands on the page. The card is a page element over the model, so it never prints in an export.",
+        "Annotations__Notes__LabelLiftMm"          : 450,
+        "Annotations__Notes__LabelLiftMmNote"      : "A new note's card starts this far above its anchor, and is dragged from there.",
+        "Annotations__Notes__MaxTextLength"        : 600,
+        "Annotations__Notes__MaxTitleLength"       : 80,
+        "Annotations__Notes__CardMaxWidthPx"       : 260,
+        "Annotations__Notes__CollapseBelowPx"      : 760,
+        "Annotations__Notes__CollapseBelowPxNote"  : "On a view narrower than this a card shows its number only, and its words on a tap."
+    },
+
+    "Annotations__VolumeStyle__Config": {
+        "Annotations__VolumeStyle__Description"    : "What a new volume looks like, and what the style editor offers. A volume's own style is saved whole with it.",
+        "Annotations__VolumeStyle__Default"        : {
+            "Annotations__Style__EdgeColour"         : "#d9281c",
+            "Annotations__Style__EdgeLine"           : "Dotted",
+            "Annotations__Style__EdgeWidthPx"        : 2,
+            "Annotations__Style__FaceColour"         : "#d9281c",
+            "Annotations__Style__FaceOpacityPercent" : 12
+        },
+        "Annotations__VolumeStyle__EdgeLines"      : ["Solid", "Dashed", "Dotted"],
+        "Annotations__VolumeStyle__DashedMm"       : [120, 70],
+        "Annotations__VolumeStyle__DottedMm"       : [22, 44],
+        "Annotations__VolumeStyle__DashNote"       : "Dash then gap, in mm on the model, so a dotted line reads the same in every view of the same part. Close to the camera a dash is held to so many line widths on the screen, so a dot never stretches into a dash.",
+        "Annotations__VolumeStyle__DashMaxWidths"  : 12,
+        "Annotations__VolumeStyle__DotMaxWidths"   : 2.5,
+        "Annotations__VolumeStyle__EdgeWidthMinPx" : 1,
+        "Annotations__VolumeStyle__EdgeWidthMaxPx" : 6,
+        "Annotations__VolumeStyle__Swatches"       : ["#d9281c", "#172b3a", "#1f7a3f", "#1d6fb8", "#e08a00", "#7a3fb8", "#111111", "#ffffff"],
+        "Annotations__VolumeStyle__Presets"        : [
+            { "Preset__Label": "Red Dotted",   "Preset__Style": { "Annotations__Style__EdgeColour": "#d9281c", "Annotations__Style__EdgeLine": "Dotted", "Annotations__Style__EdgeWidthPx": 2, "Annotations__Style__FaceColour": "#d9281c", "Annotations__Style__FaceOpacityPercent": 12 } },
+            { "Preset__Label": "Red Dashed",   "Preset__Style": { "Annotations__Style__EdgeColour": "#d9281c", "Annotations__Style__EdgeLine": "Dashed", "Annotations__Style__EdgeWidthPx": 2, "Annotations__Style__FaceColour": "#d9281c", "Annotations__Style__FaceOpacityPercent": 12 } },
+            { "Preset__Label": "Navy Outline", "Preset__Style": { "Annotations__Style__EdgeColour": "#172b3a", "Annotations__Style__EdgeLine": "Solid",  "Annotations__Style__EdgeWidthPx": 2, "Annotations__Style__FaceColour": "#172b3a", "Annotations__Style__FaceOpacityPercent": 0  } },
+            { "Preset__Label": "Green Zone",   "Preset__Style": { "Annotations__Style__EdgeColour": "#1f7a3f", "Annotations__Style__EdgeLine": "Dashed", "Annotations__Style__EdgeWidthPx": 2, "Annotations__Style__FaceColour": "#1f7a3f", "Annotations__Style__FaceOpacityPercent": 20 } }
+        ]
+    },
+
+    "Annotations__ModellingTools__Config": {
+        "Annotations__ModellingTools__Description"          : "Draw Volume and Push/Pull, after Noble Drawing Tools in SketchUp: three clicks, every pick on the world grid or on what the snap modes that are on find (a vertex, an edge, a face), typed sizes in mm.",
+        "Annotations__ModellingTools__GridMm"               : 5,
+        "Annotations__ModellingTools__GridMmNote"           : "The world grid, measured from the model's origin, as SketchUp's 5 mm voxel grid.",
+        "Annotations__ModellingTools__MinSizeMm"            : 5,
+        "Annotations__ModellingTools__MinSizeMmNote"        : "No side of a volume is ever thinner than this, drawn or pushed.",
+        "Annotations__ModellingTools__VertexSnapPx"         : 18,
+        "Annotations__ModellingTools__VertexSnapPxNote"     : "With Control held, a model corner within this many pixels of the pointer takes the pick.",
+        "Annotations__ModellingTools__VertexNearPx"         : 10,
+        "Annotations__ModellingTools__VertexNearPxNote"     : "With Vertex snap on and no key held, the reach is shorter, so the grid is still easy to land on in a detailed model.",
+        "Annotations__ModellingTools__EdgeSnapPx"           : 12,
+        "Annotations__ModellingTools__EdgeSnapPxNote"       : "With Edge snap on, a model edge within this many pixels of the pointer takes the pick. Along a level or upright edge the point stays on the grid.",
+        "Annotations__ModellingTools__SnapModes"            : { "Vertex": true, "Edge": true, "Face": false },
+        "Annotations__ModellingTools__SnapModesNote"        : "Which snaps are on the first time somebody opens Modelling Tools. Each person's own ticks are kept in their browser. Face keeps a pick exactly on the face under the pointer, and stops a pushed face level with a face that is parallel to it.",
+        "Annotations__ModellingTools__VertexSearchMm"       : 900,
+        "Annotations__ModellingTools__VertexSearchMmNote"   : "How far round the surface under the pointer corners are looked for.",
+        "Annotations__ModellingTools__OpenGroundPlaneMm"    : 0,
+        "Annotations__ModellingTools__OpenGroundPlaneNote"  : "A first click that misses the model lands on the level plane at this height.",
+        "Annotations__ModellingTools__PreviewStroke"        : "#d9281c",
+        "Annotations__ModellingTools__PreviewFill"          : "rgba(217, 40, 28, 0.12)",
+        "Annotations__ModellingTools__HoverFill"            : "rgba(23, 43, 58, 0.18)",
+        "Annotations__ModellingTools__HoverStroke"          : "#172b3a",
+        "Annotations__ModellingTools__SnapDotGrid"          : "#172b3a",
+        "Annotations__ModellingTools__SnapDotVertex"        : "#1f9d4d",
+        "Annotations__ModellingTools__SnapDotEdge"          : "#b5651d",
+        "Annotations__ModellingTools__SnapDotFace"          : "#2f6f8f",
+        "Annotations__ModellingTools__UndoDepth"            : 60
+    }
+}

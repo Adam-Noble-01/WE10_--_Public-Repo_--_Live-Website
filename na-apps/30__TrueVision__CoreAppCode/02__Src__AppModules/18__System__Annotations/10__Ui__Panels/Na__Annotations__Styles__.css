@@ -1,0 +1,429 @@
+/* =============================================================================
+ * TRUEVISION3D - ANNOTATIONS - STYLES
+ * =============================================================================
+ *
+ * FILE       : Na__Annotations__Styles__.css
+ * NAMESPACE  : TrueVision3D
+ * MODULE     : System - Annotations
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : The note cards and their leaders over the model, the measurements box, the sizes
+ *              written on a volume, and what the Annotations panel has that the others do not
+ * CREATED    : 11-Dec-2026
+ *
+ * DESCRIPTION:
+ * - Added to the page by Na__Annotations__Runtime__.js when a project has annotations to show,
+ *   because a client sees the note cards too. The panel's shared classes (.na-veg-) are the
+ *   plants' stylesheet, added by the panel shell.
+ * - EVERYTHING HERE IS A PAGE ELEMENT OVER THE CANVAS: none of it is in an exported image.
+ * - A note's colour is its kind's, handed over as --na-ann-colour on the card.
+ *
+ * PORT NOTE:
+ * - Ported from   : ValeVision3D 18__System__Annotations/10__Ui__Panels/Na__Annotations__Styles__.css 0.0.2 (ValeVision3D v2.99.36)
+ * - Ported on     : 14-Dec-2026 for TrueVision3D v2.190.21
+ * - Parity        : identical to ValeVision3D 0.0.3 (v2.99.38), header apart
+ * - Divergences   : none. The measurements box's z-index (1005, above the scene carousel's
+ *                   1004) was made here first and carried back to ValeVision 3D on Adam's
+ *                   word. In TrueVision the service worker precaches this sheet, so its
+ *                   version token governs it (v2.190.21).
+ * - Back-port     : done 14-Dec-2026: ValeVision3D v2.99.38, this file 0.0.3.
+ *
+ * -----------------------------------------------------------------------------
+ *
+ * DEVELOPMENT LOG:
+ * 14-Dec-2026 - Version 0.0.3 (TrueVision3D v2.190.21, with ValeVision3D v2.99.38's 0.0.3)
+ * - The same file as ValeVision's again: the box's z-index was carried back there.
+ *
+ * 14-Dec-2026 - Version 0.0.2-tv.1 (TrueVision3D v2.190.21)
+ * - The measurements box is drawn above the scene carousel (z-index 1005). ValeVision had 40,
+ *   which left it under the carousel's cards (1004, over the same strip at the foot of the view).
+ *
+ * 11-Dec-2026 - Version 0.0.2 (ValeVision3D v2.99.36)
+ * - The Snap To row.
+ *
+ * 11-Dec-2026 - Version 0.0.1 (ValeVision3D v2.99.35)
+ * - Initial build.
+ *
+ * ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Notes Over the Model
+ * ----------------------------------------------------------------------------- */
+
+    .na-ann-notes {
+        position                           : absolute;
+        overflow                           : hidden;                            /* <-- A card pinned off the view is cut at the canvas edge */
+        pointer-events                     : none;                              /* <-- Only the cards take a press: the model has the rest */
+    }
+
+    .na-ann-notes[hidden] {
+        display                            : none;
+    }
+
+    .na-ann-notes__leaders {
+        position                           : absolute;
+        left                               : 0;
+        top                                : 0;
+        pointer-events                     : none;
+    }
+
+    .na-ann-notes__leader {
+        stroke-width                       : 1.5;
+        stroke-linecap                     : round;
+    }
+
+    .na-ann-notes__dot {
+        stroke                             : #ffffff;
+        stroke-width                       : 1.5;
+    }
+
+    .na-ann-note {
+        --na-ann-colour                    : #172b3a;
+        position                           : absolute;
+        left                               : 0;
+        top                                : 0;
+        display                            : flex;
+        align-items                        : flex-start;
+        max-width                          : 260px;
+        border                             : 1px solid rgba(23, 43, 58, 0.16);
+        border-left                        : 4px solid var(--na-ann-colour);
+        border-radius                      : 6px;
+        background                         : rgba(255, 255, 255, 0.96);
+        box-shadow                         : 0 3px 12px rgba(0, 0, 0, 0.16);
+        color                              : #172b3a;
+        font-size                          : 12px;
+        line-height                        : 1.35;
+        pointer-events                     : auto;
+        user-select                        : none;
+        will-change                        : transform;
+    }
+
+    .na-ann-note[hidden] {
+        display                            : none;
+    }
+
+    .na-ann-note--editable {
+        cursor                             : grab;
+    }
+
+    .na-ann-note--selected {
+        outline                            : 2px solid var(--na-ann-colour);
+        outline-offset                     : 1px;
+    }
+
+    .na-ann-note__badge {
+        flex                               : 0 0 auto;
+        min-width                          : 22px;
+        height                             : 22px;
+        margin                             : 5px 0 5px 5px;
+        padding                            : 0 5px;
+        border                             : 0;
+        border-radius                      : 11px;
+        background                         : var(--na-ann-colour);
+        color                              : #ffffff;
+        font-size                          : 11px;
+        font-weight                        : 600;
+        line-height                        : 22px;
+        cursor                             : pointer;
+    }
+
+    .na-ann-note__body {
+        min-width                          : 0;
+        padding                            : 5px 9px 6px 7px;
+    }
+
+    .na-ann-note__kind {
+        display                            : block;
+        color                              : var(--na-ann-colour);
+        font-size                          : 10px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+    }
+
+    .na-ann-note__title {
+        display                            : block;
+        margin-top                         : 1px;
+        font-weight                        : 600;
+    }
+
+    .na-ann-note__text {
+        margin                             : 2px 0 0;
+        white-space                        : pre-wrap;                          /* <-- A note's own line breaks are kept */
+        overflow-wrap                      : anywhere;
+    }
+
+    .na-ann-note__text:empty {
+        display                            : none;
+    }
+
+    .na-ann-note__staff {
+        display                            : inline-block;
+        margin-top                         : 3px;
+        padding                            : 0 5px;
+        border-radius                      : 8px;
+        background                         : rgba(23, 43, 58, 0.08);
+        color                              : #5c6b78;
+        font-size                          : 10px;
+    }
+
+    /* FOLDED, AND A NARROW SCREEN | The badge alone, until it is pressed */
+    .na-ann-note--folded {
+        border-left-width                  : 1px;
+        border-radius                      : 16px;
+    }
+
+    .na-ann-note--folded .na-ann-note__body {
+        display                            : none;
+    }
+
+    .na-ann-note--folded .na-ann-note__badge {
+        margin                             : 3px;
+    }
+
+    .na-ann-notes--narrow .na-ann-note {
+        max-width                          : 200px;
+        font-size                          : 11px;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Measurements Box
+ * ----------------------------------------------------------------------------- */
+
+    .na-ann-vcb {
+        position                           : fixed;
+        left                               : 50%;
+        bottom                             : 18px;
+        z-index                            : 1005;                              /* <-- Above the scene carousel (1004), which covers the same strip */
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 10px;
+        max-width                          : calc(100vw - 32px);
+        padding                            : 6px 12px;
+        transform                          : translateX(-50%);
+        border                             : 1px solid rgba(23, 43, 58, 0.2);
+        border-radius                      : 6px;
+        background                         : rgba(255, 255, 255, 0.97);
+        box-shadow                         : 0 3px 12px rgba(0, 0, 0, 0.16);
+        color                              : #172b3a;
+        font-size                          : 12px;
+        line-height                        : 1.3;
+        pointer-events                     : none;                              /* <-- It shows, the tool types: never a field to click */
+    }
+
+    .na-ann-vcb[hidden] {
+        display                            : none;
+    }
+
+    .na-ann-vcb__label {
+        color                              : #5c6b78;
+        font-weight                        : 600;
+        white-space                        : nowrap;
+    }
+
+    .na-ann-vcb__value {
+        min-width                          : 96px;
+        padding                            : 2px 8px;
+        border                             : 1px solid rgba(23, 43, 58, 0.25);
+        border-radius                      : 4px;
+        background                         : #ffffff;
+        font-family                        : ui-monospace, Consolas, monospace;
+        font-size                          : 13px;
+        font-variant-numeric               : tabular-nums;
+        white-space                        : nowrap;
+    }
+
+    .na-ann-vcb__value:empty::before {
+        content                            : '\00a0';                           /* <-- The box keeps its height with nothing in it */
+    }
+
+    .na-ann-vcb__value--typed {
+        border-color                       : #172b3a;
+        box-shadow                         : 0 0 0 2px rgba(23, 43, 58, 0.14);
+        font-weight                        : 600;
+    }
+
+    .na-ann-vcb__hint {
+        color                              : #5c6b78;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        white-space                        : nowrap;
+    }
+
+    .na-ann-vcb--wrong .na-ann-vcb__value {
+        border-color                       : #c62a1f;
+    }
+
+    .na-ann-vcb--wrong .na-ann-vcb__hint {
+        color                              : #c62a1f;
+        font-weight                        : 600;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Sizes Written on a Volume
+ * ----------------------------------------------------------------------------- */
+
+    .na-ann-dims {
+        position                           : absolute;
+        overflow                           : hidden;
+        pointer-events                     : none;
+    }
+
+    .na-ann-dim {
+        position                           : absolute;
+        left                               : 0;
+        top                                : 0;
+        padding                            : 1px 6px;
+        border-radius                      : 9px;
+        background                         : #172b3a;
+        color                              : #ffffff;
+        font-size                          : 11px;
+        font-variant-numeric               : tabular-nums;
+        font-weight                        : 600;
+        line-height                        : 16px;
+        white-space                        : nowrap;
+        will-change                        : transform;
+    }
+
+    .na-ann-dim[hidden] {
+        display                            : none;
+    }
+
+    .na-ann-dim--travel {
+        background                         : #d9281c;                           /* <-- How far the face has gone, apart from how big the volume is */
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | The Panel's Own Pieces
+ * ----------------------------------------------------------------------------- */
+
+    .na-ann-field {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        margin                             : 0 0 6px;
+    }
+
+    .na-ann-field__label {
+        flex                               : 0 0 48px;
+        color                              : #5c6b78;
+        font-size                          : 11px;
+    }
+
+    .na-ann-field .na-veg-field {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+    }
+
+    .na-ann-words {
+        display                            : block;
+        width                              : 100%;
+        box-sizing                         : border-box;
+        margin                             : 0 0 6px;
+        resize                             : vertical;
+        font-family                        : inherit;
+        line-height                        : 1.35;
+    }
+
+    .na-ann-owner {
+        margin                             : 2px 0 0;
+    }
+
+    .na-ann-row-name {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 6px;
+        min-width                          : 0;
+    }
+
+    .na-ann-kind-chip {
+        flex                               : 0 0 auto;
+        width                              : 9px;
+        height                             : 9px;
+        border-radius                      : 50%;
+    }
+
+    .na-ann-sizes {
+        display                            : flex;
+        gap                                : 6px;
+        margin                             : 0 0 6px;
+    }
+
+    .na-ann-size {
+        display                            : flex;
+        flex                               : 1 1 0;
+        flex-direction                     : column;
+        gap                                : 2px;
+        min-width                          : 0;
+    }
+
+    .na-ann-size .na-ann-field__label {
+        flex                               : 0 0 auto;
+    }
+
+    .na-ann-size .na-veg-field {
+        width                              : 100%;
+        box-sizing                         : border-box;
+    }
+
+    .na-ann-swatches {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        align-items                        : center;
+        gap                                : 5px;
+        margin                             : 2px 0 8px;
+    }
+
+    .na-ann-swatch {
+        width                              : 22px;
+        height                             : 22px;
+        padding                            : 0;
+        border                             : 1px solid rgba(23, 43, 58, 0.3);
+        border-radius                      : 50%;
+        cursor                             : pointer;
+    }
+
+    .na-ann-swatch--on {
+        box-shadow                         : 0 0 0 2px #ffffff, 0 0 0 4px #172b3a;
+    }
+
+    .na-ann-swatch--other {
+        border-radius                      : 4px;
+        background                         : none;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+   REGION | The Snap To Row in Modelling Tools
+   ----------------------------------------------------------------------------- */
+
+    .na-ann-snap-row {
+        align-items : center;
+        gap         : 6px;
+    }
+
+    .na-ann-snap-row__label {
+        font-size    : 12px;
+        color        : #172b3a;
+        opacity      : 0.75;
+        margin-right : 2px;
+        white-space  : nowrap;
+    }
+
+    .na-ann-snap-row .na-veg-btn {
+        flex    : 1 1 0;
+        padding : 5px 6px;
+    }
+
+/* endregion ------------------------------------------------------------------- */

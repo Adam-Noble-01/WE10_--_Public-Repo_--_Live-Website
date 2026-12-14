@@ -45,6 +45,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.14.1 (v2.190.21, from ValeVision 3D v2.99.35)
+// - The model's fingerprint, and a design phase's, takes the annotations' stamp (drawn volumes), as
+//   it takes the plants' and people's, so a sheet's 3D picture is drawn again when a volume changes.
+//   None, or hidden: the fingerprint is as it was.
+//
 // 15-Nov-2026 - Version 1.14.0 (v2.185.0, from ValeVision 3D v2.85.0 and v2.88.0)
 // - Plants and people on a sheet: Render2d can draw their layer alone, a twin of the depth fog, through
 //   the same tiles and camera as the picture, and holds them out of the base picture and the fog whatever
@@ -242,6 +247,7 @@
         Na__Entourage__HoldDrawings,
         Na__Entourage__RenderDrawingLayer
     } from '../../28__System__Entourage/Na__Entourage__.js';
+    import { Na__Annotations__GetContentStamp } from '../../18__System__Annotations/Na__Annotations__.js';
     // ------------------------------------------------------------
 
     // MODULE IMPORTS | The Drawing's Depth Fog Layer
@@ -537,7 +543,8 @@
     function Na__LeSnap__AssetStamps() {
         const plants = Na__Vegetation__GetContentStamp();                        // <-- Plants are in a sheet's 3D pictures, so a change to them redraws one. None: exactly the fingerprint it always was
         const people = Na__Entourage__GetContentStamp();                         // <-- Figures are in those pictures too. None: exactly the fingerprint it always was
-        return (plants ? '|plants:' + plants : '') + (people ? '|people:' + people : '');
+        const drawn  = Na__Annotations__GetContentStamp();                       // <-- Drawn volumes too (v2.190.21). None, or hidden: exactly the fingerprint it always was
+        return (plants ? '|plants:' + plants : '') + (people ? '|people:' + people : '') + (drawn ? '|annotations:' + drawn : '');
     }
     function Na__LeSnap__GetModelFingerprint(modelSourceId) {
         if (modelSourceId && !Na__PhaseLib__IsLive(modelSourceId)) {

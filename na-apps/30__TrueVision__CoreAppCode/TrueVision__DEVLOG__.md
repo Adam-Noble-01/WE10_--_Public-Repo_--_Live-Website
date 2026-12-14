@@ -2,6 +2,81 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.21  -  14-Dec-2026
+### Annotations: Notes and Drawn Volumes on the Model, Ported From ValeVision 3D
+
+**What Adam asked for** (14-Dec-2026)
+- "add that to TrueVision 3D, that same system, but make it so the annotations section of the menu only appears on
+  my version and not the client-facing version ... the client-facing side only allows for toggling on and off, never
+  editing, adding, amending".
+- "port that exact same feature and all of its features from ValeVision 3D to TrueVision".
+
+**Now**
+- Tools & Settings > Annotations, ported from ValeVision 3D v2.99.35 to v2.99.37: the same files and names, a
+  `-tv.1` version where TrueVision's copy differs. The author (authoring on, on a computer or tablet) gets the panel:
+  - Notes pinned to the model in five kinds (General, Structural, Builder, Design, Internal), each with "Clients see
+    this", Move Pin and Delete.
+  - Modelling Tools: Draw Volume (three clicks on the 5 mm world grid), Push/Pull (P), the measurements box in mm,
+    sizes on the edges, Snap To Vertex, Edge and Face, Control held for a vertex, Tab to change the base plane,
+    styles and presets. Volumes are always drawn in front of the model.
+  - In This Project, Undo, Redo and Save Annotations: R2 first, then the local mirror, as the plants' save.
+- A client, or anyone reading, gets only Show Annotations, and only when something is marked for clients. With
+  nothing marked there is no item, nothing drawn and no stylesheet. The switch saves nothing.
+- Each 3D scene has an Annotations tick (Presentation Scenes > Advanced). Unticked, the scene shows no notes or
+  volumes and its folded row says NO NOTES; the author still sees them while the panel is open.
+- A new project key, `Annotations__SceneData`, kept by the app, the build and the R2 sync.
+- A drawing viewport's snapshot is retaken when the drawn volumes change.
+
+**Fixed on the way**
+- Typing in a box no longer moves the camera in orbit mode: the orbit keys now ignore a focused text box, as
+  ValeVision's do. Before this, a note typed with W, A, S, D, Q or E in it moved the view. Walk mode has no such guard
+  in either app.
+- The measurements box is drawn above the scene carousel (z-index 1005): at ValeVision's 40 the carousel's cards hid
+  it. Carried back to ValeVision 3D v2.99.38 on Adam's word ("Yes, fix ValeVision"), so the stylesheets match again.
+
+**Differs from ValeVision 3D**
+- TrueVision's help lists no tool's own keys (not the plants' either), so ValeVision's three Annotations help rows
+  were left out. The keys themselves are in the tool keys list.
+- ValeVision's MCP annotations tools have no TrueVision twin yet.
+
+**Where**
+- New: `02__Src__AppModules/18__System__Annotations/` (21 files, `README__Annotations__.md` among them); the icons
+  `01__AppAssets__TrueVision/UiIcons__MenuIcons__ToolsMenu/Icon__ToolsMenu__Annotations__.svg` and
+  `Icon__ToolsMenu__ModellingTools__.svg`, the same bytes as ValeVision's.
+- `Index.html`: the menu item, the import and the start.
+- `01__AppCore/Na__AppFlow__LoadingSequence.js` (1.7.6): the key is saved by the app and handed over when loaded.
+- `02__AppData/Na__Hotkeys__3dModelTab__.json`: P, Tab and Control in the tool keys.
+- `10__NavigationAndCameras/Na__DefaultNavmode__MouseControls.js`: the typing guard.
+- `21__System__PresentationMode/Na__PresentationMode__ProjectJson__SceneData.js` (1.2.2) and
+  `Na__PresentationMode__DevMenu__SceneEditor.js` (1.5.3): the per-scene tick.
+- `22__System__SceneAssets/Na__SceneAssets__Api__.js` (1.0.1) and `Na__SceneAssets__ChangesPanel__.js`
+  (1.1.2-tv.1): the save and its list of changes.
+- `51__System__LayoutEditor/25__System__RenderStyles/Na__LayoutEditor__SnapshotRenderer__.js` (1.14.1).
+- `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.21): the stylesheet is
+  precached; service worker token `2026-12-14-01` (v2.190.20's was `2026-12-12-01`).
+- ProjectVision: `ProjectVision__BuildScript__.py` and `CloudflareR2__ModelSync__Main__.py` keep the new key.
+
+**Risks**
+- Privacy: a note not marked for clients is hidden by the page alone. Its words are in the project file every viewer
+  downloads, so a note must never say anything a client may not read.
+- `na-pm-scene-activated` is never sent in TrueVision (true before this change), so anything waiting for it, such as
+  section-cut scene bindings, never hears it.
+- Annotations show on both sides of the before and after compare, as in ValeVision.
+
+**Tested**
+- `tv3d_check`: 28 changed files, both verifiers (the scene editor's known false FAIL only).
+- In the MCP sandbox on JW02, as the author: a note, a volume by three clicks, Push/Pull with a typed 300 mm, Undo,
+  Redo, Save (R2 and the mirror, in the sandbox only), a reload, the typing guard (W held in a note box: the camera
+  stayed; outside it: it moved), the measurements box clear of the carousel, the per-scene tick and NO NOTES.
+- As a reader on a computer and a phone (`tv3d_reader_walk`, the sandbox as the web build reads it): only Show
+  Annotations; the marked note shown, the unmarked volume not; switching it off saved nothing; with nothing marked,
+  no item at all.
+
+**Not tested**
+- Snapping to an edge or a face, Tab and Control by hand; a tablet or other touch device; a sheet exported with a
+  volume in its view; the live site (nothing pushed).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.19  -  09-Dec-2026
 ### Two New Walking Cat Entourage Assets
 

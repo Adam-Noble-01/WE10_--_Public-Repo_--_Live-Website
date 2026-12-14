@@ -86,8 +86,9 @@ SKIP_FOLDER_PREFIXES = ('.', '00__')
 # TrueVision Dev-menu-owned keys. These are written live to R2 by the
 # TrueVision Dev menu (Save Camera, Orbit Max, Navigation Modes, Presentation
 # Scenes, Project Lighting), by the drawings save (the drawings, the drawing
-# register, section cuts) and by Save Vegetation and Save Entourage (the placed
-# plants and people). When this build script regenerates the local project
+# register, section cuts), by Save Vegetation and Save Entourage (the placed
+# plants and people) and by Save Annotations (notes pinned to the model and
+# drawn volumes). When this build script regenerates the local project
 # data JSON it must preserve any existing values for these keys so a build does
 # not wipe dev-authored settings: every other key is dropped. Keep in sync with
 # DEV_OWNED_PROJECT_DATA_KEYS in CloudflareR2__ModelSync__Main__.py and
@@ -106,6 +107,7 @@ TRUEVISION_DEV_OWNED_KEYS = (
     'CrossSection__SceneData',
     'Vegetation__SceneData',
     'Entourage__SceneData',
+    'Annotations__SceneData',
 )
 
 

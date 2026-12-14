@@ -464,6 +464,26 @@
                 </li>
                 <!-- endregion ----------------------------------------------------------------- -->
 
+                <!-- ---------------------------------------------------------------- -->
+                <!-- UI MENU | Annotations (v2.190.21, ported from ValeVision 3D: notes and drawn volumes; hidden until the door says there is something to show) -->
+                <!-- Show Annotations is for everyone, clients included, and is all a client gets. The panel on the left opens for the author when this unfolds. -->
+                <!-- @delegate: ./02__Src__AppModules/18__System__Annotations/10__Ui__Panels/Na__Annotations__MenuSection__.js -->
+                <!-- ---------------------------------------------------------------- -->
+                <li class="na-dropdown-menu__item" id="naAnnotationsMenuItem" style="display:none;">
+                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naAnnotationsToggle">
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__ToolsMenu/Icon__ToolsMenu__Annotations__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Annotations</span>
+                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                    </button>
+                    <div class="na-dropdown-menu__panel" id="naAnnotationsPanel">
+                        <div class="na-dropdown-menu__panel-row na-dropdown-menu__panel-row--toggle">
+                            <span class="na-dropdown-menu__panel-title">Show Annotations</span>
+                            <input type="checkbox" id="naAnnotationsShowToggle" class="na-dropdown-menu__checkbox" checked />
+                        </div>
+                    </div>
+                </li>
+                <!-- endregion ----------------------------------------------------------------- -->
+
                 <li class="na-dropdown-menu__item">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-icon" id="naUserInstructionsToggle">
                         <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__NavigationMenu/Icon__NavigationMenu__OpenNavHelpPanel__.svg" alt="" />
@@ -1127,6 +1147,7 @@
     import { Na__NorthGizmo__Initialize } from './02__Src__AppModules/46__System__NorthDirection/Na__North__CompassGizmo__.js';
     import { Na__Vegetation__Initialize } from './02__Src__AppModules/24__System__Vegetation/Na__Vegetation__.js';
     import { Na__Entourage__Initialize } from './02__Src__AppModules/28__System__Entourage/Na__Entourage__.js';
+    import { Na__Annotations__Initialize } from './02__Src__AppModules/18__System__Annotations/Na__Annotations__.js';
     import { Na__NorthPick__Initialize } from './02__Src__AppModules/46__System__NorthDirection/Na__North__PickTool__.js';
     import { Na__ElevFog__Initialise } from './02__Src__AppModules/49__System__ElevationDepthFog/Na__ElevationDepthFog__RenderLayer__.js';
     // ------------------------------------------------------------
@@ -2123,6 +2144,21 @@
         modelRoot   : Na__ModelGroup__Root,
         lineColour  : (Na__Config__Models && Na__Config__Models.RenderConfig__Linework) ? Na__Config__Models.RenderConfig__Linework.RenderConfig__Linework__EdgeColor : 0x000000,
         wallColour  : (Na__Config__Models && Na__Config__Models.BaseMesh__DefaultMaterial) ? Na__Config__Models.BaseMesh__DefaultMaterial.BaseMesh__DefaultMaterial__WhitecardColor : 0xffffff,   // <-- A figure's fill has the walls' brightness
+        getPipeline : () => Na__AppFlow__PipelineRef.current,
+        showToast   : Na__UiFeature__ShowToast
+    });
+
+    // ANNOTATIONS | Notes pinned to the model and drawn volumes (v2.190.21, ported from ValeVision 3D v2.99.35)
+    // @delegate: ./02__Src__AppModules/18__System__Annotations/Na__Annotations__.js
+    // Only the door: notes and volumes load after the model is whole, and the rest only when
+    // needed. The author gets the panel; everyone else gets Show Annotations, and only on a
+    // project with something ticked for clients. Armed before the loading sequence announces it.
+    Na__Annotations__Initialize({
+        scene       : Na__Scene__Main,
+        camera      : Na__Camera__Main,
+        renderer    : Na__Renderer__Main,
+        controls    : Na__Controls__Orbit,
+        modelRoot   : Na__ModelGroup__Root,
         getPipeline : () => Na__AppFlow__PipelineRef.current,
         showToast   : Na__UiFeature__ShowToast
     });

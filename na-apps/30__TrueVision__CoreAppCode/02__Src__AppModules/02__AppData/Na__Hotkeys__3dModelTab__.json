@@ -569,6 +569,36 @@
             "Na__Hotkey__CtrlKey"     : false,
             "Na__Hotkey__Action"      : "TrueVision__ToolKeys__AxisFreeHold",
             "Na__Hotkey__Description" : "Hold for a true aligned plan dimension, at any angle"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_push_pull",
+            "Na__Hotkey__Key"         : "P",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__PushPull",
+            "Na__Hotkey__Description" : "Annotations: push or pull a face of a drawn volume, while Modelling Tools is open"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_plane_cycle",
+            "Na__Hotkey__Key"         : "Tab",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__PlaneCycle",
+            "Na__Hotkey__Description" : "Annotations Draw Volume: change the base plane before the first click"
+        },
+
+        {
+            "Na__Hotkey__Id"          : "tool_vertex_snap_hold",
+            "Na__Hotkey__Key"         : "Control",
+            "Na__Hotkey__AltKey"      : false,
+            "Na__Hotkey__ShiftKey"    : false,
+            "Na__Hotkey__CtrlKey"     : false,
+            "Na__Hotkey__Action"      : "TrueVision__ToolKeys__VertexSnapHold",
+            "Na__Hotkey__Description" : "Annotations: hold to snap to a vertex instead of the 5 mm world grid"
         }
 
     ],

@@ -6,9 +6,9 @@
 // NAMESPACE  : Na__SceneApi
 // MODULE     : System - Placed Assets
 // AUTHOR     : Adam Noble - Noble Architecture
-// PURPOSE    : Read what an author works on, save a window's people and plants
-//              into the project data (R2 first, then the local copy), and take a
-//              system out of the project altogether
+// PURPOSE    : Read what an author works on, save a window's people, plants and
+//              annotations into the project data (R2 first, then the local copy),
+//              and take a system out of the project altogether
 // CREATED    : 15-Nov-2026
 //
 // DESCRIPTION:
@@ -19,12 +19,13 @@
 //   no such server, so the answer is the project data itself and every save goes
 //   straight in: summary is always null, so no Change Log, and nothing waits.
 // - THE PROJECT DATA IS WHERE THEY ARE SAVED. Each system is one top-level key of
-//   TrueVision__ProjectData__.json (Vegetation__SceneData, Entourage__SceneData),
-//   written the way the drawings are: R2 through the Worker first, because R2 is
-//   the truth every viewer reads, then the repository copy through the
-//   ProjectVision local server on localhost. Both keys are on all three keep-lists
-//   (the app's Na__DevSavedKeys, the build's TRUEVISION_DEV_OWNED_KEYS, the
-//   sync's DEV_OWNED_PROJECT_DATA_KEYS), so a push from SketchUp keeps them.
+//   TrueVision__ProjectData__.json (Vegetation__SceneData, Entourage__SceneData,
+//   Annotations__SceneData), written the way the drawings are: R2 through the
+//   Worker first, because R2 is the truth every viewer reads, then the repository
+//   copy through the ProjectVision local server on localhost. Every key is on all
+//   three keep-lists (the app's Na__DevSavedKeys, the build's
+//   TRUEVISION_DEV_OWNED_KEYS, the sync's DEV_OWNED_PROJECT_DATA_KEYS), so a push
+//   from SketchUp keeps them.
 // - A SAVE REPLACES THE WHOLE KEY, SO IT FIRST ASKS WHETHER R2 STILL HOLDS WHAT
 //   THIS WINDOW READ. Another window, the other computer or a script may have
 //   saved since: then the save is refused with conflict true and nothing is
@@ -34,17 +35,19 @@
 //   so R2 and the local copy get exactly the same thing whatever is edited while
 //   the write is on its way.
 // - REMOVE ALL TAKES THE KEY OUT of R2 and of the local copy (Adam, v2.76.2:
-//   "Delete should mean delete"). Both keys are also on the loader's and the
-//   sync's absent-at-default lists, so a local copy the delete missed never
-//   brings the planting back.
+//   "Delete should mean delete"). The plants' and people's keys are also on the
+//   loader's and the sync's absent-at-default lists, so a local copy the delete
+//   missed never brings the planting back. Annotations have no Remove All and
+//   are on neither list: a save always writes their whole key.
 // - IT NEVER REJECTS. Every call resolves to { ok, error, ... }, as the local
 //   mirror's do, and a refusal is the error's words for a toast.
 // - AUTHORS ONLY. The page asks the authoring gate before anything is read or
 //   written; a reader's page never imports this file.
 //
 // INTEGRATION:
-// - Called by ../24__System__Vegetation/02__Core__Data/Na__Vegetation__SceneData__.js
-//   and ../28__System__Entourage/02__Core__Data/Na__Entourage__SceneData__.js.
+// - Called by ../24__System__Vegetation/02__Core__Data/Na__Vegetation__SceneData__.js,
+//   ../28__System__Entourage/02__Core__Data/Na__Entourage__SceneData__.js and
+//   ../18__System__Annotations/02__Core__Data/Na__Annotations__SceneData__.js.
 // - ./Na__SceneAssets__ChangesPanel__.js imports Approve and Revert; nothing in
 //   TrueVision draws the Change Log that calls them.
 // - @delegate: ../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js
@@ -67,6 +70,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.21)
+// - Annotations (18__System__Annotations, ported from ValeVision 3D v2.99.35): a third system,
+//   Annotations__SceneData, read and saved the same way. Its refusal to a reader says adding
+//   annotations is for an author.
+//
 // 15-Nov-2026 - Version 1.0.0 (TrueVision3D v2.185.0)
 // - Initial build: ReadWorking, Save, RemoveAll, Approve and Revert for
 //   TrueVision's project data.
@@ -101,8 +109,9 @@
     // MODULE CONSTANTS | Each System's Key in the Project Data
     // ------------------------------------------------------------
     const Na__SceneApi__KEYS = {
-        Vegetation : 'Vegetation__SceneData',
-        Entourage  : 'Entourage__SceneData'
+        Vegetation  : 'Vegetation__SceneData',
+        Entourage   : 'Entourage__SceneData',
+        Annotations : 'Annotations__SceneData'                                  // <-- Notes and drawn volumes (v2.190.21): saved, never removed all at once
     };
     const Na__SceneApi__NO_LOG = 'TrueVision saves every change straight into the project data, so there is nothing to approve or put back';
     // ------------------------------------------------------------
@@ -153,7 +162,7 @@
     // ------------------------------------------------------------
     function Na__SceneApi__Refusal(system) {
         if (!Na__SceneApi__KeyOf(system)) return 'TrueVision has no placed assets called ' + String(system);
-        if (!Na__DevGate__IsAuthoringEnabled()) return 'placing people and plants is for an author';
+        if (!Na__DevGate__IsAuthoringEnabled()) return system === 'Annotations' ? 'adding annotations is for an author' : 'placing people and plants is for an author';
         if (!Na__CfApi__IsConfigured()) return 'the Cloudflare Worker is not configured, so nothing can be saved to R2';
         return null;
     }
@@ -200,7 +209,7 @@
 
     // FUNCTION | What an Author Works On
     // ------------------------------------------------------------
-    // system: 'Entourage' or 'Vegetation'. Resolves to { ok, object, summary, me,
+    // system: 'Entourage', 'Vegetation' or 'Annotations'. Resolves to { ok, object, summary, me,
     // isAdmin }, read fresh from R2. object is null on a project with nothing yet.
     // ------------------------------------------------------------
     async function Na__SceneApi__ReadWorking(system) {

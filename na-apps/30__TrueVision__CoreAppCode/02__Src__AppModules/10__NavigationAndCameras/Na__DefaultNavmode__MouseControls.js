@@ -90,10 +90,23 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Check if Focus is on an Interactive Input Element
+    // ------------------------------------------------------------
+    // As ValeVision 3D's (14-Dec-2026, v2.190.21): without it, typing a note in
+    // the Annotations panel, or any words in a box, moved the camera by its letters.
+    // ------------------------------------------------------------
+    function Na__DefaultNavmode__IsInputFocused() {
+        const tag = document.activeElement && document.activeElement.tagName.toLowerCase(); // <-- Get focused element tag
+        return tag === 'input' || tag === 'textarea' || tag === 'select';                   // <-- True if typing context is active
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Bind WASD Keyboard Listeners
     // ------------------------------------------------------------
     function Na__DefaultNavmode__BindWASDListeners() {
         const Na__DefaultNavmode__OnKeyDown = (event) => {
+            if (Na__DefaultNavmode__IsInputFocused()) return;              // <-- Ignore keys while typing in UI inputs (as ValeVision 3D)
             const key = Na__ModelKeys__HeldKeyName(event);
             if (Na__ModelKeys__IsHeldKey(Na__ModelKeys__MODE_ORBIT, key)) {
                 Na__DefaultNavmode__KeyState[key] = true;

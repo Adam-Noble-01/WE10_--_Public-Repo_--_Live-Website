@@ -36,12 +36,14 @@
 //   scrolls to it. The row you are looking at is the scene you are looking at.
 //
 // - A folded row reads: the scene's small picture, #N and its name, a FLY or
-//   WALK chip for its navigation mode and a LAYOUT chip when the viewer never
-//   sees it. Open: a thumbnail of the scene as it was last saved, Name, Group,
+//   WALK chip for its navigation mode, a LAYOUT chip when the viewer never
+//   sees it and a NO NOTES chip on a scene shown without its annotations.
+//   Open: a thumbnail of the scene as it was last saved, Name, Group,
 //   the Nav Mode switch (Orbit | Walk | Fly), an FOV slider with live lens-mm
 //   readout and the move-speed value box beside it, then Advanced (collapsed):
-//   Position, Easing, layer-switch timing, the layout-editor-only flag and the
-//   Lighting subsection (built by Na__PresentationMode__DevMenu__SceneLightingRows__).
+//   Position, Easing, layer-switch timing, the layout-editor-only flag, the
+//   Annotations tick (3D scenes) and the Lighting subsection (built by
+//   Na__PresentationMode__DevMenu__SceneLightingRows__).
 // - Per-scene reordering: drag the grip handle, or use the up/down arrows in
 //   the row header, or type a position in Advanced. Order is rewritten as a
 //   clean 1..N sequence after every move and saved immediately.
@@ -71,6 +73,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.5.3 (TrueVision v2.190.21, as ValeVision3D v2.99.36)
+// - An Annotations tick inside each 3D scene's Advanced section, after the layout-editor-only
+//   flag, ticked by default. Unticked it writes PresentationMode__Scene__HideAnnotations = true,
+//   ticked it deletes the key, and either way it raises onMutate('flag', scene). A folded row
+//   shows a NO NOTES chip on a scene that goes without them. The key is named in this file,
+//   not imported, so a page holding an older cached data layer still starts.
+//
 // 26-Nov-2026 - Version 1.5.2 (TrueVision v2.189.10)
 // - THE NAV MODE FIX, as ValeVision3D's v2.99.4. Adam, of ValeVision 3D:
 //   "Updating scenes navigation mode does not do anything, it reverts back to
@@ -401,6 +410,7 @@
     const Na__PmDev__KEY__VISIBILITY_BEFORE_CAMERA = 'PresentationMode__Scene__ApplyVisibilityBeforeCamera'; // <-- Per-scene layer timing flag
     const Na__PmDev__KEY__NAVIGATION_MODE          = 'PresentationMode__Scene__NavigationMode';             // <-- Per-scene navigation mode
     const Na__PmDev__KEY__LAYOUT_EDITOR_ONLY       = Na__PresentationMode__ProjectJson__LAYOUT_ONLY_KEY;    // <-- Per-scene viewer-hidden flag (owned by the data layer)
+    const Na__PmDev__KEY__HIDE_ANNOTATIONS         = 'PresentationMode__Scene__HideAnnotations';           // <-- Per-scene: no notes or drawn volumes (absent means shown). Named here, not imported: this file loads for everyone at start-up, and a new named import from an older cached data layer would stop the page
     // ------------------------------------------------------------
 
 
@@ -1390,6 +1400,54 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Build the Annotations Checkbox Row
+    // ------------------------------------------------------------
+    // ON BY DEFAULT, and on means the key is absent, so unticking this is the
+    // only thing that ever writes it.
+    //
+    // Adam, 11-Dec-2026, of ValeVision 3D: "a toggle so you can select which
+    // scenes you do and don't see the annotations and drawn objects in ...
+    // we're only going to want to show it on the first initial couple of
+    // scenes to highlight something, and then the rest. We want it to be
+    // fairly clean." Unticked, the project's notes and drawn volumes are not
+    // shown while this scene is the one on show, for everyone; the author
+    // still sees them all while the Annotations panel is open, to work on them.
+    // Returns null for drawing scenes (floor plans and elevations): a drawing
+    // never shows them.
+    // ------------------------------------------------------------
+    function Na__PmDev__BuildAnnotationsRow(scene, onChange) {
+        if (scene.PresentationMode__Scene__FloorPlanId || scene.PresentationMode__Scene__ElevationId) return null;
+
+        const row = document.createElement('div');
+        row.className = 'na-pm-dev__row na-pm-dev__row--checkbox';
+
+        const label = document.createElement('label');
+        label.className = 'na-pm-dev__checkbox-label';
+        label.title     = 'Unticked, this scene is shown clean: the project\'s notes and drawn volumes (Tools & Settings > '
+                        + 'Annotations) are hidden while it is the scene on show. You still see them while the '
+                        + 'Annotations panel is open.';
+
+        const checkbox = document.createElement('input');
+        checkbox.type      = 'checkbox';
+        checkbox.className = 'na-pm-dev__checkbox';
+        checkbox.checked   = scene[Na__PmDev__KEY__HIDE_ANNOTATIONS] !== true;
+
+        const text = document.createElement('span');
+        text.className   = 'na-pm-dev__checkbox-text';
+        text.textContent = 'Annotations - show notes and drawn volumes in this scene';
+
+        checkbox.addEventListener('change', () => {
+            onChange(checkbox.checked === true);
+        });
+
+        label.appendChild(checkbox);
+        label.appendChild(text);
+        row.appendChild(label);
+        return row;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Build the Thumbnail + Identity Block for an Open Row
     // ------------------------------------------------------------
     // The scene's own saved thumbnail, at the size a card would be if it had
@@ -1555,6 +1613,15 @@
             badge.className   = 'na-pm-dev__scene-badge';
             badge.textContent = 'LAYOUT';
             badge.title       = 'Layout editor only - hidden from the viewer carousel';
+            titleBtn.appendChild(badge);
+        }
+
+        // NO NOTES BADGE | A scene shown clean, readable on a folded row
+        if (scene[Na__PmDev__KEY__HIDE_ANNOTATIONS] === true) {
+            const badge = document.createElement('span');
+            badge.className   = 'na-pm-dev__scene-badge';
+            badge.textContent = 'NO NOTES';
+            badge.title       = 'Annotations are hidden in this scene: no notes and no drawn volumes';
             titleBtn.appendChild(badge);
         }
 
@@ -1791,6 +1858,23 @@
             Na__PmDev__FocusedSceneId = sceneId;                            // <-- Hold focus across the rebuild the commit triggers
             onMutate('flag', scene);
         }));
+
+        // ANNOTATIONS TOGGLE (3D scenes only)
+        // ------------------------------------------------------------
+        // Saved the instant it is toggled, with a rebuild so the NO NOTES chip
+        // follows. The annotations system hears the scenes event the commit
+        // sends, so the scene on show follows at once.
+        // ------------------------------------------------------------
+        const annotationsRow = Na__PmDev__BuildAnnotationsRow(scene, (showsAnnotations) => {
+            if (showsAnnotations) {
+                delete scene[Na__PmDev__KEY__HIDE_ANNOTATIONS];            // <-- Omit key when default (shown)
+            } else {
+                scene[Na__PmDev__KEY__HIDE_ANNOTATIONS] = true;
+            }
+            Na__PmDev__FocusedSceneId = sceneId;                            // <-- Hold focus across the rebuild the commit triggers
+            onMutate('flag', scene);
+        });
+        if (annotationsRow) advancedBody.appendChild(annotationsRow);
 
         // LIGHTING SUBSECTION | This scene's own sun and fill light
         // ------------------------------------------------------------

@@ -120,8 +120,9 @@ SKIP_FOLDER_PREFIXES               = ('.', '00__')
     # These keys are written live to R2 by the TrueVision Dev menu
     # (Save Camera, Orbit Max, Navigation Modes, Presentation Scenes,
     # Project Lighting), by the drawings save (the drawings, the drawing
-    # register, section cuts) and by Save Vegetation and Save Entourage (the
-    # placed plants and people). The build pipeline must NEVER clobber them:
+    # register, section cuts), by Save Vegetation and Save Entourage (the
+    # placed plants and people) and by Save Annotations (notes pinned to the
+    # model and drawn volumes). The build pipeline must NEVER clobber them:
     # when re-uploading the project data JSON, the existing R2 values for
     # these keys are preserved (overlaid back onto the freshly built local
     # document). Keep this list in sync with TRUEVISION_DEV_OWNED_KEYS in
@@ -141,6 +142,7 @@ DEV_OWNED_PROJECT_DATA_KEYS        = (
     'CrossSection__SceneData',                 # <-- Section cuts by scene, saved with the drawings
     'Vegetation__SceneData',                   # <-- Linework plants, Save Vegetation (TrueVision v2.185.0)
     'Entourage__SceneData',                    # <-- Camera-facing people, Save Entourage (TrueVision v2.185.0)
+    'Annotations__SceneData',                  # <-- Notes pinned to the model and drawn volumes, Save Annotations (TrueVision v2.190.21)
 )
 
     # MODULE CONSTANTS | Dev-Owned Keys That Are Absent at Their Default
