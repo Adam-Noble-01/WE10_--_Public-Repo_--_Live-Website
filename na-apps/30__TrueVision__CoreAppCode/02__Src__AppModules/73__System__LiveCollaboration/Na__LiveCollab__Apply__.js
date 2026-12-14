@@ -43,6 +43,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)
+// - Presence shows what the agent is doing (its note) beside its name, from the time the
+//   local server heard it; the local server now sends it for every agent's tool calls.
+//
 // 14-Dec-2026 - Version 1.0.0 (TrueVision3D v2.190.23)
 // - Initial implementation.
 //
@@ -535,8 +539,10 @@
     // ------------------------------------------------------------
     function Na__LiveApply__OnEvent(type, envelope) {
         const actor = envelope[Na__LiveApply__E + 'Actor'] || null;
-        if (type === 'Presence') {
-            Na__LiveChip__Touch(actor, 'working', envelope[Na__LiveApply__E + 'Note'] || '');
+        if (type === 'Presence') {                                              // <-- Its note says what it is doing ("editing D11 on the sandbox")
+            const note  = String(envelope[Na__LiveApply__E + 'Note'] || '').trim();
+            const heard = Date.parse(envelope[Na__LiveApply__E + 'Iso'] || '');   // <-- A tab that has just opened hears who was at work, and when
+            Na__LiveChip__Touch(actor, note || 'working', note, Number.isFinite(heard) ? heard : undefined);
             return;
         }
         if (type === 'ProjectChanged') {

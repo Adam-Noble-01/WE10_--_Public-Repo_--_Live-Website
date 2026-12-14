@@ -30,6 +30,10 @@
 # -----------------------------------------------------------------------------
 #
 # DEVELOPMENT LOG:
+# 14-Dec-2026 - Version 1.2.0 (ValeVision3D v2.99.39, TrueVision3D v2.190.24)
+# - CanopyTree block and range checks: requires Asset__Tree, checks Asset__Tree and optional
+#   Asset__Fruit min/max pairs, and warns when Masses__Layout is not Crown.
+#
 # 17-Nov-2026 - Version 1.1.0 (ValeVision3D v2.99.0, TrueVision3D v2.189.0)
 # - The four habits' own blocks: an asset naming FloweringMound, SpikedClump, GrassFountain or
 #   MultiStem must carry the block it reads, and their ranges are checked. A MultiStem asset
@@ -58,12 +62,13 @@ NA__VEGLIB__SCHEMA   = "VegetationLibrary__Schema__AssetData__1.0.0__.json"
 NA__VEGLIB__CONFIG   = os.path.join(os.path.dirname(NA__VEGLIB__ROOT), "02__Src__AppModules", "24__System__Vegetation", "Na__Vegetation__AppConfig__.json")
 NA__VEGLIB__FILE     = re.compile(r"^(VVL_\d{2}_\d{4})__(.+)__\.json$")
 
-# The block each habit added at ValeVision3D v2.99.0 / TrueVision3D v2.189.0 reads, and its ranges
+# The block each habit generator reads, and its ranges
 NA__VEGLIB__GENERATOR_BLOCKS = {
     "FloweringMound": "Asset__Heads",
     "SpikedClump": "Asset__Spikes",
     "GrassFountain": "Asset__Fountain",
     "MultiStem": "Asset__Stems",
+    "CanopyTree": "Asset__Tree",
 }
 NA__VEGLIB__OPTIONAL_PAIRS = [
     ("Asset__Heads", "Heads__CountMin", "Heads__CountMax"),
@@ -78,6 +83,11 @@ NA__VEGLIB__OPTIONAL_PAIRS = [
     ("Asset__Fountain", "Fountain__DroopMinShare", "Fountain__DroopMaxShare"),
     ("Asset__Stems", "Stems__CountMin", "Stems__CountMax"),
     ("Asset__Stems", "Stems__WidthMinMm", "Stems__WidthMaxMm"),
+    ("Asset__Tree", "Tree__TrunkWidthMinMm", "Tree__TrunkWidthMaxMm"),
+    ("Asset__Tree", "Tree__BoughsCountMin", "Tree__BoughsCountMax"),
+    ("Asset__Fruit", "Fruit__CountMin", "Fruit__CountMax"),
+    ("Asset__Fruit", "Fruit__RadiusMinMm", "Fruit__RadiusMaxMm"),
+    ("Asset__Fruit", "Fruit__LowShare", "Fruit__HighShare"),
 ]
 
 # endregion -------------------------------------------------------------------
@@ -284,6 +294,8 @@ def Na__VegLibTool__Validate():
                 errors.append("%s: %s is over %s" % (where, low, high))
         if generator["Generator__Name"] == "MultiStem" and asset["Asset__Masses"]["Masses__Layout"] != "Vase":
             warnings.append("%s: MultiStem lays its canopy out as a vase whatever Masses__Layout says: say Vase" % where)
+        if generator["Generator__Name"] == "CanopyTree" and asset["Asset__Masses"]["Masses__Layout"] != "Crown":
+            warnings.append("%s: CanopyTree lays its canopy out as a crown whatever Masses__Layout says: say Crown" % where)
 
     # THE INDEX | Stale is a warning: `index` puts it right
     if os.path.isfile(os.path.join(NA__VEGLIB__ROOT, NA__VEGLIB__INDEX)):

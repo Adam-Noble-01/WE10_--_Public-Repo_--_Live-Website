@@ -34,6 +34,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.27)
+// - The stats line adds how many items are hidden behind a floor and how
+//   many a section cut takes away (shown only when the engine reports them).
+//
+// 14-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.25)
+// - The readout shows the interior decor distance beside the furniture one
+//   (decor culls at the AppConfig DecorDistanceFactor, 0.5), and how many
+//   decor items are culled. The input and the saved key still set the
+//   furniture distance; decor follows it.
+//
 // 31-Aug-2026 - Version 1.0.0
 // - Initial release. Mirrors the Orbit Max Distance dev panel: same
 //   Apply / Save / Clear contract against the same R2 project-data document.
@@ -141,7 +151,7 @@
 
         if (currentEl) {
             currentEl.textContent = stats.enabled
-                ? Na__AssetCullDistance__FormatMm(stats.cullDistanceMm)
+                ? `${Na__AssetCullDistance__FormatMm(stats.cullDistanceMm)}, decor ${Na__AssetCullDistance__FormatMm(stats.decorDistanceMm)}`
                 : 'Disabled';                                                // <-- Culling switched off in AppConfig
         }
 
@@ -153,8 +163,12 @@
         }
 
         if (statsEl) {
+            const unseenText = (Number.isFinite(stats.behindFloorCount) && Number.isFinite(stats.cutAwayCount))
+                ? `; ${stats.behindFloorCount.toLocaleString()} behind a floor, ${stats.cutAwayCount.toLocaleString()} cut away`
+                : '';                                                        // <-- An engine older than v2.190.27 reports neither
             statsEl.textContent = stats.registeredCount > 0
-                ? `${stats.registeredCount.toLocaleString()} items - ${stats.culledCount.toLocaleString()} culled`
+                ? `${stats.registeredCount.toLocaleString()} items - ${stats.culledCount.toLocaleString()} culled ` +
+                  `(decor ${stats.decorCulledCount.toLocaleString()} of ${stats.decorRegisteredCount.toLocaleString()})${unseenText}`
                 : 'No cullable items registered';                            // <-- Model not loaded, or no matching categories
         }
     }

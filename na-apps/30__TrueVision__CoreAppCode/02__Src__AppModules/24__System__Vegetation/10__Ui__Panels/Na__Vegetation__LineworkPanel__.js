@@ -37,6 +37,9 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.1.1 (ValeVision3D v2.99.40, TrueVision3D v2.190.26)
+// - Line segment stat includes fine grass segments (stats.fine).
+//
 // 04-Nov-2026 - Version 1.1.0 (ValeVision3D v2.86.0)
 // - Advanced: Fill against walls, the share of the walls' brightness. Fill tone is now Fill on
 //   sheets, because that is where it counts.
@@ -191,7 +194,7 @@
             ['Plants', stats.plants],
             ['Plants in view', stats.bushes],
             ['Balls', stats.lobes],
-            ['Line segments', stats.outer + stats.inner],
+            ['Line segments', stats.outer + stats.inner + (stats.fine || 0)],
             ['Fill triangles', Math.round(stats.fillTris)],
             ['Lines worked out in', stats.drawMs.toFixed(1) + ' ms'],
             ['Last full redraw', stats.lastFullMs.toFixed(0) + ' ms'],

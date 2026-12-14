@@ -30,14 +30,15 @@
 //   moves it by the nudge step; several items, or a group, go together.
 // - RedrawHeld runs whatever is being placed or dragged again from the last
 //   pointer position, so F8 and Shift re-aim a band, a dimension line or a
-//   drag at once. ShiftRedraw uses it, and redraws the insert diamond, as
-//   Shift goes down or up, without waiting for the mouse. Rerun runs the
-//   placing tool's move again once the Measurements box has placed a point.
+//   drag at once. ShiftRedraw uses it as Shift goes down or up, without
+//   waiting for the mouse, and InsertKeyRedraw shows or hides the insert
+//   diamond as Shift or Ctrl goes down or up. Rerun runs the placing tool's
+//   move again once the Measurements box has placed a point.
 //
 // INTEGRATION:
-// - Na__LayoutEditor__SheetTools__ listens on the window with OnKey and
-//   ShiftRedraw (keydown and keyup), hands Rerun to the Measurements box and
-//   re-exports DeleteSelection.
+// - Na__LayoutEditor__SheetTools__ listens on the window with OnKey,
+//   ShiftRedraw and InsertKeyRedraw (keydown and keyup), hands Rerun to the
+//   Measurements box and re-exports DeleteSelection.
 // - Na__LayoutEditor__SheetTools__ContextMenu__ calls DeleteSelection.
 //
 // -----------------------------------------------------------------------------
@@ -51,6 +52,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.19.0 (TrueVision3D v2.190.22)
+// - InsertKeyRedraw: the insert diamond on the open vector's edge shows as
+//   soon as Shift or Ctrl goes down (Na__LeTools__IsInsertPress), and goes
+//   when the key comes up, without a mouse nudge. Ctrl-click now inserts a
+//   point as Shift-click does (Adam, 14-Dec-2026). ShiftRedraw no longer
+//   draws the diamond itself: the two keys share one door.
+//
 // 22-Sep-2026 - Version 1.18.0
 // - THE BOOLEAN KEYS (Adam): Shift+U Union, Shift+S Subtract, Shift+T Trim,
 //   while two or more closed shapes are selected, and Shift+O Outer Shell
@@ -307,7 +315,7 @@
         Na__LeTools__ArmPalette,
         Na__LeTools__GetShapeDefaults
     } from './Na__LayoutEditor__SheetTools__ToolState__.js';
-    import { Na__LeTools__RefreshShapeInsert, Na__LeTools__Record, Na__LeTools__IsViewportLocked } from './Na__LayoutEditor__SheetTools__HitResolution__.js';
+    import { Na__LeTools__RefreshShapeInsert, Na__LeTools__IsInsertPress, Na__LeTools__Record, Na__LeTools__IsViewportLocked } from './Na__LayoutEditor__SheetTools__HitResolution__.js';
     import { Na__LeTools__IsVertexDrag, Na__LeTools__RerunVertexDrag, Na__LeTools__IsDimEndDrag, Na__LeTools__RerunDimEndDrag, Na__LeTools__IsMoveDrag, Na__LeTools__RerunMoveDrag, Na__LeTools__IsViewportMoveDrag, Na__LeTools__RerunViewportDrag, Na__LeTools__IsAnchorDrag, Na__LeTools__RerunAnchorDrag } from './Na__LayoutEditor__SheetTools__PointerDrag__.js';
     import { Na__LeTools__SetEditingViewport } from './Na__LayoutEditor__SheetTools__ContentEditing__.js';
     import { Na__LeTools__ToggleCopyDrag } from './Na__LayoutEditor__SheetTools__CopyDrag__.js';
@@ -498,10 +506,20 @@
     // ------------------------------------------------------------
     function Na__LeTools__ShiftRedraw(shift) {
         Na__LeTools__WriteShiftHeld(!!shift);                                // <-- Remembered for a value typed into the Measurements box
+        return Na__LeTools__RedrawHeld();                                    // <-- The insert diamond is InsertKeyRedraw's, for Shift and Ctrl alike
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Shift or Ctrl Went Down or Up: Show or Hide the Insert Diamond Under the Still Mouse
+    // ------------------------------------------------------------
+    // A Shift-click or a Ctrl-click on an edge of the open vector inserts a
+    // point there (IsInsertPress). The pointer only reports its keys when it
+    // moves, so without this the diamond waited for a nudge of the mouse.
+    // ------------------------------------------------------------
+    function Na__LeTools__InsertKeyRedraw(event) {
         const sheet = Na__LeModel__GetActiveSheet();
-        const point = Na__LeTools__LastPointMm;
-        Na__LeTools__RefreshShapeInsert(sheet, point, shift);                 // <-- The insert diamond appears as soon as Shift goes down, without a mouse nudge
-        return Na__LeTools__RedrawHeld();
+        return Na__LeTools__RefreshShapeInsert(sheet, Na__LeTools__LastPointMm, Na__LeTools__IsInsertPress(event));
     }
     // ------------------------------------------------------------
 
@@ -902,6 +920,7 @@
         Na__LeTools__DeleteSelection,
         Na__LeTools__DeleteVertices,
         Na__LeTools__ShiftRedraw,
+        Na__LeTools__InsertKeyRedraw,
         Na__LeTools__CopyKey,
         Na__LeTools__Rerun,
         Na__LeTools__OnKey

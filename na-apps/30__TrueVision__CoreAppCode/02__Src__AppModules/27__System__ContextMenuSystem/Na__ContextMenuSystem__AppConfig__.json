@@ -76,6 +76,8 @@
         "ContextMenu__Labels__OpenCupboard"       : "Open Cupboard",
         "ContextMenu__Labels__CloseCupboard"      : "Close Cupboard",
         "ContextMenu__Labels__OpenDrawer"         : "Open Drawer",
-        "ContextMenu__Labels__CloseDrawer"        : "Close Drawer"
+        "ContextMenu__Labels__CloseDrawer"        : "Close Drawer",
+        "ContextMenu__Labels__UnfoldSofaBed"      : "Unfold Sofa Bed",
+        "ContextMenu__Labels__FoldSofaBed"        : "Fold Sofa Bed"
     }
 }

@@ -61,6 +61,18 @@
 //   INK_MIN_PX, judged by its lodR, drops out, fill and all. A bush without ink takes the old
 //   path unchanged, by the engine hash.
 //
+// - TAPERED TRUNKS AND BOUGHS (v1.3.1). A woody limb from CanopyTree carries wEnd (and optional
+//   flare, flareH, bark on the trunk), tapering cleanly from base to tip with a smooth root flare
+//   and no mid-air flare on branches. Its length is measured in 3D so wide-spreading boughs are
+//   never culled as short verticals, and its double line stays crisp down to 1.15 px half-width
+//   before thinning to a single inner-weight line. Blades without wEnd take the old path unchanged,
+//   by the engine hash.
+//
+// - FINE GRASS LINEWORK (v1.3.2). A blade marked fine: true (GrassFountain) draws as a single
+//   stroke into out.fine (with optional fineSegs on CreateOut, falling back to inner if absent)
+//   so ornamental grasses render lighter and thinner than outlines, and overcrowded pinned tufts
+//   thin cleanly with distance. All non-fine assets take the old path unchanged, by the engine hash.
+//
 // FRAMES:
 // - World metres, +Y up, in and out. Angles run round each ball from its own right
 //   towards its own up, as seen by the eye, so pi/2 is the top of the ball on the page.
@@ -85,6 +97,18 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.3.2 (ValeVision3D v2.99.40, TrueVision3D v2.190.26)
+// - Fine grass linework buffer (out.fine, WriteFine, blade.fine), omitting fill triangles on
+//   single-stroke fine grass blades so PureEngine Sobel profile lines never outline them in
+//   black, plus distance-based thinning for dense fine grass clumps (including older pinned
+//   Arching Grass copies). Leaves every non-fine asset's output and hash untouched.
+//
+// 14-Dec-2026 - Version 1.3.1 (ValeVision3D v2.99.39, TrueVision3D v2.190.24)
+// - Tapered woody limbs (blade.wEnd, blade.flare, blade.flareH, blade.bark) for CanopyTree
+//   trunks and boughs: smooth taper, smooth root flare at the ground only, 3D span LOD for
+//   horizontal spreading limbs, and per-step double-to-single transition down to 1.15 px half
+//   width. Every blade without wEnd takes the old path unchanged.
+//
 // 17-Nov-2026 - Version 1.3.0 (ValeVision3D v2.99.0, TrueVision3D v2.189.0)
 // - Inked balls (see the header): INNER_INK, ClassifyInked, INK_MIN_PX. Only a bush carrying
 //   ink takes any of it: every line of the eleven assets before it is unchanged, by the engine
@@ -149,6 +173,8 @@
     const Na__VegContour__INK_MIN_PX   = 1.6;                                  // <-- v1.3.0: an inked ball smaller than this on screen drops out, fill and all: a far spike's whorls would be dark beads, or white specks on the ground
     const Na__VegContour__STEM_FOOT    = 0.05;                                 // <-- Of a stem's length: the foot flares this far up
     const Na__VegContour__STEM_FLARE   = 0.5;
+    const Na__VegContour__WOOD_HALF_PX = 1.15;                                 // <-- v1.3.1: below this half-width on screen a tapering bough draws as a single inner line
+    const Na__VegContour__BARK_MIN_PX  = 6.5;                                  // <-- v1.3.1: a trunk must be at least this half-width on screen to show subtle bark lines
     // ------------------------------------------------------------
 
 
@@ -211,7 +237,8 @@
 
     // FUNCTION | Create the Output Buffers
     // ------------------------------------------------------------
-    function Na__VegContour__CreateOut(outerSegs, innerSegs, fillVerts) {
+    function Na__VegContour__CreateOut(outerSegs, innerSegs, fillVerts, fineSegs) {
+        const fineCap = fineSegs !== undefined ? fineSegs : innerSegs;
         return {
             outer      : new Float32Array(outerSegs * 6),
             outerCap   : outerSegs,
@@ -219,6 +246,9 @@
             inner      : new Float32Array(innerSegs * 6),
             innerCap   : innerSegs,
             innerCount : 0,
+            fine       : new Float32Array(fineCap * 6),
+            fineCap    : fineCap,
+            fineCount  : 0,
             fill       : new Float32Array(fillVerts * 3),
             fillCap    : fillVerts,
             fillCount  : 0,
@@ -234,6 +264,7 @@
     function Na__VegContour__ResetOut(out) {
         out.outerCount  = 0;
         out.innerCount  = 0;
+        if (out.fine) out.fineCount = 0;
         out.fillCount   = 0;
         out.drawnBushes = 0;
         out.drawnLobes  = 0;
@@ -270,6 +301,24 @@
     }
     function Na__VegContour__WriteInner(out, x0, y0, z0, x1, y1, z1) {
         Na__VegContour__WriteSegment(out, true, x0, y0, z0, x1, y1, z1);
+    }
+    function Na__VegContour__WriteFine(out, x0, y0, z0, x1, y1, z1) {
+        if (!out.fine) {
+            Na__VegContour__WriteSegment(out, true, x0, y0, z0, x1, y1, z1);
+            return;
+        }
+        if (y0 < GroundY && y1 < GroundY) return;
+        if (y0 < GroundY) {
+            const t = (GroundY - y0) / (y1 - y0);
+            x0 += (x1 - x0) * t; z0 += (z1 - z0) * t; y0 = GroundY;
+        } else if (y1 < GroundY) {
+            const t = (GroundY - y1) / (y0 - y1);
+            x1 += (x0 - x1) * t; z1 += (z0 - z1) * t; y1 = GroundY;
+        }
+        if (out.fineCount >= out.fineCap) return;
+        const b = out.fineCount * 6, s = out.fine;
+        s[b] = x0; s[b + 1] = y0; s[b + 2] = z0; s[b + 3] = x1; s[b + 4] = y1; s[b + 5] = z1;
+        out.fineCount++;
     }
     // ------------------------------------------------------------
 
@@ -838,25 +887,41 @@
     // ------------------------------------------------------------
 
 
-    // SUB FUNCTION | Draw One Strap Leaf
+    // SUB FUNCTION | Draw One Strap Leaf, Stem, or Tapered Woody Limb
     // ------------------------------------------------------------
     // A true 3D centre line with its width turned square to the eye: narrow at the
     // foot, widest a fifth of the way up, closing to a point. A stem instead keeps one
     // width, a little wider at the foot, and is open at the top, up inside its head.
+    // A woody limb (blade.wEnd !== undefined, v1.3.1) tapers smoothly from w to wEnd
+    // with an optional root flare at the ground only, measures its full 3D span so
+    // spreading boughs stay drawn, and steps cleanly from double edges to a single
+    // inner line where it narrows below WOOD_HALF_PX on screen.
     // ------------------------------------------------------------
     function Na__VegContour__DrawBlade(blade, view, style, out) {
         const p = blade.p;
         const midX = p[6] - Ex, midY = p[7] - Ey, midZ = p[8] - Ez;
         const depth = Math.max(midX * Fx + midY * Fy + midZ * Fz, 0.01);
         const scale = IsOrtho ? view.focalPx : view.focalPx / depth;
-        const tall  = Math.abs(p[10] - p[1]) * scale;
+        const isWood = blade.wEnd !== undefined;
+        const tall = isWood
+            ? Math.hypot(p[9] - p[0], p[10] - p[1], p[11] - p[2]) * scale
+            : Math.abs(p[10] - p[1]) * scale;
         if (tall < style.lodBladePx) return;
 
-        const steps = Math.min(18, Math.max(6, Math.ceil(tall / 7)));
-        const halfW = blade.w * 0.5;
-        const single = (halfW * scale) < 2.2;                                  // <-- Two lines this close only read as one dark one
+        const steps  = isWood
+            ? Math.min(20, Math.max(8, Math.ceil(tall / 7)))
+            : Math.min(18, Math.max(6, Math.ceil(tall / 7)));
+        const halfW  = blade.w * 0.5;
+        const halfE  = isWood ? blade.wEnd * 0.5 : halfW;
+        const flare  = (isWood && blade.flare > 0) ? blade.flare : 0;
+        const flareH = (isWood && blade.flareH > 0) ? blade.flareH : 0.18;
+        const isFine = blade.fine === true;
+        const single = isFine || (!isWood && (halfW * scale) < 2.2);           // <-- Fine grass stays one light stroke; thicker blades double up close
+        const drawBark = isWood && blade.bark > 0 && (halfW * scale) >= Na__VegContour__BARK_MIN_PX;
 
         let lx0 = 0, ly0 = 0, lz0 = 0, rx0 = 0, ry0 = 0, rz0 = 0;
+        let bx0 = 0, by0 = 0, bz0 = 0, bx1 = 0, by1 = 0, bz1 = 0;
+        let hasBark0 = false, hasBark1 = false;
         for (let s = 0; s <= steps; s++) {
             const t  = s / steps, m = 1 - t;
             const c0 = m * m * m, c1 = 3 * m * m * t, c2 = 3 * m * t * t, c3 = t * t * t;
@@ -874,22 +939,62 @@
             const sl = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
             sx /= sl; sy /= sl; sz /= sl;
 
-            const w = blade.stem
-                ? halfW * (t < Na__VegContour__STEM_FOOT ? 1 + Na__VegContour__STEM_FLARE * (1 - t / Na__VegContour__STEM_FOOT) : 1)
-                : halfW * (t < 0.22 ? 0.45 + 0.55 * (t / 0.22) : Math.pow((1 - t) / 0.78, 0.85));
+            let w;
+            if (isWood) {
+                const baseW = halfW + (halfE - halfW) * t;
+                const footW = (flare > 0 && t < flareH) ? halfW * flare * (1 - t / flareH) * (1 - t / flareH) : 0;
+                w = baseW + footW;
+            } else {
+                w = blade.stem
+                    ? halfW * (t < Na__VegContour__STEM_FOOT ? 1 + Na__VegContour__STEM_FLARE * (1 - t / Na__VegContour__STEM_FOOT) : 1)
+                    : halfW * (t < 0.22 ? 0.45 + 0.55 * (t / 0.22) : Math.pow((1 - t) / 0.78, 0.85));
+            }
             const lx = x + sx * w, ly = y + sy * w, lz = z + sz * w;
             const rx = x - sx * w, ry = y - sy * w, rz = z - sz * w;
 
             if (s > 0) {
-                if (single) {
-                    Na__VegContour__WriteInner(out, (lx0 + rx0) * 0.5, (ly0 + ry0) * 0.5, (lz0 + rz0) * 0.5, x, y, z);
+                const useSingle = isWood ? (w * scale < Na__VegContour__WOOD_HALF_PX) : single;
+                if (useSingle) {
+                    if (isFine) {
+                        Na__VegContour__WriteFine(out, (lx0 + rx0) * 0.5, (ly0 + ry0) * 0.5, (lz0 + rz0) * 0.5, x, y, z);
+                    } else {
+                        Na__VegContour__WriteInner(out, (lx0 + rx0) * 0.5, (ly0 + ry0) * 0.5, (lz0 + rz0) * 0.5, x, y, z);
+                    }
                 } else {
                     Na__VegContour__WriteOuter(out, lx0, ly0, lz0, lx, ly, lz);
                     Na__VegContour__WriteOuter(out, rx0, ry0, rz0, rx, ry, rz);
                 }
-                Na__VegContour__WriteTri(out, lx0, ly0, lz0, rx0, ry0, rz0, lx, ly, lz);
-                Na__VegContour__WriteTri(out, rx0, ry0, rz0, rx, ry, rz, lx, ly, lz);
+                if (!isFine) {
+                    Na__VegContour__WriteTri(out, lx0, ly0, lz0, rx0, ry0, rz0, lx, ly, lz);
+                    Na__VegContour__WriteTri(out, rx0, ry0, rz0, rx, ry, rz, lx, ly, lz);
+                }
             }
+
+            // SUBTLE BARK GRAIN | Only on close-up trunks, lifted slightly towards the eye
+            if (drawBark) {
+                const vl = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+                const lift = 0.002;
+                const ux = vx / vl, uy = vy / vl, uz = vz / vl;
+                if (t >= 0.12 && t <= 0.50) {
+                    const gx = x - sx * w * 0.30 - ux * lift;
+                    const gy = y - sy * w * 0.30 - uy * lift;
+                    const gz = z - sz * w * 0.30 - uz * lift;
+                    if (hasBark0) Na__VegContour__WriteInner(out, bx0, by0, bz0, gx, gy, gz);
+                    bx0 = gx; by0 = gy; bz0 = gz; hasBark0 = true;
+                } else {
+                    hasBark0 = false;
+                }
+                if (blade.bark >= 2 && t >= 0.42 && t <= 0.76) {
+                    const gx = x + sx * w * 0.24 - ux * lift;
+                    const gy = y + sy * w * 0.24 - uy * lift;
+                    const gz = z + sz * w * 0.24 - uz * lift;
+                    if (hasBark1) Na__VegContour__WriteInner(out, bx1, by1, bz1, gx, gy, gz);
+                    bx1 = gx; by1 = gy; bz1 = gz; hasBark1 = true;
+                } else {
+                    hasBark1 = false;
+                }
+            }
+
             lx0 = lx; ly0 = ly; lz0 = lz; rx0 = rx; ry0 = ry; rz0 = rz;
         }
     }
@@ -960,7 +1065,13 @@
             out.drawnLobes++;
         }
         // A FAR TUFT KEEPS FEWER BLADES | Each blade costs the same ink at any size
-        const bladeStep = sr < 30 ? 2 : 1;
+        const isFineGrass = bush.blades.length > 0 && bush.blades[0].fine === true;
+        let bladeStep = sr < 30 ? 2 : 1;
+        if (isFineGrass) {
+            bladeStep = (bush.blades.length >= 28)
+                ? (sr < 30 ? 3 : (sr < 140 ? 2 : 1))
+                : (sr < 32 ? 2 : 1);
+        }
         for (let b = 0; b < bush.blades.length; b += bladeStep) {
             Na__VegContour__DrawBlade(bush.blades[b], view, style, out);
         }

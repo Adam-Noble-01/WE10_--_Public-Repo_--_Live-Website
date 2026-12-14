@@ -76,6 +76,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.20.0 (TrueVision3D v2.190.22)
+// - The hover's insert diamond answers Ctrl as well as Shift
+//   (Na__LeTools__IsInsertPress), as the press now inserts on either.
+//
 // 22-Sep-2026 - Version 1.19.0
 // - THE MOVE ANCHOR (Na__LayoutEditor__MoveAnchor__), Ctrl+click's red cross.
 //   A drag that began on the cross re-places it (Na__LeAnchor__Relocate: object
@@ -405,6 +409,7 @@
     import { Na__LeVec__IsTool, Na__LeVec__Move, Na__LeVec__Release } from '../37__System__VectorTools/Na__LayoutEditor__VectorTools__.js';   // <-- The vector tools' one door
     import {
         Na__LeTools__SelectionPicksUpMove,
+        Na__LeTools__IsInsertPress,
         Na__LeTools__RefreshShapeInsert,
         Na__LeTools__Resolve,
         Na__LeTools__Record,
@@ -462,7 +467,7 @@
             const onAnchor  = Na__LeTools__Editable && Na__LeAnchor__Hover(sheet, point);   // <-- The move anchor's cross lights up: a press here re-places it
             const carryable = (onAnchor || Na__LeAnchor__Holds(sheet, found)) ? null : Na__LeTools__CarryTarget(sheet, found);   // <-- A frame with the cross on it is carried by the cross, not by a point of its drawing
             const grab      = Na__LeVpMove__Hover(sheet, carryable, point);  // <-- Marks the point a press would carry the viewport by
-            const inserting = Na__LeTools__RefreshShapeInsert(sheet, point, event.shiftKey);
+            const inserting = Na__LeTools__RefreshShapeInsert(sheet, point, Na__LeTools__IsInsertPress(event));   // <-- Shift or Ctrl over an edge of the open vector
             Na__LeTools__Stage.style.cursor = (inserting || grab || onAnchor) ? 'crosshair' : Na__LeTools__HoverCursor(sheet, found, point);
             return;
         }

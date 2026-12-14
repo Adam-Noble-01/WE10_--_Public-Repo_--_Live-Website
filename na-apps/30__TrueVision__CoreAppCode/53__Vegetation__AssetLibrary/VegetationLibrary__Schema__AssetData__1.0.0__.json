@@ -111,7 +111,7 @@
             "type": "object", "additionalProperties": false,
             "required": ["Masses__Layout", "Masses__CountMin", "Masses__CountMax", "Masses__ScallopChordMinMm", "Masses__ScallopChordMaxMm", "Masses__ScallopDepth", "Masses__ScallopSkew", "Masses__TipShare"],
             "properties": {
-                "Masses__Layout"            : { "enum": ["Mound", "Upright", "Run", "Vase"], "description": "Vase is a multi-stem's canopy, read by MultiStem only" },
+                "Masses__Layout"            : { "enum": ["Mound", "Upright", "Run", "Vase", "Crown"], "description": "Vase is a multi-stem's canopy (MultiStem only); Crown is a single-trunk tree's canopy (CanopyTree only)" },
                 "Masses__CountMin"          : { "type": "integer", "minimum": 1 },
                 "Masses__CountMax"          : { "type": "integer", "minimum": 1 },
                 "Masses__ScallopChordMinMm" : { "type": "number", "exclusiveMinimum": 0 },
@@ -240,6 +240,46 @@
                 "Stems__FootSpreadShare" : { "type": "number", "minimum": 0, "maximum": 1, "description": "The stems' feet lie within this share of the half width of the middle" },
                 "Stems__CanopyBaseShare" : { "type": "number", "minimum": 0, "maximum": 0.9, "description": "Where the canopy starts, as a share of the height: the stems are clear below it" },
                 "Stems__BranchShare"     : { "type": "number", "minimum": 0, "maximum": 1, "description": "The chance a stem forks a side branch into the next mass round" }
+            }
+        },
+
+        "Asset__Tree": {
+            "type": "object", "additionalProperties": false,
+            "description": "Optional, read by the CanopyTree generator: a single tapering trunk, scaffold boughs and forked branches carrying a Spreading, Pyramidal or Goblet crown",
+            "required": ["Tree__CrownShape", "Tree__CanopyBaseShare", "Tree__TrunkWidthMinMm", "Tree__TrunkWidthMaxMm", "Tree__TrunkTaper", "Tree__TrunkLeanShare", "Tree__TrunkFlare", "Tree__CentralLeaderShare", "Tree__BoughsCountMin", "Tree__BoughsCountMax", "Tree__BoughWidthShare", "Tree__SubBranchShare", "Tree__UndersideReach"],
+            "properties": {
+                "Tree__CrownShape"         : { "enum": ["Spreading", "Pyramidal", "Goblet"], "description": "Broad dome (apple), tall upright pyramid (pear) or open-centred oval goblet (plum)" },
+                "Tree__CanopyBaseShare"    : { "type": "number", "minimum": 0.1, "maximum": 0.75, "description": "Where the leafy crown starts, as a share of total tree height: the trunk is clear below it" },
+                "Tree__TrunkWidthMinMm"    : { "type": "number", "exclusiveMinimum": 0 },
+                "Tree__TrunkWidthMaxMm"    : { "type": "number", "exclusiveMinimum": 0 },
+                "Tree__TrunkTaper"         : { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Trunk width at the top of the leader as a share of its base width" },
+                "Tree__TrunkLeanShare"     : { "type": "number", "minimum": 0, "maximum": 0.3, "description": "Gentle organic curve and lean of the trunk as a share of the clear trunk height" },
+                "Tree__TrunkFlare"         : { "type": "number", "minimum": 0, "maximum": 1, "description": "Root flare expansion at the ground as a share of base trunk width" },
+                "Tree__CentralLeaderShare" : { "type": "number", "minimum": 0, "maximum": 0.9, "description": "How far into the canopy height the central trunk continues before ending in the heart" },
+                "Tree__BoughsCountMin"     : { "type": "integer", "minimum": 1 },
+                "Tree__BoughsCountMax"     : { "type": "integer", "minimum": 1 },
+                "Tree__BoughWidthShare"    : { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Primary bough base width as a share of the trunk width where it forks" },
+                "Tree__SubBranchShare"     : { "type": "number", "minimum": 0, "maximum": 1, "description": "Chance a primary bough forks a secondary branch into a neighbouring canopy mass" },
+                "Tree__UndersideReach"     : { "type": "number", "minimum": 0.2, "maximum": 0.92, "description": "How far down the underside of canopy masses foliage clumps wrap" }
+            }
+        },
+
+        "Asset__Fruit": {
+            "type": "object", "additionalProperties": false,
+            "description": "Optional, read by the CanopyTree generator: inked orchard fruit tucked into the outer foliage pockets, culled early at distance by lodR",
+            "required": ["Fruit__Shape", "Fruit__CountMin", "Fruit__CountMax", "Fruit__RadiusMinMm", "Fruit__RadiusMaxMm", "Fruit__LowShare", "Fruit__HighShare", "Fruit__Spacing", "Fruit__ClusterShare", "Fruit__MarkShare", "Fruit__LodShare"],
+            "properties": {
+                "Fruit__Shape"        : { "enum": ["Apple", "Pear", "Plum"] },
+                "Fruit__CountMin"     : { "type": "integer", "minimum": 0 },
+                "Fruit__CountMax"     : { "type": "integer", "minimum": 0 },
+                "Fruit__RadiusMinMm"  : { "type": "number", "exclusiveMinimum": 0 },
+                "Fruit__RadiusMaxMm"  : { "type": "number", "exclusiveMinimum": 0 },
+                "Fruit__LowShare"     : { "type": "number", "minimum": 0, "maximum": 1, "description": "Lowest height fruit hangs, as a share of total tree height" },
+                "Fruit__HighShare"    : { "type": "number", "minimum": 0, "maximum": 1, "description": "Highest height fruit hangs, as a share of total tree height" },
+                "Fruit__Spacing"      : { "type": "number", "exclusiveMinimum": 0, "description": "Minimum separation between independent fruits in summed radii" },
+                "Fruit__ClusterShare" : { "type": "number", "minimum": 0, "maximum": 1, "description": "Chance a fruit carries a twin companion fruit tucked beside it on the same cluster" },
+                "Fruit__MarkShare"    : { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of fruits carrying a subtle curved inner mark in close-ups" },
+                "Fruit__LodShare"     : { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Multiplier on fruit radius for INK_MIN_PX culling, so distant trees drop fruit before it becomes specks" }
             }
         },
 

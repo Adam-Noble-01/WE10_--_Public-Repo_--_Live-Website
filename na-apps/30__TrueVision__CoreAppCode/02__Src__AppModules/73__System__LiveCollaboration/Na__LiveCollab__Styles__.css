@@ -17,8 +17,12 @@
 /*   header. The Layout Editor hides the header and puts its tab strip at the    */
 /*   top, so there the bar moves to the strip's empty right end, and the notices */
 /*   to the top of the drawing area, under the toolbar.                          */
+/* - The agents come before Live in the bar, so they fill the space to its left. */
 /*                                                                               */
 /* DEVELOPMENT LOG:                                                              */
+/* 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)                          */
+/* - An agent chip's dot, pulsing while the agent is at work; the +N chip.       */
+/*                                                                               */
 /* 14-Dec-2026 - Version 1.0.0 (TrueVision3D v2.190.23)                          */
 /* - Initial implementation.                                                     */
 /*                                                                               */
@@ -88,11 +92,48 @@
     max-width                          : 30vw;
     cursor                             : default;
 }
+.na-livecollab__agent-name {                                           /* <-- Short of room, the words give way wholly before the name does */
+    flex                               : 0 1 auto;
+    min-width                          : 2.5em;
+    overflow                           : hidden;
+    text-overflow                      : ellipsis;
+}
 .na-livecollab__agent-act {
+    flex                               : 0 100 auto;
+    min-width                          : 0;
     font-weight                        : 400;
     opacity                            : 0.9;
     overflow                           : hidden;
     text-overflow                      : ellipsis;
+}
+
+/* The dot: solid while the agent shows, pulsing while it is at work (heard in   */
+/* the last 30 seconds).                                                          */
+.na-livecollab__agent-dot {
+    flex                               : 0 0 auto;
+    align-self                         : center;
+    width                              : 6px;
+    height                             : 6px;
+    border-radius                      : 50%;
+    background                         : #ffffff;
+    opacity                            : 0.75;
+}
+.na-livecollab__agent--active .na-livecollab__agent-dot {
+    opacity                            : 1;
+    animation                          : na-livecollab-pulse 1.4s ease-in-out infinite;
+}
+@keyframes na-livecollab-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.85); }
+    50%      { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .na-livecollab__agent--active .na-livecollab__agent-dot { animation: none; }
+}
+
+/* More agents than the chips show: +N, the names on hover.                      */
+.na-livecollab__agent--more {
+    background                         : #5b6670;
+    padding                            : 3px 8px;
 }
 
 /* The Layout Editor: no header, its tab strip at the top. The bar takes the      */
@@ -102,7 +143,7 @@ body.na-layout-editor--active .na-livecollab {
     left                               : auto;
     right                              : 16px;
     transform                          : translateY(-50%);
-    max-width                          : 44vw;
+    max-width                          : clamp(160px, calc(100vw - 740px), 70vw);   /* <-- The strip's empty end: its five tabs end near 705px */
 }
 
 /* endregion -------------------------------------------------------- */

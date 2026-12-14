@@ -28,8 +28,21 @@
 #   call. A save that reaches R2 alone (a Dev menu setting) is announced by
 #   its writer through POST .../changed.
 # - PRESENCE. POST .../presence { name, note, expiresMs } puts "an agent is
-#   working" in front of every tab on the project for a while; it is never
-#   logged, so a tab that connects later does not hear old presence.
+#   working" in front of every tab on the project for a while. It is never
+#   logged, but the hub keeps each agent's latest for two minutes
+#   (LIVE_EVENTS_AGENT_PRESENCE_MS), and a tab that connects or reloads hears
+#   those first, so it shows who is at work straight away.
+# - AGENTS AT WORK, FROM THE MCP'S JOURNAL (Adam, 14-Dec-2026: "Ensure when
+#   the agents are editing, it shows up here, because I can't see when
+#   they're editing still"). Every TrueVision MCP server on this PC writes a
+#   line per tool call to its journal. Once a tab has opened a stream, this
+#   module reads what the journal gains every LIVE_EVENTS_JOURNAL_POLL_SECONDS
+#   and turns each line that names a project into Presence on that project:
+#   the agent's name (Agent for an MCP older than v2.190.28, which never says
+#   who it is) and what the call did in plain words ("editing D11 on the
+#   sandbox"). Drafting on the sandbox, which reaches neither R2 nor this
+#   server, shows too. Nothing here acts on a line beyond saying who is at
+#   work: writes still announce themselves as before.
 # - REPLAY. Each project keeps its last LIVE_EVENTS_LOG_LIMIT events in
 #   memory with a sequence number. A tab that reconnects says the last one it
 #   had (Last-Event-ID, or ?since=) and the boot it had it from (?boot=):
@@ -53,13 +66,20 @@
 #   Hello           unlogged, first on every stream: LiveEvent__Envelope__Boot and __Seq (the latest)
 #   ProjectChanged  logged: __Keys (top-level keys), __Drawings ({ savedIso, digest }), __Etag, __Source
 #   FileChanged     logged: __File (a sibling file's name)
-#   Presence        unlogged: __Name, __Note, __ExpiresMs
-#   Resync          unlogged: read R2 afresh, the gap cannot be replayed
+#   Presence        unlogged: __Name, __Note, __ExpiresMs, __Source (journal: read from the MCP's journal)
+#   Resync         unlogged: read R2 afresh, the gap cannot be replayed
 #   Every event:    __Seq (logged only), __Type, __Boot, __ProjectCode, __Actor, __ClientId, __Iso
 #
 # -----
 #
 # DEVELOPMENT LOG:
+# 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)
+# - Agents at work show on the chip while they work, not only when a save
+#   lands: the MCP journal is read and each line naming a project becomes
+#   Presence on it. The hub keeps each agent's latest presence for two
+#   minutes and sends it to a tab that connects. Needs a restart of the
+#   local server to take effect.
+#
 # 14-Dec-2026 - Version 1.0.0
 # - Initial implementation (TrueVision3D v2.190.23): one event stream per
 #   project, announced writes, presence, replay by sequence and boot, the
@@ -75,6 +95,7 @@
 # -----------------------------------------------------------------------------
 
 import json
+import os
 import queue
 import re
 import threading
@@ -83,6 +104,7 @@ import uuid
 
 from collections import deque
 from datetime import datetime, timezone
+from pathlib import Path
 
 from flask import Blueprint, Response, jsonify, request
 
@@ -117,6 +139,69 @@ LIVE_EVENTS_CLIENT_PATTERN    = re.compile(r'^[A-Za-z0-9_.-]{1,80}$')
 LIVE_EVENTS_KEY_PATTERN       = re.compile(r'^[A-Za-z0-9_]{1,120}$')
 LIVE_EVENTS_FILE_PATTERN      = re.compile(r'^[A-Za-z0-9_.-]{1,120}\.json$')
 
+# Agents at work, read from the TrueVision MCP's journal (one line per tool call, every MCP server on this PC)
+LIVE_EVENTS_JOURNAL_FILE           = Path(os.environ.get('LOCALAPPDATA') or (Path.home() / 'AppData' / 'Local')) / 'TrueVision__McpServer' / 'Journal__TrueVisionMcp__.jsonl'
+LIVE_EVENTS_JOURNAL_POLL_SECONDS   = 1.5                            # <-- How often the journal is looked at
+LIVE_EVENTS_JOURNAL_REPEAT_SECONDS = 20                             # <-- The same agent, project and words are said again at most this often
+LIVE_EVENTS_JOURNAL_READ_LIMIT     = 4 * 1024 * 1024                # <-- Bytes read in one look
+LIVE_EVENTS_AGENT_PRESENCE_MS      = 120000                         # <-- An agent shows this long after its last call (the chip's own linger)
+LIVE_EVENTS_KNOWN_CODES_SECONDS    = 120                            # <-- How long the list of project folders is trusted
+LIVE_EVENTS_UNNAMED_AGENT          = 'Agent'                        # <-- A line from an MCP older than v2.190.28, which never says who it is
+LIVE_EVENTS_DEFAULT_AGENT          = 'Claude'                       # <-- What an MCP that was given no name writes as
+LIVE_EVENTS_PORTAL_DIR             = Path(__file__).resolve().parent.parent / 'na-project-portal'
+
+LIVE_EVENTS_JOURNAL_QUIET = frozenset({                             # <-- Calls about the server or the code, not about working on a project
+    'tv3d_status', 'tv3d_journal', 'tv3d_project_list', 'tv3d_presence', 'tv3d_live_events', 'tv3d_live_check',
+    'tv3d_consumers', 'tv3d_check', 'tv3d_reload_tools', 'tv3d_patch_file', 'tv3d_learning_image', 'tv3d_close', 'tv3d_sandbox_stop'})
+
+LIVE_EVENTS_JOURNAL_WORDS = {                                       # <-- What a call did, in Adam's words; {sheet} is the call's sheet
+    'tv3d_open'                 : 'opening the project',
+    'tv3d_sandbox_load_project' : 'copying the project to the sandbox',
+    'tv3d_sandbox_promote'      : 'saving to the live project',
+    'tv3d_sandbox_start'        : 'starting a sandbox',
+    'tv3d_sandbox_changes'      : 'checking the sandbox changes',
+    'tv3d_param_set'            : 'changing a setting',
+    'tv3d_param_get'            : 'reading the project',
+    'tv3d_param_find'           : 'reading the project',
+    'tv3d_project_get'          : 'reading the project',
+    'tv3d_project_compare'      : 'checking the project',
+    'tv3d_validate'             : 'checking the project',
+    'tv3d_key_owners'           : 'checking the project',
+    'tv3d_reader_walk'          : 'checking it as a client sees it',
+    'tv3d_sheet_show'           : 'looking at {sheet}',
+    'tv3d_sheet_create'         : 'adding a sheet',
+    'tv3d_sheet_edit'           : 'editing {sheet}',
+    'tv3d_sheet_markup'         : 'marking up {sheet}',
+    'tv3d_sheet_to_ideaspace'   : 'sending {sheet} to IdeaSpace',
+    'tv3d_viewport_add'         : 'adding a view to {sheet}',
+    'tv3d_viewport_edit'        : 'editing a view on {sheet}',
+    'tv3d_drawing_title_edit'   : 'editing a drawing title',
+    'tv3d_drawings'             : 'working on the drawings',
+    'tv3d_plan_create'          : 'drawing a plan',
+    'tv3d_elevation_create'     : 'drawing an elevation',
+    'tv3d_elevation_edit'       : 'editing an elevation',
+    'tv3d_elevation_finish'     : 'finishing an elevation',
+    'tv3d_floor_areas'          : 'measuring floor areas',
+    'tv3d_wall_poche'           : 'filling the walls',
+    'tv3d_drawing_notes'        : 'editing the drawing notes',
+    'tv3d_pack_merge'           : 'merging drawings',
+    'tv3d_pack_audit'           : 'checking the drawings',
+    'tv3d_scene_add'            : 'adding a scene',
+    'tv3d_scene_groups'         : 'setting up scenes',
+    'tv3d_export_scenes'        : 'exporting scenes',
+    'tv3d_record_transition'    : 'recording a transition',
+    'tv3d_scrapbook'            : 'using the scrapbook',
+    'tv3d_page_library'         : 'using the drawing library'
+}
+
+LIVE_EVENTS_JOURNAL_SANDBOX   = frozenset({'sandbox', 'sandbox_web'})
+LIVE_EVENTS_PROJECT_START     = re.compile(r'^\s*([A-Za-z]{2}[0-9]{2})(?![A-Za-z0-9])')        # <-- SK02, or SK02__AscottGardens
+LIVE_EVENTS_PROJECT_ARGUMENT  = re.compile(r'"project"\s*:\s*"([A-Za-z]{2}[0-9]{2})(?![A-Za-z0-9])')
+LIVE_EVENTS_PROJECT_PARAMETER = re.compile(r'[?&]project=([A-Za-z]{2}[0-9]{2})(?![A-Za-z0-9])')
+LIVE_EVENTS_PROJECT_TOKEN     = re.compile(r'(?<![A-Za-z0-9])([A-Z]{2}[0-9]{2})(?![A-Za-z0-9])')
+LIVE_EVENTS_FOLDER_PATTERN    = re.compile(r'^([A-Za-z]{2}[0-9]{2})(?:__|_-_)')                 # <-- A project folder, as the main server reads one
+LIVE_EVENTS_SHEET_ID_PATTERN  = re.compile(r'^Sheet_[0-9]{1,4}$')
+
 truevision_live_events_api    = Blueprint('truevision_live_events_api', __name__)
 
 # endregion -------------------------------------------------------------------
@@ -127,16 +212,34 @@ truevision_live_events_api    = Blueprint('truevision_live_events_api', __name__
 # -----------------------------------------------------------------------------
 
 _live_lock     = threading.Lock()
-_live_projects = {}                                                 # <-- code -> { 'seq', 'log', 'subs' }
+_live_projects = {}                                                 # <-- code -> { 'seq', 'log', 'subs', 'present' }
 
 
 def _live_project(code):
     """The hub's record for one project, made on first use. Call with the lock held."""
     record = _live_projects.get(code)
     if record is None:
-        record = {'seq': 0, 'log': deque(maxlen=LIVE_EVENTS_LOG_LIMIT), 'subs': set()}
+        record = {'seq': 0, 'log': deque(maxlen=LIVE_EVENTS_LOG_LIMIT), 'subs': set(), 'present': {}}
         _live_projects[code] = record
     return record
+
+
+def _live_remember_presence(record, envelope):
+    """Keep an agent's latest presence, so a tab that connects later hears who is at work. Call with the lock held."""
+    key = (envelope.get('LiveEvent__Envelope__ClientId') or '', envelope.get('LiveEvent__Envelope__Actor') or '')
+    now = time.time()
+    record['present'][key] = (now, envelope)
+    if len(record['present']) > 50:
+        for stale in [k for k, (at, _e) in record['present'].items() if now - at > LIVE_EVENTS_AGENT_PRESENCE_MS / 1000.0]:
+            del record['present'][stale]
+
+
+def _live_present(code):
+    """The presence events of the last two minutes on a project, oldest first: what a tab that connects hears first."""
+    now = time.time()
+    with _live_lock:
+        rows = list(_live_project(code)['present'].values())
+    return [envelope for at, envelope in sorted(rows, key=lambda row: row[0]) if now - at <= LIVE_EVENTS_AGENT_PRESENCE_MS / 1000.0]
 
 
 def _live_clean_code(code):
@@ -183,6 +286,8 @@ def live_events_broadcast(code, event_type, fields, actor='human', client=None):
             seq = record['seq']
             envelope['LiveEvent__Envelope__Seq'] = seq
             record['log'].append(envelope)
+        if event_type == 'Presence':
+            _live_remember_presence(record, envelope)
         dropped = []
         for subscriber in record['subs']:
             try:
@@ -316,6 +421,8 @@ def _live_stream(code, subscriber, since, boot):
         for envelope in events:
             last_sent = envelope['LiveEvent__Envelope__Seq']
             yield _live_format(envelope)
+        for envelope in _live_present(code):                        # <-- Who is at work now: their __Iso says when they were last heard
+            yield _live_format(envelope)
         yield ': ready\n\n'
         while True:
             try:
@@ -344,6 +451,222 @@ def _live_int(text):
 
 
 # #region ---------------------------------------------------------------------
+# REGION | Agents at Work, Read From the MCP's Journal
+# -----------------------------------------------------------------------------
+# One thread, started by the first stream a tab opens, looks at the journal
+# every LIVE_EVENTS_JOURNAL_POLL_SECONDS and reads only what it gained since
+# the last look (from the end at the first look: old lines say nothing about
+# now). Only this thread touches _live_journal_state.
+
+_live_journal_state = {'thread': None, 'offset': None, 'buffer': b'', 'said': {}, 'codes': (0.0, frozenset()), 'data': {}, 'numbers': {}}
+
+
+def _live_known_codes():
+    """
+    The codes of the project folders in the portal (the newest year's first,
+    as the main server finds them), with each one's project data file, looked
+    up at most every LIVE_EVENTS_KNOWN_CODES_SECONDS.
+    """
+    stamp, codes = _live_journal_state['codes']
+    if time.time() - stamp < LIVE_EVENTS_KNOWN_CODES_SECONDS:
+        return codes
+    data = {}
+    try:
+        years = sorted((p for p in LIVE_EVENTS_PORTAL_DIR.iterdir() if p.is_dir() and p.name.endswith('-Projects')), key=lambda p: p.name, reverse=True)
+        for year in years:
+            for folder in sorted(year.iterdir()):
+                match = LIVE_EVENTS_FOLDER_PATTERN.match(folder.name)
+                if not (match and folder.is_dir()):
+                    continue
+                path = folder / '30__TrueVision__AppContent' / 'TrueVision__ProjectData__.json'
+                code = match.group(1).upper()
+                if code not in data or (data[code] is None and path.is_file()):
+                    data[code] = path if path.is_file() else None
+    except OSError:
+        pass
+    codes = frozenset(data)
+    _live_journal_state.update(codes=(time.time(), codes), data=data)
+    return codes
+
+
+def _live_sheet_number(code, sheet):
+    """
+    The drawing number Adam knows a sheet by (D11) for the id an agent gave
+    (Sheet_008), from the project's local copy, read again only when that
+    file changes. Anything else, or a sheet the copy does not hold yet (one
+    an agent has just made on its sandbox), is answered as given.
+    """
+    if not LIVE_EVENTS_SHEET_ID_PATTERN.match(sheet):
+        return sheet
+    _live_known_codes()
+    path = _live_journal_state['data'].get(code)
+    try:
+        stamp = path.stat().st_mtime if path else None
+    except OSError:
+        stamp = None
+    if stamp is None:
+        return sheet
+    cached = _live_journal_state['numbers'].get(code)
+    if not cached or cached[0] != stamp:
+        numbers = {}
+        try:
+            with open(path, encoding='utf-8') as handle:
+                document = json.load(handle)
+            for row in ((document.get('LayoutEditor__DrawingsData') or {}).get('LayoutEditor__DrawingsData__Sheets') or []):
+                number = str(((row.get('Sheet__Fields') or {}).get('Sheet__Fields__DrawingNumber')) or '').strip()
+                if row.get('Sheet__Id') and number:
+                    numbers[str(row['Sheet__Id'])] = number[:12]
+        except (OSError, ValueError, AttributeError, TypeError):
+            pass
+        cached = (stamp, numbers)
+        _live_journal_state['numbers'][code] = cached
+    return cached[1].get(sheet, sheet)
+
+
+def _live_journal_code(row, arguments):
+    """
+    The project a journal line worked on, or None. A v2.190.28 MCP writes it
+    as the line's project (its argument, else the page it drives); an older
+    one only in what it was given or answered, so there it is read from the
+    project argument, a ?project= address, or the one known code the line
+    names. A line naming two projects is nobody's.
+    """
+    for value in (row.get('project'), arguments.get('project')):
+        match = LIVE_EVENTS_PROJECT_START.match(str(value or ''))
+        if match:
+            return match.group(1).upper()
+    if row.get('client'):
+        return None                                                 # <-- A v2.190.28 MCP says its project itself: none said is none
+    given = str(row.get('arguments') or '')
+    text  = given + '\n' + str(row.get('answer') or '')
+    for pattern, source in ((LIVE_EVENTS_PROJECT_ARGUMENT, given), (LIVE_EVENTS_PROJECT_PARAMETER, text)):
+        found = {code.upper() for code in pattern.findall(source)}
+        if len(found) == 1:
+            return found.pop()
+    found = set(LIVE_EVENTS_PROJECT_TOKEN.findall(text)) & _live_known_codes()
+    return found.pop() if len(found) == 1 else None
+
+
+def _live_journal_words(code, tool, row, arguments):
+    """What a call did, in plain words, such as 'editing D11 on the sandbox'."""
+    words = LIVE_EVENTS_JOURNAL_WORDS.get(tool) or ('looking at the project' if row.get('readOnly') else 'working in the app')
+    sheet = _live_sheet_number(code, str(arguments.get('sheet') or '').strip()[:24])
+    words = words.replace('{sheet}', sheet or 'a sheet')
+    place = str(row.get('env') or arguments.get('target') or arguments.get('env') or '')
+    real  = place == 'real' or bool(arguments.get('confirm_real_data'))
+    if tool == 'tv3d_sandbox_promote' or (tool == 'tv3d_param_set' and real):
+        words = 'checking a save to the live project' if arguments.get('dry_run') else 'saving to the live project'
+    elif place in LIVE_EVENTS_JOURNAL_SANDBOX and not row.get('readOnly'):
+        words += ' on the sandbox'
+    return words[:LIVE_EVENTS_NOTE_LIMIT]
+
+
+def live_events_journal_presence(row):
+    """What one journal line says about an agent at work: (code, name, client, words), or None when it says nothing."""
+    if not isinstance(row, dict):
+        return None
+    tool = str(row.get('tool') or '')
+    if not tool.startswith('tv3d_') or tool in LIVE_EVENTS_JOURNAL_QUIET:
+        return None
+    try:
+        arguments = json.loads(row.get('arguments') or '{}')
+    except (TypeError, ValueError):
+        arguments = {}                                              # <-- The journal cuts long arguments short: the patterns read those
+    if not isinstance(arguments, dict):
+        arguments = {}
+    code = _live_journal_code(row, arguments)
+    if not code:
+        return None
+    client = str(row.get('client') or '')
+    client = client if LIVE_EVENTS_CLIENT_PATTERN.match(client) else None
+    name   = str(row.get('agent') or '')
+    if not LIVE_EVENTS_NAME_PATTERN.match(name):
+        name = LIVE_EVENTS_DEFAULT_AGENT if client else LIVE_EVENTS_UNNAMED_AGENT
+    return code, name, client, _live_journal_words(code, tool, row, arguments)
+
+
+def _live_journal_say(code, name, client, words):
+    """Put an agent on a project's chip, unless the same words went out under LIVE_EVENTS_JOURNAL_REPEAT_SECONDS ago."""
+    said = _live_journal_state['said']
+    key  = (code, name, client)
+    now  = time.time()
+    last = said.get(key)
+    if last and last[0] == words and now - last[1] < LIVE_EVENTS_JOURNAL_REPEAT_SECONDS:
+        return 0
+    said[key] = (words, now)
+    if len(said) > 500:
+        for stale in [k for k, (_w, at) in said.items() if now - at > LIVE_EVENTS_AGENT_PRESENCE_MS / 1000.0]:
+            del said[stale]
+    live_events_broadcast(code, 'Presence', {
+        'LiveEvent__Envelope__Name'      : name,
+        'LiveEvent__Envelope__Note'      : words,
+        'LiveEvent__Envelope__ExpiresMs' : LIVE_EVENTS_AGENT_PRESENCE_MS,
+        'LiveEvent__Envelope__Source'    : 'journal'
+    }, 'agent:' + name, client)
+    return 1
+
+
+def live_events_journal_poll(path=None):
+    """
+    Read what the journal gained since the last look and put each agent at
+    work on its project's chip. The first look only finds the end. Returns
+    the number of presence events sent.
+    """
+    state = _live_journal_state
+    path  = Path(path or LIVE_EVENTS_JOURNAL_FILE)
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return 0
+    if state['offset'] is None or size < state['offset']:           # <-- The first look, or a journal started afresh
+        state['offset'], state['buffer'] = size, b''
+        return 0
+    if size == state['offset']:
+        return 0
+    with open(path, 'rb') as handle:
+        handle.seek(state['offset'])
+        data = handle.read(min(size - state['offset'], LIVE_EVENTS_JOURNAL_READ_LIMIT))
+    state['offset'] += len(data)
+    lines = (state['buffer'] + data).split(b'\n')
+    state['buffer'] = lines.pop()                                    # <-- A line still being written waits for the next look
+    if len(state['buffer']) > LIVE_EVENTS_JOURNAL_READ_LIMIT:
+        state['buffer'] = b''
+    sent = 0
+    for raw in lines:
+        try:
+            row = json.loads(raw.decode('utf-8', errors='replace'))
+        except ValueError:
+            continue
+        found = live_events_journal_presence(row)
+        if found:
+            sent += _live_journal_say(*found)
+    return sent
+
+
+def _live_journal_loop():
+    while True:
+        try:
+            live_events_journal_poll()
+        except Exception:                                           # <-- A bad look never stops the watch
+            pass
+        time.sleep(LIVE_EVENTS_JOURNAL_POLL_SECONDS)
+
+
+def live_events_journal_watch():
+    """Start the journal watch once; the first stream a tab opens calls this. Answers True when it runs."""
+    with _live_lock:
+        thread = _live_journal_state['thread']
+        if thread is not None and thread.is_alive():
+            return True
+        thread = threading.Thread(target=_live_journal_loop, name='TrueVisionLiveEventsJournal', daemon=True)
+        _live_journal_state['thread'] = thread
+    thread.start()
+    return True
+
+# endregion -------------------------------------------------------------------
+
+
+# #region ---------------------------------------------------------------------
 # REGION | Routes
 # -----------------------------------------------------------------------------
 
@@ -357,6 +680,7 @@ def live_events_stream_api(project_code):
     if since is None:
         since = _live_int(request.args.get('since'))
     boot = (request.args.get('boot') or '').strip()[:40]
+    live_events_journal_watch()                                     # <-- From the first tab on, agents at work show as they work
     subscriber = _live_subscribe(code)
     if subscriber is None:
         return jsonify({'error': 'Too many open streams on this project'}), 503

@@ -34,6 +34,10 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.1
+// - Precompute boundingBox and boundingSphere on consolidated InstancedMeshes
+//   at creation time to avoid lazy whole-buffer recomputation during raycasts.
+//
 // 07-Jun-2026 - Version 1.0.0
 // - Initial stable release.
 // - Generic geometry+material bucketing with door/interactive guard.
@@ -178,6 +182,8 @@
                 instancedMesh.setMatrixAt(i, members[i].localMatrix); // <-- Bake per-instance transform
             }
             instancedMesh.instanceMatrix.needsUpdate = true;
+            instancedMesh.computeBoundingBox();                     // <-- Precompute tight combined AABB
+            instancedMesh.computeBoundingSphere();                  // <-- Precompute combined sphere for raycast culling
 
             instancedMesh.castShadow    = foliageCastShadow;        // <-- Foliage shadow-casting is opt-in (perf)
             instancedMesh.receiveShadow = true;

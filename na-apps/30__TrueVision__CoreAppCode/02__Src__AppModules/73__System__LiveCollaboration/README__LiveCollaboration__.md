@@ -21,8 +21,15 @@ always win".
    copy of every key the tab did not change, and merges the drawings through this folder's merge, preferring R2's
    copy: the live version wins. The tab's copy of a record both changed is set aside, and the notice's Put mine back
    saves it over the live version.
-5. **The chip** (`Na__LiveCollab__Chip__.js`). The Live pill, and one chip per agent at work for two minutes after
-   its last act (an announced save, or a presence note from `tv3d_presence`). Notices sit under it.
+5. **The chip** (`Na__LiveCollab__Chip__.js`). One chip per agent at work, left of the Live pill, with what it is
+   doing, for two minutes after its last act (an announced save, or a presence note); its dot pulses while the agent
+   was heard in the last 30 seconds; three at most, then +N. Notices sit under it.
+6. **Agents at work, as they work** (v2.190.28; Adam, 14-Dec-2026: "Ensure when the agents are editing, it shows up
+   here, because I can't see when they're editing still"). The local server reads the TrueVision MCP's journal (one
+   line per tool call, every MCP on the PC) once a tab has opened a stream, and sends each line that names a project
+   as Presence on it (`__Source` `journal`), in plain words: "editing D11 on the sandbox". Drafting on an MCP's
+   sandbox reaches neither R2 nor the local server, so this is how it shows. A tab that connects hears the presence
+   of the last two minutes first, and shows each agent from the time it was heard.
 
 ## Files
 
@@ -44,7 +51,8 @@ server side, `na-apps/ProjectVision__TrueVisionLiveEvents__Api__.py`.
 Every event is one JSON object: `LiveEvent__Envelope__Type` (Hello, Resync, ProjectChanged, FileChanged, Presence),
 `__Boot`, `__ProjectCode`, `__Actor` (`human` or `agent:<name>`), `__ClientId`, `__Iso`, `__Seq`, and by type
 `__Keys`, `__Drawings`, `__Etag`, `__Source`, `__File`, `__Name`, `__Note`, `__ExpiresMs`, `__Seq__Latest`. The
-server keeps the last 500 per project and replays from `Last-Event-ID`; a new boot id or a gap sends Resync.
+server keeps the last 500 per project and replays from `Last-Event-ID`; a new boot id or a gap sends Resync. Presence
+is never logged: the server keeps each agent's latest for two minutes and sends those to a new stream after Hello.
 
 ## Who Gets What
 
@@ -52,6 +60,7 @@ server keeps the last 500 per project and replays from `Last-Event-ID`; a new bo
 |---|---|---|
 | Adam, localhost, authoring on, 8090 restarted | Yes | Yes |
 | Adam, localhost, 8090 not restarted | No (health lacks the capability) | Yes |
+| Adam, localhost, 8090 restarted before v2.190.28 | Yes, but agents show only when they save or call `tv3d_presence` | Yes |
 | Anyone on the live web | No | Yes, wherever the app saves |
 
 The Worker's conditional write (R2 handler 1.2.0) has been live since 14-Dec-2026, so the checked save is exact.

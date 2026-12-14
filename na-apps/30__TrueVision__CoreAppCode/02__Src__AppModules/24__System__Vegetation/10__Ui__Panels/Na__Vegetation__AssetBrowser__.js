@@ -70,6 +70,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.5.3-tv.1 (TrueVision3D v2.190.26, with ValeVision3D v2.99.40's 1.5.3)
+// - Cards stroke out.fine with the layer's lighter fine grass line style (layer.fineStyle),
+//   so Arching Grass reads lightly on its card as it does in the 3D view.
+//
 // 02-Dec-2026 - Version 1.5.2-tv.1 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
 // - Escape and Delete / Backspace are the 3D Model tab file's Cancel and
 //   Delete tool keys (Na__AppUtils__ModelTabKeys__). Same keys. With
@@ -335,8 +339,10 @@
             bush.blades = [];
             bush.core   = null;                                                // <-- A card draws lines only, so a box's core would only cover them
 
-            if (!state.cardOut) state.cardOut = Na__VegContour__CreateOut(60000, 30000, 60000);
+            if (!state.cardOut) state.cardOut = Na__VegContour__CreateOut(60000, 30000, 60000, 30000);
             const out  = state.cardOut;
+            const fineColour = (layer && layer.fineStyle && layer.fineStyle.colour) ? layer.fineStyle.colour : '#727272';
+            const fineWidth  = 0.9 * ((layer && layer.fineStyle && Number.isFinite(layer.fineStyle.weightShare)) ? layer.fineStyle.weightShare : 0.55);
             const view = {
                 eyeX : 0, eyeY : 0, eyeZ : 30, fwdX : 0, fwdY : 0, fwdZ : -1, upX : 0, upY : 1, upZ : 0, rightX : 1, rightY : 0, rightZ : 0,
                 isOrtho : true, focalPx : px, halfWidthPx : 1e5, halfHeightPx : 1e5
@@ -376,16 +382,28 @@
                     Na__VegContour__ResetOut(out);
                     Na__VegContour__DrawBush(bush, view, layer.style, out);
                     fill();
-                    ctx.lineWidth = 0.9;
-                    stroke(out.outer, out.outerCount);
-                    ctx.lineWidth = 0.75;
-                    stroke(out.inner, out.innerCount);
+                    if (out.outerCount > 0) {
+                        ctx.strokeStyle = '#141414';
+                        ctx.lineWidth   = 0.9;
+                        stroke(out.outer, out.outerCount);
+                    }
+                    if (out.innerCount > 0) {
+                        ctx.strokeStyle = '#141414';
+                        ctx.lineWidth   = 0.75;
+                        stroke(out.inner, out.innerCount);
+                    }
+                    if (out.fineCount > 0) {
+                        ctx.strokeStyle = fineColour;
+                        ctx.lineWidth   = fineWidth;
+                        stroke(out.fine, out.fineCount);
+                    }
                 });
                 bush.count  = balls;
                 bush.blades = [];
                 Na__VegContour__ResetOut(out);
                 Na__VegContour__DrawBush(bush, view, layer.style, out);
                 fill();
+                ctx.strokeStyle = '#141414';
                 ctx.lineWidth = 0.9;
                 stroke(out.outer, out.outerCount);
                 ctx.lineWidth = 0.75;
@@ -405,10 +423,16 @@
                 Na__VegContour__ResetOut(out);
                 Na__VegContour__DrawBush(bush, view, layer.style, out);
                 fill();
+                ctx.strokeStyle = '#141414';
                 ctx.lineWidth = 0.9;
                 stroke(out.outer, out.outerCount);
                 ctx.lineWidth = 0.75;
                 stroke(out.inner, out.innerCount);
+                if (out.fineCount > 0) {
+                    ctx.strokeStyle = fineColour;
+                    ctx.lineWidth   = fineWidth;
+                    stroke(out.fine, out.fineCount);
+                }
             }
         }
 

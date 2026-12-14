@@ -1,0 +1,140 @@
+{
+    "Asset__Id"          : "VVL_07_0021",
+    "Asset__Name"        : "Plum Tree",
+    "Asset__Description" : "A small-to-medium mature fruiting orchard plum tree with a clear trunk opening into an airy goblet of ascending-spreading limbs, a softer upright-oval crown of fine leafy clusters, and small oval plums tucked in loose pairs along the outer foliage. Companion to the apple and pear for the back of large borders.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "14-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Trees",
+        "Identity__Family"         : "002",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "PlumTree",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "CanopyTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 8,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 2900,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "fruit", "plum", "orchard", "deciduous", "goblet", "oval", "border", "background"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Prunus domestica"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 3150,
+        "Size__DepthMm"     : 3000,
+        "Size__HeightMm"    : 3850,
+        "Size__JitterShare" : 0.07
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Crown",
+        "Masses__CountMin"          : 11,
+        "Masses__CountMax"          : 14,
+        "Masses__ScallopChordMinMm" : 70,
+        "Masses__ScallopChordMaxMm" : 190,
+        "Masses__ScallopDepth"      : 0.48,
+        "Masses__ScallopSkew"       : 1.32,
+        "Masses__TipShare"          : 0.36
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 84,
+        "Clumps__RadiusMaxMm"  : 148,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.90,
+        "Clumps__ReachMin"     : 0.93,
+        "Clumps__ReachMax"     : 1.10,
+        "Clumps__ScallopDepth" : 0.27,
+        "Clumps__TipShare"     : 0.40,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.28,
+        "Nubs__RadiusMinMm" : 28,
+        "Nubs__RadiusMaxMm" : 52
+    },
+
+    "Asset__Tree": {
+        "Tree__CrownShape"         : "Goblet",
+        "Tree__CanopyBaseShare"    : 0.37,
+        "Tree__TrunkWidthMinMm"    : 135,
+        "Tree__TrunkWidthMaxMm"    : 165,
+        "Tree__TrunkTaper"         : 0.72,
+        "Tree__TrunkLeanShare"     : 0.07,
+        "Tree__TrunkFlare"         : 0.40,
+        "Tree__CentralLeaderShare" : 0.08,
+        "Tree__BoughsCountMin"     : 4,
+        "Tree__BoughsCountMax"     : 5,
+        "Tree__BoughWidthShare"    : 0.56,
+        "Tree__SubBranchShare"     : 0.78,
+        "Tree__UndersideReach"     : 0.62
+    },
+
+    "Asset__Fruit": {
+        "Fruit__Shape"        : "Plum",
+        "Fruit__CountMin"     : 34,
+        "Fruit__CountMax"     : 46,
+        "Fruit__RadiusMinMm"  : 36,
+        "Fruit__RadiusMaxMm"  : 44,
+        "Fruit__LowShare"     : 0.39,
+        "Fruit__HighShare"    : 0.88,
+        "Fruit__Spacing"      : 1.35,
+        "Fruit__ClusterShare" : 0.50,
+        "Fruit__MarkShare"    : 0.25,
+        "Fruit__LodShare"     : 0.65
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.26,
+        "Line__InteriorSpanDeg" : 84,
+        "Line__TailChance"      : 0.58,
+        "Line__TailMinRad"      : 0.26,
+        "Line__TailMaxRad"      : 1.12,
+        "Line__CurlChance"      : 0.30,
+        "Line__CurlAmount"      : 0.60,
+        "Line__BreakChance"     : 0.10,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 42,
+        "Line__CuspHookMaxMm"   : 135,
+        "Line__SpurShare"       : 0.28
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

@@ -112,6 +112,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - TrueVision3D v2.190.26 (with ValeVision3D v2.99.40's 1.3.3)
+// - Dedicated fine line arena and material (Na__Vegetation__FineLines, options.fineLines)
+//   for ornamental grass blades: thinner weight share (0.55) and softer grey (#727272) so
+//   grass tufts sit lightly beside shrubs and trees at any transparency.
+//
 // 15-Nov-2026 - TrueVision3D v2.185.0
 // - isAoRunning is asked with the camera being drawn for.
 //
@@ -185,13 +190,18 @@
     // ------------------------------------------------------------
     const Na__VegLayer__SCRATCH_OUTER = 200000;                                // <-- One plant, at the worst close up
     const Na__VegLayer__SCRATCH_INNER = 60000;
+    const Na__VegLayer__SCRATCH_FINE  = 40000;
     const Na__VegLayer__SCRATCH_FILL  = 600000;
     const Na__VegLayer__START_OUTER   = 40000;                                 // <-- The shared buffers start here and grow
     const Na__VegLayer__START_INNER   = 10000;
+    const Na__VegLayer__START_FINE    = 6000;
     const Na__VegLayer__START_FILL    = 160000;
     const Na__VegLayer__MAX_OUTER     = 4000000;                               // <-- Past this a plant loses lines rather than the page its memory
     const Na__VegLayer__MAX_INNER     = 1500000;
+    const Na__VegLayer__MAX_FINE      = 1000000;
     const Na__VegLayer__MAX_FILL      = 12000000;
+    const Na__VegLayer__FINE_SHARE    = 0.55;                                  // <-- Fallback fine grass weight share when options.fineLines is absent
+    const Na__VegLayer__FINE_COLOUR   = '#727272';                             // <-- Fallback softer graphite grey for fine grass blades
     const Na__VegLayer__GROWTH        = 1.6;
     const Na__VegLayer__HEADROOM      = 1.25;                                  // <-- A slot's spare room: its plant's next view usually fits
     const Na__VegLayer__SLACK_ITEMS   = 8;
@@ -417,13 +427,18 @@
 
     // FUNCTION | Create the Layer
     // ------------------------------------------------------------
-    // options: { scene, recipes, lineRules, lineColour, resolution, frameBudget, host }
+    // options: { scene, recipes, lineRules, lineColour, resolution, frameBudget, host, fineLines }
     // ------------------------------------------------------------
     function Na__VegLayer__Create(options) {
         const scene   = options.scene;
+        const fineCfg    = options.fineLines || {};
+        const fineShare  = (Number.isFinite(fineCfg.Vegetation__FineLines__WeightShare) && fineCfg.Vegetation__FineLines__WeightShare > 0)
+            ? fineCfg.Vegetation__FineLines__WeightShare : Na__VegLayer__FINE_SHARE;
+        const fineColour = (typeof fineCfg.Vegetation__FineLines__LineColour === 'string')
+            ? fineCfg.Vegetation__FineLines__LineColour : Na__VegLayer__FINE_COLOUR;
         const host    = options.host || {};
         const tuning  = Na__VegBudget__ReadTuning(options.frameBudget);
-        const scratch = Na__VegContour__CreateOut(Na__VegLayer__SCRATCH_OUTER, Na__VegLayer__SCRATCH_INNER, Na__VegLayer__SCRATCH_FILL);
+        const scratch = Na__VegContour__CreateOut(Na__VegLayer__SCRATCH_OUTER, Na__VegLayer__SCRATCH_INNER, Na__VegLayer__SCRATCH_FILL, Na__VegLayer__SCRATCH_FINE);
 
         const rules    = options.lineRules;
         const advanced = rules.Vegetation__LineRules__Advanced;
@@ -449,11 +464,14 @@
         // THE LINES
         const outerArena = Na__VegLayer__MakeArena(Na__VegLayer__START_OUTER, Na__VegLayer__MAX_OUTER, 6, 1);
         const innerArena = Na__VegLayer__MakeArena(Na__VegLayer__START_INNER, Na__VegLayer__MAX_INNER, 6, 1);
+        const fineArena  = Na__VegLayer__MakeArena(Na__VegLayer__START_FINE, Na__VegLayer__MAX_FINE, 6, 1);
         const fillArena  = Na__VegLayer__MakeArena(Na__VegLayer__START_FILL, Na__VegLayer__MAX_FILL, 3, 3);
 
         const outerMaterial = Na__VegLayer__MakeLineMaterial(options.lineColour, weightPx, biasLog, 2, options.resolution);
         const innerMaterial = Na__VegLayer__MakeLineMaterial(options.lineColour, weightPx * rules.Vegetation__LineRules__InnerWeightShare, biasLog, 2, options.resolution);
         innerMaterial.userData.Na__LineworkSettings__OverrideShare = rules.Vegetation__LineRules__InnerWeightShare;   // <-- A sheet's own edge width keeps inner lines lighter than outlines
+        const fineMaterial  = Na__VegLayer__MakeLineMaterial(fineColour, weightPx * fineShare, biasLog, 2, options.resolution);
+        fineMaterial.userData.Na__LineworkSettings__OverrideShare = fineShare;
 
         // SUB FUNCTION | A Fat Line Object over a Shared Buffer
         // ------------------------------------------------------------
@@ -483,6 +501,7 @@
 
         const outerLine = makeLine(outerArena, outerMaterial, 'Na__Vegetation__OuterLines');
         const innerLine = makeLine(innerArena, innerMaterial, 'Na__Vegetation__InnerLines');
+        const fineLine  = makeLine(fineArena, fineMaterial, 'Na__Vegetation__FineLines');
 
         // THE FILL | Unlit, and its one colour set for each render: see toneFillForCamera. Set
         // in working space, because the composer's route is raw.
@@ -591,7 +610,7 @@
             signature  : new Float64Array(21),
             hasView    : false,
             stats      : {
-                plants : 0, lobes : 0, bushes : 0, outer : 0, inner : 0, fillTris : 0, proxyTris : 0, buildMs : 0,
+                plants : 0, lobes : 0, bushes : 0, outer : 0, inner : 0, fine : 0, fillTris : 0, proxyTris : 0, buildMs : 0,
                 drawMs : 0, drawn : 0, waiting : 0, lastFullMs : 0, lastFullDrawn : 0, buffersMb : 0, compactions : 0,
                 worstErrorPx : 0, kind : 'none'
             }
@@ -634,7 +653,7 @@
             fillMesh.visible         = true;
             fillDepthMesh.visible    = on;
 
-            [outerMaterial, innerMaterial].forEach((material) => {
+            [outerMaterial, innerMaterial, fineMaterial].forEach((material) => {
                 if (material.transparent !== on) {
                     material.transparent = on;
                     material.needsUpdate = true;
@@ -667,6 +686,7 @@
                 bush,
                 outer         : { at : 0, cap : 0, n : 0 },
                 inner         : { at : 0, cap : 0, n : 0 },
+                fine          : { at : 0, cap : 0, n : 0 },
                 fill          : { at : 0, cap : 0, n : 0 },
                 lobes         : 0,
                 everDrawn     : false,
@@ -701,6 +721,7 @@
             state.plants = state.plops.map(makePlant).filter(Boolean);
             clearArena(outerArena);
             clearArena(innerArena);
+            clearArena(fineArena);
             clearArena(fillArena);
             state.stats.buildMs = nowMs() - t0;
             state.stats.plants  = state.plants.length;
@@ -789,6 +810,7 @@
         function showCounts() {
             outerLine.geometry.instanceCount = outerArena.top;
             innerLine.geometry.instanceCount = innerArena.top;
+            fineLine.geometry.instanceCount  = fineArena.top;
             fillMesh.geometry.setDrawRange(0, fillArena.top);
             state.shown = true;
         }
@@ -800,6 +822,7 @@
         function hideCounts() {
             outerLine.geometry.instanceCount = 0;
             innerLine.geometry.instanceCount = 0;
+            fineLine.geometry.instanceCount  = 0;
             fillMesh.geometry.setDrawRange(0, 0);
             state.shown = false;
         }
@@ -869,6 +892,7 @@
             Na__VegContour__DrawBush(plant.bush, view, state.drawingExact ? state.drawStyle : state.movingStyle, scratch);
             Na__VegLayer__WriteSlot(outerArena, plant.outer, scratch.outer, scratch.outerCount);
             Na__VegLayer__WriteSlot(innerArena, plant.inner, scratch.inner, scratch.innerCount);
+            Na__VegLayer__WriteSlot(fineArena, plant.fine, scratch.fine, scratch.fineCount);
             Na__VegLayer__WriteSlot(fillArena, plant.fill, scratch.fill, scratch.fillCount);
             plant.lobes = scratch.drawnLobes;
             Na__VegBudget__NoteDrawn(plant, view, state.stamp, state.drawingExact);
@@ -879,11 +903,12 @@
         // SUB FUNCTION | Bring the Numbers Up to Date
         // ------------------------------------------------------------
         function noteStats(drawn, waiting, ms, wasFull) {
-            let lobes = 0, bushes = 0, outerN = 0, innerN = 0, fillN = 0;
+            let lobes = 0, bushes = 0, outerN = 0, innerN = 0, fineN = 0, fillN = 0;
             for (let p = 0; p < state.plants.length; p++) {
                 const plant = state.plants[p];
                 outerN += plant.outer.n;
                 innerN += plant.inner.n;
+                fineN  += plant.fine.n;
                 fillN  += plant.fill.n;
                 if (plant.radiusPx >= 0) { lobes += plant.lobes; bushes++; }
             }
@@ -892,6 +917,7 @@
             stats.bushes   = bushes;
             stats.outer    = outerN;
             stats.inner    = innerN;
+            stats.fine     = fineN;
             stats.fillTris = fillN / 3;
             stats.drawMs   = ms;
             stats.drawn    = drawn;
@@ -900,7 +926,7 @@
                 stats.lastFullMs    = ms;
                 stats.lastFullDrawn = drawn;
             }
-            stats.buffersMb = (outerArena.array.byteLength + innerArena.array.byteLength + fillArena.array.byteLength) / 1048576;
+            stats.buffersMb = (outerArena.array.byteLength + innerArena.array.byteLength + fineArena.array.byteLength + fillArena.array.byteLength) / 1048576;
         }
         // ------------------------------------------------------------
 
@@ -908,7 +934,7 @@
         // SUB FUNCTION | Squeeze the Holes Out, If There Are Enough to Matter
         // ------------------------------------------------------------
         function compactIfWasteful() {
-            [[outerArena, 'outer'], [innerArena, 'inner'], [fillArena, 'fill']].forEach(([arena, key]) => {
+            [[outerArena, 'outer'], [innerArena, 'inner'], [fineArena, 'fine'], [fillArena, 'fill']].forEach(([arena, key]) => {
                 if (arena.top < Na__VegLayer__SQUEEZE_ITEMS) return;
                 let used = 0;
                 state.plants.forEach((plant) => { used += plant[key].n; });
@@ -1085,6 +1111,7 @@
                     fillDepthMaterial.clippingPlanes = clip;
                     outerMaterial.clippingPlanes = clip;
                     innerMaterial.clippingPlanes = clip;
+                    fineMaterial.clippingPlanes  = clip;
                 }
             }
 
@@ -1187,6 +1214,7 @@
                 }
                 Na__VegLayer__WriteSlot(outerArena, plant.outer, scratch.outer, 0);
                 Na__VegLayer__WriteSlot(innerArena, plant.inner, scratch.inner, 0);
+                Na__VegLayer__WriteSlot(fineArena, plant.fine, scratch.fine, 0);
                 Na__VegLayer__WriteSlot(fillArena, plant.fill, scratch.fill, 0);
             });
             state.plants = kept;
@@ -1345,6 +1373,7 @@
             root,
             style,
             factors,
+            fineStyle : { colour : fineColour, weightShare : fineShare },
             stats : state.stats,
             setMode,
             setPlops,
@@ -1380,6 +1409,7 @@
                 state.depthBias = value;
                 outerMaterial.naVegSetDepthBias(value);
                 innerMaterial.naVegSetDepthBias(value);
+                fineMaterial.naVegSetDepthBias(value);
             },
             setFillTone : (tone) => {
                 state.paperTone = tone;
@@ -1392,11 +1422,15 @@
             // The line weights system stashes a material's base width the first time it
             // scales one, and works from that from then on
             setLineWeights : (outerPx, innerPx) => {
+                const finePx = outerPx * fineShare;
                 outerMaterial.linewidth = outerPx;
                 innerMaterial.linewidth = innerPx;
+                fineMaterial.linewidth  = finePx;
                 if (outerPx > 0) innerMaterial.userData.Na__LineworkSettings__OverrideShare = innerPx / outerPx;
+                fineMaterial.userData.Na__LineworkSettings__OverrideShare = fineShare;
                 if (Number.isFinite(outerMaterial.userData.Na__LineworkSettings__BaseWidth)) outerMaterial.userData.Na__LineworkSettings__BaseWidth = outerPx;
                 if (Number.isFinite(innerMaterial.userData.Na__LineworkSettings__BaseWidth)) innerMaterial.userData.Na__LineworkSettings__BaseWidth = innerPx;
+                if (Number.isFinite(fineMaterial.userData.Na__LineworkSettings__BaseWidth))  fineMaterial.userData.Na__LineworkSettings__BaseWidth  = finePx;
                 state.dirty = true;
             }
         };

@@ -155,10 +155,15 @@
         const animationTarget = resolved.panel || resolved.doorRecord;           // <-- Panel state when independent, else ADR
         const isOpen          = Na__DoorAnim__IsDoorOpen(animationTarget);
         const isFixture       = Na__DoorAnim__IsFixture(resolved.doorRecord);
+        const isSofaBed       = isFixture && resolved.doorRecord.fixtureKind === 'sofabed';
         const isDrawer        = isFixture && resolved.doorRecord.fixtureKind === 'drawer';
 
         let label;
-        if (isDrawer) {                                                          // <-- v1.2.0: a drawer
+        if (isSofaBed) {                                                         // <-- Interactive sofa bed (unfold / fold)
+            label = isOpen
+                ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__FoldSofaBed',   'Fold Sofa Bed')
+                : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__UnfoldSofaBed', 'Unfold Sofa Bed');
+        } else if (isDrawer) {                                                   // <-- v1.2.0: a drawer
             label = isOpen
                 ? Na__CtxDoor__ResolveLabel('ContextMenu__Labels__CloseDrawer', 'Close Drawer')
                 : Na__CtxDoor__ResolveLabel('ContextMenu__Labels__OpenDrawer',  'Open Drawer');

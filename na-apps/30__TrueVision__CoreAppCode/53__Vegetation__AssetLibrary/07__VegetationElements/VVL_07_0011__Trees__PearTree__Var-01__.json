@@ -1,0 +1,140 @@
+{
+    "Asset__Id"          : "VVL_07_0011",
+    "Asset__Name"        : "Pear Tree",
+    "Asset__Description" : "A small-to-medium mature fruiting garden pear tree with a tall upright central leader, ascending tiered branches, a stately pyramidal-ovoid crown of crisp foliage, and subtle hanging pears nestled among the outer leaves. For the back of large planting beds, walled gardens and vertical accents behind shrubs.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "14-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Trees",
+        "Identity__Family"         : "001",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "PearTree",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "CanopyTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 8,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 2600,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "fruit", "pear", "orchard", "deciduous", "upright", "pyramidal", "border", "background"],
+        "Catalogue__Season"        : "Autumn",
+        "Catalogue__BotanicalName" : "Pyrus communis"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 2800,
+        "Size__DepthMm"     : 2650,
+        "Size__HeightMm"    : 4300,
+        "Size__JitterShare" : 0.07
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Crown",
+        "Masses__CountMin"          : 10,
+        "Masses__CountMax"          : 13,
+        "Masses__ScallopChordMinMm" : 75,
+        "Masses__ScallopChordMaxMm" : 200,
+        "Masses__ScallopDepth"      : 0.46,
+        "Masses__ScallopSkew"       : 1.30,
+        "Masses__TipShare"          : 0.35
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 80,
+        "Clumps__RadiusMaxMm"  : 150,
+        "Clumps__Skew"         : 1.20,
+        "Clumps__Spacing"      : 0.88,
+        "Clumps__ReachMin"     : 0.92,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.26,
+        "Clumps__TipShare"     : 0.35,
+        "Clumps__Ellipse"      : 0.11,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.30,
+        "Nubs__RadiusMinMm" : 28,
+        "Nubs__RadiusMaxMm" : 54
+    },
+
+    "Asset__Tree": {
+        "Tree__CrownShape"         : "Pyramidal",
+        "Tree__CanopyBaseShare"    : 0.34,
+        "Tree__TrunkWidthMinMm"    : 140,
+        "Tree__TrunkWidthMaxMm"    : 170,
+        "Tree__TrunkTaper"         : 0.64,
+        "Tree__TrunkLeanShare"     : 0.04,
+        "Tree__TrunkFlare"         : 0.40,
+        "Tree__CentralLeaderShare" : 0.20,
+        "Tree__BoughsCountMin"     : 5,
+        "Tree__BoughsCountMax"     : 6,
+        "Tree__BoughWidthShare"    : 0.52,
+        "Tree__SubBranchShare"     : 0.68,
+        "Tree__UndersideReach"     : 0.60
+    },
+
+    "Asset__Fruit": {
+        "Fruit__Shape"        : "Pear",
+        "Fruit__CountMin"     : 22,
+        "Fruit__CountMax"     : 32,
+        "Fruit__RadiusMinMm"  : 44,
+        "Fruit__RadiusMaxMm"  : 54,
+        "Fruit__LowShare"     : 0.36,
+        "Fruit__HighShare"    : 0.86,
+        "Fruit__Spacing"      : 1.50,
+        "Fruit__ClusterShare" : 0.38,
+        "Fruit__MarkShare"    : 0.30,
+        "Fruit__LodShare"     : 0.50
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.24,
+        "Line__InteriorSpanDeg" : 84,
+        "Line__TailChance"      : 0.55,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.00,
+        "Line__CurlChance"      : 0.26,
+        "Line__CurlAmount"      : 0.56,
+        "Line__BreakChance"     : 0.08,
+        "Line__CuspHookChance"  : 0.42,
+        "Line__CuspHookMinMm"   : 45,
+        "Line__CuspHookMaxMm"   : 140,
+        "Line__SpurShare"       : 0.26
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

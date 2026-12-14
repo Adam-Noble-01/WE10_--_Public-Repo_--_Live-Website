@@ -38,6 +38,11 @@
 // - Added in-place deactivation, saved-orbit-state inheritance, camera pose
 //   sync, optional target/FOV overrides on Deactivate, and lens UI sync events.
 //
+// 14-Dec-2026 - Version 1.1.0
+// - Added asymmetric soft-start acceleration and crisp braking so brief indoor
+//   directional taps nudge gently without leaping, and reduced default fly and
+//   keyboard rotation speeds by 20% for smoother touring.
+//
 // =============================================================================
 
 
@@ -66,13 +71,14 @@
     // MODULE CONSTANTS | Fly Mode Default Configuration (Millimetres + Scalars)
     // ------------------------------------------------------------
     let Na__FlyMode__Config__HorizontalFovDeg                = 60;          // <-- Fly mode camera FOV (degrees)
-    let Na__FlyMode__Config__MovementSpeedMmPerSec           = 5000;        // <-- Horizontal fly speed (mm/sec)
-    let Na__FlyMode__Config__VerticalSpeedMmPerSec           = 4000;        // <-- Vertical fly speed (mm/sec)
+    let Na__FlyMode__Config__MovementSpeedMmPerSec           = 4000;        // <-- Horizontal fly speed (mm/sec, 20% slower touring)
+    let Na__FlyMode__Config__VerticalSpeedMmPerSec           = 3200;        // <-- Vertical fly speed (mm/sec, 20% slower touring)
     let Na__FlyMode__Config__BoostMultiplier                 = 3.0;         // <-- Boost (Shift) speed multiplier
     let Na__FlyMode__Config__SlowMultiplier                  = 0.25;        // <-- Slow (Alt) speed multiplier
     let Na__FlyMode__Config__MouseSensitivity                = 0.0018;      // <-- Mouse look sensitivity (radians/pixel)
-    let Na__FlyMode__Config__KeyboardRotateRadPerSec         = 1.4;         // <-- Keyboard rotation speed (radians/sec)
-    let Na__FlyMode__Config__MovementDampingFactor           = 12.0;        // <-- Higher = snappier; lower = floatier
+    let Na__FlyMode__Config__KeyboardRotateRadPerSec         = 1.12;        // <-- Keyboard rotation speed (radians/sec, 20% slower)
+    let Na__FlyMode__Config__AccelerationFactor              = 3.5;         // <-- Gentle ramp-up rate for fine indoor taps
+    let Na__FlyMode__Config__MovementDampingFactor           = 14.0;        // <-- Crisp braking rate when input is released
     let Na__FlyMode__Config__DoorProximityThresholdMm        = 3000;        // <-- Door proximity trigger distance (mm)
     // ------------------------------------------------------------
 
@@ -84,10 +90,12 @@
     // ------------------------------------------------------------
 
 
-    // MODULE CONSTANTS | Pitch Clamp (~85deg) and Numeric Epsilon
+    // MODULE CONSTANTS | Pitch Clamp (~85deg) and Throttle Response Constants
     // ------------------------------------------------------------
     const Na__FlyMode__PITCH_CLAMP_RAD                       = 1.483;       // <-- ~85 degrees (prevents gimbal flip)
-    const Na__FlyMode__VELOCITY_EPSILON                      = 1e-6;        // <-- Threshold to treat smoothed velocity as zero
+    const Na__FlyMode__VELOCITY_EPSILON                      = 1e-6;        // <-- Threshold to treat active throttle as zero
+    const Na__FlyMode__STOP_EPSILON                          = 1e-3;        // <-- Residual cut-off on release so stillness settles promptly
+    const Na__FlyMode__THROTTLE_MIN_SLOPE                    = 0.20;        // <-- Initial quadratic throttle slope for micro-nudges
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -218,7 +226,10 @@
         if (Number.isFinite(flyConfig.Navmode__FlyMode__KeyboardRotateRadPerSec)) {
             Na__FlyMode__Config__KeyboardRotateRadPerSec = flyConfig.Navmode__FlyMode__KeyboardRotateRadPerSec;
         }
-        if (Number.isFinite(flyConfig.Navmode__FlyMode__MovementDampingFactor)) {
+        if (Number.isFinite(flyConfig.Navmode__FlyMode__AccelerationFactor) && flyConfig.Navmode__FlyMode__AccelerationFactor > 0) {
+            Na__FlyMode__Config__AccelerationFactor = flyConfig.Navmode__FlyMode__AccelerationFactor;
+        }
+        if (Number.isFinite(flyConfig.Navmode__FlyMode__MovementDampingFactor) && flyConfig.Navmode__FlyMode__MovementDampingFactor > 0) {
             Na__FlyMode__Config__MovementDampingFactor = flyConfig.Navmode__FlyMode__MovementDampingFactor;
         }
         if (Number.isFinite(flyConfig.Navmode__FlyMode__DoorProximityThresholdMm)) {
@@ -304,17 +315,37 @@
 // REGION | Movement Processing (Smoothed Velocity Integration)
 // -----------------------------------------------------------------------------
 
-    // HELPER FUNCTION | Exponential Damping Towards a Target Value
+    // HELPER FUNCTION | Asymmetric Exponential Throttle Step (Gentle Start, Crisp Stop)
     // ------------------------------------------------------------
-    // Standard frame-rate-independent ease.  `factor` controls aggressiveness;
-    // 0 means instant snap, infinity means never move.  Clamps tiny residuals
-    // to zero so we do not drift forever on stale floating-point noise.
+    // Uses `accelFactor` while building speed in the requested direction and
+    // `decelFactor` when releasing a key, easing off, or reversing direction.
+    // Snaps small release residuals cleanly to zero so progressive refinement
+    // begins supersampling as soon as the camera comes to rest.
     // ------------------------------------------------------------
-    function Na__FlyMode__DampTowards(current, target, factor, deltaSec) {
-        const t = 1 - Math.exp(-factor * deltaSec);
+    function Na__FlyMode__StepThrottle(current, target, accelFactor, decelFactor, deltaSec) {
+        const isBraking = Math.abs(target) < Na__FlyMode__VELOCITY_EPSILON
+            || (current !== 0 && current * target < 0)
+            || Math.abs(target) < Math.abs(current);
+        const rate = isBraking ? decelFactor : accelFactor;
+        const t    = 1 - Math.exp(-rate * deltaSec);
         const next = current + (target - current) * t;
-        if (Math.abs(next) < Na__FlyMode__VELOCITY_EPSILON && target === 0) return 0;
+        if (Math.abs(target) < Na__FlyMode__VELOCITY_EPSILON && Math.abs(next) < Na__FlyMode__STOP_EPSILON) {
+            return 0;
+        }
         return next;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Soft-Start Quadratic Throttle Response Curve
+    // ------------------------------------------------------------
+    // Maps smoothed [-1, 1] throttle onto [-1, 1] with gentle initial authority
+    // (20% initial slope) that reaches 100% full speed at sustained full hold.
+    // ------------------------------------------------------------
+    function Na__FlyMode__ApplyThrottleCurve(smoothed) {
+        const absVal = Math.abs(smoothed);
+        if (absVal <= Na__FlyMode__VELOCITY_EPSILON) return 0;
+        return smoothed * (Na__FlyMode__THROTTLE_MIN_SLOPE + (1 - Na__FlyMode__THROTTLE_MIN_SLOPE) * absVal);
     }
     // ------------------------------------------------------------
 
@@ -322,15 +353,27 @@
     // FUNCTION | Process Movement Input and Translate the Camera
     // ------------------------------------------------------------
     function Na__FlyMode__ProcessMovement(deltaSec) {
-        const dampFactor = Na__FlyMode__Config__MovementDampingFactor;
-        Na__FlyMode__SmoothedForwardInput  = Na__FlyMode__DampTowards(Na__FlyMode__SmoothedForwardInput,  Na__FlyMode__InputForward,  dampFactor, deltaSec);
-        Na__FlyMode__SmoothedStrafeInput   = Na__FlyMode__DampTowards(Na__FlyMode__SmoothedStrafeInput,   Na__FlyMode__InputStrafe,   dampFactor, deltaSec);
-        Na__FlyMode__SmoothedVerticalInput = Na__FlyMode__DampTowards(Na__FlyMode__SmoothedVerticalInput, Na__FlyMode__InputVertical, dampFactor, deltaSec);
+        const accelFactor = Na__FlyMode__Config__AccelerationFactor;
+        const decelFactor = Na__FlyMode__Config__MovementDampingFactor;
 
-        const movingForward  = Math.abs(Na__FlyMode__SmoothedForwardInput)  > Na__FlyMode__VELOCITY_EPSILON;
-        const movingStrafe   = Math.abs(Na__FlyMode__SmoothedStrafeInput)   > Na__FlyMode__VELOCITY_EPSILON;
-        const movingVertical = Math.abs(Na__FlyMode__SmoothedVerticalInput) > Na__FlyMode__VELOCITY_EPSILON;
+        Na__FlyMode__SmoothedForwardInput  = Na__FlyMode__StepThrottle(Na__FlyMode__SmoothedForwardInput,  Na__FlyMode__InputForward,  accelFactor, decelFactor, deltaSec);
+        Na__FlyMode__SmoothedStrafeInput   = Na__FlyMode__StepThrottle(Na__FlyMode__SmoothedStrafeInput,   Na__FlyMode__InputStrafe,   accelFactor, decelFactor, deltaSec);
+        Na__FlyMode__SmoothedVerticalInput = Na__FlyMode__StepThrottle(Na__FlyMode__SmoothedVerticalInput, Na__FlyMode__InputVertical, accelFactor, decelFactor, deltaSec);
+
+        let effForward    = Na__FlyMode__ApplyThrottleCurve(Na__FlyMode__SmoothedForwardInput);
+        let effStrafe     = Na__FlyMode__ApplyThrottleCurve(Na__FlyMode__SmoothedStrafeInput);
+        const effVertical = Na__FlyMode__ApplyThrottleCurve(Na__FlyMode__SmoothedVerticalInput);
+
+        const movingForward  = Math.abs(effForward)  > Na__FlyMode__VELOCITY_EPSILON;
+        const movingStrafe   = Math.abs(effStrafe)   > Na__FlyMode__VELOCITY_EPSILON;
+        const movingVertical = Math.abs(effVertical) > Na__FlyMode__VELOCITY_EPSILON;
         if (!movingForward && !movingStrafe && !movingVertical) return;
+
+        const horizMag = Math.hypot(effForward, effStrafe);
+        if (horizMag > 1.0) {
+            effForward /= horizMag;
+            effStrafe  /= horizMag;
+        }
 
         let horizontalSpeed = Na__FlyMode__Units__MovementSpeedPerSec;
         let verticalSpeed   = Na__FlyMode__Units__VerticalSpeedPerSec;
@@ -350,9 +393,9 @@
             .normalize();                                                                                              // <-- Yaw-aligned strafe axis
 
         const moveDelta = Na__FlyMode__Scratch__MoveDelta.set(0, 0, 0);                                                // <-- Reused scratch (no allocation)
-        moveDelta.addScaledVector(forward, Na__FlyMode__SmoothedForwardInput * horizontalSpeed * deltaSec);
-        moveDelta.addScaledVector(right,   Na__FlyMode__SmoothedStrafeInput  * horizontalSpeed * deltaSec);
-        moveDelta.y += Na__FlyMode__SmoothedVerticalInput * verticalSpeed * deltaSec;
+        moveDelta.addScaledVector(forward, effForward * horizontalSpeed * deltaSec);
+        moveDelta.addScaledVector(right,   effStrafe  * horizontalSpeed * deltaSec);
+        moveDelta.y += effVertical * verticalSpeed * deltaSec;
 
         Na__FlyMode__Camera.position.add(moveDelta);
     }
@@ -656,6 +699,7 @@
             slowMultiplier           : Na__FlyMode__Config__SlowMultiplier,
             mouseSensitivity         : Na__FlyMode__Config__MouseSensitivity,
             keyboardRotateRadPerSec  : Na__FlyMode__Config__KeyboardRotateRadPerSec,
+            accelerationFactor       : Na__FlyMode__Config__AccelerationFactor,
             movementDampingFactor    : Na__FlyMode__Config__MovementDampingFactor,
             doorProximityThresholdMm : Na__FlyMode__Config__DoorProximityThresholdMm
         };

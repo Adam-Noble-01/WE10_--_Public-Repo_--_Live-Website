@@ -1,10 +1,10 @@
 {
     "Asset__Id"          : "VVL_07_3001",
     "Asset__Name"        : "Arching Grass",
-    "Asset__Description" : "An ornamental grass: fine blades from a tight crown, the middle ones near upright and tallest, the outer ones arching out and over to the ground. For the front of a border or a planter's edge. From Adam's reference photos, 17-Nov-2026. Only Asset__Fountain draws it: its masses, clumps and nubs are not read.",
+    "Asset__Description" : "An ornamental grass: fine, airy blades from an open crown, the middle ones near upright and tallest, the outer ones arching out and over to the ground. Drawn on the lighter fine line weight so it sits softly beside shrubs and trees. For the front of a border or a planter's edge. From Adam's reference photos, 17-Nov-2026; lightened 14-Dec-2026. Only Asset__Fountain draws it: its masses, clumps and nubs are not read.",
 
     "Asset__Meta": {
-        "Meta__Version" : "1.0.0",
+        "Meta__Version" : "1.0.1",
         "Meta__Created" : "17-Nov-2026",
         "Meta__Author"  : "Adam Noble - Noble Architecture",
         "Meta__Status"  : "Active"
@@ -84,15 +84,15 @@
     },
 
     "Asset__Fountain": {
-        "Fountain__BladesMin"      : 32,
-        "Fountain__BladesMax"      : 44,
-        "Fountain__CrownShare"     : 0.28,
+        "Fountain__BladesMin"      : 16,
+        "Fountain__BladesMax"      : 22,
+        "Fountain__CrownShare"     : 0.36,
         "Fountain__HeightMinShare" : 0.55,
         "Fountain__ReachMinShare"  : 0.20,
         "Fountain__ReachMaxShare"  : 1.00,
         "Fountain__DroopMinShare"  : 0.25,
         "Fountain__DroopMaxShare"  : 0.90,
-        "Fountain__BladeWidthMm"   : 8
+        "Fountain__BladeWidthMm"   : 5
     },
 
     "Asset__Line": {

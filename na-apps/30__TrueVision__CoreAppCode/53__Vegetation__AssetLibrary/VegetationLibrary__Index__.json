@@ -4,6 +4,71 @@
     },
     "VegetationLibrary__Index__Assets": [
         {
+            "Asset__Id": "VVL_07_0001",
+            "Asset__Name": "Apple Tree",
+            "Asset__File": "07__VegetationElements/VVL_07_0001__Trees__AppleTree__Var-01__.json",
+            "Asset__CollectionLabel": "Vegetation",
+            "Asset__TypeLabel": "Trees",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 3650,
+            "Asset__HeightMm": 3550,
+            "Asset__Keywords": [
+                "tree",
+                "fruit",
+                "apple",
+                "orchard",
+                "deciduous",
+                "spreading",
+                "border",
+                "background"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_07_0011",
+            "Asset__Name": "Pear Tree",
+            "Asset__File": "07__VegetationElements/VVL_07_0011__Trees__PearTree__Var-01__.json",
+            "Asset__CollectionLabel": "Vegetation",
+            "Asset__TypeLabel": "Trees",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 2800,
+            "Asset__HeightMm": 4300,
+            "Asset__Keywords": [
+                "tree",
+                "fruit",
+                "pear",
+                "orchard",
+                "deciduous",
+                "upright",
+                "pyramidal",
+                "border",
+                "background"
+            ]
+        },
+        {
+            "Asset__Id": "VVL_07_0021",
+            "Asset__Name": "Plum Tree",
+            "Asset__File": "07__VegetationElements/VVL_07_0021__Trees__PlumTree__Var-01__.json",
+            "Asset__CollectionLabel": "Vegetation",
+            "Asset__TypeLabel": "Trees",
+            "Asset__Status": "Active",
+            "Asset__Version": "1.0.0",
+            "Asset__WidthMm": 3150,
+            "Asset__HeightMm": 3850,
+            "Asset__Keywords": [
+                "tree",
+                "fruit",
+                "plum",
+                "orchard",
+                "deciduous",
+                "goblet",
+                "oval",
+                "border",
+                "background"
+            ]
+        },
+        {
             "Asset__Id": "VVL_07_1001",
             "Asset__Name": "Rounded Shrub",
             "Asset__File": "07__VegetationElements/VVL_07_1001__Shrubs__RoundedShrub__Var-01__.json",
@@ -276,7 +341,7 @@
             "Asset__CollectionLabel": "Vegetation",
             "Asset__TypeLabel": "Grasses",
             "Asset__Status": "Active",
-            "Asset__Version": "1.0.0",
+            "Asset__Version": "1.0.1",
             "Asset__WidthMm": 750,
             "Asset__HeightMm": 650,
             "Asset__Keywords": [

@@ -145,6 +145,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.40.0 (TrueVision3D v2.190.22)
+// - Shift or Ctrl going down or up redraws the insert diamond on the open
+//   vector's edge (InsertKeyRedraw), since a Ctrl-click now inserts a point as
+//   a Shift-click does (Adam, 14-Dec-2026).
+//
 // 22-Sep-2026 - Version 1.39.0
 // - The move anchor (Na__LayoutEditor__MoveAnchor__): Attach reads its config
 //   (Ready), the repaint after a model change or a settled zoom puts the cross
@@ -568,6 +573,7 @@
     import {
         Na__LeTools__DeleteSelection,
         Na__LeTools__ShiftRedraw,
+        Na__LeTools__InsertKeyRedraw,
         Na__LeTools__CopyKey,
         Na__LeTools__Rerun,
         Na__LeTools__OnKey
@@ -632,8 +638,8 @@
             pointercancel : (e) => Na__LeTools__OnUp(e),
             dblclick      : (e) => Na__LeTools__OnDoubleClick(e),
             contextmenu   : (e) => Na__LeTools__OnContextMenu(e),
-            keydown       : (e) => { Na__LeTools__OnKey(e); if (e.key === 'Shift') Na__LeTools__ShiftRedraw(!!e.shiftKey); Na__LeTools__CopyKey(e); },   // <-- Shift turns a dimension being placed ortho: show it without waiting for the mouse; Ctrl mid-move carries a copy, or the original again
-            keyup         : (e) => { if (e.key === 'Shift') Na__LeTools__ShiftRedraw(!!e.shiftKey); },
+            keydown       : (e) => { Na__LeTools__OnKey(e); if (e.key === 'Shift') Na__LeTools__ShiftRedraw(!!e.shiftKey); if (e.key === 'Shift' || e.key === 'Control') Na__LeTools__InsertKeyRedraw(e); Na__LeTools__CopyKey(e); },   // <-- Shift turns a dimension being placed ortho: show it without waiting for the mouse; Shift or Ctrl shows the insert diamond; Ctrl mid-move carries a copy, or the original again
+            keyup         : (e) => { if (e.key === 'Shift') Na__LeTools__ShiftRedraw(!!e.shiftKey); if (e.key === 'Shift' || e.key === 'Control') Na__LeTools__InsertKeyRedraw(e); },
             scopedraw     : () => Na__LeSurface__Refresh('scope'),            // <-- Opening or closing a container fades the sheet and redraws its contents
             settlemove    : () => Na__LeTools__SettleAutoMove(),              // <-- A Move that came up by itself goes back down when the selection stops warranting it (Delete, an undo, a container opening or closing)
             dropperdraw   : () => Na__LeTools__DropperDraw()                  // <-- The counter-scaled boxes, once a frame; a zoom counts when it settles

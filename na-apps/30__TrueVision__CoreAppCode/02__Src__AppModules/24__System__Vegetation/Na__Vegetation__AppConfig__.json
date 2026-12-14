@@ -2,7 +2,7 @@
     "Vegetation__AppConfig__Meta": {
         "Meta__FileName"    : "Na__Vegetation__AppConfig__.json",
         "Meta__Description" : "The vegetation system's defaults. A project's Vegetation__SceneData is born with a full copy of these, and from then on the project's own values win. Plants are never loaded on a project that is not enabled, so nor is this file.",
-        "Meta__Version"     : "1.5.0",
+        "Meta__Version"     : "1.5.2",
         "Meta__Created"     : "04-Nov-2026",
         "Meta__Author"      : "Adam Noble - Noble Architecture",
 
@@ -18,6 +18,12 @@
         "Vegetation__SceneData__ShowByDefault"              : true,
         "Vegetation__SceneData__DefaultTransparencyPercent" : 0,
         "Vegetation__SceneData__ShowOnLiveDrawings"         : false
+    },
+
+    "Vegetation__FineLines__Config": {
+        "Vegetation__FineLines__Description" : "How fine ornamental grass blades draw in the 3D view and on asset cards: thinner and softer grey than outlines so dense blade tufts sit lightly beside shrubs and trees at any transparency. Adam, 14-Dec-2026: 'I want this asset amended so the line work on it is lighter. Can you see it really sticks out against everything else?'.",
+        "Vegetation__FineLines__WeightShare" : 0.55,
+        "Vegetation__FineLines__LineColour"  : "#727272"
     },
 
     "Vegetation__LineRules__Config": {
@@ -141,7 +147,8 @@
             { "Generator__Name": "FloweringMound", "Generator__Versions": [1], "Generator__Note": "BallCluster's leafy mound carrying flower heads, each drawn whole against the leaves: a hydrangea, a rose. Asset__Heads says how. Na__Vegetation__BushBuilder__.js" },
             { "Generator__Name": "SpikedClump", "Generator__Versions": [1], "Generator__Note": "A cushion of foliage with flower spikes on stems above it: lavender, salvia, catmint. Asset__Spikes says how. Na__Vegetation__BushBuilder__.js" },
             { "Generator__Name": "GrassFountain", "Generator__Versions": [1], "Generator__Note": "Blades only, arching out of a tight crown: an ornamental grass. Asset__Fountain says how. Na__Vegetation__BushBuilder__.js" },
-            { "Generator__Name": "MultiStem", "Generator__Versions": [1], "Generator__Note": "Clear stems from one foot into an open canopy laid out as a vase (Masses__Layout Vase): an amelanchier, a dogwood. Asset__Stems says how. Na__Vegetation__BushBuilder__.js" }
+            { "Generator__Name": "MultiStem", "Generator__Versions": [1], "Generator__Note": "Clear stems from one foot into an open canopy laid out as a vase (Masses__Layout Vase): an amelanchier, a dogwood. Asset__Stems says how. Na__Vegetation__BushBuilder__.js" },
+            { "Generator__Name": "CanopyTree", "Generator__Versions": [1], "Generator__Note": "Single-trunk small-to-medium tree with a tapering trunk, scaffold boughs, a Spreading, Pyramidal or Goblet crown (Masses__Layout Crown), and optional hanging fruit (Asset__Fruit): an apple, a pear, a plum. Asset__Tree says how. Na__Vegetation__BushBuilder__.js" }
         ]
     }
 }

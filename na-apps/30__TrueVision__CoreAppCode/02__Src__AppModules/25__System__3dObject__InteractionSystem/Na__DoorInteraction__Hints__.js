@@ -311,7 +311,8 @@
     // ------------------------------------------------------------
     function Na__DoorHints__Kind(doorRecord) {
         if (!doorRecord) return 'Door';
-        if (doorRecord.isFixture === true) {                                     // <-- v1.1.0: a cupboard door or drawer
+        if (doorRecord.isFixture === true) {                                     // <-- v1.1.0+: a cupboard door, drawer or interactive furniture piece
+            if (doorRecord.fixtureKind === 'sofabed') return 'Sofa Bed';
             if (doorRecord.fixtureKind === 'drawer')  return 'Drawer';
             if (doorRecord.fixtureKind === 'sliding') return 'Sliding Cupboard Door';
             return 'Cupboard Door';
@@ -331,8 +332,11 @@
         const touch = pointerType === 'touch';
         const open  = Na__DoorHints__IsOpenOrOpening(Na__DoorHints__TargetOf(doorRecord, panel));
 
-        if (doorRecord && doorRecord.isFixture === true) {                      // <-- v1.1.0: a fixture opens on a press only, and stays as left
+        if (doorRecord && doorRecord.isFixture === true) {                      // <-- v1.1.0+: a fixture or interactive furniture piece opens on a press only
             const press = touch ? 'Double-tap' : (Na__DoorHints__IsFreeMode() ? 'Double-click' : 'Click');
+            if (doorRecord.fixtureKind === 'sofabed') {
+                return open ? `${press} to fold into sofa` : `${press} to unfold into bed`;
+            }
             return open ? `${press} to close` : `${press} to open`;
         }
 
@@ -583,6 +587,7 @@
     // ------------------------------------------------------------
     function Na__DoorHints__ProjectPanel(panel, camera, width, height, out) {
         out.length = 0;
+        if (panel && panel.modObjectMesh && panel.modObjectMesh.visible === false) return false;
         const boxes = Na__DoorHints__BoxesOf(panel);
         if (boxes.length === 0) return false;
         const near    = Number.isFinite(camera.near) && camera.near > 0 ? camera.near : 0.01;
@@ -668,23 +673,43 @@
         const panels = Na__DoorHints__PanelsToOutline(shown.doorRecord, shown.panel);
         let drawn = 0;
 
-        for (let p = 0; p < panels.length; p++) {
-            const path = Na__DoorHints__PathAt(p);
-            if (!Na__DoorHints__ProjectPanel(panels[p], camera, rect.width, rect.height, Na__DoorHints__Points)) {
-                path.setAttribute('d', '');
-                continue;
+        if (shown.doorRecord && shown.doorRecord.hasStagedPanels === true) {     // <-- Multi-part staged furniture: one clean unified hull, never overlapping boxes
+            const combined = [];
+            for (let p = 0; p < panels.length; p++) {
+                if (Na__DoorHints__ProjectPanel(panels[p], camera, rect.width, rect.height, Na__DoorHints__Points)) {
+                    for (let i = 0; i < Na__DoorHints__Points.length; i++) combined.push(Na__DoorHints__Points[i]);
+                }
             }
-            const hull = Na__DoorHints__Hull(Na__DoorHints__Points);
-            if (hull.length < 3) {
-                path.setAttribute('d', '');
-                continue;
+            const path0 = Na__DoorHints__PathAt(0);
+            const hull  = combined.length >= 3 ? Na__DoorHints__Hull(combined) : [];
+            if (hull.length >= 3) {
+                let d = `M${hull[0][0].toFixed(1)} ${hull[0][1].toFixed(1)}`;
+                for (let i = 1; i < hull.length; i++) d += ` L${hull[i][0].toFixed(1)} ${hull[i][1].toFixed(1)}`;
+                path0.setAttribute('d', `${d} Z`);
+                drawn = 1;
+            } else {
+                path0.setAttribute('d', '');
             }
-            let d = `M${hull[0][0].toFixed(1)} ${hull[0][1].toFixed(1)}`;
-            for (let i = 1; i < hull.length; i++) d += ` L${hull[i][0].toFixed(1)} ${hull[i][1].toFixed(1)}`;
-            path.setAttribute('d', `${d} Z`);
-            drawn++;
+            for (let i = 1; i < state.outlinePaths.length; i++) state.outlinePaths[i].setAttribute('d', '');
+        } else {
+            for (let p = 0; p < panels.length; p++) {
+                const path = Na__DoorHints__PathAt(p);
+                if (!Na__DoorHints__ProjectPanel(panels[p], camera, rect.width, rect.height, Na__DoorHints__Points)) {
+                    path.setAttribute('d', '');
+                    continue;
+                }
+                const hull = Na__DoorHints__Hull(Na__DoorHints__Points);
+                if (hull.length < 3) {
+                    path.setAttribute('d', '');
+                    continue;
+                }
+                let d = `M${hull[0][0].toFixed(1)} ${hull[0][1].toFixed(1)}`;
+                for (let i = 1; i < hull.length; i++) d += ` L${hull[i][0].toFixed(1)} ${hull[i][1].toFixed(1)}`;
+                path.setAttribute('d', `${d} Z`);
+                drawn++;
+            }
+            for (let i = panels.length; i < state.outlinePaths.length; i++) state.outlinePaths[i].setAttribute('d', '');
         }
-        for (let i = panels.length; i < state.outlinePaths.length; i++) state.outlinePaths[i].setAttribute('d', '');
 
         svg.classList.toggle(Na__DoorHints__OUTLINE_VISIBLE, drawn > 0);
     }

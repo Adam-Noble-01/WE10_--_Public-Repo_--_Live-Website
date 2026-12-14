@@ -2,9 +2,9 @@
     "ProjectSpecification__Description": "Project specification notes for the TrueVision drawings. Groups hold notes in order; a note’s code is its group’s prefix and its place in the group (GN01, EE02), so the order is the truth and Note__Code is written for readers and recomputed on every load. Specification bubbles on the Layout Editor sheets link to notes by Note__Id. General groups are listed on every sheet’s notes margin, after the notes that sheet’s bubbles link to. LastIdNumber only ever goes up, so no id is used twice.",
     "ProjectSpecification__Version": 1,
     "ProjectSpecification__ProjectCode": "SK02",
-    "ProjectSpecification__UpdatedIso": "2026-12-03T16:37:01.599Z",
+    "ProjectSpecification__UpdatedIso": "2026-12-14T13:24:28.925Z",
     "ProjectSpecification__NumberDigits": 2,
-    "ProjectSpecification__LastIdNumber": 28,
+    "ProjectSpecification__LastIdNumber": 39,
     "ProjectSpecification__Revision": "A",
     "ProjectSpecification__DocumentNumber": "",
     "ProjectSpecification__Groups": [
@@ -77,6 +77,13 @@
                     "Note__Title": "Existing corner hedge and fence",
                     "Note__Body": "Existing timber flank fence and inward-angled roadside hedge along Ascott Gardens removed back to the legal plot boundary aligned to Title Plan NT242499. Replaced by brick and slatted boundary wall to BW01.",
                     "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                },
+                {
+                    "Note__Id": "SpecNote_029",
+                    "Note__Code": "EX06",
+                    "Note__Title": "Internal walls removed",
+                    "Note__Body": "Ground floor: the existing rear wall, the original Left wall of the house, the lounge / dining wall and the WC are removed. First floor: the original Left wall and the wall beside the existing stair are removed. Structural support to the structural engineer's design.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
                 }
             ]
         },
@@ -170,6 +177,78 @@
                     "Note__Title": "South-west neighbour flank wall",
                     "Note__Body": "Retained south-west flank wall lifted by 200 mm at eaves to align with proposed roof levels, retaining only the single obscure-glazed first-floor master en-suite window with no new habitable-room openings facing the neighbouring dwelling.",
                     "Note__UpdatedIso": "2026-12-03T16:19:47.901Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_030",
+            "Group__Prefix": "GF",
+            "Group__Title": "Proposed Ground Floor Plan",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_031",
+                    "Note__Code": "GF01",
+                    "Note__Title": "Main staircase",
+                    "Note__Body": "New straight flight from the entrance atrium to the first-floor landing: 14 equal risers over 2,690 mm floor to floor, 13 goings of 230 mm, pitch 39.9 degrees, 1,000 mm wide overall. Handrail 950 mm above the pitch line. Balustrade design to be agreed with the client.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_032",
+                    "Note__Code": "GF02",
+                    "Note__Title": "Rear steel beam",
+                    "Note__Body": "Steel beam on the line of the existing rear wall concealed within the first-floor zone, with the first-floor joists hung from its sides. Flat ceiling 2,450 mm above GFFL across the open-plan kitchen, dining and lounge, with no downstand. Beam size and connections to the structural engineer's design.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_033",
+                    "Note__Code": "GF03",
+                    "Note__Title": "Rear wing layout",
+                    "Note__Body": "Single-storey rear wing: shower room with wall-hung WC and 650 mm side window; inset covered porch 670 mm deep with 1,500 mm double doors; shed at the end with 1,475 mm double doors to the garden. Roof and cladding to EL03.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_034",
+                    "Note__Code": "GF04",
+                    "Note__Title": "Internal walls",
+                    "Note__Body": "Stud partitions 130 mm finished (100 mm studs, plasterboard and skim both sides), 105 mm where noted; masonry partitions 150 mm (100 mm blockwork, dot and dab plasterboard both sides).",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_035",
+                    "Note__Code": "GF05",
+                    "Note__Title": "Kitchen riser boxing",
+                    "Note__Body": "Solid central section of the kitchen and dining divider, 200 x 1,000 mm, full height. One end holds the steel column under the rear steel beam (GF02); the other end carries the soil stack serving the bathroom above. Column size and connections to the structural engineer's design; confirm the stack route on site.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                }
+            ]
+        },
+        {
+            "Group__Id": "SpecGroup_036",
+            "Group__Prefix": "FF",
+            "Group__Title": "Proposed First Floor Plan",
+            "Group__IsGeneral": false,
+            "Group__Notes": [
+                {
+                    "Note__Id": "SpecNote_037",
+                    "Note__Code": "FF01",
+                    "Note__Title": "First floor walls",
+                    "Note__Body": "Existing first-floor walls retained where shown; all other first-floor walls new.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_038",
+                    "Note__Code": "FF02",
+                    "Note__Title": "Master en-suite pipe boxing",
+                    "Note__Body": "Existing full-height boxing to be opened up and its services confirmed on site; retain or reroute to suit the en-suite layout.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
+                },
+                {
+                    "Note__Id": "SpecNote_039",
+                    "Note__Code": "FF03",
+                    "Note__Title": "Family bathroom drainage",
+                    "Note__Body": "The family bathroom soil stack drops within the kitchen riser boxing below (GF05). Confirm the route on site before the layout is fixed.",
+                    "Note__UpdatedIso": "2026-12-14T13:24:28.925Z"
                 }
             ]
         },

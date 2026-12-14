@@ -2,6 +2,254 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.30  -  14-Dec-2026
+### Walk Mode BVH Acceleration, Collision Fixes, Soft-Start Acceleration, and 20% Slower Touring Speeds
+
+**What Adam asked for** (14-Dec-2026)
+- Audited why Walk Mode shuddered and dropped frame rate compared with ultra-smooth Fly Mode: "The fly mode is ultra smooth, but the walk mode seems really janky, and the frame rate seems much lower... Have a good look and see what can be optimised, look for bugs, and then report back."
+- Approved all fixes plus smooth indoor micro-move acceleration and 20% slower touring speeds: "Yes update with your suggestions. secondly acceleration to walk and fly mode, as if you just hit the directions: you don't take a massive leap at once, because at the moment, if you want to move forward a little bit internally inside, it takes a massive leap. Also, just generally, slow the fly and walk mode down by about 20%, just so I can tour a little bit smoother."
+
+**What was wrong**
+- Fly Mode fires zero raycasts per frame, whereas Walk Mode ran 8 to 11 brute-force `THREE.Raycaster.intersectObjects` passes every moving frame without `three-mesh-bvh` (even though `three-mesh-bvh` v0.9.9 was already vendored in the import map). On multi-category architectural models where the GLB Builder merges storey geometry by material into house-wide 45k to 109k-triangle primitives and 3,000 to 5,000 separate door/fixture/prop meshes, Walk Mode spent 90 to 132 ms of CPU per frame looping every triangle and inverting 25,000+ 4x4 matrices.
+- `CollisionMeshes` included thousands of soft foliage, interior decor, and entourage meshes, ignored hidden ancestor groups (`visible = false` on inactive phases, storeys, or culled items), and missed layer-1 PBR glass panes. `GroundMeshes` included pitched roofs, windows, and boundaries, and downward ground probes started 1.85 m above the feet with an unbounded `feetAboveGround <= 0.05` check (`CapsulePosition.y - groundY` is negative whenever a hit lies above the feet), causing sudden upward snaps onto overhanging stair flights, window boards, and door heads.
+- Wall sliding read `hit.face.normal` in raw local geometry space instead of world space, never verified the slide vector at room corners, fired a duplicate ankle ray every blocked frame, lacked lateral shoulder feelers for door jambs, and snapped camera eye height vertically in one frame on stair treads. TrueVision's `Navmode__WalkMode__CapsuleHeightMm` in `Na__AppConfig__Main.json` was also set to `500` mm instead of `1750` mm.
+- Walk Mode had instant full-speed step motion (`3500 mm/s`), and Fly Mode used symmetric exponential damping (`12.0` on both start and release), where the release coasting tail added back the exact distance shaved off at key-down (`750 mm` leap on a 150 ms tap at `5000 mm/s`). Touch controls smoothed only per `touchmove` DOM event, freezing partway up the ramp when a finger held steady, and Walk desktop controls lacked an input-field typing guard.
+
+**Now**
+- **Lazy `three-mesh-bvh` + cached world-AABB broadphase**: `Na__Navmode__WalkMode__SystemLogic.js` hooks `acceleratedRaycast` onto `THREE.Mesh.prototype.raycast` once, precomputes world AABBs in `SetCollisionMeshes` (with 1.5 m padding around dynamic `ADR`/`MOD`/`ROT`/`Door` subtrees), filters candidates in microseconds against the swept capsule box before checking live ancestor/material visibility, and builds `MeshBVH` lazily on first nearby encounter (zero boot delay). `Na__ModelLoader__InstanceConsolidation__.js` precomputes `boundingBox` and `boundingSphere` on consolidated `InstancedMesh` buckets, and `Na__Navmode__ModeTransition.js` sets `firstHitOnly = true` on its transition raycaster.
+- **Category, visibility, glass, wall-slide, and stair fixes**: excludes `Decor`, `Vegetation`, `Planting`, `Entourage`, `People`, and billboards from horizontal obstacles; additionally excludes `Roofs`, `Windows`, and `SiteBoundaries` from `GroundMeshes`; enables raycaster layer `1` for architectural glass; caps active locomotion ground probes to `currentFootY + MaxStepHeight + 0.05` (`|worldNormal.y| >= 0.45`) and skips the 4 peripheral cross-probes whenever the centre foot is on flat floor; sets `CapsuleHeightMm` to `1750`; adds parallel left/right waist shoulder feelers, reuses `centerAnkleHit` without a duplicate raycast, transforms wall normals to world space via `Matrix3.getNormalMatrix`, verifies `slideVelocity` against corner walls, smoothly interpolates stair eye height (`StepUpSmoothingFactor: 18.0`), and adds `IsTyping` + arrow-key scroll suppression to `Na__Navmode__WalkMode__DesktopControls.js`.
+- **Soft-start acceleration and 20% slower touring speeds**: reduced Walk base speed by 20% (`3500 -> 2800 mm/s`) and Fly speeds by 20% (`5000 -> 4000 mm/s` horizontal, `4000 -> 3200 mm/s` vertical, `1.4 -> 1.12 rad/s` keyboard rotate). Added asymmetric throttle stepping (gentle ramp-up `AccelerationFactor: 4.0` Walk / `3.5` Fly, crisp braking `DecelerationFactor: 16.0` Walk / `MovementDampingFactor: 14.0` Fly) paired with a quadratic soft-start response curve (`s * (0.20 + 0.80 * |s|)`) and diagonal speed clamping, plus direct target feed in `WalkMode__TouchScreenControls.js` and `FlyMode__TouchScreenControls.js`. A 50 to 150 ms indoor tap now nudges `13 to 78 mm` in Walk (`17 to 100 mm` in Fly) instead of leaping half a metre, while sustained holds cruise smoothly.
+
+**Files**
+- Changed: `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json`, `02__Src__AppModules/10__NavigationAndCameras/Na__Navmode__WalkMode__SystemLogic.js` 1.0.2 -> 1.1.0, `Na__Navmode__FlyMode__SystemLogic.js` 1.0.1 -> 1.1.0, `Na__Navmode__WalkMode__DesktopControls.js` 1.0.1 -> 1.0.2, `Na__Navmode__WalkMode__TouchScreenControls.js` 1.0.0 -> 1.0.1, `Na__Navmode__FlyMode__TouchScreenControls.js` 1.0.0 -> 1.0.1, `Na__Navmode__ModeTransition.js` 1.0.1 -> 1.0.2, `02__Src__AppModules/15__ModelLoader/Na__ModelLoader__InstanceConsolidation__.js` 1.0.0 -> 1.0.1, `80__Testing__PrototypeEnvironment/Na__Test__NavigationModeTransitions__.test.mjs` 0.0.1 -> 0.0.2.
+- Ported in lockstep to ValeVision 3D v2.99.41.
+- Service worker token: unchanged (all cross-module export lists unchanged).
+
+**Tested**
+- `node --experimental-default-type=module --check` on all 7 changed JS modules, `Na__Verify__Exports__.mjs` (676 files PASS), `Na__Verify__ModuleGraph__.mjs` (`three-mesh-bvh` resolved cleanly; only the known `SceneEditor.js` string false positive remains).
+- `Na__Test__NavigationModeTransitions__.test.mjs` (all 26 checks PASS, including soft-start tap vs sustained cruise, hidden ancestor wall skipping, vegetation skipping, overhead stair overhang safety, and rotated world-space wall sliding), `Na__Test__SheetPagingWalkExit__.test.mjs` PASS, `Na__Test__ModelTabKeys__.test.mjs` PASS, `Na__Test__DoorInteraction__.test.mjs` (50/50 PASS).
+- Real-GLB Node benchmark importing the shipped `WalkMode__SystemLogic.js`: sustained Walk `Update(16.67)` dropped from `131.8 ms -> 0.337 ms` on `RB05__WestFarm` (391x faster), `116.8 ms -> 0.126 ms` on `SK02__AscottGardens` (927x faster), `89.6 ms -> 0.096 ms` on `EB03__TheFirs` (933x faster), and `20.0 ms -> 0.141 ms` on `TV05__TheDemoHouse` (142x faster).
+
+**Not tested**
+- Touch gesture feel on a physical iPad/phone; live GitHub Pages site (uncommitted).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.29  -  14-Dec-2026
+### Furniture Behind a Floor or Cut Away Is Not Drawn Either
+
+**What Adam asked for** (14-Dec-2026)
+- Asked after v2.190.27, "Shall I switch the rule on for furniture as well?", Adam said: "Yes, add furniture".
+
+**What was missing**
+- Only decor dropped out behind a floor or a cut. Furniture culled by distance only, and all of SK02's furniture lies within its 25 m of every room, so every room still had the whole house's furniture to draw: 759,004 triangles in 1,951 meshes.
+
+**Now**
+- Furniture follows the same two rules as decor: wholly beyond a solid floor, or wholly taken away by a section cut, it is not drawn. `RenderEffect__DistanceCulling__UnseenCategoryNameTokens` is now `Decor` and `Furniture` in the app config, and the culling module's own default matches it.
+- Nothing else changes: the floor bands, the 200 mm margin, the 400 mm gap closing, what stands a band down (a storey switched off, a design phase put away, a level cut through the floor, any cut that is not level), the distances (furniture 25 m, decor half that) and the two switches in app config. Dev Tools' readout counts furniture and decor together in "behind a floor" and "cut away".
+
+**Files**
+- Changed: `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json` (`RenderEffect__DistanceCulling__UnseenCategoryNameTokens` and the block's description), `02__Src__AppModules/05__RenderPipeline/Na__RenderEffect__DistanceCulling__.js` 1.2.2 -> 1.2.3 (the default tokens and the comments).
+- No project data changes and no project key.
+- Service worker token: unchanged. The app config is data, fetched network first, and the culling module changes only a default and imports nothing new. Any pairing of old and new files works: an old config keeps furniture on distance only, and a new config passes both tokens to an old module.
+
+**Tested** (sandbox, SK02 Scheme-02, real graphics card, nothing saved)
+- `tv3d_check`: passed, no problems on changed files, exports PASS, module graph clean (known false fail only); `Na__Test__DistanceCullingFloorBands__` and `Na__Test__StoreyCutSlider__` pass.
+- Furniture left to draw (visible, before three.js's own view test), decor only against decor and furniture, in triangles (meshes): Main Lounge 759,004 to 579,512 (1,951 to 1,044); Kitchen Island to 613,046 (1,483); Atrium Hall to 524,814 (1,462); Master Bed to 628,528 (1,463); Landing to 538,562 (1,161); Garden Veranda to 703,748 (1,857). Items behind a floor: Main Lounge 2,291 to 3,189, Kitchen Island 1,149 to 1,604, Atrium Hall 574 to 1,044, Master Bed 465 to 953, Landing 355 to 1,135, Garden Veranda 7 to 99. Decor unchanged in every view. Aerial View: no change (its furniture is beyond 25 m but for 168,398 triangles, all drawn).
+- The whole frame (objects and triangles inside the camera's view, every category; objects counted one per material group, close to the draw calls), with no floor rule, with decor only and with decor and furniture: Main Lounge 5,072, 3,508 and 2,653 objects (1,782,158, 1,587,144 and 1,441,878 triangles); Kitchen Island 3,585, 2,742 and 2,493 (1,478,557, 1,405,539 and 1,304,931); Atrium Hall 4,237, 4,052 and 3,686 (1,519,305, 1,461,065 and 1,351,865); Master Bed 1,846, 1,686 and 1,385 (1,060,157, 1,032,233 and 910,533); Landing 1,368, 1,360 and 1,241 (1,045,495, 1,034,452 and 991,934).
+- The per-frame update inside the house: 0.22 to 0.43 ms with decor only, 0.32 to 0.68 ms with furniture too (Garden Veranda 0.53 to 0.84 ms).
+- Pictures, decor only against decor and furniture, compared pixel by pixel: identical, not one pixel different, in the Main Lounge, Kitchen Island, Atrium Hall, Master Bed, Landing, Garden Veranda, Aerial View, First Front, Ground Front, the Aerial View with the first and second floors switched off, and Before / After compare in the Main Lounge. The first Main Lounge and Master Bed pairs, taken 1.5 s after the scene change, differed: one by the door hint ("Doors open as you approach"), which the screenshot's hidden UI leaves on, one by a frame still refining. Taken again 5 s after, both were identical.
+- With the cull distance raised to 60 m, so every piece is in range: the Aerial View with the first and second floors switched off through the storey buttons' own function stood the four first floor bands down, hid nothing behind a floor and drew all the ground floor's furniture (350,960 triangles); Ground Front (the storey cut at 1.8 m) stood the first floor's bands down and cut away 1,033 more items (2,403 to 3,436), the first floor's furniture, taking furniture from 759,004 to 350,910 triangles, while the ground floor's furniture drew.
+- First Front (the storey cut at 4.365 m), at 25 m: 4 pieces cut away and 1 behind a floor. Before / After compare: the bands are Scheme-02's 7 only (the existing building has no furniture or decor), 3,189 behind a floor, the same as outside compare.
+- The Dev Tools readout in the Main Lounge: "4,854 items - 3,356 culled (decor 2,458 of 2,946); 3,189 behind a floor, 0 cut away".
+
+**Not tested**
+- The live web build, a phone, another project, ValeVision 3D (not ported).
+
+**Known**
+- As for decor in v2.190.27: merged or instanced furniture whose box spans the atrium void or a floor's edge stays drawn; a floor modelled solid over an opening hides what is seen through it; a glass floor whose material is not named glass, water, transparent or translucent and has no transmission counts as solid; a project without floor categories gets no bands.
+- `Na__Test__StoreyBand__.test.mjs` still fails "the fallback build token equals the shipped one", as before v2.190.27. Not touched here.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.28  -  14-Dec-2026
+### Agents at Work Show on the Chip While They Work, Left of Live
+
+**What Adam asked for** (14-Dec-2026)
+- On SK02's D11 in the Studio Shell, ringing the tab strip's empty end left of the Live pill: "Ensure when the agents are editing, it shows up here, because I can't see when they're editing still."
+
+**What was missing**
+- The chip named an agent only when its save landed on 8090 or it called `tv3d_presence`. Agents never call presence, and drafting on an MCP sandbox reaches neither R2 nor 8090: the MCP journal held 1,140 calls naming SK02 that day, and the chip had shown none of them.
+- 11 of the 13 TrueVision MCP servers running had started before v2.190.23, so they wrote no agent name at all.
+- Presence was never logged, so a tab opened or reloaded in the middle of a job heard nobody until the agent's next act.
+- In the Layout Editor the agents sat right of Live and pushed it left, rather than filling the space Adam ringed.
+
+**Now**
+- 8090 reads the TrueVision MCP's journal (`%LOCALAPPDATA%\TrueVision__McpServer\Journal__TrueVisionMcp__.jsonl`, one line per tool call from every MCP on the PC) every 1.5 s, from the first tab's stream on, starting at its end. Each line that names a project goes to that project's tabs as Presence: the agent's name and what the call did, in plain words ("editing D11 on the sandbox", "measuring floor areas", "saving to the live project"), a sheet id as its drawing number from the project's local copy. The same agent, project and words go again at most every 20 s. Status, journal and workshop calls say nothing.
+- The MCP (skills repository) now writes the agent's name, its client id, the project (the call's own, else the page `tv3d_open` opened) and that page's env in every journal line, and `tv3d_status` asks an unnamed agent to name itself. An unnamed MCP shows as Claude. An MCP started before this version shows as Agent, and its line counts only when its project argument, a `?project=` address or exactly one known project code names it.
+- 8090 keeps each agent's latest presence for two minutes and sends those to a tab that connects, after Hello; the tab shows each from the time it was heard, so a reload shows who is at work at once.
+- The chip: the agents come before the Live pill, so Live keeps the right end and the agents fill the space to its left. The act shown is the presence note. A white dot pulses while the agent was heard in the last 30 s. Three chips at most, the most recently heard, then a +N chip naming the rest on hover; the hover says when an agent was last heard. Short of room, the words give way before the name. In the Layout Editor the bar may take the tab strip's empty end (`clamp(160px, 100vw - 740px, 70vw)`; the five tabs end near 705 px).
+
+**Files**
+- Changed: `na-apps/ProjectVision__TrueVisionLiveEvents__Api__.py` 1.0.0 -> 1.1.0 (the journal watch, started by the first stream; presence kept and sent to new streams), `02__Src__AppModules/73__System__LiveCollaboration/Na__LiveCollab__Chip__.js` 1.0.0 -> 1.1.0, `Na__LiveCollab__Apply__.js` 1.0.0 -> 1.1.0, `Na__LiveCollab__Styles__.css` 1.0.0 -> 1.1.0, `README__LiveCollaboration__.md`.
+- The local server's main file is unchanged. No project data changes and no project key.
+- Service worker token: 2026-12-14-04 -> 2026-12-14-05 (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.24 -> 1.22.25). App modules are served stale-while-revalidate: without it the first reload would still draw the old chip.
+- The MCP, in the skills repository: `Na__TrueVisionMcp__Server__Core__.py` (`Na__Journal__Where`), `Tools__Project__.py`, `Tools__LiveCollab__.py`, `Server__Main__.py` (the instructions).
+
+**Tested** (nothing real written)
+- Flask's test client with a temporary journal: 38 checks pass, among them what one line says (named, unnamed and old agents, two projects named, an unknown code, quiet tools, a dry run and a real promote, arguments cut short, sheet ids as drawing numbers), the poll from the end, a line half written, the 20 s repeat, a journal started afresh, Windows line ends, a new stream hearing the agents at work before ready, and the watch thread: an agent's call reached an open stream in 1.0 s. The 16 checks of v2.190.23 pass.
+- The MCP's new journal lines, written in a scratch folder and read by the 8090 module: "copying the project to the sandbox", "editing D11 on the sandbox" (from the open page), Claude unnamed, WORKER__Test named. The MCP self-test: 159 checks, 0 failed.
+- The day's real journal (4,517 lines) read through the new reader, nothing sent: 1,644 lines from the old MCPs name a project (SK02 1,149, JW02 471, RB05 18); SK02's would have read "working in the app", "opening the project on the sandbox", "looking at D10", "editing a view on D10" and so on.
+- The sandbox, SK02 sheet D11 in the Layout Editor, real graphics card: an agent's `tv3d_presence` reached the tab in 0.2 s; its chip sat left of Live on the tab strip's row (at 1600 px its right edge 1531 against Live's left 1537; at 1280 px 1211 against 1217), dot pulsing. Made-up agents added in the page: three chips and +1, the two heard within 30 s pulsing, one heard 3 minutes earlier not shown; the bar stayed clear of the tabs at 1600 and 1280 px.
+
+**Not tested**
+- Adam's 8090: it runs the v1.0.0 module until it is restarted. The Studio Shell's frame. The live web, where none of this runs.
+
+**Known**
+- Every unnamed agent shows on one Claude chip, and every MCP started before this version on one Agent chip.
+- A call that names no project (no project argument and no page open) shows nothing.
+- The MCP's sandbox stand-in for 8090 neither reads the journal nor sends earlier presence to a new stream.
+- Three agents with long session titles in a window 1280 px wide: the bar is 540 px, so the names are cut with an ellipsis and the words go; the hover has both. One agent shows in full there.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.27  -  14-Dec-2026
+### Decor Behind a Floor or Cut Away Is Not Drawn
+
+**What Adam asked for** (14-Dec-2026)
+- Asked after v2.190.25, "Should I make decor on the other floor drop out while you're inside the house, so the rooms you're in draw less?", Adam said: "Yes, try it".
+
+**What was missing**
+- Distance was the only test. SK02's whole decor model lies within 12.5 m of any room, so a room still drew the decor of every room on both storeys, although the floor between hid it.
+
+**Now**
+- Decor wholly beyond a solid floor is not drawn. The floors are read when the model groups register, from the floor categories (`RenderEffect__DistanceCulling__FloorCategoryNameTokens`: `ProposedFloors`, `ExistingFloors`): one band for each level and facing (a slab's top faces up, its soffit down), each with a 100 mm plan map of where it is solid. Gaps narrower than 400 mm (`RenderEffect__DistanceCulling__FloorGapCloseMm`) are closed, so the joints between floor pieces are not holes; a stairwell or an atrium void stays open.
+- Each frame an item is hidden when the camera is on a band's facing side, the item's box lies wholly on the far side, and the lines from the camera to the box's 8 corners cross the band where it is solid all round, with a 200 mm margin (`RenderEffect__DistanceCulling__FloorEdgeMarginMm`). Anything seen through a stairwell, a void or past a floor's edge stays.
+- A band counts only while its floor is drawn: a storey switched off (the storey buttons hide its category groups), a design phase put away, or a level cut through the floor stands it down. A cut that is not level (a vertical section) stands every band down.
+- Decor that a section cut takes wholly away (the storey cut slider, a plan cut) is not drawn either.
+- Only decor is hidden this way (`RenderEffect__DistanceCulling__UnseenCategoryNameTokens`: `Decor`); furniture culls by distance only, as before. Floors with a glass, water, transparent or translucent material, or with transmission, are not solid. A design phase with no decor (an existing building) builds no bands.
+- Dev Tools > Orbit Max Zoom Radius > Asset Cull Distance adds "N behind a floor, M cut away" to its readout.
+- Each rule switches off in app config (`RenderEffect__DistanceCulling__BehindFloorEnabled`, `RenderEffect__DistanceCulling__CutAwayEnabled`). Plan, elevation and drawing view modes and the Layout Editor switch all culling off, as before.
+
+**Files**
+- New: `02__Src__AppModules/05__RenderPipeline/Na__RenderEffect__DistanceCulling__FloorBands__.js` 0.0.1 (pure logic, no imports: builds the bands and says whether a box is behind one), `80__Testing__PrototypeEnvironment/Na__Test__DistanceCullingFloorBands__.test.mjs` 0.0.1 (33 checks on a two storey fixture with a stairwell, a gap between rooms and a raised platform).
+- Changed: `02__Src__AppModules/05__RenderPipeline/Na__RenderEffect__DistanceCulling__.js` 1.2.1 -> 1.2.2, `02__Src__AppModules/70__System__DevTools/Na__UiFeature__AssetCullDistance__DevControls.js` 1.0.1 -> 1.0.2, `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json` (six keys and the description in `RenderEffect__DistanceCulling`).
+- No project data changes and no project key.
+- Service worker token: 2026-12-14-03 -> 2026-12-14-04 (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.23 -> 1.22.24). The culling module newly imports the floor bands module and `Na__SectionClipping__GetPlanes`. App modules are not precached, so a client that had refreshed the culling module in the background and then opened the app offline would miss the new file and stop the page. Online, no pairing of old and new files fails: an old config leaves both rules off (they need `true`), and the Dev Tools readout shows the new counts only when the engine reports them.
+
+**Tested** (sandbox, SK02 Scheme-02, real graphics card, nothing saved)
+- `tv3d_check`: passed, no problems on changed files, exports PASS, module graph clean (known false fail only); the new test and `Na__Test__StoreyCutSlider__` pass.
+- SK02's floors make 7 bands: the first floor's top at 2690 (117.96 m2) and its soffit at 2450, a raised piece at 2830 and its underside, the ground floor at 0 and two undersides. Registering 4,854 items takes 13.5 ms without the bands and 17.4 ms with them.
+- Decor drawn, rule off against on, in triangles: Main Lounge 624,678 to 373,580 (meshes 2,903 to 533; 2,291 items hidden); Kitchen Island 631,656 to 531,114 (1,149 hidden); Atrium Hall 649,042 to 564,080 (574); Master Bed 649,042 to 559,826 (465); Landing 678,596 to 556,918 (355); Garden Veranda 559,126 to 542,534 (7). Aerial View, Ground Front and First Front: no change (their decor is all beyond 12.5 m). Furniture unchanged.
+- The per-frame update took about 0.04 ms before and 0.16 to 0.38 ms now, inside the house.
+- Pictures, rule off against on, compared pixel by pixel: Landing, Atrium Hall and Kitchen Island identical; Garden Veranda, Aerial View and a level cut at 3.9 m differ only by render noise (no pixel by more than 24 levels, and the Aerial View, where nothing changed, shows the same noise). With every item culled the Landing differs by 1,749 pixels (the round wall art in the hall below, seen through the glass balustrade), so the pictures do show the culling.
+- A level cut at 3.9 m, looking down: 1,065 decor items cut away (decor meshes 1,701 to 576), 25 behind a floor. At 1.2 m: the first floor's bands stand down, 1,382 cut away. A vertical cut: no bands, 96 cut away. The storey buttons, first floor off: its bands stand down and nothing is hidden behind a floor; back on, the same 2,291 from the Main Lounge. Ground Front and First Front use the storey cut (level cuts at 1.8 m and 4.365 m): Ground Front's first floor bands stand down. Design phase switched to the existing building and back: no bands, then 7, with the same counts.
+- The Dev Tools readout: "4,854 items - 1,364 culled (decor 1,364 of 2,946); 25 behind a floor, 0 cut away".
+
+**Not tested**
+- The live web build, a phone, another project, ValeVision 3D (not ported).
+
+**Known**
+- Merged or instanced decor whose box spans the atrium void or a floor's edge stays drawn: from the Main Lounge, 48 first floor items with 193,086 triangles, most of them in the merged InteriorDecor batch (65,376) and the instanced soap bottles (60,864).
+- A floor modelled solid over an opening hides what is seen through it, and a glass floor whose material is not named glass, water, transparent or translucent and has no transmission counts as solid. A project without floor categories gets no bands. Floor categories at one level are not merged, and ceilings do not count.
+- Furniture would drop out the same way with `Furniture` added to the unseen tokens: from the Main Lounge 759,004 to 579,512 triangles (meshes 1,951 to 1,044). Not switched on: the request was for decor.
+- `Na__Test__StoreyBand__.test.mjs` fails "the fallback build token equals the shipped one", before and after this change: `Na__ProjectedLinework__ConfigAccess__.js` falls back to '2026-09-21-storey-swings' while `Na__ProjectedLinework__AppConfig__.json` ships '2026-09-23-flush-tolerance'. Not touched here.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.26  -  14-Dec-2026
+### Lighter Fine Linework for Arching Grass (VVL_07_3001)
+
+**What Adam asked for** (14-Dec-2026)
+- "Can you see these grass-based assets on both TrueVision and ValeVision? I want this asset amended so the line work on it is lighter. Can you see it really sticks out against everything else? I don't know if the lines on this particular one are too thick or whether they're just the wrong colour or something. Can you see it's heavy?"
+
+**What was wrong**
+- `Arching Grass` (`VVL_07_3001`, `GrassFountain`) packed 32 to 44 blades into a tight 0.28 crown (`~210 mm` across) and drew every blade in full-dark `#141414` inner ink (`0.64 px`, flipping to double `0.80 px` outer strokes closer up), plus wrote thin 5 mm fill ribbons into `fillMesh` where PureEngine's Sobel profile-line depth pass outlined grass blades in black below 50% transparency. At 50 to 60% plant transparency, the densely stacked black strokes also compounded back to heavy charcoal beside the soft faded shrubs and trees.
+
+**Now**
+- **Dedicated fine grass line style** (`Vegetation__FineLines__Config` in `Na__Vegetation__AppConfig__.json` 1.5.1 -> 1.5.2: `WeightShare: 0.55`, `LineColour: "#727272"`): `GrassFountain` marks its blades `fine: true` (`Na__Vegetation__BushBuilder__.js` 1.3.0 -> 1.3.1, zero RNG changes). `Na__Vegetation__Contour__.js` (1.3.1 -> 1.3.2) draws fine blades as single strokes into `out.fine` with no fill triangles (preventing black Sobel depth outlines) and thins dense older pinned `Arching Grass` copies (`>= 28` blades) with distance so existing projects lighten immediately even before Update to Latest.
+- **Scene layer, runtime and Asset Browser cards** (`Na__Vegetation__SceneLayer__.js`, `Na__Vegetation__Runtime__.js`, `Na__Vegetation__AssetBrowser__.js` 1.5.2-tv.1 -> 1.5.3-tv.1, `Na__Vegetation__LineworkPanel__.js` 1.1.0 -> 1.1.1): added `Na__Vegetation__FineLines` inside the linework group (matching transparency fade, section cuts, depth bias and line-weight scaling) and updated cards to draw `out.fine` in the lighter fine weight and grey.
+- **Airier `Arching Grass` recipe** (`VVL_07_3001__Grasses__ArchingGrass__Var-01__.json` `1.0.0 -> 1.0.1`, byte-identical to ValeVision 3D v2.99.40): `Fountain__BladesMin / Max` reduced from `32–44` to `16–22`, `Fountain__CrownShare` widened from `0.28` to `0.36`, and `Fountain__BladeWidthMm` refined from `8` to `5`.
+
+**Files**
+- Changed: `24__System__Vegetation/Na__Vegetation__AppConfig__.json` 1.5.1 -> 1.5.2, `01__Core__Engine/Na__Vegetation__BushBuilder__.js` 1.3.0 -> 1.3.1, `01__Core__Engine/Na__Vegetation__Contour__.js` 1.3.1 -> 1.3.2, `03__System__SceneLayer/Na__Vegetation__SceneLayer__.js`, `03__System__SceneLayer/Na__Vegetation__Runtime__.js`, `10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` 1.5.2-tv.1 -> 1.5.3-tv.1, `10__Ui__Panels/Na__Vegetation__LineworkPanel__.js` 1.1.0 -> 1.1.1, `README__Vegetation__.md`.
+- Library: `53__Vegetation__AssetLibrary/07__VegetationElements/VVL_07_3001__Grasses__ArchingGrass__Var-01__.json` `1.0.0 -> 1.0.1`, `VegetationLibrary__Index__.json` (rebuilt, 18 assets). No project data change.
+
+**Tested**
+- `Na__Vegetation__BuildUtil__Library__.py validate` and `index --check`: 18 assets, 0 errors, 0 warnings, index current; `vv3d_json_columnify.py --check --tight` OK.
+- `tv3d_check`: `passed: true`, 0 problems across changed files, `Na__Verify__Exports__.mjs` PASS (676 files), module graph clean (known false fail only).
+- Engine hash (`veg_engine_hash.mjs`): original 11 assets `39fd60a48826a363a509bfa9158494a0` and 3 fruit trees `d239e2d6135192388d873e6dd8064ccd` bit-for-bit unchanged; updated `VVL_07_3001` `d82b693d08b8d39921b087b07ee7c89b` identical in TrueVision 3D and ValeVision 3D; all 18 TV `e6aa543f0b80e2a9ce4d076b776af8c6`.
+- Live TrueVision 3D Vegetation Asset Browser panel in headless Edge (`JW02`, Worker URL blanked): `Arching Grass` card rendered cleanly with `fineStyle` (`#727272`, `0.55`); real 3D WebGL comparison verified at 0% opaque and 60% transparency.
+
+**Not tested**
+- Live web site and R2 project records (not committed or pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.25  -  14-Dec-2026
+### Interior Decor Culls at Half the Furniture Distance
+
+**What Adam asked for** (14-Dec-2026)
+- "Can you see there is a cull distance for furniture? Is there a separate one for interior decor? We need to condition the interior decor to start culling in. Let's try half the distance of the furniture. The reason why is because performance is poor, and I see no good reason for interior decor to render unless you're relatively close to it."
+
+**What was missing**
+- One cull distance (`RenderEffect__DistanceCulling__CullDistanceMm`, 25 m, or a project's `RenderEffect__AssetCullDistanceMm`) served furniture and interior decor alike, so every decor item stayed drawn out to 25 m.
+
+**Now**
+- Interior decor culls at the furniture distance times `RenderEffect__DistanceCulling__DecorDistanceFactor` (0.5): 12.5 m by default, 17.5 m on RB05 (35 m override). The decor distance follows the furniture one, so a project override and Dev Tools > Asset Cull Distance move both. A decor category is one matching `RenderEffect__DistanceCulling__DecorCategoryNameTokens` (`Decor`: Existing and Proposed InteriorDecor, the storey InteriorDecor files, GroundFloorDecor, FirstFloorDecor). The factor is held between 0 and 1, so decor never culls further out than furniture.
+- The culling stays nearest-point (each item's own radius is added), so a large decor item stays while any part of it is within the distance.
+- Dev Tools > Orbit Max Zoom Radius > Asset Cull Distance shows both distances ("25,000 mm, decor 12,500 mm") and the decor culled count beside the total.
+
+**Files**
+- Changed: `02__Src__AppModules/05__RenderPipeline/Na__RenderEffect__DistanceCulling__.js` 1.2.0 -> 1.2.1, `02__Src__AppModules/70__System__DevTools/Na__UiFeature__AssetCullDistance__DevControls.js` 1.0.0 -> 1.0.1, `02__Src__AppModules/02__AppData/Na__AppConfig__Main.json` (two keys and the description in `RenderEffect__DistanceCulling`).
+- No project data changes and no new project key: the saved override still sets the furniture distance.
+- Service worker token: none of its own. No module gains, renames or newly imports an export; a warm client pairing new code with an old cached config falls back to the engine's own 0.5 and `Decor`.
+
+**Tested** (sandbox, SK02 Scheme-02, real graphics card, nothing saved)
+- `tv3d_check`: passed, no problems on changed files, exports PASS, module graph clean (known false fail only).
+- 4,854 items registered, 2,946 of them decor. Decor triangles drawn, before (25 m) against now (12.5 m): Front Elevation 534,150 to 0; Rear Left 473,358 to 8,220; Aerial View 245,912 to 0; Ground Front dollhouse 395,588 to 0; Garden Veranda 666,404 to 549,874; Main Lounge 666,404 to 613,290; Master Bed 666,404 to 636,880.
+- Inside the Main Lounge and the Master Bed every decor item in view is there. In the Ground Front dollhouse the lamps, artwork, coffee-table pieces, sideboard pieces and a plant drop out; the rooms still read.
+- The Dev Tools readout shows "25,000 mm, decor 12,500 mm" and "4,854 items - 14 culled (decor 14 of 2,946)" in the Master Bed.
+
+**Not tested**
+- The live web build, a phone, the Layout Editor's 3D viewports (the plan, elevation and drawing view modes switch culling off as before), ValeVision 3D (not ported).
+
+**Known**
+- Inside a house the gain is small: SK02's whole decor model lies within 12.5 m of any room, so a room still draws the decor of every room and both storeys. The gain is in exterior, aerial and dollhouse views.
+- Repeated decor pieces merged into one instanced object on load (16 or more alike) cull as one object spanning all its copies (up to about 7 m across on SK02), so they go a little later than single pieces.
+- SK02's dollhouse scenes sit about 25 m out, so furniture there was already partly culled before this change (the lounge sofas and the dining chairs in Ground Front).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.24  -  14-Dec-2026
+### Three Orchard Fruit Tree Assets (Apple, Pear, Plum) and the CanopyTree Generator
+
+**What Adam asked for** (14-Dec-2026)
+- "Load your TrueVision 3D and your ValeVision skills. I want you to create some more plant assets, but trees now. We've done shrubs, but I want you to do an apple tree asset, a pear tree asset, and a third tree of that kind of ilk, a fruit tree that's a small- to medium-height tree."
+- "I specifically want them put in the background, at the back of very large planting beds, like people will plant apples and pears and stuff. A small tree, not juvenile, but big enough to be producing fruit, but bigger certainly than the shrubs we've got at the moment. We haven't done any real tree assets yet, so create these and add them to the assets library for both apps. Carefully study the aesthetic first."
+
+**What was missing**
+- The `Trees` block (`07_00xx`) in `53__Vegetation__AssetLibrary` had no assets yet. Existing generators covered shrubs, clipped forms, hydrangeas, lavender, arching grass and a `2.5 m` multi-stem shrub, while `DrawBlade` only drew constant-width stems with a sharp bottom flare that also fired on branches and collapsed tree trunks to a single hairline on Asset Browser cards.
+
+**Now**
+- **Three mature small-to-medium orchard fruit tree assets** (`53__Vegetation__AssetLibrary`, byte-identical to ValeVision 3D v2.99.39; `Placement__DefaultWeight: 0` so they stay out of default shrub palettes while showing at the top of the Asset Browser under `VEGETATION: TREES`):
+  - `VVL_07_0001` **Apple Tree** (*Malus domestica*, `3650 x 3450 x 3550 mm`): sturdy gently curving trunk with root flare, wide-spreading scaffold boughs, broad rounded-dome `Spreading` crown of soft leafy billows, and subtle hanging apples in singles and pairs.
+  - `VVL_07_0011` **Pear Tree** (*Pyrus communis*, `2800 x 2650 x 4300 mm`): tall upright `Pyramidal` crown with ascending tiered branches emerging below the skirt and hanging pyriform pears.
+  - `VVL_07_0021` **Plum Tree** (*Prunus domestica*, `3150 x 3000 x 3850 mm`): open-centred upright-oval `Goblet` crown with spreading limbs, finer leafy clusters, and small oval plums tucked in loose pairs.
+- **`CanopyTree` generator version 1** (`Na__Vegetation__BushBuilder__.js` 1.2.0 -> 1.3.0, listed in `Na__Vegetation__AppConfig__.json` 1.5.0 -> 1.5.1): reads required `Asset__Tree` (`Tree__CrownShape`: `Spreading`, `Pyramidal`, `Goblet`; `Masses__Layout: "Crown"`) and optional `Asset__Fruit` (`Fruit__Shape`: `Apple`, `Pear`, `Plum`), builds pinhole-free crown masses, wraps underside foliage clumps, fits tapering wood limbs cleanly into the lower canopy underside so no limb pokes across front foliage in 3D, and generates smooth botanical fruit polar contours (`Na__VegBuild__FillFruitPolar`) culled cleanly at distance by `Fruit__LodShare`.
+- **Tapered woody trunks and boughs** (`Na__Vegetation__Contour__.js` 1.3.0 -> 1.3.1): blades carrying `wEnd` taper smoothly with a ground-only root flare (`flare`, `flareH`), measure full 3D span for wide-spreading limbs, stay double-lined down to 1.15 px half-width before stepping to a single inner line, and draw one subtle inner bark accent on close-up trunks above 6.5 px half-width. All earlier blades take the old path unchanged.
+- **Library schema and build util** (`Na__Vegetation__BuildUtil__Library__.py` 1.1.0 -> 1.2.0, `VegetationLibrary__Schema__AssetData__1.0.0__.json`, `VegetationLibrary__Index__.json` rebuilt with 18 assets).
+
+**Files**
+- New: `53__Vegetation__AssetLibrary/07__VegetationElements/VVL_07_0001__Trees__AppleTree__Var-01__.json`, `VVL_07_0011__Trees__PearTree__Var-01__.json`, `VVL_07_0021__Trees__PlumTree__Var-01__.json`.
+- Changed: `02__Src__AppModules/24__System__Vegetation/01__Core__Engine/Na__Vegetation__BushBuilder__.js` 1.2.0 -> 1.3.0, `Na__Vegetation__Contour__.js` 1.3.0 -> 1.3.1, `Na__Vegetation__AppConfig__.json` 1.5.0 -> 1.5.1, `README__Vegetation__.md`; `53__Vegetation__AssetLibrary`: `VegetationLibrary__Schema__AssetData__1.0.0__.json`, `Na__Vegetation__BuildUtil__Library__.py` 1.1.0 -> 1.2.0, `VegetationLibrary__Index__.json`.
+- ValeVision 3D v2.99.39 has the same change; `CanopyTree` and all three tree asset JSON files are byte-identical across both apps.
+- Service worker token: none of its own. No module gains or renames an export; `2026-12-14-03` from v2.190.23 is in the working tree and not yet pushed.
+
+**Tested**
+- `Na__Vegetation__BuildUtil__Library__.py validate` and `index --check`: 18 assets, 0 errors, 0 warnings, index current; `vv3d_json_columnify.py --check --tight` OK on all three tree files.
+- `tv3d_check`: passed, 0 problems on changed files, `Na__Verify__Exports__.mjs` PASS (675 files), module graph clean (known pre-existing false fail only).
+- Official `veg_engine_hash.mjs`: all 15 earlier assets `7cd2e83037ee8d69bf7977ffff7c0a47` (exact match to v2.189.0); the 3 new trees `d239e2d6135192388d873e6dd8064ccd` identical in TrueVision 3D and ValeVision 3D; all 18 assets `f2ccfd7d54ffccf3e601ed16bb5e85f9`.
+- Visual inspection across card seeds, 4 extra seeds per tree, close-ups, true-scale shrub line-up, real 3D WebGL `Na__Vegetation__SceneLayer__.js` + PureEngine planting bed (Front, Perspective, Right 3/4, Close-Up, Far Elevation, Bird's-Eye, 60% Transparency), and TrueVision 3D live Vegetation panel on JW02 (read-only local server, Worker blanked, nothing saved) confirming `VEGETATION: TREES` with all 18 cards rendered live.
+
+**Not tested**
+- Saving a project with trees to R2 / live web (uncommitted and unpushed); Layout Editor 2D sheet plants pass; MaxEngine AO pass; phone viewport.
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.23  -  14-Dec-2026
 ### Live Collaboration: Agents Work Alongside Adam, as in IdeaSpace
 
@@ -123,6 +371,50 @@
 
 # ---------------------------------------------------------
 
+## TrueVision3D v2.190.22  -  14-Dec-2026
+### Ctrl+Click Adds a Point on a Vector Open for Its Points, as Shift+Click Does
+
+**What Adam asked for** (14-Dec-2026)
+- "Ensure I can press Control-click on any of the vectors to insert new points. This baby should already exist, but
+  if not, add it."
+- Asked for IdeaSpace's whiteboard (IdeaSpace v0.0.74), built here first as the drawing tools' one source.
+
+**Now**
+- With a vector open for its points (double-click into it), Ctrl+click on an edge adds a point there, exactly
+  as Shift+click always has. The diamond shows while Ctrl or Shift is held over the edge, and goes when it is let go.
+- One test decides it, `Na__LeTools__IsInsertPress(event)`: Shift or Ctrl, never both, and never with Alt or Meta.
+  The press, the hover and the held key all ask it, so they cannot disagree.
+- Nothing is lost: Ctrl on an open vector's edge only ever asked to add the vector to the selection it was already
+  in. On a point or the fill, and outside an open vector, Ctrl does what it did before.
+
+**Where** (all in `02__Src__AppModules/51__System__LayoutEditor/30__System__SheetTools/`)
+- `Na__LayoutEditor__SheetTools__HitResolution__.js` (1.12.0): the new test; `RefreshShapeInsert` takes "insert"
+  for "shift".
+- `Na__LayoutEditor__SheetTools__PointerPress__.js` (1.11.0): the press asks the test.
+- `Na__LayoutEditor__SheetTools__PointerDrag__.js` (1.20.0): the hover asks the test.
+- `Na__LayoutEditor__SheetTools__Keyboard__.js` (1.19.0): `Na__LeTools__InsertKeyRedraw`, for Shift or Ctrl held or
+  let go; ShiftRedraw no longer draws the diamond.
+- `Na__LayoutEditor__SheetTools__.js` (1.40.0): Shift and Control key-down and key-up call it.
+- `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.22): service worker token
+  `2026-12-14-02` (v2.190.21's was `2026-12-14-01`).
+
+**Not changed**
+- The hotkey files: TrueVision's and IdeaSpace's copies have drifted apart, so the new key is written only into
+  IdeaSpace's own hotkey file. TrueVision's help still says Shift-click.
+- The arrow-key axis lock and its squaring up to other points (`Na__LeAxis__Apply`) were already here; IdeaSpace's
+  side only had to let the arrows reach them.
+
+**Tested**
+- Node's syntax check of the five modules.
+- In IdeaSpace's sandbox, the five synced byte for byte: Ctrl+click on an edge added a point and saved; Ctrl and
+  Shift held showed and hid the diamond; Delete took only the picked point; one undo put it back.
+
+**Not tested**
+- TrueVision's own page (a sheet in the app): nothing here runs differently there, but it was not opened; the live
+  site (nothing pushed).
+
+# ---------------------------------------------------------
+
 ## TrueVision3D v2.190.21  -  14-Dec-2026
 ### Annotations: Notes and Drawn Volumes on the Model, Ported From ValeVision 3D
 
@@ -196,6 +488,37 @@
 **Not tested**
 - Snapping to an edge or a face, Tab and Control by hand; a tablet or other touch device; a sheet exported with a
   volume in its view; the live site (nothing pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.20  -  12-Dec-2026
+### The Measurements Box's Scale Chip Can Open a Scale List, for a Host That Offers One
+
+**What Adam asked for** (12-Dec-2026, of IdeaSpace's whiteboard)
+- "see the VCB In refular drawing space? add a way to change that scale like the CAD System so i can scale draw in
+  the whiteboard space, add where you click the 1:1 a dropdown list with the options appears".
+
+**Why it is here**
+- The VCB is TrueVision's Measurements box, which IdeaSpace uses as a library: new drawing behaviour is built here
+  first (Adam, 19-Nov-2026).
+
+**Now**
+- A host can offer the sheet's scale to be picked: `Na__LeScalePick__Set({ choices, current, pick })`. The chip
+  then becomes a button with a caret; a click opens a list of scales above the box, the one in use ticked; Up, Down,
+  Enter and Escape work while it is open. Picking calls the host's `pick(denominator)`, the box reads again at the
+  new scale and the line above says "Drawing at 1:50". While the box rests, the chip still shows the scale on offer.
+- The chip is a button only when the reading is at the offered scale (never on Paper, never over another drawing's
+  scale). `current()` answering null puts the offer on hold.
+- **TrueVision itself offers nothing,** so in TrueVision the chip is the same plain label as before.
+
+**Where**
+- `51__System__LayoutEditor/30__System__SheetTools/`: `Na__LayoutEditor__Measurements__ScalePicker__.js` (new, 1.0.0),
+  `Na__LayoutEditor__Measurements__.js` (1.11.0).
+- `10__Core__SheetSurface/Na__LayoutEditor__Styles__Main__.css` (the chip's caret and the list),
+  `03__Core__Config/Na__LayoutEditor__AppConfig__.json` (labels `MeasureScalePickList`, `MeasureScalePickTitle`,
+  `MeasureScalePicked`); service worker token `2026-12-12-01`.
+
+**Tested**
+- In IdeaSpace (the synced copy), see IdeaSpace's DEVLOG for the same date. `node --check` on both modules.
 
 # ---------------------------------------------------------
 ## TrueVision3D v2.190.19  -  09-Dec-2026

@@ -19,6 +19,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 0.0.2
+// - Added Matrix3/Matrix4 support and coverage for Walk/Fly soft-start
+//   acceleration, 20% slower touring config, hidden/ghostable collision mesh
+//   filtering, world-space rotated wall-slide normals, and overhang safety.
+//
 // 30-Nov-2026 - Version 0.0.1
 // - Initial test suite covering 3D dolly-zoom invariants, indoor wall-clamp,
 //   Walk/Fly direct handoff, plinth free-fall protection, and mode banner UI.
@@ -88,6 +93,14 @@ import { tmpdir } from 'node:os';
             const x2 = this.x * cy + z1 * sy;
             const z2 = -this.x * sy + z1 * cy;
             return this.set(x2, y1, z2);
+        }
+        applyMatrix3(m) {
+            const x = this.x, y = this.y, z = this.z, e = m.elements;
+            return this.set(
+                e[0] * x + e[3] * y + e[6] * z,
+                e[1] * x + e[4] * y + e[7] * z,
+                e[2] * x + e[5] * y + e[8] * z
+            );
         }
     }
 
@@ -162,11 +175,47 @@ import { tmpdir } from 'node:os';
                 }
                 if (tmin <= tmax && tmin >= this.near && tmin <= this.far) {
                     const pt = this.origin.clone().addScaledVector(this.direction, tmin);
-                    hits.push({ distance : tmin, point : pt, object : m, face : { normal : new Vector3(0, 0, 1) } });
+                    const n  = m._faceNormal ? m._faceNormal.clone() : new Vector3(0, 0, 1);
+                    hits.push({ distance : tmin, point : pt, object : m, face : { normal : n } });
                 }
             }
             hits.sort((a, b) => a.distance - b.distance);
             return hits;
+        }
+    }
+
+    class Matrix4 {
+        constructor() {
+            this.elements = [1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1];
+        }
+        makeRotationY(theta) {
+            const c = Math.cos(theta), s = Math.sin(theta);
+            this.elements = [c, 0, -s, 0,  0, 1, 0, 0,  s, 0, c, 0,  0, 0, 0, 1];
+            return this;
+        }
+    }
+
+    class Matrix3 {
+        constructor() {
+            this.elements = [1, 0, 0,  0, 1, 0,  0, 0, 1];
+        }
+        getNormalMatrix(m4) {
+            const me = m4.elements;
+            const t11 = me[0], t12 = me[4], t13 = me[8];
+            const t21 = me[1], t22 = me[5], t23 = me[9];
+            const t31 = me[2], t32 = me[6], t33 = me[10];
+            const c11 = t22 * t33 - t23 * t32;
+            const c12 = t23 * t31 - t21 * t33;
+            const c13 = t21 * t32 - t22 * t31;
+            const det = t11 * c11 + t12 * c12 + t13 * c13;
+            if (Math.abs(det) < 1e-12) return this;
+            const inv = 1 / det;
+            this.elements = [
+                c11 * inv, (t13 * t32 - t12 * t33) * inv, (t12 * t23 - t13 * t22) * inv,
+                c12 * inv, (t11 * t33 - t13 * t31) * inv, (t13 * t21 - t11 * t23) * inv,
+                c13 * inv, (t12 * t31 - t11 * t32) * inv, (t11 * t22 - t12 * t21) * inv
+            ];
+            return this;
         }
     }
 
@@ -176,7 +225,7 @@ import { tmpdir } from 'node:os';
         clamp    : (v, min, max) => Math.min(Math.max(v, min), max)
     };
 
-    globalThis.__THREE = { Vector3, Euler, Quaternion, Box3, Raycaster, MathUtils };
+    globalThis.__THREE = { Vector3, Euler, Quaternion, Box3, Matrix3, Matrix4, Raycaster, MathUtils };
 
 // endregion -------------------------------------------------------------------
 
@@ -283,6 +332,7 @@ import { tmpdir } from 'node:os';
 
     const WalkLogic = await loadShipped('10__NavigationAndCameras/Na__Navmode__WalkMode__SystemLogic.js', [
         'const THREE = globalThis.__THREE;',
+        'const MeshBVH = null, acceleratedRaycast = null;',
         'const Na__Math__ConvertMmToUnits = (...a) => globalThis.__Units.Na__Math__ConvertMmToUnits(...a);'
     ].join('\n'), 'WalkLogic');
     globalThis.__WalkLogic = WalkLogic;
@@ -645,6 +695,149 @@ import { tmpdir } from 'node:os';
             'Navigation Mode Toast stays hidden while 2D drawing hides the navigation toolbar',
             !pill.classList.contains('na-nav-mode-toast--visible')
         );
+    }
+
+    // 9. Shipped AppConfig carries 20% slower touring speeds, full Walk capsule height, and acceleration settings
+    {
+        const walkCfg = shippedConfig.Navmode__Settings.Navmode__WalkMode;
+        const flyCfg  = shippedConfig.Navmode__Settings.Navmode__FlyMode;
+        check(
+            'AppConfig sets Walk speed to 2800 mm/s, capsule height to 1750 mm, and acceleration/deceleration factors',
+            walkCfg.Navmode__WalkMode__MovementSpeedMmPerSec === 2800
+            && walkCfg.Navmode__WalkMode__CapsuleHeightMm === 1750
+            && walkCfg.Navmode__WalkMode__AccelerationFactor > 0
+            && walkCfg.Navmode__WalkMode__DecelerationFactor > walkCfg.Navmode__WalkMode__AccelerationFactor,
+            JSON.stringify(walkCfg)
+        );
+        check(
+            'AppConfig sets Fly speeds to 4000 / 3200 mm/s and keyboard rotate to 1.12 rad/s with acceleration factor',
+            flyCfg.Navmode__FlyMode__MovementSpeedMmPerSec === 4000
+            && flyCfg.Navmode__FlyMode__VerticalSpeedMmPerSec === 3200
+            && flyCfg.Navmode__FlyMode__KeyboardRotateRadPerSec === 1.12
+            && flyCfg.Navmode__FlyMode__AccelerationFactor > 0,
+            JSON.stringify(flyCfg)
+        );
+    }
+
+    // 10. Soft-start acceleration prevents massive leaps on brief taps while cruising at full 20% slower speed on holds
+    {
+        const fov20 = focalToFov(20);
+        const cam   = makeCamera(0, 1.55, 0, 0, 0, fov20);
+        const ctrl  = makeControls(cam, 0, 1.55, -5);
+        const floor = makeMesh(-50, -0.2, -50, 50, 0, 50, 'Proposed__Floors');
+        const root  = {
+            traverse        : (fn) => [floor].forEach(fn),
+            traverseVisible : (fn) => [floor].forEach(fn)
+        };
+
+        WalkLogic.Na__WalkMode__Initialize({}, cam, {}, shippedConfig.Navmode__Settings.Navmode__WalkMode);
+        WalkLogic.Na__WalkMode__SetCollisionMeshes(root);
+        WalkLogic.Na__WalkMode__Activate(ctrl);
+
+        // 100 ms tap (6 frames at 16.67 ms), then 300 ms release settle
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 6; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        WalkLogic.Na__WalkMode__SetMovementInput(0, 0, false);
+        for (let i = 0; i < 18; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        const walkTapDistMm = Math.abs(cam.position.z) * 1000;
+
+        check(
+            'Walk 100 ms brief tap nudges gently (< 100 mm) instead of leaping 350 mm',
+            walkTapDistMm > 5 && walkTapDistMm < 100,
+            `walkTapDistMm=${walkTapDistMm.toFixed(1)} mm`
+        );
+
+        // Sustained hold reaches ~2800 mm/s cruise speed
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 90; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        const zBeforeCruiseSample = cam.position.z;
+        for (let i = 0; i < 60; i++) WalkLogic.Na__WalkMode__Update(16.67); // 1.000 s at full cruise
+        const walkCruiseMmPerSec = Math.abs(cam.position.z - zBeforeCruiseSample) * 1000;
+
+        check(
+            'Walk sustained hold reaches configured 2800 mm/s cruise speed',
+            Math.abs(walkCruiseMmPerSec - 2800) < 40,
+            `walkCruiseMmPerSec=${walkCruiseMmPerSec.toFixed(1)} mm/s`
+        );
+        WalkLogic.Na__WalkMode__Deactivate(ctrl);
+
+        // Same check for Fly Mode
+        cam.position.set(0, 1.55, 0);
+        FlyLogic.Na__FlyMode__Initialize({}, cam, {}, shippedConfig.Navmode__Settings.Navmode__FlyMode);
+        FlyLogic.Na__FlyMode__Activate(ctrl);
+        FlyLogic.Na__FlyMode__SetMovementInput(1, 0, 0);
+        for (let i = 0; i < 6; i++) FlyLogic.Na__FlyMode__Update(16.67);
+        FlyLogic.Na__FlyMode__SetMovementInput(0, 0, 0);
+        for (let i = 0; i < 18; i++) FlyLogic.Na__FlyMode__Update(16.67);
+        const flyTapDistMm = Math.abs(cam.position.z) * 1000;
+
+        check(
+            'Fly 100 ms brief tap nudges gently (< 120 mm) instead of leaping 500 mm',
+            flyTapDistMm > 5 && flyTapDistMm < 120,
+            `flyTapDistMm=${flyTapDistMm.toFixed(1)} mm`
+        );
+        FlyLogic.Na__FlyMode__Deactivate(ctrl);
+    }
+
+    // 11. Hidden ancestor layers, ghostable foliage/decor, rotated wall normals, and overhead stairs behave accurately
+    {
+        const fov20 = focalToFov(20);
+        const cam   = makeCamera(0, 1.55, 0, 0, 0, fov20);
+        const ctrl  = makeControls(cam, 0, 1.55, -5);
+        const floor = makeMesh(-20, -0.2, -20, 20, 0, 20, 'Proposed__Floors');
+
+        // Hidden Existing wall at z = -1.0 m (ancestor group visible = false)
+        const hiddenGroup = { name : '01__Existing__Walls', visible : false, parent : null };
+        const hiddenWall  = makeMesh(-5, 0, -1.1, 5, 3, -0.9, 'ExistingWall');
+        hiddenWall.parent = hiddenGroup;
+
+        // Visible plant mesh at z = -1.5 m (should be ghosted by Vegetation filter)
+        const plantMesh = makeMesh(-2, 0, -1.6, 2, 2, -1.4, '02__Existing__Vegetation__Shrub');
+
+        // Overhead stair flight passing at y = [1.30 .. 1.45] above z = [-3 .. -1] (must NEVER pop walker onto upper flight)
+        const upperStair = makeMesh(-2, 1.30, -3.0, 2, 1.45, -1.0, 'Proposed__Staircases__UpperFlight');
+
+        // Diagonal/rotated wall at x = -0.35 m whose geometry local normal is (0, 0, 1) but rotated +90 deg around Y -> world (+1, 0, 0)
+        const rotatedWall = makeMesh(-0.55, 0, -10, -0.35, 3, 10, 'RotatedSideWall');
+        rotatedWall._faceNormal = new Vector3(0, 0, 1);
+        rotatedWall.matrixWorld = new Matrix4().makeRotationY(Math.PI * 0.5);
+
+        const meshes = [floor, hiddenWall, plantMesh, upperStair, rotatedWall];
+        const root   = {
+            traverse        : (fn) => meshes.forEach(fn),
+            traverseVisible : (fn) => meshes.forEach(fn)
+        };
+
+        WalkLogic.Na__WalkMode__Initialize({}, cam, {}, shippedConfig.Navmode__Settings.Navmode__WalkMode);
+        WalkLogic.Na__WalkMode__SetCollisionMeshes(root);
+        WalkLogic.Na__WalkMode__Activate(ctrl);
+
+        // Walk straight forward (-Z) for 1.5 s through hidden wall (z=-1.0), plant (z=-1.5), and under upper stair (y=1.30)
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 90; i++) WalkLogic.Na__WalkMode__Update(16.67);
+
+        check(
+            'Walk passes cleanly through hidden ancestor wall and Vegetation prop without snagging',
+            cam.position.z < -2.0,
+            `got z=${cam.position.z.toFixed(3)}`
+        );
+        check(
+            'Walk passes underneath overhanging stair flight (1.30 m) without popping upward onto it',
+            Math.abs(cam.position.y - 1.55) < 1e-3,
+            `got y=${cam.position.y.toFixed(3)}`
+        );
+
+        // Now steer diagonally forward-left (-X, -Z) into rotatedWall (x = -0.35): must slide smoothly along -Z using world normal (+X)!
+        const zBeforeSlide = cam.position.z;
+        WalkLogic.Na__WalkMode__SetMovementInput(1, -1, false);
+        for (let i = 0; i < 45; i++) WalkLogic.Na__WalkMode__Update(16.67);
+
+        check(
+            'Rotated wall transforms local face normal to world space so walker slides smoothly along -Z instead of freezing',
+            cam.position.z < zBeforeSlide - 0.8 && cam.position.x > -0.15,
+            `z went ${zBeforeSlide.toFixed(2)} -> ${cam.position.z.toFixed(2)}, x=${cam.position.x.toFixed(3)}`
+        );
+        WalkLogic.Na__WalkMode__Deactivate(ctrl);
     }
 
 // endregion -------------------------------------------------------------------

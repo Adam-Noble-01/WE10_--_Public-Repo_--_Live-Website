@@ -263,9 +263,12 @@
     const Na__DoorAnim__PREFIX_ROT             = 'ROT';                          // <-- Rotation point prefix
     const Na__DoorAnim__MOD_ROT_TAG            = '__ROT__';                      // <-- Rotation modifier tag in MOD name
     const Na__DoorAnim__MOD_MVE_TAG            = '__MVE__';                      // <-- Translation modifier tag in MOD name
+    const Na__DoorAnim__MOD_HIDE_TAG           = '__HIDE__';                     // <-- Staged visibility-hide modifier tag (e.g. stowed sofa cushions)
     const Na__DoorAnim__MOD_FIXED_TAG          = '__FIXED__';                    // <-- Fixed (non-animated) modifier tag in MOD name
-    const Na__DoorAnim__DEG_REGEX              = /(-?\d+)-Deg/i;                  // <-- Regex to extract degrees from MOD name (supports negative)
-    const Na__DoorAnim__MVE_REGEX              = /__MVE__([XYZ])([+\-]\d+)-mm/i; // <-- Regex to extract MVE axis + signed mm magnitude
+    const Na__DoorAnim__DEG_REGEX              = /([+\-]?\d+)-Deg/i;             // <-- Regex to extract degrees from MOD name (supports +/-)
+    const Na__DoorAnim__ROT_SPEC_REGEX         = /__ROT__(?:([XYZ]))?([+\-]?\d+)-Deg(?:__T(\d{1,3})-(\d{1,3}))?/i; // <-- Axis (opt, default Y) + signed deg + opt stage window Taa-bb
+    const Na__DoorAnim__MVE_REGEX              = /__MVE__([XYZ])([+\-]\d+)-mm(?:__T(\d{1,3})-(\d{1,3}))?/i;        // <-- MVE axis + signed mm + opt stage window Taa-bb
+    const Na__DoorAnim__HIDE_REGEX             = /__HIDE__(?:T(\d{1,3}))?/i;                                        // <-- Hide threshold (0..100, default 50): hidden once progress >= threshold
     const Na__DoorAnim__Y_AXIS                 = new THREE.Vector3(0, 1, 0);     // <-- Vertical rotation axis (Y-up from GLB Builder export)
     const Na__DoorAnim__X_AXIS                 = new THREE.Vector3(1, 0, 0);     // <-- Local X axis (panel slide direction in SketchUp authoring)
     const Na__DoorAnim__Z_AXIS                 = new THREE.Vector3(0, 0, 1);     // <-- Local Z axis (depth axis after Z-up -> Y-up conjugation)
@@ -277,9 +280,10 @@
 
     // MODULE CONSTANTS | MOD Animation Type Tags
     // ------------------------------------------------------------
-    const Na__DoorAnim__MOD_TYPE_ROT_ONLY      = 'ROT_ONLY';                     // <-- MOD###__ROT__<deg>-Deg__<tag>
-    const Na__DoorAnim__MOD_TYPE_ROT_MVE       = 'ROT_MVE';                      // <-- MOD###__ROT__<deg>-Deg__MVE__<axis><signed-mm>-mm__<tag>
+    const Na__DoorAnim__MOD_TYPE_ROT_ONLY      = 'ROT_ONLY';                     // <-- MOD###__ROT__[X|Y|Z]<deg>-Deg__<tag>
+    const Na__DoorAnim__MOD_TYPE_ROT_MVE       = 'ROT_MVE';                      // <-- MOD###__ROT__...__MVE__<axis><signed-mm>-mm__<tag>
     const Na__DoorAnim__MOD_TYPE_MVE_ONLY      = 'MVE_ONLY';                     // <-- MOD###__MVE__<axis><signed-mm>-mm__<tag>
+    const Na__DoorAnim__MOD_TYPE_HIDE_ONLY     = 'HIDE_ONLY';                    // <-- MOD###__HIDE__[T<pct>]__<tag>
     const Na__DoorAnim__MOD_TYPE_FIXED         = 'FIXED';                        // <-- MOD###__FIXED__<tag>
     // ------------------------------------------------------------
 
@@ -319,10 +323,12 @@
     // MODULE VARIABLES | Fixtures: Open on a Press Only (overridden by config, v1.12.0)
     // ------------------------------------------------------------
     let Na__DoorAnim__Config__FixturesEnabled            = true;                // <-- Off: fixture ADRs are not registered (they stay shut and static)
-    let Na__DoorAnim__Config__FixtureAdrNameTokens       = ['CabinetFixture'];  // <-- An ADR name carrying one is a fixture, wherever it was exported
-    let Na__DoorAnim__Config__FixtureCategoryNameTokens  = ['ProposedFixtures', 'ExistingFixtures'];   // <-- Every ADR in these categories is a fixture
+    let Na__DoorAnim__Config__FixtureAdrNameTokens       = ['CabinetFixture', 'SofaBed']; // <-- An ADR name carrying one is a fixture/furniture, wherever it was exported
+    let Na__DoorAnim__Config__FixtureCategoryNameTokens  = ['ProposedFixtures', 'ExistingFixtures', 'ProposedFurniture', 'ExistingFurniture']; // <-- Every ADR in these categories opens on a press only
     let Na__DoorAnim__Config__FixtureDurationMs          = 500;                 // <-- A cupboard door or a drawer moves a little quicker than a room door
+    let Na__DoorAnim__Config__FurnitureDurationMs        = 2200;                // <-- Multi-stage interactive furniture (e.g. sofa bed unfolding) animates smoothly so every stage reads clearly
     const Na__DoorAnim__FIXTURE_DRAWER_TOKEN             = 'Drawer';            // <-- In a MOD's tag: MOD001__MVE__Z+400-mm__CabinetDrawer
+    const Na__DoorAnim__FIXTURE_SOFABED_TOKEN            = 'SofaBed';           // <-- In an ADR's name: ADR__SofaBed__SwyftModel04Large__...
     // ------------------------------------------------------------
 
 
@@ -479,26 +485,71 @@
 
     // HELPER FUNCTION | Classify a MOD Object by its Name
     // ------------------------------------------------------------
-    // Returns one of MOD_TYPE_ROT_ONLY | ROT_MVE | MVE_ONLY | FIXED, or null if unrecognised.
+    // Returns one of MOD_TYPE_ROT_ONLY | ROT_MVE | MVE_ONLY | HIDE_ONLY | FIXED, or null if unrecognised.
     // Order matters: __ROT__ + __MVE__ must be checked before plain __ROT__.
     function Na__DoorAnim__ClassifyMod(modName) {
         if (!modName) return null;
         const hasRot   = modName.indexOf(Na__DoorAnim__MOD_ROT_TAG)   !== -1;
         const hasMve   = modName.indexOf(Na__DoorAnim__MOD_MVE_TAG)   !== -1;
+        const hasHide  = modName.indexOf(Na__DoorAnim__MOD_HIDE_TAG)  !== -1;
         const hasFixed = modName.indexOf(Na__DoorAnim__MOD_FIXED_TAG) !== -1;
 
-        if (hasRot && hasMve) return Na__DoorAnim__MOD_TYPE_ROT_MVE;             // <-- Bifold slave: rotates + slides
+        if (hasRot && hasMve) return Na__DoorAnim__MOD_TYPE_ROT_MVE;             // <-- Bifold slave / multi-stage mechanism: rotates + slides
         if (hasRot)           return Na__DoorAnim__MOD_TYPE_ROT_ONLY;            // <-- Interior / bifold master / hinged
-        if (hasMve)           return Na__DoorAnim__MOD_TYPE_MVE_ONLY;            // <-- Sliding moving leaf
-        if (hasFixed)         return Na__DoorAnim__MOD_TYPE_FIXED;               // <-- Sliding fixed leaf (no animation)
+        if (hasMve)           return Na__DoorAnim__MOD_TYPE_MVE_ONLY;            // <-- Sliding moving leaf / drawer / seat deck (may also carry __HIDE__)
+        if (hasHide)          return Na__DoorAnim__MOD_TYPE_HIDE_ONLY;           // <-- Stowed/hideable loose part (e.g. cushions)
+        if (hasFixed)         return Na__DoorAnim__MOD_TYPE_FIXED;               // <-- Static frame / fixed leaf (no animation)
         return null;
     }
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Parse MVE Axis + Signed Magnitude from MOD Name
+    // HELPER FUNCTION | Parse Optional Staged Window T<start>-<end> (0..100 -> [0..1])
     // ------------------------------------------------------------
-    // Returns { axis: 'X'|'Y'|'Z', signedMm: <signed integer> } or null if not present.
+    function Na__DoorAnim__ParseStageRange(startStr, endStr) {
+        if (startStr === undefined || endStr === undefined) {
+            return { stageStart: 0, stageEnd: 1 };
+        }
+        const s = parseInt(startStr, 10);
+        const e = parseInt(endStr, 10);
+        if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) {
+            return { stageStart: 0, stageEnd: 1 };
+        }
+        return {
+            stageStart : Math.max(0, Math.min(1, s / 100)),
+            stageEnd   : Math.max(0, Math.min(1, e / 100))
+        };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Parse Rotation Axis, Signed Degrees and Optional Stage Window
+    // ------------------------------------------------------------
+    // Backward-compatible: `MOD001__ROT__90-Deg__...` omits axis -> defaults to Y, stage [0..1].
+    // Extended: `MOD004__ROT__X+90-Deg__T62-100__...` -> axis 'X', degrees +90, stage [0.62..1.00].
+    function Na__DoorAnim__ParseRotSpecFromName(modName) {
+        const match = Na__DoorAnim__ROT_SPEC_REGEX.exec(modName);
+        if (match) {
+            const axis    = match[1] ? match[1].toUpperCase() : 'Y';
+            const degrees = parseInt(match[2], 10);
+            const stage   = Na__DoorAnim__ParseStageRange(match[3], match[4]);
+            if (Number.isFinite(degrees) && degrees !== 0) {
+                return { axis: axis, degrees: degrees, stageStart: stage.stageStart, stageEnd: stage.stageEnd };
+            }
+        }
+        return {
+            axis       : 'Y',
+            degrees    : Na__DoorAnim__ParseDegreesFromName(modName),
+            stageStart : 0,
+            stageEnd   : 1
+        };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Parse MVE Axis, Signed Magnitude and Optional Stage Window
+    // ------------------------------------------------------------
+    // Returns { axis: 'X'|'Y'|'Z', signedMm: <signed integer>, stageStart, stageEnd } or null.
     function Na__DoorAnim__ParseMveFromName(modName) {
         const match = Na__DoorAnim__MVE_REGEX.exec(modName);
         if (!match) return null;
@@ -506,7 +557,52 @@
         const axis     = match[1].toUpperCase();                                 // <-- X | Y | Z
         const signedMm = parseInt(match[2], 10);                                 // <-- Signed integer mm (e.g. +1200, -600)
         if (!Number.isFinite(signedMm)) return null;
-        return { axis: axis, signedMm: signedMm };
+        const stage = Na__DoorAnim__ParseStageRange(match[3], match[4]);
+        return { axis: axis, signedMm: signedMm, stageStart: stage.stageStart, stageEnd: stage.stageEnd };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Parse Optional __HIDE__[T<pct>] Visibility Threshold
+    // ------------------------------------------------------------
+    function Na__DoorAnim__ParseHideFromName(modName) {
+        if (!modName || modName.indexOf(Na__DoorAnim__MOD_HIDE_TAG) === -1) return null;
+        const match = Na__DoorAnim__HIDE_REGEX.exec(modName);
+        let threshold = 0.5;
+        if (match && match[1] !== undefined) {
+            const pct = parseInt(match[1], 10);
+            if (Number.isFinite(pct)) threshold = Math.max(0.01, Math.min(0.99, pct / 100));
+        }
+        return { enabled: true, threshold: threshold };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Remap Unified [0..1] Progress Onto a Staged Sub-Window
+    // ------------------------------------------------------------
+    // Full-range [0..1] windows return progress untouched (legacy byte-for-byte parity).
+    // Staged sub-windows remap into [0..1] with smoothstep easing inside the window.
+    function Na__DoorAnim__EvaluateStageProgress(progress, stageStart, stageEnd) {
+        const start = Number.isFinite(stageStart) ? stageStart : 0;
+        const end   = Number.isFinite(stageEnd)   ? stageEnd   : 1;
+        if (start <= 0 && end >= 1) return progress;
+        if (progress <= start) return 0;
+        if (progress >= end)   return 1;
+        const u = (progress - start) / Math.max(end - start, 1e-6);
+        return u * u * (3 - 2 * u);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Does Any Panel Use Staged Sub-Windows or Hide Modifiers?
+    // ------------------------------------------------------------
+    function Na__DoorAnim__HasStagedPanels(panels) {
+        if (!Array.isArray(panels)) return false;
+        return panels.some((panel) =>
+            panel.hideEnabled === true
+            || panel.rotStageStart > 0 || panel.rotStageEnd < 1
+            || panel.mveStageStart > 0 || panel.mveStageEnd < 1
+        );
     }
     // ------------------------------------------------------------
 
@@ -695,10 +791,18 @@
             initialPosition    : modObject.position.clone(),                     // <-- MOD initial local position
             initialQuaternion  : modObject.quaternion.clone(),                   // <-- MOD initial local quaternion
             targetAngleRad     : 0,                                              // <-- Populated for ROT_ONLY / ROT_MVE
+            rotAxisLetter      : 'Y',                                            // <-- Local rotation axis letter ('X' | 'Y' | 'Z', default 'Y')
+            rotAxisVector      : Na__DoorAnim__Y_AXIS,                           // <-- Local rotation axis vector
+            rotStageStart      : 0,                                              // <-- Optional staged ROT window start [0..1]
+            rotStageEnd        : 1,                                              // <-- Optional staged ROT window end   [0..1]
             pivotLocalPosition : null,                                           // <-- Populated for ROT_ONLY / ROT_MVE
-            rotationSign       : 1,                                              // <-- -1 for mirrored doors (corrects reversed swing)
+            rotationSign       : 1,                                              // <-- -1 for mirrored vertical-axis doors (corrects reversed swing)
             mveAxisVector      : null,                                           // <-- Populated for ROT_MVE / MVE_ONLY
             mveDistanceUnits   : 0,                                              // <-- Signed distance in Three.js scene units
+            mveStageStart      : 0,                                              // <-- Optional staged MVE window start [0..1]
+            mveStageEnd        : 1,                                              // <-- Optional staged MVE window end   [0..1]
+            hideEnabled        : false,                                          // <-- True when MOD carries __HIDE__ (e.g. stowed cushions)
+            hideThreshold      : 0.5,                                            // <-- Progress threshold above which the MOD hides
             state              : Na__DoorAnim__STATE_CLOSED,                    // <-- Independent-panel state
             currentProgress    : 0,                                              // <-- Independent open fraction [0..1]
             animStartProgress  : 0,                                              // <-- Independent animation start
@@ -709,12 +813,17 @@
         };
 
         if (type === Na__DoorAnim__MOD_TYPE_ROT_ONLY || type === Na__DoorAnim__MOD_TYPE_ROT_MVE) {
-            const targetAngleDeg = Na__DoorAnim__ParseDegreesFromName(modObject.name);
-            panel.targetAngleRad = THREE.MathUtils.degToRad(targetAngleDeg);
-            // Combine mirror compensation (geometry handedness) with interior-door
-            // inversion (legacy SU-logic sign vs TV-calibrated bifold convention).
-            panel.rotationSign   = Na__DoorAnim__ResolveMirrorSign(adrObject)
-                                 * Na__DoorAnim__ResolveInteriorInversionSign(adrObject);
+            const rotSpec        = Na__DoorAnim__ParseRotSpecFromName(modObject.name);
+            panel.targetAngleRad = THREE.MathUtils.degToRad(rotSpec.degrees);
+            panel.rotAxisLetter  = rotSpec.axis;
+            panel.rotAxisVector  = Na__DoorAnim__ResolveAxisVector(rotSpec.axis);
+            panel.rotStageStart  = rotSpec.stageStart;
+            panel.rotStageEnd    = rotSpec.stageEnd;
+            // Vertical-axis (Y) mirror compensation and legacy interior-door inversion;
+            // horizontal-axis (X/Z) pitch mechanisms are authored directly in glTF Y-up space.
+            panel.rotationSign   = rotSpec.axis === 'Y'
+                ? Na__DoorAnim__ResolveMirrorSign(adrObject) * Na__DoorAnim__ResolveInteriorInversionSign(adrObject)
+                : 1;
 
             // Each rotating MOD is paired with the next ROT### sibling under the ADR.
             // We search the ADR's children index-by-index so multi-MOD doors
@@ -734,9 +843,17 @@
             if (mve) {
                 panel.mveAxisVector    = Na__DoorAnim__ResolveAxisVector(mve.axis);
                 panel.mveDistanceUnits = Na__Math__ConvertMmToUnits(mve.signedMm);
+                panel.mveStageStart    = mve.stageStart;
+                panel.mveStageEnd      = mve.stageEnd;
             } else {
                 console.warn(`[DoorAnimation] Could not parse MVE from MOD name "${modObject.name}"`);
             }
+        }
+
+        const hideSpec = Na__DoorAnim__ParseHideFromName(modObject.name);
+        if (hideSpec) {
+            panel.hideEnabled   = true;
+            panel.hideThreshold = hideSpec.threshold;
         }
 
         return panel;
@@ -766,6 +883,12 @@
                 }
             }
         }
+
+        // Sort both lists deterministically by name (natural numeric order) so SketchUp's
+        // internal entity-collection ordering can never swap ROT001 / ROT002 pairings.
+        const compareNames = (a, b) => String(a && a.name || '').localeCompare(String(b && b.name || ''), undefined, { numeric: true });
+        allRotSiblings.sort(compareNames);
+        rotatingModSiblings.sort(compareNames);
 
         const modIndex = rotatingModSiblings.indexOf(modObject);
         if (modIndex === -1) return null;
@@ -804,12 +927,12 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | What a Fixture Is: a Drawer, a Sliding Door or a Hinged Door (v1.12.0)
+    // HELPER FUNCTION | What a Fixture or Interactive Furniture Piece Is (v1.13.0)
     // ------------------------------------------------------------
-    // The hint and the right-click menu name it; the MOD's tag says Drawer
-    // (Element Assembly Studio Pro: MOD001__MVE__Z+400-mm__CabinetDrawer).
+    // The hint and the right-click menu name it: 'sofabed', 'drawer', 'sliding', or 'door'.
     // ------------------------------------------------------------
-    function Na__DoorAnim__ResolveFixtureKind(panels) {
+    function Na__DoorAnim__ResolveFixtureKind(adrName, panels) {
+        if (String(adrName || '').indexOf(Na__DoorAnim__FIXTURE_SOFABED_TOKEN) !== -1) return 'sofabed';
         const moving = panels.filter((panel) => panel.type !== Na__DoorAnim__MOD_TYPE_FIXED);
         if (moving.some((panel) => String(panel.modObjectMesh && panel.modObjectMesh.name || '').indexOf(Na__DoorAnim__FIXTURE_DRAWER_TOKEN) !== -1)) return 'drawer';
         if (moving.length > 0 && moving.every((panel) => panel.type === Na__DoorAnim__MOD_TYPE_MVE_ONLY)) return 'sliding';
@@ -928,8 +1051,12 @@
                 // the base AnimationDurationMs verbatim; a fixture its own
                 // FixtureDurationMs (v1.12.0).
                 const isFixture             = fixture || Na__DoorAnim__IsFixtureName(adrName);
-                const isBifold              = Na__DoorAnim__IsBifoldDoor(panels);
-                const effectiveDurationMs   = isFixture ? Na__DoorAnim__Config__FixtureDurationMs : Na__DoorAnim__ResolveEffectiveDurationMs(panels);
+                const fixtureKind           = isFixture ? Na__DoorAnim__ResolveFixtureKind(adrName, panels) : null;
+                const hasStagedPanels       = Na__DoorAnim__HasStagedPanels(panels);
+                const isBifold              = !isFixture && !hasStagedPanels && Na__DoorAnim__IsBifoldDoor(panels);
+                const effectiveDurationMs   = (fixtureKind === 'sofabed' || hasStagedPanels)
+                    ? Na__DoorAnim__Config__FurnitureDurationMs
+                    : (isFixture ? Na__DoorAnim__Config__FixtureDurationMs : Na__DoorAnim__ResolveEffectiveDurationMs(panels));
                 const couplingMode          = Na__DoorAnim__ResolveCouplingMode(adrName, panels);
                 const isIndependentPanels   = couplingMode === Na__DoorAnim__COUPLING_INDEPENDENT;
                 const registryKey           = Na__DoorAnim__UniqueKey(target, adrName);
@@ -945,8 +1072,9 @@
                     adrName            : adrName,                                // <-- Door assembly name (the node's own: saved plan door keys use it)
                     registryKey        : registryKey,                            // <-- v1.12.0: its key in the registry ('<name>#2' for a second copy)
                     isFixture          : isFixture,                              // <-- v1.12.0: opens on a press only, never by proximity, never manual
-                    fixtureKind        : isFixture ? Na__DoorAnim__ResolveFixtureKind(panels) : null,   // <-- 'door' | 'drawer' | 'sliding'
-                    fromFixtureCategory: fixture,                                // <-- Found in a fixtures category (RefreshFixtures keeps these in step)
+                    fixtureKind        : fixtureKind,                            // <-- 'sofabed' | 'door' | 'drawer' | 'sliding' | null
+                    hasStagedPanels    : hasStagedPanels,                        // <-- v1.13.0: uses linear global clock with per-stage smoothstep
+                    fromFixtureCategory: fixture,                                // <-- Found in a fixtures/furniture category (RefreshFixtures keeps these in step)
                     panels             : panels,                                 // <-- NEW: multi-panel descriptor array
                     rotObjectMesh      : firstRotObject,                         // <-- First ROT (for Walk Mode proximity world position)
                     rotObjectLinework  : null,                                   // <-- Linework first ROT (linked later)
@@ -1894,6 +2022,9 @@
     function Na__DoorAnim__ApplyPanelTransform(modObject, panel, progress) {
         if (!modObject) return;
         Na__DoorAnim__ComputePanelLocalPose(panel, progress, modObject.position, modObject.quaternion);
+        if (panel.hideEnabled === true) {
+            modObject.visible = progress < panel.hideThreshold;
+        }
     }
     // ------------------------------------------------------------
 
@@ -1914,10 +2045,12 @@
 
         // Step 2: Apply rotation about the hinge pivot for ROT_* panels
         if (panel.type === Na__DoorAnim__MOD_TYPE_ROT_ONLY || panel.type === Na__DoorAnim__MOD_TYPE_ROT_MVE) {
-            // rotationSign is -1 for mirrored door instances so the local +Y
+            const rotProgress = Na__DoorAnim__EvaluateStageProgress(progress, panel.rotStageStart, panel.rotStageEnd);
+            const rotAxis     = panel.rotAxisVector || Na__DoorAnim__Y_AXIS;
+            // rotationSign is -1 for mirrored vertical-axis door instances so the local +Y
             // rotation maps to the intended world swing (see ResolveMirrorSign).
-            const angleRad = panel.targetAngleRad * progress * panel.rotationSign;
-            const rotQuat  = Na__DoorAnim__PoseQuaternion.setFromAxisAngle(Na__DoorAnim__Y_AXIS, angleRad);
+            const angleRad = panel.targetAngleRad * rotProgress * panel.rotationSign;
+            const rotQuat  = Na__DoorAnim__PoseQuaternion.setFromAxisAngle(rotAxis, angleRad);
             const pivot    = panel.pivotLocalPosition;
 
             // Pivot rotation: shift to pivot-origin, rotate, shift back, then post-multiply orientation.
@@ -1930,12 +2063,13 @@
         // Step 3: Apply linear translation for MVE_* panels (additive on top of any rotation)
         if (panel.type === Na__DoorAnim__MOD_TYPE_ROT_MVE || panel.type === Na__DoorAnim__MOD_TYPE_MVE_ONLY) {
             if (panel.mveAxisVector) {
-                const distance = panel.mveDistanceUnits * progress;
+                const mveProgress = Na__DoorAnim__EvaluateStageProgress(progress, panel.mveStageStart, panel.mveStageEnd);
+                const distance    = panel.mveDistanceUnits * mveProgress;
                 outPosition.addScaledVector(panel.mveAxisVector, distance);
             }
         }
 
-        // FIXED panels: no transform change (intentionally untouched).
+        // FIXED / HIDE_ONLY panels: no transform change (HIDE_ONLY toggles visibility in ApplyPanelTransform).
     }
     // ------------------------------------------------------------
 
@@ -1986,7 +2120,7 @@
             ? animationTarget.animDurationMs
             : 0;
         const rawT   = durationMs > 0 ? Math.min(animationTarget.animElapsedMs / durationMs, 1.0) : 1.0;
-        const easedT = Na__DoorAnim__EaseInOutCubic(rawT);
+        const easedT = animationTarget.hasStagedPanels === true ? rawT : Na__DoorAnim__EaseInOutCubic(rawT);
         const progress = animationTarget.animStartProgress
             + (animationTarget.animEndProgress - animationTarget.animStartProgress) * easedT;
 
@@ -2192,6 +2326,7 @@
             Na__DoorAnim__Config__FixtureAdrNameTokens      = readTokens('3dObject__Interaction__DoorAnimation__FixtureAdrNameTokens',      Na__DoorAnim__Config__FixtureAdrNameTokens);
             Na__DoorAnim__Config__FixtureCategoryNameTokens = readTokens('3dObject__Interaction__DoorAnimation__FixtureCategoryNameTokens', Na__DoorAnim__Config__FixtureCategoryNameTokens);
             Na__DoorAnim__Config__FixtureDurationMs         = readPositive('3dObject__Interaction__DoorAnimation__FixtureDurationMs',   Na__DoorAnim__Config__FixtureDurationMs);
+            Na__DoorAnim__Config__FurnitureDurationMs       = readPositive('3dObject__Interaction__DoorAnimation__FurnitureDurationMs', Na__DoorAnim__Config__FurnitureDurationMs);
         }
 
         // Initialized first: the scan's announcement reaches listeners that ask for a pick at once
@@ -2277,6 +2412,7 @@
         Na__DoorAnim__MOD_TYPE_ROT_ONLY,                                         // <-- Panel type names, for readers of a record's panels
         Na__DoorAnim__MOD_TYPE_ROT_MVE,
         Na__DoorAnim__MOD_TYPE_MVE_ONLY,
+        Na__DoorAnim__MOD_TYPE_HIDE_ONLY,
         Na__DoorAnim__MOD_TYPE_FIXED
         // Removed (v1.4.0): Na__DoorAnim__FindModRotChild — superseded by FindAllAnimatableMods
         // Removed (v1.4.0): Na__DoorAnim__ApplyPivotRotation — superseded by ApplyAllPanels progress path

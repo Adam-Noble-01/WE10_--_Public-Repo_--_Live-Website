@@ -4,7 +4,7 @@
         "Meta__Description": "Every item in the TrueVision Layout Editor Custom Scrapbook. Written by the ProjectVision local server (ProjectVision__TrueVisionScrapbook__Api__.py) from what is in the category folders, on every save and delete and whenever the library is read locally. Do not edit by hand: add or remove item files instead, and the next read puts this right. The live website reads this file, since it has no directory listing.",
         "Meta__Author": "Adam Noble - Noble Architecture"
     },
-    "UserScrapbook__Index__UpdatedIso": "2026-09-22T08:36:32.481Z",
+    "UserScrapbook__Index__UpdatedIso": "2026-12-14T19:54:46.844Z",
     "UserScrapbook__Index__Items": [
         {
             "Item__Id": "UserScrapbookItem__GFFL__20260921-201647",
@@ -26,6 +26,27 @@
             "Item__Category": "01__ScrapbookItems__General",
             "Item__File": "01__ScrapbookItems__General/UserScrapbookItem__Test__20260921-122253.json",
             "Item__UpdatedIso": "2026-09-21T11:22:53.847Z"
+        },
+        {
+            "Item__Id": "UserScrapbookItem__KeyPlanWalls__20261214-195440",
+            "Item__Name": "Key - Plan Walls",
+            "Item__Category": "03__ScrapbookItems__Annotations",
+            "Item__File": "03__ScrapbookItems__Annotations/UserScrapbookItem__KeyPlanWalls__20261214-195440.json",
+            "Item__UpdatedIso": "2026-12-14T19:54:40.563Z"
+        },
+        {
+            "Item__Id": "UserScrapbookItem__StairDirectionDOWN__20261214-174051",
+            "Item__Name": "Stair Direction - DOWN",
+            "Item__Category": "03__ScrapbookItems__Annotations",
+            "Item__File": "03__ScrapbookItems__Annotations/UserScrapbookItem__StairDirectionDOWN__20261214-174051.json",
+            "Item__UpdatedIso": "2026-12-14T17:40:51.267Z"
+        },
+        {
+            "Item__Id": "UserScrapbookItem__StairDirectionUP__20261214-155718",
+            "Item__Name": "Stair Direction - UP",
+            "Item__Category": "03__ScrapbookItems__Annotations",
+            "Item__File": "03__ScrapbookItems__Annotations/UserScrapbookItem__StairDirectionUP__20261214-155718.json",
+            "Item__UpdatedIso": "2026-12-14T15:57:18.662Z"
         }
     ]
 }

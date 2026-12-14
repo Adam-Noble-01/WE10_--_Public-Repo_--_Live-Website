@@ -21,6 +21,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.2
+// - Added input-field focus guard so typing in panel inputs does not move the
+//   walker, and suppressed default browser scrolling on held Walk arrow keys.
+//
 // 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
 // - THE KEYS COME FROM THE HOTKEY FILE (Adam, 02-Dec-2026). The key state
 //   records only keys the file binds to Walk, and forward, back, left, right
@@ -122,12 +126,41 @@
 // REGION | Keyboard Input Handlers
 // -----------------------------------------------------------------------------
 
+    // HELPER FUNCTION | Should This Key Trigger Browser Default Suppression?
+    // ------------------------------------------------------------
+    function Na__WalkModeDesktop__ShouldPreventDefault(key) {
+        return key === 'arrowup'
+            || key === 'arrowdown'
+            || key === 'arrowleft'
+            || key === 'arrowright';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Is the Keyboard Event Landing in a Text Field?
+    // ------------------------------------------------------------
+    function Na__WalkModeDesktop__IsTyping(event) {
+        const target = event && event.target;
+        if (!target) return false;
+        return target.tagName === 'INPUT'
+            || target.tagName === 'TEXTAREA'
+            || target.tagName === 'SELECT'
+            || target.isContentEditable === true;
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Handle Key Down Event
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__OnKeyDown(event) {
+        if (Na__WalkModeDesktop__IsTyping(event)) return;                   // <-- Leave the keyboard to the focused input field
+
         const key = Na__ModelKeys__HeldKeyName(event);
 
         if (Na__ModelKeys__IsHeldKey(Na__ModelKeys__MODE_WALK, key)) {
+            if (Na__WalkModeDesktop__ShouldPreventDefault(key) && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
             Na__WalkModeDesktop__KeyState[key] = true;
         }
 

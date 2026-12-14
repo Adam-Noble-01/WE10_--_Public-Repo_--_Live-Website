@@ -17,6 +17,12 @@
 //   session (agent:WORKER__Sheets shows WORKER__Sheets), its latest act beside the name and
 //   its note on hover; shown for 2 minutes after the agent's last act, redrawn every 15
 //   seconds. Beside it the feed's dot: green Live, orange Reconnecting.
+// - LEFT OF LIVE (Adam, 14-Dec-2026, ringing the tab strip's empty right end: "Ensure when
+//   the agents are editing, it shows up here, because I can't see when they're editing
+//   still"). The agents come first and Live last, so Live keeps the right end and the
+//   agents fill the space to its left. An agent heard in the last 30 seconds has a pulsing
+//   dot: it is at work now. At most three agents show, the three heard most recently, and
+//   a +N chip names the rest on hover.
 // - NOTICES sit under the header, one card each, with their own buttons: Put mine back when
 //   this window's copy was set aside, Reload for a change not yet taken in live, Dismiss on
 //   every one. A notice of the same id replaces the last.
@@ -29,6 +35,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)
+// - The agents sit left of Live; a pulsing dot while an agent is at work; three agents at
+//   most, then +N; Touch takes when the act was heard, so an agent the local server names
+//   to a tab that has just opened shows for what is left of its 2 minutes, not 2 more.
+//
 // 14-Dec-2026 - Version 1.0.0 (TrueVision3D v2.190.23)
 // - Initial implementation.
 //
@@ -42,6 +53,8 @@
     // MODULE CONSTANTS | Timings and Labels
     // ------------------------------------------------------------
     const Na__LiveChip__AGENT_LINGER_MS = 120000;                               // <-- An agent shows for 2 minutes after its last act (IdeaSpace's)
+    const Na__LiveChip__AGENT_ACTIVE_MS = 30000;                                // <-- Heard this recently, its dot pulses: at work now
+    const Na__LiveChip__AGENT_MAX_CHIPS = 3;                                    // <-- More than this, the rest go under +N
     const Na__LiveChip__REDRAW_MS       = 15000;
     const Na__LiveChip__ACT_MAX_CHARS   = 48;
     const Na__LiveChip__STATUS_WORDS    = { Live : 'Live', Reconnecting : 'Reconnecting', Connecting : 'Connecting' };
@@ -56,7 +69,8 @@
         Notices : null,
         People  : new Map(),                                                    // <-- name -> { last, act, note }
         Cards   : new Map(),                                                    // <-- notice id -> element
-        Timer   : 0
+        Timer   : 0,
+        Calm    : 0                                                             // <-- The redraw that stops a dot pulsing on time
     };
     // ------------------------------------------------------------
 
@@ -112,8 +126,8 @@
         const live = Na__LiveChip__El('span', 'na-livecollab__live', '');
         live.hidden = true;
         const agents = Na__LiveChip__El('span', 'na-livecollab__agents');
+        bar.appendChild(agents);                                                // <-- Agents first: Live keeps the right end, agents fill to its left
         bar.appendChild(live);
-        bar.appendChild(agents);
         const notices = Na__LiveChip__El('div', 'na-livecollab__notices');
         notices.id = 'naLiveCollabNotices';
         document.body.appendChild(bar);
@@ -146,37 +160,68 @@
     // FUNCTION | Remember an Agent's Latest Act (Presence or a Change)
     // ------------------------------------------------------------
     // actor: 'agent:<name>' (a person's own acts are not shown). act: a few words, such as
-    // 'changed sheet D02'. note: the agent's own words from its presence call.
+    // 'changed sheet D02'. note: the agent's own words from its presence call. heardMs: when
+    // the act happened (the event's time), when it was not just now; an act older than an
+    // agent's 2 minutes is not shown, and never moves an agent's last act back.
     // ------------------------------------------------------------
-    function Na__LiveChip__Touch(actor, act, note) {
+    function Na__LiveChip__Touch(actor, act, note, heardMs) {
         if (!String(actor || '').startsWith('agent:')) return;
+        const now   = Date.now();
+        const heard = (Number.isFinite(heardMs) && heardMs < now) ? heardMs : now;
+        if (now - heard > Na__LiveChip__AGENT_LINGER_MS) return;
         const name  = Na__LiveChip__Name(actor);
         const entry = Na__LiveChip__State.People.get(name) || { last : 0, act : '', note : '' };
-        entry.last = Date.now();
+        if (heard < entry.last) return;                                         // <-- Already heard something newer from this agent
+        entry.last = heard;
         if (act)  entry.act  = act;
         if (note) entry.note = note;
         Na__LiveChip__State.People.set(name, entry);
         Na__LiveChip__Draw();
+        window.clearTimeout(Na__LiveChip__State.Calm);
+        Na__LiveChip__State.Calm = window.setTimeout(Na__LiveChip__Draw, Na__LiveChip__AGENT_ACTIVE_MS - (now - heard) + 250);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | One Agent's Chip
+    // ------------------------------------------------------------
+    function Na__LiveChip__AgentChip(name, entry, now) {
+        const active = (now - entry.last) <= Na__LiveChip__AGENT_ACTIVE_MS;
+        const chip   = Na__LiveChip__El('span', 'na-livecollab__agent' + (active ? ' na-livecollab__agent--active' : ''));
+        chip.dataset.naAgent = name;
+        chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-dot'));
+        chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-name', name));
+        if (entry.act) chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-act', Na__LiveChip__Short(entry.act)));
+        const heard = 'Last heard at ' + new Date(entry.last).toLocaleTimeString('en-GB');
+        chip.title = [ name + ' is working on this project', entry.act, (entry.note && entry.note !== entry.act) ? entry.note : '', heard ].filter(Boolean).join('\n');
+        return chip;
     }
     // ------------------------------------------------------------
 
 
     // FUNCTION | Redraw the Agents (an Agent Shows for 2 Minutes After Its Last Act)
     // ------------------------------------------------------------
+    // In the order they were first heard, so a chip does not jump about; the three heard most
+    // recently show, the rest are named on a +N chip.
+    // ------------------------------------------------------------
     function Na__LiveChip__Draw() {
         const host = Na__LiveChip__State.Agents;
         if (!host) return;
-        const now = Date.now();
+        const now  = Date.now();
+        const rows = [];
         host.textContent = '';
         Na__LiveChip__State.People.forEach((entry, name) => {
             if (now - entry.last > Na__LiveChip__AGENT_LINGER_MS) { Na__LiveChip__State.People.delete(name); return; }
-            const chip = Na__LiveChip__El('span', 'na-livecollab__agent');
-            chip.dataset.naAgent = name;
-            chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-name', name));
-            if (entry.act) chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-act', Na__LiveChip__Short(entry.act)));
-            chip.title = [ name + ' is working on this project', entry.note, entry.act ].filter(Boolean).join('\n');
-            host.appendChild(chip);
+            rows.push([ name, entry ]);
         });
+        const shown = new Set(rows.slice().sort((a, b) => b[1].last - a[1].last).slice(0, Na__LiveChip__AGENT_MAX_CHIPS).map(([ name ]) => name));
+        const rest  = rows.filter(([ name ]) => !shown.has(name));
+        rows.filter(([ name ]) => shown.has(name)).forEach(([ name, entry ]) => host.appendChild(Na__LiveChip__AgentChip(name, entry, now)));
+        if (rest.length) {
+            const more = Na__LiveChip__El('span', 'na-livecollab__agent na-livecollab__agent--more', '+' + rest.length);
+            more.title = rest.map(([ name, entry ]) => name + (entry.act ? ': ' + entry.act : '')).join('\n');
+            host.appendChild(more);
+        }
         const bar = Na__LiveChip__State.Bar;
         if (bar) bar.hidden = Na__LiveChip__State.Live.hidden && !host.childElementCount;
     }
@@ -236,9 +281,11 @@
     // ------------------------------------------------------------
     function Na__LiveChip__Read() {
         const live = Na__LiveChip__State.Live;
+        const host = Na__LiveChip__State.Agents;
         return {
             status  : live ? (live.dataset.naStatus || 'Off') : 'Off',
             agents  : [ ...Na__LiveChip__State.People.entries() ].map(([ name, entry ]) => ({ name, act : entry.act, note : entry.note, last : entry.last })),
+            shown   : host ? [ ...host.children ].map((chip) => chip.dataset.naAgent || chip.textContent) : [],
             notices : [ ...Na__LiveChip__State.Cards.keys() ]
         };
     }

@@ -20,6 +20,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.1
+// - Feed curved touch target input directly to SystemLogic so frame-rate-independent
+//   acceleration continues smoothly even while a held finger rests stationary.
+//
 // 23-Feb-2026 - Version 1.0.0
 // - Initial implementation of touch screen walk mode controls.
 //
@@ -77,11 +81,10 @@
     // ------------------------------------------------------------
 
 
-    // MODULE VARIABLES | Smoothed Input Values
+    // MODULE VARIABLES | Latest Target Input Values
     // ------------------------------------------------------------
-    let Na__WalkModeTouch__SmoothedForward                 = 0;          // <-- Smoothed forward/backward input
-    let Na__WalkModeTouch__SmoothedStrafe                  = 0;          // <-- Smoothed left/right input
-    const Na__WalkModeTouch__SMOOTHING_FACTOR              = 0.15;       // <-- Input smoothing (0 = instant, 1 = no change)
+    let Na__WalkModeTouch__SmoothedForward                 = 0;          // <-- Current forward/backward target input
+    let Na__WalkModeTouch__SmoothedStrafe                  = 0;          // <-- Current left/right target input
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -108,14 +111,6 @@
         const magnitude = Math.abs(rawValue);
         const curved    = Math.pow(magnitude, Na__WalkModeTouch__ACCELERATION_EXPONENT);
         return sign * Math.min(curved, Na__WalkModeTouch__MAX_MOVEMENT_INPUT);
-    }
-    // ------------------------------------------------------------
-
-
-    // HELPER FUNCTION | Smooth Input Value Toward Target
-    // ------------------------------------------------------------
-    function Na__WalkModeTouch__SmoothValue(current, target) {
-        return current + (target - current) * Na__WalkModeTouch__SMOOTHING_FACTOR;
     }
     // ------------------------------------------------------------
 
@@ -241,8 +236,8 @@
         const targetForward = Na__WalkModeTouch__ApplyAcceleration(rawForward);
         const targetStrafe  = Na__WalkModeTouch__ApplyAcceleration(rawStrafe);
 
-        Na__WalkModeTouch__SmoothedForward = Na__WalkModeTouch__SmoothValue(Na__WalkModeTouch__SmoothedForward, targetForward);
-        Na__WalkModeTouch__SmoothedStrafe  = Na__WalkModeTouch__SmoothValue(Na__WalkModeTouch__SmoothedStrafe, targetStrafe);
+        Na__WalkModeTouch__SmoothedForward = targetForward;
+        Na__WalkModeTouch__SmoothedStrafe  = targetStrafe;
 
         Na__WalkMode__SetMovementInput(Na__WalkModeTouch__SmoothedForward, Na__WalkModeTouch__SmoothedStrafe, false);
     }
@@ -277,10 +272,7 @@
 
             const pinchForward = pinchDelta * Na__WalkModeTouch__PINCH_MOVEMENT_SCALE;
 
-            Na__WalkModeTouch__SmoothedForward = Na__WalkModeTouch__SmoothValue(
-                Na__WalkModeTouch__SmoothedForward,
-                Na__WalkModeTouch__ApplyAcceleration(pinchForward)
-            );
+            Na__WalkModeTouch__SmoothedForward = Na__WalkModeTouch__ApplyAcceleration(pinchForward);
 
             Na__WalkMode__SetMovementInput(Na__WalkModeTouch__SmoothedForward, Na__WalkModeTouch__SmoothedStrafe, false);
 

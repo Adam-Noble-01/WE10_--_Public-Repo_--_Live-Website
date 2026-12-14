@@ -1,0 +1,127 @@
+{
+    "UserScrapbookItem__Meta": {
+        "Meta__Author": "Adam Noble - Noble Architecture",
+        "Meta__Created": "14-Dec-2026",
+        "Meta__Description": "A Custom Scrapbook item for the TrueVision 3D Layout Editor: a selection saved from a sheet. Entries are sheet records in paper millimetres, y down, from an origin at the top left of the item; Roots is what a drop selects. Written by the app through the ProjectVision local server; see Na__LayoutEditor__ScrapbookCustom__.js.",
+        "Meta__Version": "1.0.0",
+        "Meta__FileName": "UserScrapbookItem__StairDirectionDOWN__20261214-174051.json"
+    },
+    "UserScrapbookItem__Id": "UserScrapbookItem__StairDirectionDOWN__20261214-174051",
+    "UserScrapbookItem__Name": "Stair Direction - DOWN",
+    "UserScrapbookItem__Category": "03__ScrapbookItems__Annotations",
+    "UserScrapbookItem__CreatedIso": "2026-12-14T17:40:51.267Z",
+    "UserScrapbookItem__UpdatedIso": "2026-12-14T17:40:51.267Z",
+    "UserScrapbookItem__SourceProject": "SK02",
+    "UserScrapbookItem__SourceSheet": "First Floor Plans",
+    "UserScrapbookItem__SizeMm": {
+        "HeightMm": 4.05,
+        "WidthMm": 23.7
+    },
+    "UserScrapbookItem__Roots": [
+        {
+            "id": "Group_095",
+            "kind": "group"
+        }
+    ],
+    "UserScrapbookItem__Entries": [
+        {
+            "id": "Group_095",
+            "kind": "group",
+            "record": {
+                "Group__Id": "Group_095",
+                "Group__Members": [
+                    {
+                        "id": "Shape_859",
+                        "kind": "shape"
+                    },
+                    {
+                        "id": "Shape_860",
+                        "kind": "shape"
+                    },
+                    {
+                        "id": "Text_711",
+                        "kind": "annotation"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "Shape_859",
+            "kind": "shape",
+            "record": {
+                "Shape__Closed": false,
+                "Shape__FillColour": null,
+                "Shape__FillOpacity": 1,
+                "Shape__Gradient": null,
+                "Shape__Id": "Shape_859",
+                "Shape__LineStyle": {
+                    "LineStyle__DashMm": 0.8,
+                    "LineStyle__GapMm": 0.8,
+                    "LineStyle__Kind": "dashed",
+                    "LineStyle__MarkMm": 0.1,
+                    "LineStyle__Scale": 1
+                },
+                "Shape__Points": [
+                    [
+                        0,
+                        3
+                    ],
+                    [
+                        23.7,
+                        3
+                    ]
+                ],
+                "Shape__StrokeColour": "#172b3a",
+                "Shape__StrokeOpacity": 1,
+                "Shape__StrokePt": 0.5,
+                "Shape__Stroked": true
+            }
+        },
+        {
+            "id": "Shape_860",
+            "kind": "shape",
+            "record": {
+                "Shape__Closed": false,
+                "Shape__FillColour": null,
+                "Shape__FillOpacity": 1,
+                "Shape__Gradient": null,
+                "Shape__Id": "Shape_860",
+                "Shape__LineStyle": null,
+                "Shape__Points": [
+                    [
+                        21.9,
+                        1.95
+                    ],
+                    [
+                        23.7,
+                        3
+                    ],
+                    [
+                        21.9,
+                        4.05
+                    ]
+                ],
+                "Shape__StrokeColour": "#172b3a",
+                "Shape__StrokeOpacity": 1,
+                "Shape__StrokePt": 0.5,
+                "Shape__Stroked": true
+            }
+        },
+        {
+            "id": "Text_711",
+            "kind": "annotation",
+            "record": {
+                "Annotation__Align": "center",
+                "Annotation__Colour": "#172b3a",
+                "Annotation__FontWeight": 400,
+                "Annotation__Id": "Text_711",
+                "Annotation__LeaderXMm": null,
+                "Annotation__LeaderYMm": null,
+                "Annotation__PosXMm": 10.96,
+                "Annotation__PosYMm": 1.8,
+                "Annotation__SizeMm": 2.5,
+                "Annotation__Text": "To Ground Floor"
+            }
+        }
+    ]
+}

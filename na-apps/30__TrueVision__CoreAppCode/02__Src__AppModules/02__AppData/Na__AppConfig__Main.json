@@ -170,10 +170,18 @@
         "RenderEffect__AmbientOcclusion__DebugMode"        : 0
     },
     "RenderEffect__DistanceCulling": {
-        "RenderEffect__DistanceCulling__Description"       : "Hides furniture and interior-decor items beyond CullDistanceMm from the active camera to reduce render load. Distance is integer millimeters; converted to 3D units in code. CategoryNameTokens selects which loaded GLB categories are affected (matched against category keys). CullDistanceMm is the global default only - a per-model override is stored as RenderEffect__AssetCullDistanceMm in that project TrueVision__ProjectData__.json, set via Dev Tools > Orbit Max Zoom Radius > Asset Cull Distance.",
+        "RenderEffect__DistanceCulling__Description"       : "Hides furniture and interior-decor items beyond CullDistanceMm from the active camera to reduce render load. Distance is integer millimeters; converted to 3D units in code. CategoryNameTokens selects which loaded GLB categories are affected (matched against category keys). CullDistanceMm is the global default only - a per-model override is stored as RenderEffect__AssetCullDistanceMm in that project TrueVision__ProjectData__.json, set via Dev Tools > Orbit Max Zoom Radius > Asset Cull Distance. Interior decor culls closer: a category matching DecorCategoryNameTokens uses CullDistanceMm x DecorDistanceFactor (0.5: 25 m furniture, 12.5 m decor), and follows a per-project override the same way. The factor is 0 to 1; decor never culls further than furniture. BehindFloorEnabled hides the items of UnseenCategoryNameTokens (decor and furniture) when a floor stands between them and the camera: the floors are the categories matching FloorCategoryNameTokens, laid out as plan maps of each level (a slab's top hides from above, its soffit from below), with gaps narrower than FloorGapCloseMm counted as floor and only real openings (a stairwell, a void, the slab's edge) left open; an item seen through an opening stays, and FloorEdgeMarginMm keeps an item near an opening's edge shown. A floor counts only while it is drawn and no cut takes any of it away; a cut that is not level stands the rule down. CutAwayEnabled hides the same items when an active section cut takes them wholly away.",
         "RenderEffect__DistanceCulling__Enabled"           : true,
         "RenderEffect__DistanceCulling__CullDistanceMm"    : 25000,
-        "RenderEffect__DistanceCulling__CategoryNameTokens": ["Furniture", "InteriorDecor", "Decor"]
+        "RenderEffect__DistanceCulling__CategoryNameTokens": ["Furniture", "InteriorDecor", "Decor"],
+        "RenderEffect__DistanceCulling__DecorCategoryNameTokens": ["Decor"],
+        "RenderEffect__DistanceCulling__DecorDistanceFactor"    : 0.5,
+        "RenderEffect__DistanceCulling__BehindFloorEnabled"     : true,
+        "RenderEffect__DistanceCulling__CutAwayEnabled"         : true,
+        "RenderEffect__DistanceCulling__UnseenCategoryNameTokens": ["Decor", "Furniture"],
+        "RenderEffect__DistanceCulling__FloorCategoryNameTokens" : ["ProposedFloors", "ExistingFloors"],
+        "RenderEffect__DistanceCulling__FloorGapCloseMm"         : 400,
+        "RenderEffect__DistanceCulling__FloorEdgeMarginMm"       : 200
     },
     "cameraLens": {
         "minFocalLengthMM": 24,
@@ -214,11 +222,14 @@
         "Navmode__WalkMode": {
             "Navmode__WalkMode__Description"                       : "First-person walk mode settings. All distance values are integer millimeters; convert to 3D units in code. NOTE: Despite its legacy key name, HorizontalFovDeg is assigned directly to THREE.PerspectiveCamera.fov (VERTICAL degrees on a 24 mm sensor height: 55 deg = 22.9 mm full-frame lens; overridden per project by ViewModeFov when present).",
             "Navmode__WalkMode__EyeHeightMm"                       : 1550,
-            "Navmode__WalkMode__CapsuleHeightMm"                   : 500,
+            "Navmode__WalkMode__CapsuleHeightMm"                   : 1750,
             "Navmode__WalkMode__CapsuleRadiusMm"                   : 240,
             "Navmode__WalkMode__HorizontalFovDeg"                  : 55,
-            "Navmode__WalkMode__MovementSpeedMmPerSec"             : 3500,
+            "Navmode__WalkMode__MovementSpeedMmPerSec"             : 2800,
             "Navmode__WalkMode__SprintMultiplier"                  : 1.8,
+            "Navmode__WalkMode__AccelerationFactor"                : 4.0,
+            "Navmode__WalkMode__DecelerationFactor"                : 16.0,
+            "Navmode__WalkMode__StepUpSmoothingFactor"             : 18.0,
             "Navmode__WalkMode__GravityMmPerSecSq"                 : 9810,
             "Navmode__WalkMode__MaxStepHeightMm"                   : 400,
             "Navmode__WalkMode__MouseSensitivity"                  : 0.002,
@@ -229,13 +240,14 @@
         "Navmode__FlyMode": {
             "Navmode__FlyMode__Description"                        : "Free-flying camera mode. No gravity, no collision. Movement is relative to the camera's current orientation so 'forward' follows where the user is looking. All distance values are integer millimeters; convert to 3D units in code. NOTE: Despite its legacy key name, HorizontalFovDeg is assigned directly to THREE.PerspectiveCamera.fov (VERTICAL degrees on a 24 mm sensor height: 55 deg = 22.9 mm full-frame lens; overridden per project by ViewModeFov when present).",
             "Navmode__FlyMode__HorizontalFovDeg"                   : 55,
-            "Navmode__FlyMode__MovementSpeedMmPerSec"              : 5000,
-            "Navmode__FlyMode__VerticalSpeedMmPerSec"              : 4000,
+            "Navmode__FlyMode__MovementSpeedMmPerSec"              : 4000,
+            "Navmode__FlyMode__VerticalSpeedMmPerSec"              : 3200,
             "Navmode__FlyMode__BoostMultiplier"                    : 3.0,
             "Navmode__FlyMode__SlowMultiplier"                     : 0.25,
             "Navmode__FlyMode__MouseSensitivity"                   : 0.0018,
-            "Navmode__FlyMode__KeyboardRotateRadPerSec"            : 1.4,
-            "Navmode__FlyMode__MovementDampingFactor"              : 12.0,
+            "Navmode__FlyMode__KeyboardRotateRadPerSec"            : 1.12,
+            "Navmode__FlyMode__AccelerationFactor"                 : 3.5,
+            "Navmode__FlyMode__MovementDampingFactor"              : 14.0,
             "Navmode__FlyMode__DoorProximityEnabled"               : true,
             "Navmode__FlyMode__DoorProximityThresholdMm"           : 3000,
             "Navmode__FlyMode__TouchMovementScale"                 : 0.004,
@@ -362,12 +374,16 @@
             "3dObject__Interaction__DoorAnimation__PressMaxMs"                : 600,
             "3dObject__Interaction__DoorAnimation__FixturesEnabled"           : true,
             "3dObject__Interaction__DoorAnimation__FixtureDurationMs"         : 500,
+            "3dObject__Interaction__DoorAnimation__FurnitureDurationMs"       : 2200,
             "3dObject__Interaction__DoorAnimation__FixtureAdrNameTokens"      : [
-                "CabinetFixture"
+                "CabinetFixture",
+                "SofaBed"
             ],
             "3dObject__Interaction__DoorAnimation__FixtureCategoryNameTokens" : [
                 "ProposedFixtures",
-                "ExistingFixtures"
+                "ExistingFixtures",
+                "ProposedFurniture",
+                "ExistingFurniture"
             ],
             "3dObject__Interaction__DoorHints__Enabled"                       : true,
             "3dObject__Interaction__DoorHints__HoverDelayMs"                  : 450,

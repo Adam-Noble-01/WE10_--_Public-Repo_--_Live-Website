@@ -28,9 +28,10 @@
 //   a handle, content editing, a lock or a multi-selection owns the press.
 // - Tolerance is the hit tolerance in paper millimetres at the current zoom.
 // - The vector helpers: the outline point a whole-shape drag is carried by
-//   (ShapeGrabPoint), where a Shift-click would insert a vertex
-//   (ShapeInsertHit) and the diamond that shows it while Shift is held
-//   (RefreshShapeInsert). The snap that moves a whole shape, or a whole
+//   (ShapeGrabPoint), where a Shift-click or a Ctrl-click would insert a
+//   vertex (ShapeInsertHit), the diamond that shows it while either key is
+//   held (RefreshShapeInsert) and whether a press or a key is that insert
+//   gesture (IsInsertPress). The snap that moves a whole shape, or a whole
 //   selection, by whichever of its points comes nearest is the Object Snap
 //   folder's now (28__System__ObjectSnap, __Moves__).
 //
@@ -52,6 +53,15 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.12.0 (v2.190.22)
+// - CTRL-CLICK INSERTS A POINT TOO. Adam, 14-Dec-2026: "Ensure I can press
+//   Control-click on any of the vectors to insert new points". IsInsertPress
+//   answers for a press or a key: Shift alone or Ctrl alone (Ctrl+Shift still
+//   takes points out of the selection, and Alt or Meta is never an insert).
+//   The press, the hover's diamond and the keys that redraw it all ask it,
+//   so the two gestures can never drift apart. Inside the open vector Ctrl
+//   only ever added to the selection, which an edge has nothing to add.
+//
 // 22-Sep-2026 - Version 1.11.0
 // - ShapeInsertHit reads the far end of an edge from the shape geometry
 //   (Na__LeShapeGeo__EdgeEnd): on a vector with holes a ring's closing edge
@@ -442,7 +452,7 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Where a Shift-Click Would Insert a Vertex, or Null
+    // HELPER FUNCTION | Where a Shift-Click or a Ctrl-Click Would Insert a Vertex, or Null
     // ------------------------------------------------------------
     // On an edge of the shape, not on a vertex grip, and not so close to
     // either end that the new point would sit on top of one already there.
@@ -467,10 +477,24 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | The Insert-Vertex Diamond While Shift Is Held Over an Edge
+    // HELPER FUNCTION | Is This Press, or This Key State, the Insert-Point Gesture (Shift Alone or Ctrl Alone)
     // ------------------------------------------------------------
-    function Na__LeTools__RefreshShapeInsert(sheet, pointMm, shift) {
-        if (!shift || !sheet || !pointMm || Na__LeTools__Drag || !Na__LeTools__Editable || Na__LeTools__PICK_TOOLS.indexOf(Na__LeTools__Tool) === -1) {
+    // Takes a pointer event or a key event: both carry the four modifier
+    // flags. Ctrl+Shift is Remove from the selection and stays so.
+    // ------------------------------------------------------------
+    function Na__LeTools__IsInsertPress(event) {
+        if (!event || event.altKey || event.metaKey) return false;
+        return !!event.shiftKey !== !!event.ctrlKey;                         // <-- One of the two, never both
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | The Insert-Vertex Diamond While Shift or Ctrl Is Held Over an Edge
+    // ------------------------------------------------------------
+    // `insert` is IsInsertPress's answer for the keys held now.
+    // ------------------------------------------------------------
+    function Na__LeTools__RefreshShapeInsert(sheet, pointMm, insert) {
+        if (!insert || !sheet || !pointMm || Na__LeTools__Drag || !Na__LeTools__Editable || Na__LeTools__PICK_TOOLS.indexOf(Na__LeTools__Tool) === -1) {
             if (Na__LeGrips__HideInsert()) Na__LeOsnap__HideMarker();
             return false;
         }
@@ -787,6 +811,7 @@
         Na__LeTools__ShapeGrabFor,
         Na__LeTools__DimensionGrabFor,
         Na__LeTools__ShapeInsertHit,
+        Na__LeTools__IsInsertPress,
         Na__LeTools__RefreshShapeInsert,
         Na__LeTools__Resolve,
         Na__LeTools__RawHit,

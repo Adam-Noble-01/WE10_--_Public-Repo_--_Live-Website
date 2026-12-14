@@ -24,8 +24,8 @@
 //   (Na__LayoutEditor__PlanDoors__); on a locked plan the press is a door
 //   press alone, whose drag does nothing. Where nothing can move - a locked
 //   viewport, or one the press would not move (ViewportHoldsStill) - it
-//   starts a selection box (StartsBox); a Shift-click on an edge of the one selected
-//   vector inserts a vertex and drags it; otherwise the selection modifiers
+//   starts a selection box (StartsBox); a Shift-click or Ctrl-click on an edge
+//   of the open vector inserts a vertex and drags it; otherwise the selection modifiers
 //   apply (PressSelection) and the drag for what was pressed begins
 //   (DragFor, which carries a viewport by a point of its linework where
 //   CarryTarget allows, through Na__LayoutEditor__ViewportSnapMove__), or a
@@ -58,6 +58,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.11.0 (TrueVision3D v2.190.22)
+// - A CTRL-CLICK ON AN EDGE OF THE OPEN VECTOR INSERTS A VERTEX, as a
+//   Shift-click does (Adam, 14-Dec-2026: "Ensure I can press Control-click on
+//   any of the vectors to insert new points"). The test is the hit
+//   resolution's IsInsertPress: Shift alone or Ctrl alone. Ctrl on the open
+//   vector's edge only ever asked to add the vector to the selection it was
+//   already in; on a vertex or the fill it does what it did before.
+//
 // 19-Nov-2026 - Version 1.10.1 (TrueVision3D v2.189.3)
 // - THE TEXT TOOL'S PRESS IS TAKEN FROM THE BROWSER (preventDefault), as every
 //   other placing press already was. Place opens the typing field and focuses
@@ -270,6 +278,7 @@
         Na__LeTools__ShapeGrabFor,
         Na__LeTools__DimensionGrabFor,
         Na__LeTools__ShapeInsertHit,
+        Na__LeTools__IsInsertPress,
         Na__LeTools__Resolve,
         Na__LeTools__Record,
         Na__LeTools__IsViewportLocked,
@@ -710,13 +719,13 @@
         }
         if (!found) { if (!intent.combine) Na__LeModel__SetSelection(null); event.preventDefault(); return; }   // <-- Taken from the browser even when it changes nothing
 
-        // SHIFT-CLICK AN EDGE | Insert a vertex on the OPEN vector, then the
-        // same press can drag it. Adding points is editing the inside of a
-        // vector, so it is offered where the points are: inside the container,
-        // and nowhere else. Shift on a vertex or the fill still toggles the
-        // selection, as it always did.
+        // SHIFT-CLICK OR CTRL-CLICK AN EDGE | Insert a vertex on the OPEN
+        // vector, then the same press can drag it. Adding points is editing the
+        // inside of a vector, so it is offered where the points are: inside the
+        // container, and nowhere else. Shift or Ctrl on a vertex or the fill
+        // still changes the selection, as it always did (IsInsertPress).
         // ------------------------------------
-        if (Na__LeTools__Editable && Na__LeTools__PICK_TOOLS.indexOf(Na__LeTools__Tool) !== -1 && event.shiftKey && !event.ctrlKey && !event.altKey && found.kind === 'shape') {
+        if (Na__LeTools__Editable && Na__LeTools__PICK_TOOLS.indexOf(Na__LeTools__Tool) !== -1 && Na__LeTools__IsInsertPress(event) && found.kind === 'shape') {
             const shape = (Na__LeScope__GetVectorId() === found.id) ? Na__LeTools__Record(sheet, found) : null;
             const hit   = shape && !Na__LeModel__IsLayerLocked(sheet, shape.Shape__LayerId) ? Na__LeTools__ShapeInsertHit(sheet, shape, point) : null;
             if (hit) {

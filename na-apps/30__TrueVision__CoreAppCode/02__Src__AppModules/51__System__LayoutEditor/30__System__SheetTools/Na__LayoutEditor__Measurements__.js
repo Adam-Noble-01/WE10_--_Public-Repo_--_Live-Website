@@ -68,10 +68,21 @@
 //   placement is abandoned or the sheet is pressed.
 // - The keys come from Na__Hotkeys__DrawingTabs__.json (MeasurementsBox)
 //   and the setup and wording from Na__LayoutEditor__AppConfig__.json.
+// - A host may offer the sheet's scale to be picked from the chip
+//   (Na__LayoutEditor__Measurements__ScalePicker__, Na__LeScalePick__Set).
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 12-Dec-2026 - Version 1.11.0 (TrueVision3D v2.190.20)
+// - THE CHIP CAN PICK THE SCALE, when a host offers it (IdeaSpace's
+//   whiteboard; Adam, 12-Dec-2026: "add where you click the 1:1 a dropdown
+//   list with the options appears"). The chip becomes a button and opens a
+//   CAD-style scale list (Na__LayoutEditor__Measurements__ScalePicker__); while
+//   the box rests it still shows the scale on offer, so the scale can be set
+//   before a tool is picked. The list takes the box's keys first while it is
+//   open. With no offer, which is TrueVision's own case, nothing changes.
+//
 // 22-Sep-2026 - Version 1.10.0
 // - The Region tool (an overspill note region, 50__Feature__Specification)
 //   reads and takes a width x height exactly as the Rectangle tool it draws
@@ -178,6 +189,7 @@
     import { Na__LeModel__CHANGED_EVENT, Na__LeModel__GetActiveSheet } from '../07__Core__SheetData/Na__LayoutEditor__SheetModel__.js';
     import { Na__LeSurface__ZOOM_SETTLED_EVENT } from '../10__Core__SheetSurface/Na__LayoutEditor__SheetSurface__.js';
     import { Na__LeDrawScale__DenominatorAt, Na__LeDrawScale__DimensionAtScale, Na__LeDrawScale__DimensionDenominator, Na__LeDrawScale__Label } from '../07__Core__SheetData/Na__LayoutEditor__DrawingScale__.js';
+    import { Na__LeScalePick__Bind, Na__LeScalePick__Offered, Na__LeScalePick__Sync, Na__LeScalePick__Title, Na__LeScalePick__OnKey, Na__LeScalePick__Close } from './Na__LayoutEditor__Measurements__ScalePicker__.js';
     import { Na__LeMParse__REASON_UNIT, Na__LeMParse__REASON_COUNT, Na__LeMParse__ARRAY_DIVIDE, Na__LeMParse__Length, Na__LeMParse__Pair, Na__LeMParse__Array, Na__LeMParse__Format } from '../15__Core__Markup/Na__LayoutEditor__MeasureParse__.js';
     // ------------------------------------------------------------
 
@@ -635,10 +647,13 @@
         const reading = Na__LeMeasure__Reading();
         const idle    = !reading.active;
         const paper   = reading.active && !reading.atScale;
-        const scale   = idle ? '' : (paper ? Na__LeMeasure__L('MeasurePaper', 'Paper') : Na__LeDrawScale__Label(reading.denominator));
-        const title   = idle ? '' : (paper
+        const offered = Na__LeScalePick__Offered();                            // <-- A host's sheet scale to pick (IdeaSpace), or null
+        const pickable = offered !== null && !paper && (idle || reading.denominator === offered);   // <-- Never on Paper, nor over a reading at some other drawing's scale
+        const scale   = idle ? (offered !== null ? Na__LeDrawScale__Label(offered) : '') : (paper ? Na__LeMeasure__L('MeasurePaper', 'Paper') : Na__LeDrawScale__Label(reading.denominator));
+        const title   = pickable ? Na__LeScalePick__Title(offered) : (idle ? '' : (paper
             ? Na__LeMeasure__L('MeasurePaperTitle', 'Typed and shown in paper millimetres. Tick Draw at scale (Vectors) or Measure at scale (Dimensions) to work at the drawing\'s scale.')
-            : Na__LeCfg__FormatLabel('MeasureScaleTitle', 'Typed and shown at {scale}: the scale of the drawing under the first point, or the sheet\'s scale off every drawing.', { scale : scale }));
+            : Na__LeCfg__FormatLabel('MeasureScaleTitle', 'Typed and shown at {scale}: the scale of the drawing under the first point, or the sheet\'s scale off every drawing.', { scale : scale })));
+        Na__LeScalePick__Sync(pickable);
         const boxTitle = Na__LeMeasure__TitleFor(reading);
         const shown = Na__LeMeasure__Shown || {};
         if (shown.label !== reading.label) Na__LeMeasure__LabelEl.textContent = reading.label;
@@ -781,6 +796,7 @@
     // box uses is taken; everything else passes on untouched.
     // ------------------------------------------------------------
     function Na__LeMeasure__OnKey(event) {
+        if (Na__LeScalePick__OnKey(event)) return;                             // <-- The scale list, while it is open, has the keys first
         const ctx   = Na__LeMeasure__Context;
         const input = Na__LeMeasure__Input;
         if (!ctx || !input || input.disabled || event.defaultPrevented || event.isComposing) return;
@@ -1105,6 +1121,11 @@
         Na__LeMeasure__Input   = input;
         Na__LeMeasure__ScaleEl = scale;
         Na__LeMeasure__Shown   = null;
+        Na__LeScalePick__Bind(scale, root, (denominator) => {                  // <-- A picked scale: read again at it, and say so on the line above
+            Na__LeMeasure__Shown = null;
+            Na__LeMeasure__Refresh();
+            if (denominator) Na__LeMeasure__Say(Na__LeCfg__FormatLabel('MeasureScalePicked', 'Drawing at {scale}', { scale : Na__LeDrawScale__Label(denominator) }));
+        });
         Na__LeMeasure__Refresh();
         return true;
     }
@@ -1149,6 +1170,7 @@
         }
         Na__LeMeasure__Handlers = null;
         Na__LeMeasure__Context  = null;
+        Na__LeScalePick__Close();
         if (!Na__LeMeasure__Root) return;
         Na__LeMeasure__Clear();
         Na__LeMeasure__Root.hidden = true;                                   // <-- The specification page, or the 3D view, has the screen

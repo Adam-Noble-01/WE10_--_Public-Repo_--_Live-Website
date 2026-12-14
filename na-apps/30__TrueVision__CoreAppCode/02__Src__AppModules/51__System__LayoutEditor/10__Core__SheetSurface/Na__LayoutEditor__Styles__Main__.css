@@ -457,6 +457,105 @@ body.na-le-dragging * {
     color                              : #6c757d;
 }
 
+/* THE CHIP AS A SCALE LIST (TrueVision v2.190.20): only when a host offers
+   the sheet's scale to be picked (Na__LayoutEditor__Measurements__ScalePicker__,
+   IdeaSpace's whiteboard). A caret says it opens; the list opens above the
+   box, the scale in use ticked, as a CAD annotation scale list. */
+
+.na-le-vcb__scale--pickable {
+    position                           : relative;
+    padding-right                      : 17px;
+    cursor                             : pointer;
+    user-select                        : none;
+    transition                         : background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.na-le-vcb__scale--pickable::after {
+    content                            : '';
+    position                           : absolute;
+    right                              : 6px;
+    top                                : 50%;
+    width                              : 0;
+    height                             : 0;
+    margin-top                         : -2px;
+    border-left                        : 3.5px solid transparent;
+    border-right                       : 3.5px solid transparent;
+    border-top                         : 4px solid currentColor;
+    transition                         : transform 0.12s ease;
+}
+
+.na-le-vcb__scale--pickable:hover,
+.na-le-vcb__scale--pickable:focus-visible,
+.na-le-vcb__scale--open {
+    background                         : #dcecf8;
+    box-shadow                         : 0 0 0 1px rgba(26, 127, 196, 0.35);
+    outline                            : none;
+}
+
+.na-le-vcb__scale--open::after {
+    transform                          : rotate(180deg);
+}
+
+.na-le-vcb__scales {
+    position                           : absolute;
+    right                              : 4px;
+    bottom                             : calc(100% + 6px);
+    z-index                            : 2;
+    min-width                          : 8.5em;
+    max-height                         : 320px;
+    overflow-y                         : auto;
+    padding                            : 4px;
+    border                             : 1px solid #ccd3d8;
+    border-radius                      : 6px;
+    background                         : #ffffff;
+    box-shadow                         : 0 6px 18px rgba(23, 43, 58, 0.22);
+}
+
+.na-le-vcb__scales--below {
+    top                                : calc(100% + 6px);
+    bottom                             : auto;
+}
+
+.na-le-vcb__scales-head {
+    padding                            : 4px 8px 5px;
+    color                              : #6c757d;
+    font-size                          : 0.68rem;
+    letter-spacing                     : 0.02em;
+    white-space                        : nowrap;
+}
+
+.na-le-vcb__scales-row {
+    position                           : relative;
+    padding                            : 4px 10px 4px 24px;
+    border-radius                      : 4px;
+    color                              : #172b3a;
+    font-variant-numeric               : tabular-nums;
+    white-space                        : nowrap;
+    cursor                             : pointer;
+}
+
+.na-le-vcb__scales-row--active {
+    background                         : #eef5fb;
+}
+
+.na-le-vcb__scales-row--current {
+    color                              : #1a7fc4;
+    font-weight                        : 600;
+}
+
+.na-le-vcb__scales-row--current::before {
+    content                            : '';
+    position                           : absolute;
+    left                               : 9px;
+    top                                : 50%;
+    width                              : 4px;
+    height                             : 8px;
+    margin-top                         : -6px;
+    border-right                       : 2px solid currentColor;
+    border-bottom                      : 2px solid currentColor;
+    transform                          : rotate(45deg);
+}
+
 .na-le-vcb--idle .na-le-vcb__label,
 .na-le-vcb--idle .na-le-vcb__input {
     opacity                            : 0.55;

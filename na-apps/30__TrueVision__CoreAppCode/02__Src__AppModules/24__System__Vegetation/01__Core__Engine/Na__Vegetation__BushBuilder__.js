@@ -72,6 +72,12 @@
 //     SpikedClump     a cushion of foliage, flower spikes on stems above it (lavender): Asset__Spikes.
 //     GrassFountain   blades only, arching out of a tight crown (a grass): Asset__Fountain.
 //     MultiStem       clear stems from one foot into an open canopy (an amelanchier): Asset__Stems.
+// - SINGLE-TRUNK FRUIT AND ORNAMENTAL TREES (v1.3.0, 14-Dec-2026):
+//     CanopyTree      a tapering trunk with root flare, primary scaffold boughs and forked
+//                     secondary branches carrying a lobed crown (Spreading, Pyramidal or Goblet,
+//                     Masses__Layout Crown), with optional hanging fruit (Asset__Fruit: Apple,
+//                     Pear or Plum polar contours, inked, culled early by lodR). Asset__Tree says
+//                     how. Every generator before it is untouched, proven by the engine hash.
 // - WHAT A BALL MAY CARRY FOR THEM (v1.2.0). polar: its own chain of arcs, so a flower head's
 //   edge is fine florets where a leaf clump's is scallops. noCusps: no hooks from its cusps. ink:
 //   its outline is drawn whole inside the plant, at the inner weight, where an ordinary clump's
@@ -107,6 +113,17 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.3.1 (ValeVision3D v2.99.40, TrueVision3D v2.190.26)
+// - GrassFountain marks its blades fine: true (preserved by Assemble) so ornamental grass
+//   draws on the lighter fine line style without altering RNG draws or any other generator.
+//
+// 14-Dec-2026 - Version 1.3.0 (ValeVision3D v2.99.39, TrueVision3D v2.190.24)
+// - CanopyTree version 1 (Asset__Tree, optional Asset__Fruit, Masses__Layout Crown): single-trunk
+//   small-to-medium trees with Spreading (apple), Pyramidal (pear) and Goblet (plum) crowns,
+//   tapering trunk and scaffold boughs fitted with the canopy, underside foliage wrap, and
+//   botanical Apple, Pear and Plum polar contours (FillFruitPolar). Assemble preserves blade wEnd,
+//   flare, flareH and bark only when present: the engine hash of all 15 earlier assets is unchanged.
+//
 // 17-Nov-2026 - Version 1.2.0 (ValeVision3D v2.99.0, TrueVision3D v2.189.0)
 // - FloweringMound, SpikedClump, GrassFountain and MultiStem, version 1 each, and what a ball
 //   may carry for them (polar, noCusps, ink, lodR), a head's mark (parts.marked) and
@@ -445,6 +462,7 @@
     // repeat. A tipped arc comes to a soft point: a leaf rather than a billow.
     // ------------------------------------------------------------
     function Na__VegBuild__FillPolar(rng, table, base, N, radiusM, rules) {
+        if (rules.fruitShape) return Na__VegBuild__FillFruitPolar(rng, table, base, N, rules);
         const TAU = Na__VegBuild__TAU;
 
         // THE ARC LENGTHS | Thrown until they go round, then scaled to close exactly
@@ -725,7 +743,21 @@
                 p[k * 3 + 1] = oy + ly;
                 p[k * 3 + 2] = oz - lx * sinY + lz * cosY;
             }
-            bush.blades.push(blade.stem ? { p, w : blade.w * zoom, stem : true } : { p, w : blade.w * zoom });
+            if (blade.wEnd !== undefined) {
+                bush.blades.push({
+                    p,
+                    w      : blade.w * zoom,
+                    wEnd   : blade.wEnd * zoom,
+                    stem   : true,
+                    flare  : blade.flare || 0,
+                    flareH : blade.flareH || 0,
+                    bark   : blade.bark || 0
+                });
+            } else if (blade.fine) {
+                bush.blades.push({ p, w : blade.w * zoom, fine : true });
+            } else {
+                bush.blades.push(blade.stem ? { p, w : blade.w * zoom, stem : true } : { p, w : blade.w * zoom });
+            }
         });
 
         return bush;
@@ -1326,7 +1358,8 @@
                     fx + rx * knee, tall * 1.04, fz + rz * knee,
                     fx + rx, tall * droop, fz + rz
                 ],
-                w : (rules.Fountain__BladeWidthMm / 1000) * rng.range(0.8, 1.2)
+                w    : (rules.Fountain__BladeWidthMm / 1000) * rng.range(0.8, 1.2),
+                fine : true
             });
         }
         return Na__VegBuild__Assemble(rng, recipe, plop, factors, { masses : [], clumps : [], nubs : [], blades, a, b, h, widthM, depthM, highM, bladesUnder : true });
@@ -1453,6 +1486,556 @@
 
 
 // -----------------------------------------------------------------------------
+// REGION | Single-Trunk Canopy Trees and Orchard Fruit (v1.3.0)
+// -----------------------------------------------------------------------------
+
+    // MODULE CONSTANTS | Canopy Tree Layout and Fruit Constants
+    // ------------------------------------------------------------
+    const Na__VegBuild__TREE_BOUGH_TAPER  = 0.36;                              // <-- Primary bough tip width as a share of its base width
+    const Na__VegBuild__TREE_SUB_WIDTH    = 0.56;                              // <-- Secondary branch base width as a share of its parent bough there
+    const Na__VegBuild__TREE_SUB_TAPER    = 0.38;
+    const Na__VegBuild__TREE_FRUIT_TRIES  = 34;                                // <-- Attempts per fruit to find an outer canopy pocket
+    const Na__VegBuild__TREE_FRUIT_MARK   = 0.34;                              // <-- Subtle cheek arc inside a close-up fruit
+    const Na__VegBuild__TREE_CLUMP_TRIES  = 24;
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Smooth Botanical Polar Profile for Hanging Orchard Fruit
+    // ------------------------------------------------------------
+    // Angle pi/2 is UP on screen, -pi/2 is DOWN on screen from every horizontal orbit
+    // angle, so a pear hangs neck-up and belly-down and an apple carries its stem dimple
+    // at the top. A slight seeded hang tilt keeps fruit from looking lined up like soldiers.
+    // ------------------------------------------------------------
+    function Na__VegBuild__FillFruitPolar(rng, table, base, N, rules) {
+        const TAU   = Na__VegBuild__TAU;
+        const shape = rules.fruitShape;
+        const tilt  = rng.range(-0.24, 0.24);
+        const p3    = rng.angle();
+        const asym  = (rules.wobble || 0.02) * rng.range(0.4, 1.0);
+        let min = Infinity, max = -Infinity;
+
+        for (let k = 0; k < N; k++) {
+            const raw = (TAU * k) / N;
+            let a = raw - tilt;
+            while (a > Math.PI)  a -= TAU;
+            while (a < -Math.PI) a += TAU;
+            const c = Math.cos(a), s = Math.sin(a);
+            let f;
+
+            if (shape === 'Pear') {
+                // PYRIFORM | Plump lower belly, concave waist, slender upright neck
+                let dTop = a - Math.PI * 0.5;
+                while (dTop > Math.PI)  dTop -= TAU;
+                while (dTop < -Math.PI) dTop += TAU;
+                const neck  = Math.exp(-Math.pow(dTop / 0.36, 2));
+                const waist = Math.exp(-Math.pow((s - 0.52) / 0.30, 2)) * (c * c);
+                const belly = 0.93 + 0.09 * Math.exp(-Math.pow((s + 0.36) / 0.44, 2));
+                f = belly + 0.38 * neck - 0.33 * waist + asym * Math.sin(3 * a + p3);
+            } else if (shape === 'Plum') {
+                // OVAL DRUPE | Taller than wide, smooth gentle taper at ends
+                f = 0.96 - 0.17 * Math.cos(2 * a) + 0.03 * s + asym * Math.sin(3 * a + p3);
+            } else {
+                // APPLE | Plump broad upper shoulders with subtle top stem and bottom calyx dimples
+                const topDip = s > 0.70 ? 0.16 * Math.pow((s - 0.70) / 0.30, 2) : 0;
+                const botDip = s < -0.76 ? 0.08 * Math.pow((-s - 0.76) / 0.24, 2) : 0;
+                const cheek  = 0.06 * (c * c) + 0.04 * Math.exp(-Math.pow((s - 0.24) / 0.45, 2));
+                f = 0.96 + cheek - topDip - botDip + asym * Math.sin(3 * a + p3);
+            }
+
+            table[base + k] = f;
+            if (f < min) min = f;
+            if (f > max) max = f;
+        }
+        return { min, max, cusps : [] };
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Canopy Masses for Spreading, Pyramidal, or Goblet Trees
+    // ------------------------------------------------------------
+    // Every crown layout places a heart mass (or central spine) so no seed leaves a pinhole
+    // through the canopy, while outer tiered lobes build each species' distinct silhouette.
+    // ------------------------------------------------------------
+    function Na__VegBuild__MassesCrown(rng, a, b, h, base, crownShape, rules) {
+        const masses = [];
+        const count  = rng.int(rules.Masses__CountMin, rules.Masses__CountMax);
+        const span   = Math.max(0.2, h - base);
+        const wide   = Math.max(a, b);
+        const start  = rng.angle();
+
+        if (crownShape === 'Pyramidal') {
+            // PEAR | Tall upright ovoid-pyramidal spire: rounded peak, two spine hearts, tapered whorls
+            const big = Math.min(span * 0.34, wide * 0.62);
+            const peakR = big * rng.range(0.50, 0.62);
+            masses.push({
+                x : rng.range(-0.14, 0.14) * a,
+                y : h - peakR * rng.range(0.96, 1.04),
+                z : rng.range(-0.14, 0.14) * b,
+                r : peakR
+            });
+            // TWO SPINE HEARTS | Close vertical pinholes down the central leader
+            const lowHeartR = big * rng.range(0.68, 0.78);
+            masses.push({
+                x : rng.range(-0.10, 0.10) * a,
+                y : base + span * rng.range(0.28, 0.36),
+                z : rng.range(-0.10, 0.10) * b,
+                r : lowHeartR
+            });
+            const hiHeartR = big * rng.range(0.56, 0.66);
+            masses.push({
+                x : rng.range(-0.12, 0.12) * a,
+                y : base + span * rng.range(0.56, 0.66),
+                z : rng.range(-0.12, 0.12) * b,
+                r : hiHeartR
+            });
+
+            const rest = Math.max(0, count - 3);
+            for (let k = 0; k < rest; k++) {
+                const t   = (k + 0.45) / Math.max(1, rest);
+                const az  = start + Na__VegBuild__TAU * k * 1.618034 + rng.range(-0.32, 0.32);
+                const up  = 0.08 + 0.76 * t + rng.range(-0.04, 0.04);
+                const env = Math.pow(Math.sin(Math.PI * (0.16 + 0.76 * up)), 0.72) * (1.08 - 0.50 * up);
+                const r   = big * rng.range(0.42, 0.58) * (1.08 - 0.34 * up);
+                const out = Math.min(1.0, Math.max(0.22, env * rng.range(0.84, 1.06)));
+                masses.push({
+                    x : Math.cos(az) * Math.max(0.05, a - r * 0.75) * out,
+                    y : base + r * 0.65 + Math.max(0, span - r * 1.65) * up,
+                    z : Math.sin(az) * Math.max(0.05, b - r * 0.75) * out,
+                    r
+                });
+            }
+        } else if (crownShape === 'Goblet') {
+            // PLUM | Open-centred upright-oval / flared orchard goblet: airy billowy silhouette
+            const big = Math.min(span * 0.38, wide * 0.56);
+            const heartR = big * rng.range(0.62, 0.74);
+            masses.push({
+                x : rng.range(-0.14, 0.14) * a,
+                y : base + span * rng.range(0.46, 0.54),
+                z : rng.range(-0.14, 0.14) * b,
+                r : heartR
+            });
+            // TWO UPPER CROWN BILLOWS | Softer asymmetrical rounded-oval summit
+            for (let c = 0; c < 2; c++) {
+                const az = start + c * Math.PI + rng.range(-0.55, 0.55);
+                const r  = big * rng.range(0.50, 0.62);
+                masses.push({
+                    x : Math.cos(az) * a * rng.range(0.18, 0.36),
+                    y : h - r * rng.range(0.96, 1.14),
+                    z : Math.sin(az) * b * rng.range(0.18, 0.36),
+                    r
+                });
+            }
+
+            const rest = Math.max(0, count - 3);
+            for (let k = 0; k < rest; k++) {
+                const az  = start + Na__VegBuild__TAU * k * 1.618034 + rng.range(-0.28, 0.28);
+                const hi  = (k % 2 === 1);
+                const up  = hi ? rng.range(0.46, 0.82) : rng.range(0.14, 0.48);
+                const env = hi ? rng.range(0.66, 0.90) : rng.range(0.56, 0.80);
+                const r   = big * rng.range(0.44, 0.56) * (hi ? 1.02 : 0.96);
+                masses.push({
+                    x : Math.cos(az) * Math.max(0.05, a - r * 0.72) * env,
+                    y : base + r * 0.62 + Math.max(0, span - r * 1.62) * up,
+                    z : Math.sin(az) * Math.max(0.05, b - r * 0.72) * env,
+                    r
+                });
+            }
+        } else {
+            // SPREADING (Apple) | Broad wide-shouldered orchard dome, wider than crown depth
+            const big = Math.min(span * 0.46, wide * 0.46);
+            const heartR = big * rng.range(0.74, 0.86);
+            masses.push({
+                x : rng.range(-0.14, 0.14) * a,
+                y : base + span * rng.range(0.44, 0.52),
+                z : rng.range(-0.14, 0.14) * b,
+                r : heartR
+            });
+            // TWO BROAD UPPER DOME MASSES | Undulating orchard skyline, never a pointy cone
+            for (let c = 0; c < 2; c++) {
+                const az = start + c * Math.PI + rng.range(-0.50, 0.50);
+                const r  = big * rng.range(0.58, 0.72);
+                masses.push({
+                    x : Math.cos(az) * a * rng.range(0.20, 0.42),
+                    y : h - r * rng.range(0.96, 1.12),
+                    z : Math.sin(az) * b * rng.range(0.20, 0.42),
+                    r
+                });
+            }
+
+            const rest = Math.max(0, count - 3);
+            for (let k = 0; k < rest; k++) {
+                const az  = start + Na__VegBuild__TAU * k * 1.618034 + rng.range(-0.34, 0.34);
+                const hi  = (k % 3 === 2);
+                const up  = hi ? rng.range(0.52, 0.78) : rng.range(0.14, 0.48);
+                const env = hi ? rng.range(0.60, 0.84) : rng.range(0.74, 1.00);
+                const r   = big * rng.range(0.46, 0.62) * (hi ? 0.92 : 1.04);
+                masses.push({
+                    x : Math.cos(az) * Math.max(0.05, a - r * 0.74) * env,
+                    y : base + r * 0.62 + Math.max(0, span - r * 1.62) * up,
+                    z : Math.sin(az) * Math.max(0.05, b - r * 0.74) * env,
+                    r
+                });
+            }
+        }
+        return masses;
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Scatter Foliage Clumps Around a Tree Crown (Including Soft Underside)
+    // ------------------------------------------------------------
+    // Unlike a ground shrub, a raised tree canopy is seen from below at eye level, so clumps
+    // wrap down to -undersideReach around the lower canopy masses while keeping clear of ground.
+    // ------------------------------------------------------------
+    function Na__VegBuild__ScatterTreeClumps(rng, masses, recipe, factors, undersideReach) {
+        const rules   = recipe.Asset__Clumps;
+        const scallop = factors.scallop;
+        const minR    = (rules.Clumps__RadiusMinMm / 1000) * scallop;
+        const maxR    = (rules.Clumps__RadiusMaxMm / 1000) * scallop;
+        const clumps  = [];
+
+        let area = 0;
+        masses.forEach((m) => { area += 4 * Math.PI * m.r * m.r; });
+        const meanR  = (minR + maxR) * 0.5;
+        const target = Math.min(Na__VegBuild__MAX_LOBES, Math.ceil(area / (Math.PI * meanR * meanR * 0.85)));
+
+        const radii = [];
+        for (let k = 0; k < target; k++) radii.push(rng.skew(minR, maxR, rules.Clumps__Skew));
+        radii.sort((p, q) => q - p);
+
+        const yMin = -Math.min(0.92, Math.max(0.20, undersideReach));
+        for (let k = 0; k < radii.length; k++) {
+            const rc = radii[k];
+            for (let tries = 0; tries < Na__VegBuild__TREE_CLUMP_TRIES; tries++) {
+                const m  = masses[Math.floor(rng.next() * masses.length)];
+                const dy = rng.range(yMin, 1.0);
+                const az = rng.angle();
+                const s  = Math.sqrt(Math.max(0, 1 - dy * dy));
+                const dx = Math.cos(az) * s;
+                const dz = Math.sin(az) * s;
+                const reach = m.r * rng.range(rules.Clumps__ReachMin, rules.Clumps__ReachMax);
+                const cx = m.x + dx * reach;
+                const cy = m.y + dy * reach;
+                const cz = m.z + dz * reach;
+                if (cy < rc * 0.50) continue;
+
+                let buried = false;
+                for (let j = 0; j < masses.length; j++) {
+                    const o = masses[j];
+                    if (o === m) continue;
+                    const ox = cx - o.x, oy = cy - o.y, oz = cz - o.z;
+                    if (ox * ox + oy * oy + oz * oz < (o.r * 0.84) * (o.r * 0.84)) { buried = true; break; }
+                }
+                if (buried) continue;
+
+                let crowded = false;
+                for (let j = 0; j < clumps.length; j++) {
+                    const o = clumps[j];
+                    const gap = (rc + o.r) * rules.Clumps__Spacing;
+                    const ox = cx - o.x, oy = cy - o.y, oz = cz - o.z;
+                    if (ox * ox + oy * oy + oz * oz < gap * gap) { crowded = true; break; }
+                }
+                if (crowded) continue;
+
+                clumps.push({ x : cx, y : cy, z : cz, r : rc, mx : m.x, my : m.y, mz : m.z });
+                break;
+            }
+        }
+        return clumps;
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Trunk, Primary Scaffold Boughs, and Secondary Branches
+    // ------------------------------------------------------------
+    // A single tapering trunk rises from (0, 0, 0) with a smooth root flare and subtle organic
+    // curve. Primary boughs emerge smoothly along the upper trunk or central leader, fanning
+    // out into the outer canopy masses, with optional secondary sub-branches forking above them.
+    // ------------------------------------------------------------
+    function Na__VegBuild__BuildTreeWood(rng, masses, rules, h, base) {
+        const wood       = [];
+        const span       = Math.max(0.2, h - base);
+        const crownShape = rules.Tree__CrownShape;
+        const trunkW     = rng.range(rules.Tree__TrunkWidthMinMm, rules.Tree__TrunkWidthMaxMm) / 1000;
+        const trunkWEnd  = trunkW * rules.Tree__TrunkTaper;
+        // Crotch sits cleanly below the leafy skirt so scaffold boughs show as an open Y-fork
+        const crotchY    = base * rng.range(0.84, 0.94);
+        const trunkTopY  = (crownShape === 'Pyramidal')
+            ? base + span * rules.Tree__CentralLeaderShare
+            : Math.max(crotchY + 0.08, base + span * rules.Tree__CentralLeaderShare);
+        const leanAz     = rng.angle();
+        const leanMag    = base * rules.Tree__TrunkLeanShare * rng.range(0.50, 1.0);
+        const leanX      = Math.cos(leanAz) * leanMag;
+        const leanZ      = Math.sin(leanAz) * leanMag;
+        const bowX       = -Math.sin(leanAz) * leanMag * rng.range(-0.55, 0.55);
+        const bowZ       =  Math.cos(leanAz) * leanMag * rng.range(-0.55, 0.55);
+
+        const trunkP = [
+            0, 0, 0,
+            leanX * 0.25 + bowX * 0.55, trunkTopY * 0.34, leanZ * 0.25 + bowZ * 0.55,
+            leanX * 0.78 - bowX * 0.35, trunkTopY * 0.68, leanZ * 0.78 - bowZ * 0.35,
+            leanX, trunkTopY, leanZ
+        ];
+        wood.push({
+            p      : trunkP,
+            w      : trunkW,
+            wEnd   : trunkWEnd,
+            stem   : true,
+            flare  : rules.Tree__TrunkFlare,
+            flareH : 0.22,
+            bark   : 1
+        });
+
+        // OUTER MASSES | Sort around azimuth so scaffold boughs radiate evenly in 360 degrees
+        const around = masses.slice(3).sort((p, q) => Math.atan2(p.z, p.x) - Math.atan2(q.z, q.x));
+        if (around.length === 0) around.push(masses[0]);
+        const boughCount = rng.int(rules.Tree__BoughsCountMin, rules.Tree__BoughsCountMax);
+        const firstIdx   = rng.int(0, around.length - 1);
+        const crotchT    = Math.min(0.92, Math.max(0.28, crotchY / trunkTopY));
+
+        for (let k = 0; k < boughCount; k++) {
+            const target = around[(firstIdx + Math.floor((k * around.length) / boughCount)) % around.length];
+
+            // WHERE ON THE TRUNK THIS BOUGH FORKS
+            let tStart;
+            if (crownShape === 'Pyramidal') {
+                // Lower boughs fork visibly below the canopy skirt, upper ones climb the central leader
+                const lowSlot = k < 3;
+                if (lowSlot) {
+                    tStart = Math.min(0.72, Math.max(0.22, crotchT * rng.range(0.72, 0.90)));
+                } else {
+                    const massShare = Math.min(0.88, Math.max(0.10, (target.y - base) / Math.max(0.2, trunkTopY - base)));
+                    tStart = Math.min(0.86, Math.max(crotchT, crotchT + massShare * (0.86 - crotchT)));
+                }
+            } else {
+                // Open orchard fork clustered visibly just below the lower foliage skirt
+                tStart = Math.min(0.94, Math.max(0.56, crotchT * rng.range(0.82, 1.00)));
+            }
+
+            const startPt  = Na__VegBuild__BladeAt(trunkP, tStart);
+            const trunkAtT = trunkW + (trunkWEnd - trunkW) * tStart;
+            const boughW   = trunkAtT * rules.Tree__BoughWidthShare * rng.range(0.88, 1.12);
+            const boughEnd = boughW * Na__VegBuild__TREE_BOUGH_TAPER;
+
+            // TARGET POINT | Nestled cleanly into the lower-inner underside of its mass so a
+            // branch never skewers out across the front face of the foliage in 3D WebGL
+            const tx = target.x * rng.range(0.54, 0.72);
+            const ty = Math.max(startPt.y + 0.22, Math.min(base + span * 0.16, target.y - target.r * rng.range(0.30, 0.50)));
+            const tz = target.z * rng.range(0.54, 0.72);
+            const dx = tx - startPt.x, dy = ty - startPt.y, dz = tz - startPt.z;
+            const sway = rng.range(-0.12, 0.12);
+
+            // CONTROL POINTS | Leave cleanly upward from the trunk into a Y-fork, then arc out
+            const riseA = (crownShape === 'Pyramidal') ? 0.42 : (crownShape === 'Goblet' ? 0.44 : 0.34);
+            const outA  = (crownShape === 'Pyramidal') ? 0.30 : (crownShape === 'Goblet' ? 0.26 : 0.32);
+            const boughP = [
+                startPt.x, startPt.y, startPt.z,
+                startPt.x + dx * outA, startPt.y + dy * riseA, startPt.z + dz * outA,
+                startPt.x + dx * 0.68 - dz * sway, startPt.y + dy * 0.74, startPt.z + dz * 0.68 + dx * sway,
+                tx, ty, tz
+            ];
+            wood.push({
+                p      : boughP,
+                w      : boughW,
+                wEnd   : boughEnd,
+                stem   : true,
+                flare  : 0,
+                flareH : 0,
+                bark   : 0
+            });
+
+            // SECONDARY SUB-BRANCH | Forks low below the canopy skirt into the inner underside
+            if (rng.chance(rules.Tree__SubBranchShare) && around.length > 1) {
+                const tFork  = rng.range(0.28, 0.48);
+                const forkPt = Na__VegBuild__BladeAt(boughP, tFork);
+                const step   = rng.chance(0.5) ? 1 : around.length - 1;
+                const nbr    = around[(around.indexOf(target) + step) % around.length];
+                const ox     = nbr.x * rng.range(0.48, 0.66);
+                const oy     = Math.max(forkPt.y + 0.14, Math.min(base + span * 0.14, nbr.y - nbr.r * rng.range(0.28, 0.48)));
+                const oz     = nbr.z * rng.range(0.48, 0.66);
+                const subW   = (boughW + (boughEnd - boughW) * tFork) * Na__VegBuild__TREE_SUB_WIDTH;
+                wood.push({
+                    p : [
+                        forkPt.x, forkPt.y, forkPt.z,
+                        forkPt.x + (ox - forkPt.x) * 0.30, forkPt.y + (oy - forkPt.y) * 0.45, forkPt.z + (oz - forkPt.z) * 0.30,
+                        forkPt.x + (ox - forkPt.x) * 0.68, forkPt.y + (oy - forkPt.y) * 0.82, forkPt.z + (oz - forkPt.z) * 0.68,
+                        ox, oy, oz
+                    ],
+                    w      : subW,
+                    wEnd   : subW * Na__VegBuild__TREE_SUB_TAPER,
+                    stem   : true,
+                    flare  : 0,
+                    flareH : 0,
+                    bark   : 0
+                });
+            }
+        }
+        return wood;
+    }
+    // ------------------------------------------------------------
+
+
+    // SUB FUNCTION | Hang Orchard Fruit Around the Outer Foliage Pockets
+    // ------------------------------------------------------------
+    // Picks genuinely outward-facing clumps on the canopy hull so fruit is not buried behind
+    // outer foliage, hangs each fruit slightly below its clump's outer rim, and checks that
+    // no other clump sits directly outward in front of it.
+    // ------------------------------------------------------------
+    function Na__VegBuild__ScatterFruit(rng, masses, leaves, rules, h, base) {
+        if (!rules || rules.Fruit__CountMax <= 0 || leaves.length === 0) return [];
+        const count  = rng.int(rules.Fruit__CountMin, rules.Fruit__CountMax);
+        const lowY   = h * rules.Fruit__LowShare;
+        const highY  = h * rules.Fruit__HighShare;
+        const midY   = base + (h - base) * 0.48;
+        const polar  = { fruitShape : rules.Fruit__Shape, wobble : 0.02 };
+        const fruits = [];
+
+        // OUTER HULL CANDIDATES | Clumps facing outward from the crown centre, not tucked inside
+        const candidates = [];
+        for (let i = 0; i < leaves.length; i++) {
+            const c = leaves[i];
+            if (c.y < lowY || c.y > highY) continue;
+            let ux = c.x - c.mx, uy = c.y - c.my, uz = c.z - c.mz;
+            const ul = Math.hypot(ux, uy, uz) || 1;
+            ux /= ul; uy /= ul; uz /= ul;
+            if (uy < -0.52 || uy > 0.58) continue;
+
+            // Outward horizontal vector from tree spine
+            let hx = c.x, hy = (c.y - midY) * 0.45, hz = c.z;
+            const hl = Math.hypot(hx, hy, hz) || 1;
+            hx /= hl; hy /= hl; hz /= hl;
+            if (ux * hx + uy * hy + uz * hz < 0.25) continue;
+
+            // Reject clumps overshadowed by another clump further outward along the same radial ray
+            let blocked = false;
+            for (let j = 0; j < leaves.length; j++) {
+                if (j === i) continue;
+                const o  = leaves[j];
+                const dx = o.x - c.x, dy = o.y - c.y, dz = o.z - c.z;
+                const fwd = dx * hx + dy * hy + dz * hz;
+                if (fwd <= c.r * 0.25) continue;
+                const perp2 = (dx * dx + dy * dy + dz * dz) - fwd * fwd;
+                const clear = o.r * 0.92;
+                if (perp2 < clear * clear) { blocked = true; break; }
+            }
+            if (!blocked) candidates.push({ c, hx, hy, hz });
+        }
+        if (candidates.length === 0) return fruits;
+
+        const isClear = (fx, fy, fz, rf, host, minFruitSpacing) => {
+            if (fy < lowY * 0.88 || fy > highY * 1.04) return false;
+            for (let j = 0; j < masses.length; j++) {
+                const o = masses[j];
+                const dx = fx - o.x, dy = fy - o.y, dz = fz - o.z;
+                if (dx * dx + dy * dy + dz * dz < (o.r * 0.88) * (o.r * 0.88)) return false;
+            }
+            for (let j = 0; j < leaves.length; j++) {
+                const o = leaves[j];
+                if (o === host) continue;
+                const dx = fx - o.x, dy = fy - o.y, dz = fz - o.z;
+                if (dx * dx + dy * dy + dz * dz < (o.r * 0.96) * (o.r * 0.96)) return false;
+            }
+            for (let j = 0; j < fruits.length; j++) {
+                const o = fruits[j];
+                const gap = (rf + o.r) * minFruitSpacing;
+                const dx = fx - o.x, dy = fy - o.y, dz = fz - o.z;
+                if (dx * dx + dy * dy + dz * dz < gap * gap) return false;
+            }
+            return true;
+        };
+
+        while (fruits.length < count) {
+            const rf = rng.range(rules.Fruit__RadiusMinMm, rules.Fruit__RadiusMaxMm) / 1000;
+            let placed = null;
+            for (let tries = 0; tries < Na__VegBuild__TREE_FRUIT_TRIES; tries++) {
+                const pick = candidates[Math.floor(rng.next() * candidates.length)];
+                const c    = pick.c;
+                const reach = c.r * rng.range(0.96, 1.08) + rf * 0.35;
+                const fx = c.x + pick.hx * reach;
+                const fy = c.y + pick.hy * reach - rf * rng.range(0.35, 0.70);
+                const fz = c.z + pick.hz * reach;
+                if (!isClear(fx, fy, fz, rf, c, rules.Fruit__Spacing)) continue;
+
+                const mark = rng.chance(rules.Fruit__MarkShare) ? Na__VegBuild__TREE_FRUIT_MARK : 0;
+                placed = {
+                    x : fx, y : fy, z : fz, r : rf,
+                    mx : c.mx, my : c.my, mz : c.mz,
+                    polar, noCusps : true, ink : true,
+                    lodR : rf * rules.Fruit__LodShare,
+                    mark, markAt : rng.next(),
+                    host : c, hx : pick.hx, hz : pick.hz
+                };
+                fruits.push(placed);
+                break;
+            }
+            if (!placed) break;
+
+            // FRUITING SPUR PAIR | A twin fruit tucked beside its partner on the same cluster
+            if (fruits.length < count && rng.chance(rules.Fruit__ClusterShare)) {
+                const rf2  = rng.range(rules.Fruit__RadiusMinMm, rules.Fruit__RadiusMaxMm) / 1000;
+                const sign = rng.chance(0.5) ? 1 : -1;
+                const hl   = Math.hypot(placed.hx, placed.hz) || 1;
+                const px   = -placed.hz / hl * sign;
+                const pz   =  placed.hx / hl * sign;
+                const sep  = (placed.r + rf2) * rng.range(1.04, 1.22);
+                const fx2  = placed.x + px * sep;
+                const fy2  = placed.y + rng.range(-0.50, 0.45) * rf2;
+                const fz2  = placed.z + pz * sep;
+                if (isClear(fx2, fy2, fz2, rf2, placed.host, 0.92)) {
+                    const mark2 = rng.chance(rules.Fruit__MarkShare) ? Na__VegBuild__TREE_FRUIT_MARK : 0;
+                    fruits.push({
+                        x : fx2, y : fy2, z : fz2, r : rf2,
+                        mx : placed.mx, my : placed.my, mz : placed.mz,
+                        polar, noCusps : true, ink : true,
+                        lodR : rf2 * rules.Fruit__LodShare,
+                        mark : mark2, markAt : rng.next()
+                    });
+                }
+            }
+        }
+        return fruits;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Build a Single-Trunk Canopy Tree (Orchard Fruit or Ornamental Tree)
+    // ------------------------------------------------------------
+    // CanopyTree version 1 (v1.3.0): Apple Tree (Spreading), Pear Tree (Pyramidal) and
+    // Plum Tree (Goblet), with tapering trunk, root flare, primary scaffold boughs, forked
+    // secondary branches, underside foliage wrap and optional inked orchard fruit.
+    // ------------------------------------------------------------
+    function Na__VegBuild__CanopyTree(recipe, plop, factors) {
+        const rng   = Na__VegRand__Create(plop.seed);
+        const { a, b, h, widthM, depthM, highM } = Na__VegBuild__SizeOf(rng, recipe, plop);
+        const rules = recipe.Asset__Tree;
+        const base  = h * rules.Tree__CanopyBaseShare;
+
+        const masses = Na__VegBuild__MassesCrown(rng, a, b, h, base, rules.Tree__CrownShape, recipe.Asset__Masses);
+        const leaves = Na__VegBuild__ScatterTreeClumps(rng, masses, recipe, factors, rules.Tree__UndersideReach);
+        const fruits = Na__VegBuild__ScatterFruit(rng, masses, leaves, recipe.Asset__Fruit, h, base);
+        const nubs   = Na__VegBuild__ScatterNubs(rng, leaves, recipe, factors).filter((nb) => !fruits.some((fr) => {
+            const dx = nb.x - fr.x, dy = nb.y - fr.y, dz = nb.z - fr.z, reach = fr.r + nb.r * 0.90;
+            return dx * dx + dy * dy + dz * dz < reach * reach;
+        }));
+        const tufts  = Na__VegBuild__BuildTufts(rng, recipe, a, b);
+        const wood   = Na__VegBuild__BuildTreeWood(rng, masses, rules, h, base);
+
+        const clumps = leaves.concat(fruits);
+        Na__VegBuild__FitBlades(wood, Na__VegBuild__FitAhead([masses, clumps, nubs], a, b, h));
+        return Na__VegBuild__Assemble(rng, recipe, plop, factors, {
+            masses, clumps, nubs,
+            blades      : tufts.concat(wood),
+            a, b, h, widthM, depthM, highM,
+            marked      : fruits.length > 0,
+            bladesUnder : true
+        });
+    }
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
 // REGION | Which Generator
 // -----------------------------------------------------------------------------
 
@@ -1467,7 +2050,8 @@
         FloweringMound : { 1 : Na__VegBuild__FloweringMound },
         SpikedClump    : { 1 : Na__VegBuild__SpikedClump },
         GrassFountain  : { 1 : Na__VegBuild__GrassFountain },
-        MultiStem      : { 1 : Na__VegBuild__MultiStem }
+        MultiStem      : { 1 : Na__VegBuild__MultiStem },
+        CanopyTree     : { 1 : Na__VegBuild__CanopyTree }
     };
     // ------------------------------------------------------------
 

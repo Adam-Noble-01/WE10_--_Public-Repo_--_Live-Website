@@ -34,6 +34,21 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.22.25
+// - Token BUMPED to 2026-12-14-05 for v2.190.28 (agents at work on the chip,
+//   left of Live: the chip, its event handling and its stylesheet changed.
+//   App modules are served stale-while-revalidate, so without the bump the
+//   first reload after the change would still draw the old chip). The token
+//   before it, 2026-12-14-04, was v2.190.27's (decor behind a floor).
+//
+// 14-Dec-2026 - Version 1.22.24
+// - Token BUMPED to 2026-12-14-04 for v2.190.27 (decor behind a floor: the
+//   distance culling module newly imports the new floor bands module and the
+//   section clipping planes. App modules are not precached, so a client that
+//   had refreshed the culling module in the background and then opened the
+//   app offline would miss the new file and stop the page). The token before
+//   it, 2026-12-14-03, was v2.190.23's (live collaboration).
+//
 // 14-Dec-2026 - Version 1.22.23
 // - Token BUMPED to 2026-12-14-03 for v2.190.23 (live collaboration: a new
 //   module folder, 73, wired from Index.html, with new exports in the R2
@@ -43,6 +58,13 @@
 //   is not this worker's: it goes to the local server's /api/ path, which is
 //   in no folder this worker owns. The token before it, 2026-12-14-02, was
 //   v2.190.22's (Ctrl+click adds a point).
+//
+// 14-Dec-2026 - Version 1.22.22
+// - Token BUMPED to 2026-12-14-02 for v2.190.22 (Ctrl+click adds a point on
+//   an edge of a vector open for its points, as Shift+click does: five
+//   sheet-tools modules changed together, and an old cached one would draw
+//   no diamond or refuse the press). The token before it, 2026-12-14-01,
+//   was v2.190.21's (annotations).
 //
 // 14-Dec-2026 - Version 1.22.21
 // - Token BUMPED to 2026-12-14-01 for v2.190.21 (annotations, ported from
@@ -969,7 +991,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-14-03';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-14-05';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
