@@ -1,0 +1,130 @@
+{
+    "Elements__Meta" : {
+        "Meta__FileName" : "Elements__Viewports__.json",
+        "Meta__Kind"     : "viewport",
+        "Meta__Document" : "SK02_T01_D05"
+    },
+    "Elements__LayerSvg"  : {},
+    "Elements__Viewports" : [
+        {
+            "Viewport__Id"      : "Viewport_001",
+            "Viewport__Kind"    : "2d",
+            "Viewport__Name"    : "Existing South-West Elevation",
+            "Viewport__LayerId" : "Layer_001",
+            "Viewport__FrameMm" : {
+                "X"        : 119.5,
+                "Y"        : 28,
+                "WidthMm"  : 518.5,
+                "HeightMm" : 204
+            },
+            "Viewport__RotationDeg"      : 0,
+            "Viewport__ScaleDenominator" : 50,
+            "Viewport__SitePlan"         : false,
+            "Viewport__PictureRectMm"    : {
+                "X"        : 0,
+                "Y"        : 0,
+                "WidthMm"  : 518.5,
+                "HeightMm" : 204
+            },
+            "Viewport__BaseImage"    : true,
+            "Viewport__RasterOpaque" : true,
+            "Viewport__Rasters"      : [
+                {
+                    "Tier__Id"     : "Print",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Print__60cd4feb43.png",
+                    "Tier__PixelW" : 8192,
+                    "Tier__PixelH" : 3223
+                },
+                {
+                    "Tier__Id"     : "Tier03",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier03__Detail__60cd4feb43.webp",
+                    "Tier__PixelW" : 5120,
+                    "Tier__PixelH" : 2014
+                },
+                {
+                    "Tier__Id"     : "Tier02",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier02__Read__60cd4feb43.webp",
+                    "Tier__PixelW" : 3072,
+                    "Tier__PixelH" : 1209
+                },
+                {
+                    "Tier__Id"     : "Tier01",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier01__Fit__60cd4feb43.webp",
+                    "Tier__PixelW" : 1024,
+                    "Tier__PixelH" : 403
+                }
+            ],
+            "Viewport__FogMasks"   : [],
+            "Viewport__PointCloud" : null,
+            "Viewport__Vector"     : {
+                "Vector__File"         : "02__Viewports__Vector/Viewport_001__Linework__60cd4feb43.svg",
+                "Vector__WidthMm"      : 518.5,
+                "Vector__HeightMm"     : 204,
+                "Vector__PathCount"    : 11,
+                "Vector__SegmentCount" : 11233
+            },
+            "Viewport__SceneSvg" : "",
+            "Viewport__FrameSvg" : ""
+        },
+        {
+            "Viewport__Id"      : "Viewport_002",
+            "Viewport__Kind"    : "2d",
+            "Viewport__Name"    : "Proposed South-West Elevation",
+            "Viewport__LayerId" : "Layer_001",
+            "Viewport__FrameMm" : {
+                "X"        : 119.5,
+                "Y"        : 318,
+                "WidthMm"  : 518.5,
+                "HeightMm" : 204
+            },
+            "Viewport__RotationDeg"      : 0,
+            "Viewport__ScaleDenominator" : 50,
+            "Viewport__SitePlan"         : false,
+            "Viewport__PictureRectMm"    : {
+                "X"        : 0,
+                "Y"        : 0,
+                "WidthMm"  : 518.5,
+                "HeightMm" : 204
+            },
+            "Viewport__BaseImage"    : true,
+            "Viewport__RasterOpaque" : true,
+            "Viewport__Rasters"      : [
+                {
+                    "Tier__Id"     : "Print",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Print__e17ab86688.png",
+                    "Tier__PixelW" : 8192,
+                    "Tier__PixelH" : 3223
+                },
+                {
+                    "Tier__Id"     : "Tier03",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier03__Detail__e17ab86688.webp",
+                    "Tier__PixelW" : 5120,
+                    "Tier__PixelH" : 2014
+                },
+                {
+                    "Tier__Id"     : "Tier02",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier02__Read__e17ab86688.webp",
+                    "Tier__PixelW" : 3072,
+                    "Tier__PixelH" : 1209
+                },
+                {
+                    "Tier__Id"     : "Tier01",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier01__Fit__e17ab86688.webp",
+                    "Tier__PixelW" : 1024,
+                    "Tier__PixelH" : 403
+                }
+            ],
+            "Viewport__FogMasks"   : [],
+            "Viewport__PointCloud" : null,
+            "Viewport__Vector"     : {
+                "Vector__File"         : "02__Viewports__Vector/Viewport_002__Linework__e17ab86688.svg",
+                "Vector__WidthMm"      : 518.5,
+                "Vector__HeightMm"     : 204,
+                "Vector__PathCount"    : 11,
+                "Vector__SegmentCount" : 4547
+            },
+            "Viewport__SceneSvg" : "",
+            "Viewport__FrameSvg" : ""
+        }
+    ]
+}

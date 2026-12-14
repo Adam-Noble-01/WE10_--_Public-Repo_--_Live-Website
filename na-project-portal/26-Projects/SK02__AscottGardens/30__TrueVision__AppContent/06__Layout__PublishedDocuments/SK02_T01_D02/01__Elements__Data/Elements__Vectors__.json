@@ -1,0 +1,2070 @@
+{
+    "Elements__Meta" : {
+        "Meta__FileName"  : "Elements__Vectors__.json",
+        "Meta__Kind"      : "vector",
+        "Meta__LayerType" : "vector",
+        "Meta__Document"  : "SK02_T01_D02",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments",
+        "Meta__Note"      : "Published by TrueVision. The array is the elements as the sheet holds them, authoring keys verbatim, with resolved keys added. Elements__LayerSvg is each layer's markup exactly as the editor draws it; the reader paints that."
+    },
+    "Elements__Vectors" : [
+        {
+            "Shape__Id"      : "Shape_001",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    15,
+                    17.2
+                ],
+                [
+                    75,
+                    17.2
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.4,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_002",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    12,
+                    290.5
+                ],
+                [
+                    726,
+                    290.5
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_003",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    15,
+                    302.2
+                ],
+                [
+                    75,
+                    302.2
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.4,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Points" : [
+                [
+                    270.64,
+                    266.947
+                ],
+                [
+                    334.24,
+                    266.947
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.4,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_004"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    270.64,
+                    273.265
+                ],
+                [
+                    290.64,
+                    273.265
+                ],
+                [
+                    290.64,
+                    274.265
+                ],
+                [
+                    270.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_005"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    270.64,
+                    274.265
+                ],
+                [
+                    290.64,
+                    274.265
+                ],
+                [
+                    290.64,
+                    275.265
+                ],
+                [
+                    270.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_006"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    290.64,
+                    273.265
+                ],
+                [
+                    310.64,
+                    273.265
+                ],
+                [
+                    310.64,
+                    274.265
+                ],
+                [
+                    290.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_007"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    290.64,
+                    274.265
+                ],
+                [
+                    310.64,
+                    274.265
+                ],
+                [
+                    310.64,
+                    275.265
+                ],
+                [
+                    290.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_008"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    310.64,
+                    273.265
+                ],
+                [
+                    330.64,
+                    273.265
+                ],
+                [
+                    330.64,
+                    274.265
+                ],
+                [
+                    310.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_009"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    310.64,
+                    274.265
+                ],
+                [
+                    330.64,
+                    274.265
+                ],
+                [
+                    330.64,
+                    275.265
+                ],
+                [
+                    310.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_010"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    330.64,
+                    273.265
+                ],
+                [
+                    350.64,
+                    273.265
+                ],
+                [
+                    350.64,
+                    274.265
+                ],
+                [
+                    330.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_011"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    330.64,
+                    274.265
+                ],
+                [
+                    350.64,
+                    274.265
+                ],
+                [
+                    350.64,
+                    275.265
+                ],
+                [
+                    330.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_012"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    350.64,
+                    273.265
+                ],
+                [
+                    370.64,
+                    273.265
+                ],
+                [
+                    370.64,
+                    274.265
+                ],
+                [
+                    350.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_013"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    350.64,
+                    274.265
+                ],
+                [
+                    370.64,
+                    274.265
+                ],
+                [
+                    370.64,
+                    275.265
+                ],
+                [
+                    350.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_014"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    233.24,
+                    552.947
+                ],
+                [
+                    299.94,
+                    552.947
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.4,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_015"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    233.24,
+                    559.265
+                ],
+                [
+                    253.24,
+                    559.265
+                ],
+                [
+                    253.24,
+                    560.265
+                ],
+                [
+                    233.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_016"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    233.24,
+                    560.265
+                ],
+                [
+                    253.24,
+                    560.265
+                ],
+                [
+                    253.24,
+                    561.265
+                ],
+                [
+                    233.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_017"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    253.24,
+                    559.265
+                ],
+                [
+                    273.24,
+                    559.265
+                ],
+                [
+                    273.24,
+                    560.265
+                ],
+                [
+                    253.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_018"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    253.24,
+                    560.265
+                ],
+                [
+                    273.24,
+                    560.265
+                ],
+                [
+                    273.24,
+                    561.265
+                ],
+                [
+                    253.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_019"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    273.24,
+                    559.265
+                ],
+                [
+                    293.24,
+                    559.265
+                ],
+                [
+                    293.24,
+                    560.265
+                ],
+                [
+                    273.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_020"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    273.24,
+                    560.265
+                ],
+                [
+                    293.24,
+                    560.265
+                ],
+                [
+                    293.24,
+                    561.265
+                ],
+                [
+                    273.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_021"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    293.24,
+                    559.265
+                ],
+                [
+                    313.24,
+                    559.265
+                ],
+                [
+                    313.24,
+                    560.265
+                ],
+                [
+                    293.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_022"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    293.24,
+                    560.265
+                ],
+                [
+                    313.24,
+                    560.265
+                ],
+                [
+                    313.24,
+                    561.265
+                ],
+                [
+                    293.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_023"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    313.24,
+                    559.265
+                ],
+                [
+                    333.24,
+                    559.265
+                ],
+                [
+                    333.24,
+                    560.265
+                ],
+                [
+                    313.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_024"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    313.24,
+                    560.265
+                ],
+                [
+                    333.24,
+                    560.265
+                ],
+                [
+                    333.24,
+                    561.265
+                ],
+                [
+                    313.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_025"
+        },
+        {
+            "Shape__Id"      : "Shape_026",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    189,
+                    219.7
+                ],
+                [
+                    190,
+                    219.7
+                ],
+                [
+                    210.64,
+                    219.7
+                ],
+                [
+                    230.64,
+                    217.58
+                ],
+                [
+                    250.64,
+                    216.26
+                ],
+                [
+                    270.64,
+                    215.56
+                ],
+                [
+                    290.64,
+                    214.98
+                ],
+                [
+                    310.64,
+                    214.58
+                ],
+                [
+                    330.64,
+                    214.4
+                ],
+                [
+                    350.64,
+                    214.22
+                ],
+                [
+                    370.64,
+                    213.92
+                ],
+                [
+                    390.64,
+                    213.4
+                ],
+                [
+                    410.64,
+                    212.92
+                ],
+                [
+                    430.64,
+                    212.42
+                ],
+                [
+                    450.64,
+                    212.04
+                ],
+                [
+                    470.64,
+                    211.66
+                ],
+                [
+                    490.64,
+                    211.36
+                ],
+                [
+                    510.64,
+                    211.08
+                ],
+                [
+                    530.64,
+                    210.68
+                ],
+                [
+                    548,
+                    210.68
+                ],
+                [
+                    549,
+                    210.68
+                ],
+                [
+                    549,
+                    236
+                ],
+                [
+                    189,
+                    236
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#FFFFFF",
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_027",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    190,
+                    219.7
+                ],
+                [
+                    210.64,
+                    219.7
+                ],
+                [
+                    230.64,
+                    217.58
+                ],
+                [
+                    250.64,
+                    216.26
+                ],
+                [
+                    270.64,
+                    215.56
+                ],
+                [
+                    290.64,
+                    214.98
+                ],
+                [
+                    310.64,
+                    214.58
+                ],
+                [
+                    330.64,
+                    214.4
+                ],
+                [
+                    350.64,
+                    214.22
+                ],
+                [
+                    370.64,
+                    213.92
+                ],
+                [
+                    390.64,
+                    213.4
+                ],
+                [
+                    410.64,
+                    212.92
+                ],
+                [
+                    430.64,
+                    212.42
+                ],
+                [
+                    450.64,
+                    212.04
+                ],
+                [
+                    470.64,
+                    211.66
+                ],
+                [
+                    490.64,
+                    211.36
+                ],
+                [
+                    510.64,
+                    211.08
+                ],
+                [
+                    530.64,
+                    210.68
+                ],
+                [
+                    548,
+                    210.68
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#333333",
+            "Shape__StrokePt"      : 1,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_028",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    189.4,
+                    41.88
+                ],
+                [
+                    213.4,
+                    41.88
+                ],
+                [
+                    213.4,
+                    221.2
+                ],
+                [
+                    189.4,
+                    221.2
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : {
+                "Gradient__StartColour"  : "#ffffff",
+                "Gradient__StartOpacity" : 0,
+                "Gradient__EndColour"    : "#ffffff",
+                "Gradient__EndOpacity"   : 1,
+                "Gradient__BlendPct"     : 30,
+                "Gradient__AngleDeg"     : 180
+            },
+            "Shape__LineStyle" : null
+        },
+        {
+            "Shape__Id"      : "Shape_029",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    524.8,
+                    41.88
+                ],
+                [
+                    548.8,
+                    41.88
+                ],
+                [
+                    548.8,
+                    212.3
+                ],
+                [
+                    524.8,
+                    212.3
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : {
+                "Gradient__StartColour"  : "#ffffff",
+                "Gradient__StartOpacity" : 0,
+                "Gradient__EndColour"    : "#ffffff",
+                "Gradient__EndOpacity"   : 1,
+                "Gradient__BlendPct"     : 30,
+                "Gradient__AngleDeg"     : 0
+            },
+            "Shape__LineStyle" : null
+        },
+        {
+            "Shape__Id"      : "Shape_030",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    189,
+                    505.7
+                ],
+                [
+                    190,
+                    505.7
+                ],
+                [
+                    210.64,
+                    505.7
+                ],
+                [
+                    230.64,
+                    503.1
+                ],
+                [
+                    250.64,
+                    500.48
+                ],
+                [
+                    270.64,
+                    500.28
+                ],
+                [
+                    290.64,
+                    500.12
+                ],
+                [
+                    310.64,
+                    499.98
+                ],
+                [
+                    330.64,
+                    499.8
+                ],
+                [
+                    350.64,
+                    499.68
+                ],
+                [
+                    370.64,
+                    499.56
+                ],
+                [
+                    390.64,
+                    499.42
+                ],
+                [
+                    410.64,
+                    499.2
+                ],
+                [
+                    430.64,
+                    499
+                ],
+                [
+                    450.64,
+                    499
+                ],
+                [
+                    470.64,
+                    499
+                ],
+                [
+                    490.64,
+                    499
+                ],
+                [
+                    510.64,
+                    499
+                ],
+                [
+                    530.64,
+                    499
+                ],
+                [
+                    548,
+                    499
+                ],
+                [
+                    549,
+                    499
+                ],
+                [
+                    549,
+                    522
+                ],
+                [
+                    189,
+                    522
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#FFFFFF",
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_031",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    190,
+                    505.7
+                ],
+                [
+                    210.64,
+                    505.7
+                ],
+                [
+                    230.64,
+                    503.1
+                ],
+                [
+                    250.64,
+                    500.48
+                ],
+                [
+                    270.64,
+                    500.28
+                ],
+                [
+                    290.64,
+                    500.12
+                ],
+                [
+                    310.64,
+                    499.98
+                ],
+                [
+                    330.64,
+                    499.8
+                ],
+                [
+                    350.64,
+                    499.68
+                ],
+                [
+                    370.64,
+                    499.56
+                ],
+                [
+                    390.64,
+                    499.42
+                ],
+                [
+                    410.64,
+                    499.2
+                ],
+                [
+                    430.64,
+                    499
+                ],
+                [
+                    450.64,
+                    499
+                ],
+                [
+                    470.64,
+                    499
+                ],
+                [
+                    490.64,
+                    499
+                ],
+                [
+                    510.64,
+                    499
+                ],
+                [
+                    530.64,
+                    499
+                ],
+                [
+                    548,
+                    499
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#333333",
+            "Shape__StrokePt"      : 1,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_032",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    189.4,
+                    321.13
+                ],
+                [
+                    213.4,
+                    321.13
+                ],
+                [
+                    213.4,
+                    507.2
+                ],
+                [
+                    189.4,
+                    507.2
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : {
+                "Gradient__StartColour"  : "#ffffff",
+                "Gradient__StartOpacity" : 0,
+                "Gradient__EndColour"    : "#ffffff",
+                "Gradient__EndOpacity"   : 1,
+                "Gradient__BlendPct"     : 30,
+                "Gradient__AngleDeg"     : 180
+            },
+            "Shape__LineStyle" : null
+        },
+        {
+            "Shape__Id"      : "Shape_033",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    524.8,
+                    321.13
+                ],
+                [
+                    548.8,
+                    321.13
+                ],
+                [
+                    548.8,
+                    500.5
+                ],
+                [
+                    524.8,
+                    500.5
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : {
+                "Gradient__StartColour"  : "#ffffff",
+                "Gradient__StartOpacity" : 0,
+                "Gradient__EndColour"    : "#ffffff",
+                "Gradient__EndOpacity"   : 1,
+                "Gradient__BlendPct"     : 30,
+                "Gradient__AngleDeg"     : 0
+            },
+            "Shape__LineStyle" : null
+        },
+        {
+            "Shape__Id"      : "Shape_034",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    160,
+                    210
+                ],
+                [
+                    190,
+                    210
+                ],
+                [
+                    270.64,
+                    210
+                ],
+                [
+                    504.74,
+                    210
+                ],
+                [
+                    548,
+                    210
+                ],
+                [
+                    578,
+                    210
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.25,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : {
+                "LineStyle__Kind"   : "centre",
+                "LineStyle__Scale"  : 0.5,
+                "LineStyle__DashMm" : 8,
+                "LineStyle__GapMm"  : 2,
+                "LineStyle__MarkMm" : 2
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_035",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    161.38,
+                    208.28
+                ],
+                [
+                    165.62,
+                    208.28
+                ],
+                [
+                    163.5,
+                    210
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#960000",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.09,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Id"      : "Shape_036",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    152,
+                    496
+                ],
+                [
+                    190,
+                    496
+                ],
+                [
+                    233.24,
+                    496
+                ],
+                [
+                    331.04,
+                    496
+                ],
+                [
+                    406.94,
+                    496
+                ],
+                [
+                    504.74,
+                    496
+                ],
+                [
+                    548,
+                    496
+                ],
+                [
+                    586,
+                    496
+                ]
+            ],
+            "Shape__Closed"        : false,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.25,
+            "Shape__FillColour"    : null,
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : {
+                "LineStyle__Kind"   : "centre",
+                "LineStyle__Scale"  : 0.5,
+                "LineStyle__DashMm" : 8,
+                "LineStyle__GapMm"  : 2,
+                "LineStyle__MarkMm" : 2
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_037",
+            "Shape__LayerId" : "Layer_004",
+            "Shape__Points"  : [
+                [
+                    153.38,
+                    494.28
+                ],
+                [
+                    157.62,
+                    494.28
+                ],
+                [
+                    155.5,
+                    496
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#960000",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.09,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null
+        },
+        {
+            "Shape__Points" : [
+                [
+                    370.64,
+                    273.265
+                ],
+                [
+                    390.64,
+                    273.265
+                ],
+                [
+                    390.64,
+                    274.265
+                ],
+                [
+                    370.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_038"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    370.64,
+                    274.265
+                ],
+                [
+                    390.64,
+                    274.265
+                ],
+                [
+                    390.64,
+                    275.265
+                ],
+                [
+                    370.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_039"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    390.64,
+                    273.265
+                ],
+                [
+                    410.64,
+                    273.265
+                ],
+                [
+                    410.64,
+                    274.265
+                ],
+                [
+                    390.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_040"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    390.64,
+                    274.265
+                ],
+                [
+                    410.64,
+                    274.265
+                ],
+                [
+                    410.64,
+                    275.265
+                ],
+                [
+                    390.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_041"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    410.64,
+                    273.265
+                ],
+                [
+                    430.64,
+                    273.265
+                ],
+                [
+                    430.64,
+                    274.265
+                ],
+                [
+                    410.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_042"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    410.64,
+                    274.265
+                ],
+                [
+                    430.64,
+                    274.265
+                ],
+                [
+                    430.64,
+                    275.265
+                ],
+                [
+                    410.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_043"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    430.64,
+                    273.265
+                ],
+                [
+                    450.64,
+                    273.265
+                ],
+                [
+                    450.64,
+                    274.265
+                ],
+                [
+                    430.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_044"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    430.64,
+                    274.265
+                ],
+                [
+                    450.64,
+                    274.265
+                ],
+                [
+                    450.64,
+                    275.265
+                ],
+                [
+                    430.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_045"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    450.64,
+                    273.265
+                ],
+                [
+                    470.64,
+                    273.265
+                ],
+                [
+                    470.64,
+                    274.265
+                ],
+                [
+                    450.64,
+                    274.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_046"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    450.64,
+                    274.265
+                ],
+                [
+                    470.64,
+                    274.265
+                ],
+                [
+                    470.64,
+                    275.265
+                ],
+                [
+                    450.64,
+                    275.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_047"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    333.24,
+                    559.265
+                ],
+                [
+                    353.24,
+                    559.265
+                ],
+                [
+                    353.24,
+                    560.265
+                ],
+                [
+                    333.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_048"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    333.24,
+                    560.265
+                ],
+                [
+                    353.24,
+                    560.265
+                ],
+                [
+                    353.24,
+                    561.265
+                ],
+                [
+                    333.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_049"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    353.24,
+                    559.265
+                ],
+                [
+                    373.24,
+                    559.265
+                ],
+                [
+                    373.24,
+                    560.265
+                ],
+                [
+                    353.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_050"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    353.24,
+                    560.265
+                ],
+                [
+                    373.24,
+                    560.265
+                ],
+                [
+                    373.24,
+                    561.265
+                ],
+                [
+                    353.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_051"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    373.24,
+                    559.265
+                ],
+                [
+                    393.24,
+                    559.265
+                ],
+                [
+                    393.24,
+                    560.265
+                ],
+                [
+                    373.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_052"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    373.24,
+                    560.265
+                ],
+                [
+                    393.24,
+                    560.265
+                ],
+                [
+                    393.24,
+                    561.265
+                ],
+                [
+                    373.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_053"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    393.24,
+                    559.265
+                ],
+                [
+                    413.24,
+                    559.265
+                ],
+                [
+                    413.24,
+                    560.265
+                ],
+                [
+                    393.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_054"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    393.24,
+                    560.265
+                ],
+                [
+                    413.24,
+                    560.265
+                ],
+                [
+                    413.24,
+                    561.265
+                ],
+                [
+                    393.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_055"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    413.24,
+                    559.265
+                ],
+                [
+                    433.24,
+                    559.265
+                ],
+                [
+                    433.24,
+                    560.265
+                ],
+                [
+                    413.24,
+                    560.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : "#858585",
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_056"
+        },
+        {
+            "Shape__Points" : [
+                [
+                    413.24,
+                    560.265
+                ],
+                [
+                    433.24,
+                    560.265
+                ],
+                [
+                    433.24,
+                    561.265
+                ],
+                [
+                    413.24,
+                    561.265
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__Stroked"       : true,
+            "Shape__StrokeColour"  : "#172b3a",
+            "Shape__StrokePt"      : 0.2,
+            "Shape__FillColour"    : null,
+            "Shape__LayerId"       : "Layer_004",
+            "Shape__FillOpacity"   : 1,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Id"            : "Shape_057"
+        }
+    ],
+    "Elements__LayerSvg" : {
+        "Layer_004" : "<path d=\"M15 17.2L75 17.2\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.141\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M12 290.5L726 290.5\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M15 302.2L75 302.2\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.141\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M270.64 266.947L334.24 266.947\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.141\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M270.64 273.265L290.64 273.265L290.64 274.265L270.64 274.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M270.64 274.265L290.64 274.265L290.64 275.265L270.64 275.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M290.64 273.265L310.64 273.265L310.64 274.265L290.64 274.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M290.64 274.265L310.64 274.265L310.64 275.265L290.64 275.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M310.64 273.265L330.64 273.265L330.64 274.265L310.64 274.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M310.64 274.265L330.64 274.265L330.64 275.265L310.64 275.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M330.64 273.265L350.64 273.265L350.64 274.265L330.64 274.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M330.64 274.265L350.64 274.265L350.64 275.265L330.64 275.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M350.64 273.265L370.64 273.265L370.64 274.265L350.64 274.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M350.64 274.265L370.64 274.265L370.64 275.265L350.64 275.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M233.24 552.947L299.94 552.947\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.141\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M233.24 559.265L253.24 559.265L253.24 560.265L233.24 560.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M233.24 560.265L253.24 560.265L253.24 561.265L233.24 561.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M253.24 559.265L273.24 559.265L273.24 560.265L253.24 560.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M253.24 560.265L273.24 560.265L273.24 561.265L253.24 561.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M273.24 559.265L293.24 559.265L293.24 560.265L273.24 560.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M273.24 560.265L293.24 560.265L293.24 561.265L273.24 561.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M293.24 559.265L313.24 559.265L313.24 560.265L293.24 560.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M293.24 560.265L313.24 560.265L313.24 561.265L293.24 561.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M313.24 559.265L333.24 559.265L333.24 560.265L313.24 560.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M313.24 560.265L333.24 560.265L333.24 561.265L313.24 561.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M189 219.7L190 219.7L210.64 219.7L230.64 217.58L250.64 216.26L270.64 215.56L290.64 214.98L310.64 214.58L330.64 214.4L350.64 214.22L370.64 213.92L390.64 213.4L410.64 212.92L430.64 212.42L450.64 212.04L470.64 211.66L490.64 211.36L510.64 211.08L530.64 210.68L548 210.68L549 210.68L549 236L189 236Z\" fill=\"#FFFFFF\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M190 219.7L210.64 219.7L230.64 217.58L250.64 216.26L270.64 215.56L290.64 214.98L310.64 214.58L330.64 214.4L350.64 214.22L370.64 213.92L390.64 213.4L410.64 212.92L430.64 212.42L450.64 212.04L470.64 211.66L490.64 211.36L510.64 211.08L530.64 210.68L548 210.68\" fill=\"none\" stroke=\"#333333\" stroke-width=\"0.353\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><defs><linearGradient id=\"naLeGrad41\" gradientUnits=\"userSpaceOnUse\" x1=\"213.4\" y1=\"131.54\" x2=\"189.4\" y2=\"131.54\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/><stop offset=\"0.0024\" stop-color=\"#ffffff\" stop-opacity=\"0.0313\"/><stop offset=\"0.0081\" stop-color=\"#ffffff\" stop-opacity=\"0.0625\"/><stop offset=\"0.0164\" stop-color=\"#ffffff\" stop-opacity=\"0.0938\"/><stop offset=\"0.027\" stop-color=\"#ffffff\" stop-opacity=\"0.125\"/><stop offset=\"0.0398\" stop-color=\"#ffffff\" stop-opacity=\"0.1563\"/><stop offset=\"0.0546\" stop-color=\"#ffffff\" stop-opacity=\"0.1875\"/><stop offset=\"0.0714\" stop-color=\"#ffffff\" stop-opacity=\"0.2188\"/><stop offset=\"0.09\" stop-color=\"#ffffff\" stop-opacity=\"0.25\"/><stop offset=\"0.1104\" stop-color=\"#ffffff\" stop-opacity=\"0.2813\"/><stop offset=\"0.1326\" stop-color=\"#ffffff\" stop-opacity=\"0.3125\"/><stop offset=\"0.1565\" stop-color=\"#ffffff\" stop-opacity=\"0.3438\"/><stop offset=\"0.182\" stop-color=\"#ffffff\" stop-opacity=\"0.375\"/><stop offset=\"0.2092\" stop-color=\"#ffffff\" stop-opacity=\"0.4063\"/><stop offset=\"0.2379\" stop-color=\"#ffffff\" stop-opacity=\"0.4375\"/><stop offset=\"0.2682\" stop-color=\"#ffffff\" stop-opacity=\"0.4688\"/><stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.3333\" stop-color=\"#ffffff\" stop-opacity=\"0.5313\"/><stop offset=\"0.3681\" stop-color=\"#ffffff\" stop-opacity=\"0.5625\"/><stop offset=\"0.4043\" stop-color=\"#ffffff\" stop-opacity=\"0.5938\"/><stop offset=\"0.442\" stop-color=\"#ffffff\" stop-opacity=\"0.625\"/><stop offset=\"0.4811\" stop-color=\"#ffffff\" stop-opacity=\"0.6563\"/><stop offset=\"0.5216\" stop-color=\"#ffffff\" stop-opacity=\"0.6875\"/><stop offset=\"0.5635\" stop-color=\"#ffffff\" stop-opacity=\"0.7188\"/><stop offset=\"0.6067\" stop-color=\"#ffffff\" stop-opacity=\"0.75\"/><stop offset=\"0.6513\" stop-color=\"#ffffff\" stop-opacity=\"0.7813\"/><stop offset=\"0.6972\" stop-color=\"#ffffff\" stop-opacity=\"0.8125\"/><stop offset=\"0.7445\" stop-color=\"#ffffff\" stop-opacity=\"0.8438\"/><stop offset=\"0.793\" stop-color=\"#ffffff\" stop-opacity=\"0.875\"/><stop offset=\"0.8428\" stop-color=\"#ffffff\" stop-opacity=\"0.9063\"/><stop offset=\"0.894\" stop-color=\"#ffffff\" stop-opacity=\"0.9375\"/><stop offset=\"0.9463\" stop-color=\"#ffffff\" stop-opacity=\"0.9688\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"1\"/></linearGradient></defs><path d=\"M189.4 41.88L213.4 41.88L213.4 221.2L189.4 221.2Z\" fill=\"url(#naLeGrad41)\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><defs><linearGradient id=\"naLeGrad42\" gradientUnits=\"userSpaceOnUse\" x1=\"524.8\" y1=\"127.09\" x2=\"548.8\" y2=\"127.09\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/><stop offset=\"0.0024\" stop-color=\"#ffffff\" stop-opacity=\"0.0313\"/><stop offset=\"0.0081\" stop-color=\"#ffffff\" stop-opacity=\"0.0625\"/><stop offset=\"0.0164\" stop-color=\"#ffffff\" stop-opacity=\"0.0938\"/><stop offset=\"0.027\" stop-color=\"#ffffff\" stop-opacity=\"0.125\"/><stop offset=\"0.0398\" stop-color=\"#ffffff\" stop-opacity=\"0.1563\"/><stop offset=\"0.0546\" stop-color=\"#ffffff\" stop-opacity=\"0.1875\"/><stop offset=\"0.0714\" stop-color=\"#ffffff\" stop-opacity=\"0.2188\"/><stop offset=\"0.09\" stop-color=\"#ffffff\" stop-opacity=\"0.25\"/><stop offset=\"0.1104\" stop-color=\"#ffffff\" stop-opacity=\"0.2813\"/><stop offset=\"0.1326\" stop-color=\"#ffffff\" stop-opacity=\"0.3125\"/><stop offset=\"0.1565\" stop-color=\"#ffffff\" stop-opacity=\"0.3438\"/><stop offset=\"0.182\" stop-color=\"#ffffff\" stop-opacity=\"0.375\"/><stop offset=\"0.2092\" stop-color=\"#ffffff\" stop-opacity=\"0.4063\"/><stop offset=\"0.2379\" stop-color=\"#ffffff\" stop-opacity=\"0.4375\"/><stop offset=\"0.2682\" stop-color=\"#ffffff\" stop-opacity=\"0.4688\"/><stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.3333\" stop-color=\"#ffffff\" stop-opacity=\"0.5313\"/><stop offset=\"0.3681\" stop-color=\"#ffffff\" stop-opacity=\"0.5625\"/><stop offset=\"0.4043\" stop-color=\"#ffffff\" stop-opacity=\"0.5938\"/><stop offset=\"0.442\" stop-color=\"#ffffff\" stop-opacity=\"0.625\"/><stop offset=\"0.4811\" stop-color=\"#ffffff\" stop-opacity=\"0.6563\"/><stop offset=\"0.5216\" stop-color=\"#ffffff\" stop-opacity=\"0.6875\"/><stop offset=\"0.5635\" stop-color=\"#ffffff\" stop-opacity=\"0.7188\"/><stop offset=\"0.6067\" stop-color=\"#ffffff\" stop-opacity=\"0.75\"/><stop offset=\"0.6513\" stop-color=\"#ffffff\" stop-opacity=\"0.7813\"/><stop offset=\"0.6972\" stop-color=\"#ffffff\" stop-opacity=\"0.8125\"/><stop offset=\"0.7445\" stop-color=\"#ffffff\" stop-opacity=\"0.8438\"/><stop offset=\"0.793\" stop-color=\"#ffffff\" stop-opacity=\"0.875\"/><stop offset=\"0.8428\" stop-color=\"#ffffff\" stop-opacity=\"0.9063\"/><stop offset=\"0.894\" stop-color=\"#ffffff\" stop-opacity=\"0.9375\"/><stop offset=\"0.9463\" stop-color=\"#ffffff\" stop-opacity=\"0.9688\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"1\"/></linearGradient></defs><path d=\"M524.8 41.88L548.8 41.88L548.8 212.3L524.8 212.3Z\" fill=\"url(#naLeGrad42)\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M189 505.7L190 505.7L210.64 505.7L230.64 503.1L250.64 500.48L270.64 500.28L290.64 500.12L310.64 499.98L330.64 499.8L350.64 499.68L370.64 499.56L390.64 499.42L410.64 499.2L430.64 499L450.64 499L470.64 499L490.64 499L510.64 499L530.64 499L548 499L549 499L549 522L189 522Z\" fill=\"#FFFFFF\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M190 505.7L210.64 505.7L230.64 503.1L250.64 500.48L270.64 500.28L290.64 500.12L310.64 499.98L330.64 499.8L350.64 499.68L370.64 499.56L390.64 499.42L410.64 499.2L430.64 499L450.64 499L470.64 499L490.64 499L510.64 499L530.64 499L548 499\" fill=\"none\" stroke=\"#333333\" stroke-width=\"0.353\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><defs><linearGradient id=\"naLeGrad43\" gradientUnits=\"userSpaceOnUse\" x1=\"213.4\" y1=\"414.165\" x2=\"189.4\" y2=\"414.165\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/><stop offset=\"0.0024\" stop-color=\"#ffffff\" stop-opacity=\"0.0313\"/><stop offset=\"0.0081\" stop-color=\"#ffffff\" stop-opacity=\"0.0625\"/><stop offset=\"0.0164\" stop-color=\"#ffffff\" stop-opacity=\"0.0938\"/><stop offset=\"0.027\" stop-color=\"#ffffff\" stop-opacity=\"0.125\"/><stop offset=\"0.0398\" stop-color=\"#ffffff\" stop-opacity=\"0.1563\"/><stop offset=\"0.0546\" stop-color=\"#ffffff\" stop-opacity=\"0.1875\"/><stop offset=\"0.0714\" stop-color=\"#ffffff\" stop-opacity=\"0.2188\"/><stop offset=\"0.09\" stop-color=\"#ffffff\" stop-opacity=\"0.25\"/><stop offset=\"0.1104\" stop-color=\"#ffffff\" stop-opacity=\"0.2813\"/><stop offset=\"0.1326\" stop-color=\"#ffffff\" stop-opacity=\"0.3125\"/><stop offset=\"0.1565\" stop-color=\"#ffffff\" stop-opacity=\"0.3438\"/><stop offset=\"0.182\" stop-color=\"#ffffff\" stop-opacity=\"0.375\"/><stop offset=\"0.2092\" stop-color=\"#ffffff\" stop-opacity=\"0.4063\"/><stop offset=\"0.2379\" stop-color=\"#ffffff\" stop-opacity=\"0.4375\"/><stop offset=\"0.2682\" stop-color=\"#ffffff\" stop-opacity=\"0.4688\"/><stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.3333\" stop-color=\"#ffffff\" stop-opacity=\"0.5313\"/><stop offset=\"0.3681\" stop-color=\"#ffffff\" stop-opacity=\"0.5625\"/><stop offset=\"0.4043\" stop-color=\"#ffffff\" stop-opacity=\"0.5938\"/><stop offset=\"0.442\" stop-color=\"#ffffff\" stop-opacity=\"0.625\"/><stop offset=\"0.4811\" stop-color=\"#ffffff\" stop-opacity=\"0.6563\"/><stop offset=\"0.5216\" stop-color=\"#ffffff\" stop-opacity=\"0.6875\"/><stop offset=\"0.5635\" stop-color=\"#ffffff\" stop-opacity=\"0.7188\"/><stop offset=\"0.6067\" stop-color=\"#ffffff\" stop-opacity=\"0.75\"/><stop offset=\"0.6513\" stop-color=\"#ffffff\" stop-opacity=\"0.7813\"/><stop offset=\"0.6972\" stop-color=\"#ffffff\" stop-opacity=\"0.8125\"/><stop offset=\"0.7445\" stop-color=\"#ffffff\" stop-opacity=\"0.8438\"/><stop offset=\"0.793\" stop-color=\"#ffffff\" stop-opacity=\"0.875\"/><stop offset=\"0.8428\" stop-color=\"#ffffff\" stop-opacity=\"0.9063\"/><stop offset=\"0.894\" stop-color=\"#ffffff\" stop-opacity=\"0.9375\"/><stop offset=\"0.9463\" stop-color=\"#ffffff\" stop-opacity=\"0.9688\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"1\"/></linearGradient></defs><path d=\"M189.4 321.13L213.4 321.13L213.4 507.2L189.4 507.2Z\" fill=\"url(#naLeGrad43)\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><defs><linearGradient id=\"naLeGrad44\" gradientUnits=\"userSpaceOnUse\" x1=\"524.8\" y1=\"410.815\" x2=\"548.8\" y2=\"410.815\"><stop offset=\"0\" stop-color=\"#ffffff\" stop-opacity=\"0\"/><stop offset=\"0.0024\" stop-color=\"#ffffff\" stop-opacity=\"0.0313\"/><stop offset=\"0.0081\" stop-color=\"#ffffff\" stop-opacity=\"0.0625\"/><stop offset=\"0.0164\" stop-color=\"#ffffff\" stop-opacity=\"0.0938\"/><stop offset=\"0.027\" stop-color=\"#ffffff\" stop-opacity=\"0.125\"/><stop offset=\"0.0398\" stop-color=\"#ffffff\" stop-opacity=\"0.1563\"/><stop offset=\"0.0546\" stop-color=\"#ffffff\" stop-opacity=\"0.1875\"/><stop offset=\"0.0714\" stop-color=\"#ffffff\" stop-opacity=\"0.2188\"/><stop offset=\"0.09\" stop-color=\"#ffffff\" stop-opacity=\"0.25\"/><stop offset=\"0.1104\" stop-color=\"#ffffff\" stop-opacity=\"0.2813\"/><stop offset=\"0.1326\" stop-color=\"#ffffff\" stop-opacity=\"0.3125\"/><stop offset=\"0.1565\" stop-color=\"#ffffff\" stop-opacity=\"0.3438\"/><stop offset=\"0.182\" stop-color=\"#ffffff\" stop-opacity=\"0.375\"/><stop offset=\"0.2092\" stop-color=\"#ffffff\" stop-opacity=\"0.4063\"/><stop offset=\"0.2379\" stop-color=\"#ffffff\" stop-opacity=\"0.4375\"/><stop offset=\"0.2682\" stop-color=\"#ffffff\" stop-opacity=\"0.4688\"/><stop offset=\"0.3\" stop-color=\"#ffffff\" stop-opacity=\"0.5\"/><stop offset=\"0.3333\" stop-color=\"#ffffff\" stop-opacity=\"0.5313\"/><stop offset=\"0.3681\" stop-color=\"#ffffff\" stop-opacity=\"0.5625\"/><stop offset=\"0.4043\" stop-color=\"#ffffff\" stop-opacity=\"0.5938\"/><stop offset=\"0.442\" stop-color=\"#ffffff\" stop-opacity=\"0.625\"/><stop offset=\"0.4811\" stop-color=\"#ffffff\" stop-opacity=\"0.6563\"/><stop offset=\"0.5216\" stop-color=\"#ffffff\" stop-opacity=\"0.6875\"/><stop offset=\"0.5635\" stop-color=\"#ffffff\" stop-opacity=\"0.7188\"/><stop offset=\"0.6067\" stop-color=\"#ffffff\" stop-opacity=\"0.75\"/><stop offset=\"0.6513\" stop-color=\"#ffffff\" stop-opacity=\"0.7813\"/><stop offset=\"0.6972\" stop-color=\"#ffffff\" stop-opacity=\"0.8125\"/><stop offset=\"0.7445\" stop-color=\"#ffffff\" stop-opacity=\"0.8438\"/><stop offset=\"0.793\" stop-color=\"#ffffff\" stop-opacity=\"0.875\"/><stop offset=\"0.8428\" stop-color=\"#ffffff\" stop-opacity=\"0.9063\"/><stop offset=\"0.894\" stop-color=\"#ffffff\" stop-opacity=\"0.9375\"/><stop offset=\"0.9463\" stop-color=\"#ffffff\" stop-opacity=\"0.9688\"/><stop offset=\"1\" stop-color=\"#ffffff\" stop-opacity=\"1\"/></linearGradient></defs><path d=\"M524.8 321.13L548.8 321.13L548.8 500.5L524.8 500.5Z\" fill=\"url(#naLeGrad44)\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M160 210L190 210L270.64 210L504.74 210L548 210L578 210\" fill=\"none\" stroke=\"#960000\" stroke-width=\"0.088\" stroke-linejoin=\"round\" stroke-linecap=\"butt\" stroke-dasharray=\"4 1 1 1\"/><path d=\"M161.38 208.28L165.62 208.28L163.5 210Z\" fill=\"#960000\" fill-opacity=\"0.09\" stroke=\"#960000\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M152 496L190 496L233.24 496L331.04 496L406.94 496L504.74 496L548 496L586 496\" fill=\"none\" stroke=\"#960000\" stroke-width=\"0.088\" stroke-linejoin=\"round\" stroke-linecap=\"butt\" stroke-dasharray=\"4 1 1 1\"/><path d=\"M153.38 494.28L157.62 494.28L155.5 496Z\" fill=\"#960000\" fill-opacity=\"0.09\" stroke=\"#960000\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M370.64 273.265L390.64 273.265L390.64 274.265L370.64 274.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M370.64 274.265L390.64 274.265L390.64 275.265L370.64 275.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M390.64 273.265L410.64 273.265L410.64 274.265L390.64 274.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M390.64 274.265L410.64 274.265L410.64 275.265L390.64 275.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M410.64 273.265L430.64 273.265L430.64 274.265L410.64 274.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M410.64 274.265L430.64 274.265L430.64 275.265L410.64 275.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M430.64 273.265L450.64 273.265L450.64 274.265L430.64 274.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M430.64 274.265L450.64 274.265L450.64 275.265L430.64 275.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M450.64 273.265L470.64 273.265L470.64 274.265L450.64 274.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M450.64 274.265L470.64 274.265L470.64 275.265L450.64 275.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M333.24 559.265L353.24 559.265L353.24 560.265L333.24 560.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M333.24 560.265L353.24 560.265L353.24 561.265L333.24 561.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M353.24 559.265L373.24 559.265L373.24 560.265L353.24 560.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M353.24 560.265L373.24 560.265L373.24 561.265L353.24 561.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M373.24 559.265L393.24 559.265L393.24 560.265L373.24 560.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M373.24 560.265L393.24 560.265L393.24 561.265L373.24 561.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M393.24 559.265L413.24 559.265L413.24 560.265L393.24 560.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M393.24 560.265L413.24 560.265L413.24 561.265L393.24 561.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M413.24 559.265L433.24 559.265L433.24 560.265L413.24 560.265Z\" fill=\"#858585\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M413.24 560.265L433.24 560.265L433.24 561.265L413.24 561.265Z\" fill=\"none\" stroke=\"#172b3a\" stroke-width=\"0.071\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+    }
+}

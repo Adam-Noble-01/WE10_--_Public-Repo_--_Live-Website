@@ -184,7 +184,7 @@
         "SceneSync__FolderName": "SceneSync__SketchUpSceneData",
         "SceneSync__BaseUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData",
         "SceneSync__ManifestUrl": "https://cdn.noble-architecture.com/NaProjectPortal/26-Projects/SK02__AscottGardens/30__TrueVision__AppContent/SceneSync__SketchUpSceneData/TrueVision__SceneSyncData__Manifest__.json",
-        "SceneSync__ExportedIso": "2026-12-14T17:53:19+0000",
+        "SceneSync__ExportedIso": "2026-12-14T21:41:14+0000",
         "SceneSync__SceneCount": 33
     },
     "PresentationMode__SavedCameraScenes": {
@@ -1103,7 +1103,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_001",
                         "Viewport__DrawingId": "Elevation_001",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed North-West Elevation",
                         "Viewport__FrameMm": {
                             "X": 190,
@@ -4606,7 +4606,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_002",
                         "Viewport__DrawingId": "Elevation_002",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed South-East Elevation",
                         "Viewport__FrameMm": {
                             "X": 177,
@@ -5212,8 +5212,8 @@
                         "Dimension__StartXMm": 233.26,
                         "Dimension__StartYMm": 502,
                         "Dimension__EndXMm": 233.26,
-                        "Dimension__EndYMm": 440.4,
-                        "Dimension__OffsetMm": -67.25999999999999,
+                        "Dimension__EndYMm": 441,
+                        "Dimension__OffsetMm": -60.76,
                         "Dimension__TextSizeMm": 2.5,
                         "Dimension__Colour": "#960000",
                         "Dimension__Terminator": "tick",
@@ -5366,6 +5366,27 @@
                         "Dimension__LayerId": "Layer_003",
                         "Dimension__AtScale": true,
                         "Dimension__RoundUp": true
+                    },
+                    {
+                        "Dimension__Id": "Dim_016",
+                        "Dimension__ViewportId": "Viewport_002",
+                        "Dimension__StartXMm": 233.26,
+                        "Dimension__StartYMm": 502,
+                        "Dimension__EndXMm": 224.86,
+                        "Dimension__EndYMm": 440,
+                        "Dimension__OffsetMm": -67.26,
+                        "Dimension__TextSizeMm": 2.5,
+                        "Dimension__Colour": "#960000",
+                        "Dimension__Terminator": "tick",
+                        "Dimension__TickLengthMm": 1.5,
+                        "Dimension__Precision": 0,
+                        "Dimension__UnitsSuffix": "",
+                        "Dimension__OverrideText": null,
+                        "Dimension__Orientation": "vertical",
+                        "Dimension__StartExtensionMm": 5,
+                        "Dimension__EndExtensionMm": 5,
+                        "Dimension__LayerId": "Layer_003",
+                        "Dimension__AtScale": true
                     }
                 ],
                 "Sheet__Shapes": [
@@ -8091,7 +8112,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_003",
                         "Viewport__DrawingId": "Elevation_003",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed North-East Elevation",
                         "Viewport__FrameMm": {
                             "X": 155,
@@ -8268,7 +8289,7 @@
                     },
                     {
                         "Annotation__Text": "PROPOSED NORTH-EAST ELEVATION",
-                        "Annotation__PosXMm": 174.429,
+                        "Annotation__PosXMm": 181.929,
                         "Annotation__PosYMm": 551.316,
                         "Annotation__SizeMm": 3.5,
                         "Annotation__FontWeight": 600,
@@ -8281,7 +8302,7 @@
                     },
                     {
                         "Annotation__Text": "0",
-                        "Annotation__PosXMm": 174.6,
+                        "Annotation__PosXMm": 182.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2.5,
                         "Annotation__FontWeight": 400,
@@ -8294,7 +8315,7 @@
                     },
                     {
                         "Annotation__Text": "1",
-                        "Annotation__PosXMm": 194.6,
+                        "Annotation__PosXMm": 202.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8307,7 +8328,7 @@
                     },
                     {
                         "Annotation__Text": "2",
-                        "Annotation__PosXMm": 214.6,
+                        "Annotation__PosXMm": 222.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8320,7 +8341,7 @@
                     },
                     {
                         "Annotation__Text": "3",
-                        "Annotation__PosXMm": 234.6,
+                        "Annotation__PosXMm": 242.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8333,7 +8354,7 @@
                     },
                     {
                         "Annotation__Text": "4",
-                        "Annotation__PosXMm": 254.6,
+                        "Annotation__PosXMm": 262.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8346,7 +8367,7 @@
                     },
                     {
                         "Annotation__Text": "5",
-                        "Annotation__PosXMm": 274.6,
+                        "Annotation__PosXMm": 282.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8450,7 +8471,7 @@
                     },
                     {
                         "Annotation__Text": "6",
-                        "Annotation__PosXMm": 294.6,
+                        "Annotation__PosXMm": 302.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8463,7 +8484,7 @@
                     },
                     {
                         "Annotation__Text": "7",
-                        "Annotation__PosXMm": 314.6,
+                        "Annotation__PosXMm": 322.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8476,7 +8497,7 @@
                     },
                     {
                         "Annotation__Text": "8",
-                        "Annotation__PosXMm": 334.6,
+                        "Annotation__PosXMm": 342.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8489,7 +8510,7 @@
                     },
                     {
                         "Annotation__Text": "9",
-                        "Annotation__PosXMm": 354.6,
+                        "Annotation__PosXMm": 362.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2,
                         "Annotation__FontWeight": 400,
@@ -8502,7 +8523,7 @@
                     },
                     {
                         "Annotation__Text": "10",
-                        "Annotation__PosXMm": 374.6,
+                        "Annotation__PosXMm": 382.1,
                         "Annotation__PosYMm": 566.579,
                         "Annotation__SizeMm": 2.5,
                         "Annotation__FontWeight": 400,
@@ -8669,7 +8690,7 @@
                     {
                         "Dimension__Id": "Dim_008",
                         "Dimension__ViewportId": "Viewport_002",
-                        "Dimension__StartXMm": 174.6,
+                        "Dimension__StartXMm": 182.1,
                         "Dimension__StartYMm": 496,
                         "Dimension__EndXMm": 290.6,
                         "Dimension__EndYMm": 496,
@@ -8753,7 +8774,7 @@
                     {
                         "Dimension__Id": "Dim_012",
                         "Dimension__ViewportId": "Viewport_002",
-                        "Dimension__StartXMm": 174.6,
+                        "Dimension__StartXMm": 182.1,
                         "Dimension__StartYMm": 496,
                         "Dimension__EndXMm": 567,
                         "Dimension__EndYMm": 496,
@@ -8799,7 +8820,7 @@
                         "Dimension__StartXMm": 155,
                         "Dimension__StartYMm": 496,
                         "Dimension__EndXMm": 155,
-                        "Dimension__EndYMm": 434.4,
+                        "Dimension__EndYMm": 435,
                         "Dimension__OffsetMm": -17,
                         "Dimension__TextSizeMm": 2.5,
                         "Dimension__Colour": "#960000",
@@ -9332,11 +9353,11 @@
                     {
                         "Shape__Points": [
                             [
-                                174.6,
+                                182.1,
                                 552.947
                             ],
                             [
-                                240.3,
+                                247.8,
                                 552.947
                             ]
                         ],
@@ -9355,19 +9376,19 @@
                     {
                         "Shape__Points": [
                             [
-                                174.6,
+                                182.1,
                                 559.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 559.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 560.265
                             ],
                             [
-                                174.6,
+                                182.1,
                                 560.265
                             ]
                         ],
@@ -9386,19 +9407,19 @@
                     {
                         "Shape__Points": [
                             [
-                                174.6,
+                                182.1,
                                 560.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 560.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 561.265
                             ],
                             [
-                                174.6,
+                                182.1,
                                 561.265
                             ]
                         ],
@@ -9417,19 +9438,19 @@
                     {
                         "Shape__Points": [
                             [
-                                194.6,
+                                202.1,
                                 559.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 559.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 560.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 560.265
                             ]
                         ],
@@ -9448,19 +9469,19 @@
                     {
                         "Shape__Points": [
                             [
-                                194.6,
+                                202.1,
                                 560.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 560.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 561.265
                             ],
                             [
-                                194.6,
+                                202.1,
                                 561.265
                             ]
                         ],
@@ -9479,19 +9500,19 @@
                     {
                         "Shape__Points": [
                             [
-                                214.6,
+                                222.1,
                                 559.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 559.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 560.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 560.265
                             ]
                         ],
@@ -9510,19 +9531,19 @@
                     {
                         "Shape__Points": [
                             [
-                                214.6,
+                                222.1,
                                 560.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 560.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 561.265
                             ],
                             [
-                                214.6,
+                                222.1,
                                 561.265
                             ]
                         ],
@@ -9541,19 +9562,19 @@
                     {
                         "Shape__Points": [
                             [
-                                234.6,
+                                242.1,
                                 559.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 559.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 560.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 560.265
                             ]
                         ],
@@ -9572,19 +9593,19 @@
                     {
                         "Shape__Points": [
                             [
-                                234.6,
+                                242.1,
                                 560.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 560.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 561.265
                             ],
                             [
-                                234.6,
+                                242.1,
                                 561.265
                             ]
                         ],
@@ -9603,19 +9624,19 @@
                     {
                         "Shape__Points": [
                             [
-                                254.6,
+                                262.1,
                                 559.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 559.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 560.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 560.265
                             ]
                         ],
@@ -9634,19 +9655,19 @@
                     {
                         "Shape__Points": [
                             [
-                                254.6,
+                                262.1,
                                 560.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 560.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 561.265
                             ],
                             [
-                                254.6,
+                                262.1,
                                 561.265
                             ]
                         ],
@@ -10187,7 +10208,7 @@
                                 496
                             ],
                             [
-                                174.6,
+                                182.1,
                                 496
                             ],
                             [
@@ -10571,19 +10592,19 @@
                     {
                         "Shape__Points": [
                             [
-                                274.6,
+                                282.1,
                                 559.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 559.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 560.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 560.265
                             ]
                         ],
@@ -10602,19 +10623,19 @@
                     {
                         "Shape__Points": [
                             [
-                                274.6,
+                                282.1,
                                 560.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 560.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 561.265
                             ],
                             [
-                                274.6,
+                                282.1,
                                 561.265
                             ]
                         ],
@@ -10633,19 +10654,19 @@
                     {
                         "Shape__Points": [
                             [
-                                294.6,
+                                302.1,
                                 559.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 559.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 560.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 560.265
                             ]
                         ],
@@ -10664,19 +10685,19 @@
                     {
                         "Shape__Points": [
                             [
-                                294.6,
+                                302.1,
                                 560.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 560.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 561.265
                             ],
                             [
-                                294.6,
+                                302.1,
                                 561.265
                             ]
                         ],
@@ -10695,19 +10716,19 @@
                     {
                         "Shape__Points": [
                             [
-                                314.6,
+                                322.1,
                                 559.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 559.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 560.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 560.265
                             ]
                         ],
@@ -10726,19 +10747,19 @@
                     {
                         "Shape__Points": [
                             [
-                                314.6,
+                                322.1,
                                 560.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 560.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 561.265
                             ],
                             [
-                                314.6,
+                                322.1,
                                 561.265
                             ]
                         ],
@@ -10757,19 +10778,19 @@
                     {
                         "Shape__Points": [
                             [
-                                334.6,
+                                342.1,
                                 559.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 559.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 560.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 560.265
                             ]
                         ],
@@ -10788,19 +10809,19 @@
                     {
                         "Shape__Points": [
                             [
-                                334.6,
+                                342.1,
                                 560.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 560.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 561.265
                             ],
                             [
-                                334.6,
+                                342.1,
                                 561.265
                             ]
                         ],
@@ -10819,19 +10840,19 @@
                     {
                         "Shape__Points": [
                             [
-                                354.6,
+                                362.1,
                                 559.265
                             ],
                             [
-                                374.6,
+                                382.1,
                                 559.265
                             ],
                             [
-                                374.6,
+                                382.1,
                                 560.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 560.265
                             ]
                         ],
@@ -10850,19 +10871,19 @@
                     {
                         "Shape__Points": [
                             [
-                                354.6,
+                                362.1,
                                 560.265
                             ],
                             [
-                                374.6,
+                                382.1,
                                 560.265
                             ],
                             [
-                                374.6,
+                                382.1,
                                 561.265
                             ],
                             [
-                                354.6,
+                                362.1,
                                 561.265
                             ]
                         ],
@@ -11552,7 +11573,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_004",
                         "Viewport__DrawingId": "Elevation_004",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed South-West Elevation",
                         "Viewport__FrameMm": {
                             "X": 119.5,
@@ -12001,7 +12022,7 @@
                         "Dimension__ViewportId": "Viewport_001",
                         "Dimension__StartXMm": 331.4,
                         "Dimension__StartYMm": 212,
-                        "Dimension__EndXMm": 418.3,
+                        "Dimension__EndXMm": 417.1,
                         "Dimension__EndYMm": 212,
                         "Dimension__OffsetMm": 27.610000000000014,
                         "Dimension__TextSizeMm": 2.5,
@@ -12023,7 +12044,7 @@
                         "Dimension__ViewportId": "Viewport_001",
                         "Dimension__StartXMm": 140,
                         "Dimension__StartYMm": 212,
-                        "Dimension__EndXMm": 418.3,
+                        "Dimension__EndXMm": 417.1,
                         "Dimension__EndYMm": 212,
                         "Dimension__OffsetMm": 38.55000000000001,
                         "Dimension__TextSizeMm": 3,
@@ -12180,7 +12201,7 @@
                         "Dimension__ViewportId": "Viewport_002",
                         "Dimension__StartXMm": 396.4,
                         "Dimension__StartYMm": 502,
-                        "Dimension__EndXMm": 512.4,
+                        "Dimension__EndXMm": 504.9,
                         "Dimension__EndYMm": 502,
                         "Dimension__OffsetMm": 27.610000000000014,
                         "Dimension__TextSizeMm": 2.5,
@@ -12202,7 +12223,7 @@
                         "Dimension__ViewportId": "Viewport_002",
                         "Dimension__StartXMm": 120,
                         "Dimension__StartYMm": 502,
-                        "Dimension__EndXMm": 512.4,
+                        "Dimension__EndXMm": 504.9,
                         "Dimension__EndYMm": 502,
                         "Dimension__OffsetMm": 38.549999999999955,
                         "Dimension__TextSizeMm": 3,
@@ -12340,7 +12361,7 @@
                         "Dimension__StartXMm": 512.4,
                         "Dimension__StartYMm": 502,
                         "Dimension__EndXMm": 396.4,
-                        "Dimension__EndYMm": 440.4,
+                        "Dimension__EndYMm": 441,
                         "Dimension__OffsetMm": 142.1,
                         "Dimension__TextSizeMm": 2.5,
                         "Dimension__Colour": "#960000",
@@ -12364,7 +12385,7 @@
                         "Dimension__StartYMm": 502,
                         "Dimension__EndXMm": 360.2,
                         "Dimension__EndYMm": 437.737,
-                        "Dimension__OffsetMm": 148.6,
+                        "Dimension__OffsetMm": 155.1,
                         "Dimension__TextSizeMm": 3,
                         "Dimension__Colour": "#960000",
                         "Dimension__Terminator": "tick",
@@ -12379,6 +12400,27 @@
                         "Dimension__LayerId": "Layer_003",
                         "Dimension__AtScale": true,
                         "Dimension__RoundUp": true
+                    },
+                    {
+                        "Dimension__Id": "Dim_019",
+                        "Dimension__ViewportId": "Viewport_002",
+                        "Dimension__StartXMm": 512.4,
+                        "Dimension__StartYMm": 502,
+                        "Dimension__EndXMm": 505.5,
+                        "Dimension__EndYMm": 440,
+                        "Dimension__OffsetMm": 148.6,
+                        "Dimension__TextSizeMm": 2.5,
+                        "Dimension__Colour": "#960000",
+                        "Dimension__Terminator": "tick",
+                        "Dimension__TickLengthMm": 1.5,
+                        "Dimension__Precision": 0,
+                        "Dimension__UnitsSuffix": "",
+                        "Dimension__OverrideText": null,
+                        "Dimension__Orientation": "vertical",
+                        "Dimension__StartExtensionMm": 5,
+                        "Dimension__EndExtensionMm": 5,
+                        "Dimension__LayerId": "Layer_003",
+                        "Dimension__AtScale": true
                     }
                 ],
                 "Sheet__Shapes": [
@@ -13582,11 +13624,11 @@
                                 212
                             ],
                             [
-                                418.3,
+                                417.1,
                                 212
                             ],
                             [
-                                438.3,
+                                437.1,
                                 212
                             ]
                         ],
@@ -13687,11 +13729,11 @@
                                 502
                             ],
                             [
-                                512.4,
+                                504.9,
                                 502
                             ],
                             [
-                                532.4,
+                                524.9,
                                 502
                             ]
                         ],
@@ -15054,7 +15096,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_005",
                         "Viewport__DrawingId": "Elevation_005",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed Front Boundary Wall & Sliding Gate",
                         "Viewport__FrameMm": {
                             "X": 185,
@@ -15113,7 +15155,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_006",
                         "Viewport__DrawingId": "Elevation_006",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed Left Roadside Boundary Wall",
                         "Viewport__FrameMm": {
                             "X": 50,
@@ -15582,7 +15624,7 @@
                         "Dimension__ViewportId": "Viewport_001",
                         "Dimension__StartXMm": 416.4,
                         "Dimension__StartYMm": 203,
-                        "Dimension__EndXMm": 538.8,
+                        "Dimension__EndXMm": 538,
                         "Dimension__EndYMm": 203,
                         "Dimension__OffsetMm": 35,
                         "Dimension__TextSizeMm": 2.5,
@@ -15603,7 +15645,7 @@
                         "Dimension__ViewportId": "Viewport_001",
                         "Dimension__StartXMm": 211.6,
                         "Dimension__StartYMm": 203,
-                        "Dimension__EndXMm": 538.8,
+                        "Dimension__EndXMm": 538,
                         "Dimension__EndYMm": 203,
                         "Dimension__OffsetMm": 46,
                         "Dimension__TextSizeMm": 3,
@@ -15776,7 +15818,7 @@
                         "Dimension__ViewportId": "Viewport_002",
                         "Dimension__StartXMm": 481.42,
                         "Dimension__StartYMm": 489,
-                        "Dimension__EndXMm": 658.27,
+                        "Dimension__EndXMm": 657.46,
                         "Dimension__EndYMm": 489,
                         "Dimension__OffsetMm": 35,
                         "Dimension__TextSizeMm": 2.5,
@@ -15790,14 +15832,15 @@
                         "Dimension__StartExtensionMm": 5,
                         "Dimension__EndExtensionMm": 5,
                         "Dimension__LayerId": "Layer_003",
-                        "Dimension__AtScale": true
+                        "Dimension__AtScale": true,
+                        "Dimension__RoundUp": true
                     },
                     {
                         "Dimension__Id": "Dim_013",
                         "Dimension__ViewportId": "Viewport_002",
                         "Dimension__StartXMm": 80.63,
                         "Dimension__StartYMm": 489,
-                        "Dimension__EndXMm": 658.27,
+                        "Dimension__EndXMm": 657.46,
                         "Dimension__EndYMm": 489,
                         "Dimension__OffsetMm": 46,
                         "Dimension__TextSizeMm": 3,
@@ -15811,7 +15854,8 @@
                         "Dimension__StartExtensionMm": 5,
                         "Dimension__EndExtensionMm": 5,
                         "Dimension__LayerId": "Layer_003",
-                        "Dimension__AtScale": true
+                        "Dimension__AtScale": true,
+                        "Dimension__RoundUp": true
                     },
                     {
                         "Dimension__Id": "Dim_014",
@@ -17759,7 +17803,7 @@
                                 203
                             ],
                             [
-                                538.8,
+                                538,
                                 203
                             ],
                             [
@@ -17827,7 +17871,7 @@
                                 489
                             ],
                             [
-                                658.27,
+                                657.46,
                                 489
                             ],
                             [
@@ -19120,7 +19164,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_008",
                         "Viewport__DrawingId": "FloorPlan_002",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed Ground Floor Plan",
                         "Viewport__FrameMm": {
                             "X": 398.5,
@@ -49047,7 +49091,7 @@
                         "Viewport__Kind": "2d",
                         "Viewport__SceneId": "Scene_012",
                         "Viewport__DrawingId": "FloorPlan_006",
-                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-01",
+                        "Viewport__ModelSourceId": "DesignPhase01__ConceptDesign__Scheme-02",
                         "Viewport__Name": "Proposed Roof Plan",
                         "Viewport__FrameMm": {
                             "X": 393.1,
@@ -53375,6 +53419,37 @@
                         "Shape__StrokeOpacity": 1,
                         "Shape__Gradient": null,
                         "Shape__LineStyle": null
+                    },
+                    {
+                        "Shape__Id": "Shape_074",
+                        "Shape__LayerId": "Layer_004",
+                        "Shape__Points": [
+                            [
+                                576.1495665839052,
+                                72.45096475253774
+                            ],
+                            [
+                                684.0890212815921,
+                                72.45096475253774
+                            ],
+                            [
+                                684.0890212815921,
+                                107.82608242565135
+                            ],
+                            [
+                                576.1495665839052,
+                                107.82608242565135
+                            ]
+                        ],
+                        "Shape__Closed": true,
+                        "Shape__StrokeColour": "#172b3a",
+                        "Shape__StrokePt": 0.2,
+                        "Shape__FillColour": "#ffffff",
+                        "Shape__Stroked": false,
+                        "Shape__FillOpacity": 1,
+                        "Shape__StrokeOpacity": 1,
+                        "Shape__Gradient": null,
+                        "Shape__LineStyle": null
                     }
                 ],
                 "Sheet__Leaders": [
@@ -53996,7 +54071,7 @@
         ],
         "LayoutEditor__DrawingsData__CommonSiteAddress": "32 Ascott Gardens, West Bridgford, Nottingham, NG2 7TH",
         "LayoutEditor__DrawingsData__CommonClient": "Mr S. K. Nanjayan",
-        "LayoutEditor__DrawingsData__SavedIso": "2026-12-14T20:06:06.488Z",
+        "LayoutEditor__DrawingsData__SavedIso": "2026-12-14T21:45:48.706Z",
         "LayoutEditor__DrawingsData__North": {
             "North__BearingDeg": 219.7,
             "North__OriginMm": {
@@ -56618,11 +56693,11 @@
             {
                 "Entourage__Figure__Uid": "E0001",
                 "Entourage__Figure__AssetId": "VVL_60_0501",
-                "Entourage__Figure__Seed": 962980575,
+                "Entourage__Figure__Seed": 759760922,
                 "Entourage__Figure__PositionMm": [
-                    9664,
-                    0,
-                    -24091
+                    19205,
+                    495,
+                    -9219
                 ]
             }
         ]

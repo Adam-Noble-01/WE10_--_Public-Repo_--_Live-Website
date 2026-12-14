@@ -1,0 +1,138 @@
+{
+    "PublishedDocument__Meta" : {
+        "Meta__FileName"  : "Document__Manifest__.json",
+        "Meta__Note"      : "Everything this published document is made of. Written LAST, after every file it names is in place, so its presence means the document is whole.",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments"
+    },
+    "PublishedDocument__Identity" : {
+        "Document__Id"            : "SK02_T01_D11",
+        "Document__ProjectCode"   : "SK02",
+        "Document__Phase"         : "T01",
+        "Document__Number"        : "D11",
+        "Document__Name"          : "First Floor Plans",
+        "Document__Revision"      : "A",
+        "Document__Status"        : "PRELIMINARY",
+        "Document__SourceSheetId" : "Sheet_008"
+    },
+    "PublishedDocument__Publish" : {
+        "Publish__SchemaVersion"  : 1,
+        "Publish__AtIso"          : "2026-12-14T21:49:16.726Z",
+        "Publish__AtEpochMs"      : 1797284956726,
+        "Publish__ByApp"          : "TrueVision3D Layout Editor",
+        "Publish__ByAppVersion"   : "v2.176.0",
+        "Publish__RevisionAction" : "new",
+        "Publish__Archived"       : null
+    },
+    "PublishedDocument__Files" : {
+        "Files__Sheet" : {
+            "File__Path"   : "Document__Sheet__.json",
+            "File__Bytes"  : 29900,
+            "File__Sha256" : "f831556be4"
+        },
+        "Files__Elements" : [
+            {
+                "File__Type"   : "dimension",
+                "File__Layers" : [
+                    "Layer_003"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Dimensions__.json",
+                "File__Count"  : 141,
+                "File__Bytes"  : 291900,
+                "File__Sha256" : "9907e75cf6"
+            },
+            {
+                "File__Type"   : "annotation",
+                "File__Layers" : [
+                    "Layer_002"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Text__.json",
+                "File__Count"  : 81,
+                "File__Bytes"  : 100118,
+                "File__Sha256" : "f2cb18c63b"
+            },
+            {
+                "File__Type"   : "leader",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Bubbles__.json",
+                "File__Count"  : 13,
+                "File__Bytes"  : 18467,
+                "File__Sha256" : "36de4ede6b"
+            },
+            {
+                "File__Type"   : "group",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Groups__.json",
+                "File__Count"  : 14,
+                "File__Bytes"  : 45483,
+                "File__Sha256" : "52be41ef15"
+            },
+            {
+                "File__Type"   : "vector",
+                "File__Layers" : [
+                    "Layer_006",
+                    "Layer_004",
+                    "Layer_007"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Vectors__.json",
+                "File__Count"  : 151,
+                "File__Bytes"  : 270895,
+                "File__Sha256" : "ebd1dd8c33"
+            },
+            {
+                "File__Type"   : "area",
+                "File__Layers" : [
+                    "Layer_005"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Areas__.json",
+                "File__Count"  : 18,
+                "File__Bytes"  : 43727,
+                "File__Sha256" : "347a9c7efd"
+            },
+            {
+                "File__Type"   : "viewport",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Viewports__.json",
+                "File__Count"  : 2,
+                "File__Bytes"  : 3020,
+                "File__Sha256" : "0a48c36363"
+            }
+        ],
+        "Files__Viewports" : [
+            {
+                "Viewport__Id"     : "Viewport_001",
+                "Viewport__Hash"   : "a68245bbd2",
+                "Viewport__Vector" : {
+                    "File__Path"     : "02__Viewports__Vector/Viewport_001__Linework__a68245bbd2.svg",
+                    "File__Bytes"    : 485272,
+                    "File__Sha256"   : "a68245bbd2",
+                    "File__Paths"    : 9,
+                    "File__Segments" : 16763
+                },
+                "Viewport__Rasters"    : [],
+                "Viewport__FogMasks"   : [],
+                "Viewport__PointCloud" : null
+            },
+            {
+                "Viewport__Id"     : "Viewport_002",
+                "Viewport__Hash"   : "e579be83ae",
+                "Viewport__Vector" : {
+                    "File__Path"     : "02__Viewports__Vector/Viewport_002__Linework__e579be83ae.svg",
+                    "File__Bytes"    : 463623,
+                    "File__Sha256"   : "e579be83ae",
+                    "File__Paths"    : 9,
+                    "File__Segments" : 17570
+                },
+                "Viewport__Rasters"    : [],
+                "Viewport__FogMasks"   : [],
+                "Viewport__PointCloud" : null
+            }
+        ],
+        "Files__Pdf" : {
+            "File__Path"   : "Document__Print__1043a08faf.pdf",
+            "File__Bytes"  : 679760,
+            "File__Sha256" : "1043a08faf",
+            "File__Name"   : "SK02_T01_D11__FirstFloorPlans__A1__RevA__14-Dec-2026__.pdf"
+        },
+        "Files__TotalBytes" : 2432165
+    }
+}

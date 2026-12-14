@@ -29,7 +29,9 @@ always win".
    line per tool call, every MCP on the PC) once a tab has opened a stream, and sends each line that names a project
    as Presence on it (`__Source` `journal`), in plain words: "editing D11 on the sandbox". Drafting on an MCP's
    sandbox reaches neither R2 nor the local server, so this is how it shows. A tab that connects hears the presence
-   of the last two minutes first, and shows each agent from the time it was heard.
+   of the last two minutes first, and shows each agent from the time it was heard. An MCP the Claude desktop app
+   starts writes its journal into that app's own store (`%LOCALAPPDATA%\Packages\<app>\LocalCache\Local\`),
+   which the local server, started at login outside the app, cannot see at the ordinary path: it reads both.
 
 ## Files
 

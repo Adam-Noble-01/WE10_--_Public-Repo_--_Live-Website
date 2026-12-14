@@ -1,0 +1,200 @@
+{
+    "PublishedDocument__Meta" : {
+        "Meta__FileName"  : "Document__Manifest__.json",
+        "Meta__Note"      : "Everything this published document is made of. Written LAST, after every file it names is in place, so its presence means the document is whole.",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments"
+    },
+    "PublishedDocument__Identity" : {
+        "Document__Id"            : "SK02_T01_D03",
+        "Document__ProjectCode"   : "SK02",
+        "Document__Phase"         : "T01",
+        "Document__Number"        : "D03",
+        "Document__Name"          : "South-East Elevation",
+        "Document__Revision"      : "A",
+        "Document__Status"        : "PRELIMINARY",
+        "Document__SourceSheetId" : "Sheet_003"
+    },
+    "PublishedDocument__Publish" : {
+        "Publish__SchemaVersion"  : 1,
+        "Publish__AtIso"          : "2026-12-14T21:47:16.719Z",
+        "Publish__AtEpochMs"      : 1797284836719,
+        "Publish__ByApp"          : "TrueVision3D Layout Editor",
+        "Publish__ByAppVersion"   : "v2.176.0",
+        "Publish__RevisionAction" : "new",
+        "Publish__Archived"       : null
+    },
+    "PublishedDocument__Files" : {
+        "Files__Sheet" : {
+            "File__Path"   : "Document__Sheet__.json",
+            "File__Bytes"  : 30257,
+            "File__Sha256" : "8548562301"
+        },
+        "Files__Elements" : [
+            {
+                "File__Type"   : "dimension",
+                "File__Layers" : [
+                    "Layer_003"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Dimensions__.json",
+                "File__Count"  : 16,
+                "File__Bytes"  : 33433,
+                "File__Sha256" : "0fe86c1733"
+            },
+            {
+                "File__Type"   : "annotation",
+                "File__Layers" : [
+                    "Layer_002"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Text__.json",
+                "File__Count"  : 28,
+                "File__Bytes"  : 54042,
+                "File__Sha256" : "e21aabafc4"
+            },
+            {
+                "File__Type"   : "leader",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Bubbles__.json",
+                "File__Count"  : 9,
+                "File__Bytes"  : 14017,
+                "File__Sha256" : "1b6bfe58b7"
+            },
+            {
+                "File__Type"   : "group",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Groups__.json",
+                "File__Count"  : 2,
+                "File__Bytes"  : 11473,
+                "File__Sha256" : "1b70619930"
+            },
+            {
+                "File__Type"   : "vector",
+                "File__Layers" : [
+                    "Layer_004"
+                ],
+                "File__Path"   : "01__Elements__Data/Elements__Vectors__.json",
+                "File__Count"  : 60,
+                "File__Bytes"  : 81631,
+                "File__Sha256" : "b42aeb227d"
+            },
+            {
+                "File__Type"   : "viewport",
+                "File__Layers" : [],
+                "File__Path"   : "01__Elements__Data/Elements__Viewports__.json",
+                "File__Count"  : 2,
+                "File__Bytes"  : 5206,
+                "File__Sha256" : "6faee56677"
+            }
+        ],
+        "Files__Viewports" : [
+            {
+                "Viewport__Id"     : "Viewport_001",
+                "Viewport__Hash"   : "1726a7bcc6",
+                "Viewport__Vector" : {
+                    "File__Path"     : "02__Viewports__Vector/Viewport_001__Linework__1726a7bcc6.svg",
+                    "File__Bytes"    : 94161,
+                    "File__Sha256"   : "1726a7bcc6",
+                    "File__Paths"    : 11,
+                    "File__Segments" : 3393
+                },
+                "Viewport__Rasters" : [
+                    {
+                        "Tier__Id"           : "Print",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_001__Print__1726a7bcc6.png",
+                        "File__PixelW"       : 7680,
+                        "File__PixelH"       : 4080,
+                        "File__Bytes"        : 796821,
+                        "File__DecodedBytes" : 125337600,
+                        "File__Sha256"       : "1726a7bcc6"
+                    },
+                    {
+                        "Tier__Id"           : "Tier03",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_001__Tier03__Detail__1726a7bcc6.webp",
+                        "File__PixelW"       : 4608,
+                        "File__PixelH"       : 2448,
+                        "File__Bytes"        : 86312,
+                        "File__DecodedBytes" : 45121536,
+                        "File__Sha256"       : "1726a7bcc6"
+                    },
+                    {
+                        "Tier__Id"           : "Tier02",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_001__Tier02__Read__1726a7bcc6.webp",
+                        "File__PixelW"       : 2304,
+                        "File__PixelH"       : 1224,
+                        "File__Bytes"        : 32244,
+                        "File__DecodedBytes" : 11280384,
+                        "File__Sha256"       : "1726a7bcc6"
+                    },
+                    {
+                        "Tier__Id"           : "Tier01",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_001__Tier01__Fit__1726a7bcc6.webp",
+                        "File__PixelW"       : 768,
+                        "File__PixelH"       : 408,
+                        "File__Bytes"        : 5968,
+                        "File__DecodedBytes" : 1253376,
+                        "File__Sha256"       : "1726a7bcc6"
+                    }
+                ],
+                "Viewport__FogMasks"   : [],
+                "Viewport__PointCloud" : null
+            },
+            {
+                "Viewport__Id"     : "Viewport_002",
+                "Viewport__Hash"   : "0ff8125988",
+                "Viewport__Vector" : {
+                    "File__Path"     : "02__Viewports__Vector/Viewport_002__Linework__0ff8125988.svg",
+                    "File__Bytes"    : 126858,
+                    "File__Sha256"   : "0ff8125988",
+                    "File__Paths"    : 11,
+                    "File__Segments" : 4711
+                },
+                "Viewport__Rasters" : [
+                    {
+                        "Tier__Id"           : "Print",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_002__Print__0ff8125988.png",
+                        "File__PixelW"       : 7680,
+                        "File__PixelH"       : 4080,
+                        "File__Bytes"        : 727755,
+                        "File__DecodedBytes" : 125337600,
+                        "File__Sha256"       : "0ff8125988"
+                    },
+                    {
+                        "Tier__Id"           : "Tier03",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_002__Tier03__Detail__0ff8125988.webp",
+                        "File__PixelW"       : 4608,
+                        "File__PixelH"       : 2448,
+                        "File__Bytes"        : 108736,
+                        "File__DecodedBytes" : 45121536,
+                        "File__Sha256"       : "0ff8125988"
+                    },
+                    {
+                        "Tier__Id"           : "Tier02",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_002__Tier02__Read__0ff8125988.webp",
+                        "File__PixelW"       : 2304,
+                        "File__PixelH"       : 1224,
+                        "File__Bytes"        : 45328,
+                        "File__DecodedBytes" : 11280384,
+                        "File__Sha256"       : "0ff8125988"
+                    },
+                    {
+                        "Tier__Id"           : "Tier01",
+                        "File__Path"         : "03__Viewports__Raster/Viewport_002__Tier01__Fit__0ff8125988.webp",
+                        "File__PixelW"       : 768,
+                        "File__PixelH"       : 408,
+                        "File__Bytes"        : 7372,
+                        "File__DecodedBytes" : 1253376,
+                        "File__Sha256"       : "0ff8125988"
+                    }
+                ],
+                "Viewport__FogMasks"   : [],
+                "Viewport__PointCloud" : null
+            }
+        ],
+        "Files__Pdf" : {
+            "File__Path"   : "Document__Print__a2bbff38b5.pdf",
+            "File__Bytes"  : 1692715,
+            "File__Sha256" : "a2bbff38b5",
+            "File__Name"   : "SK02_T01_D03__SouthEastElevation__A1__RevA__14-Dec-2026__.pdf"
+        },
+        "Files__TotalBytes" : 3954329
+    }
+}

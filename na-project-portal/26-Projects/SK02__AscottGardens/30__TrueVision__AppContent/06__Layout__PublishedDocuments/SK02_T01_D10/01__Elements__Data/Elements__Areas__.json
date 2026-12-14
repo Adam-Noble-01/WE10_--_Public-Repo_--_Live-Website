@@ -1,0 +1,1246 @@
+{
+    "Elements__Meta" : {
+        "Meta__FileName"  : "Elements__Areas__.json",
+        "Meta__Kind"      : "area",
+        "Meta__LayerType" : "area",
+        "Meta__Document"  : "SK02_T01_D10",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments",
+        "Meta__Note"      : "Published by TrueVision. The array is the elements as the sheet holds them, authoring keys verbatim, with resolved keys added. Elements__LayerSvg is each layer's markup exactly as the editor draws it; the reader paints that."
+    },
+    "Elements__Areas" : [
+        {
+            "Shape__Id"      : "Shape_146",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    175.05,
+                    466.9
+                ],
+                [
+                    174.65,
+                    466.88
+                ],
+                [
+                    174.65,
+                    445.42
+                ],
+                [
+                    175.05,
+                    445.4
+                ],
+                [
+                    175.05,
+                    444.2
+                ],
+                [
+                    175,
+                    444.184
+                ],
+                [
+                    175.01,
+                    444.00199999999995
+                ],
+                [
+                    215.09800000000004,
+                    444.01
+                ],
+                [
+                    215.1,
+                    455.98199999999997
+                ],
+                [
+                    214.5,
+                    456
+                ],
+                [
+                    214.5,
+                    457.4
+                ],
+                [
+                    214.90199999999996,
+                    457.42
+                ],
+                [
+                    214.91800000000003,
+                    466.88
+                ],
+                [
+                    214.5,
+                    466.9
+                ],
+                [
+                    214.49,
+                    468.098
+                ],
+                [
+                    213.3,
+                    468.1
+                ],
+                [
+                    213.28,
+                    468.5
+                ],
+                [
+                    193.62,
+                    468.5
+                ],
+                [
+                    193.6,
+                    468.1
+                ],
+                [
+                    175.07,
+                    468.1
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efbee6",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Porch",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : -0.095,
+                "Area__LabelDYMm" : -0.201,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Porch"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_147",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    70.72,
+                    439.5
+                ],
+                [
+                    70.7,
+                    385.82
+                ],
+                [
+                    73.1,
+                    385.8
+                ],
+                [
+                    73.1,
+                    381.3
+                ],
+                [
+                    70.7,
+                    381.28
+                ],
+                [
+                    70.70200000000001,
+                    330.61199999999997
+                ],
+                [
+                    121.38799999999999,
+                    330.602
+                ],
+                [
+                    121.398,
+                    438.48800000000006
+                ],
+                [
+                    120.5,
+                    438.5
+                ],
+                [
+                    120.47999999999999,
+                    439.5
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#ccbeef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Garage",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 1.195,
+                "Area__LabelDYMm" : -0.507,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Garage"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_148",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    173.5,
+                    437.18
+                ],
+                [
+                    127.90200000000002,
+                    437.18800000000005
+                ],
+                [
+                    127.912,
+                    330.602
+                ],
+                [
+                    173.498,
+                    330.61199999999997
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#beefe7",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Converted Garage Room",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 0.005,
+                "Area__LabelDYMm" : 0.005,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Converted Garage Room"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_149",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    196.18,
+                    330.6
+                ],
+                [
+                    196.2,
+                    368.4
+                ],
+                [
+                    215,
+                    368.416
+                ],
+                [
+                    215,
+                    437.384
+                ],
+                [
+                    176.21599999999998,
+                    437.4
+                ],
+                [
+                    176.2,
+                    330.616
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#d1beef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Hall",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : -0.6,
+                "Area__LabelDYMm" : 36,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Hall"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_150",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    221.42,
+                    449.5
+                ],
+                [
+                    221.40400000000002,
+                    351.108
+                ],
+                [
+                    295.99199999999996,
+                    351.10400000000004
+                ],
+                [
+                    295.996,
+                    449.49199999999996
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efe2be",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Lounge",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 0.008,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Lounge"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_152",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    85.62,
+                    325.3
+                ],
+                [
+                    85.60400000000001,
+                    277.808
+                ],
+                [
+                    120.89200000000001,
+                    277.804
+                ],
+                [
+                    120.89599999999999,
+                    325.29200000000003
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efebbe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Utility",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 0.008,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Utility"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_153",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    127.1,
+                    270.82
+                ],
+                [
+                    226.59,
+                    270.80199999999996
+                ],
+                [
+                    226.6,
+                    274.2
+                ],
+                [
+                    232.1,
+                    274.218
+                ],
+                [
+                    232.09800000000004,
+                    327.19
+                ],
+                [
+                    127.11,
+                    327.198
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efbebe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Kitchen",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : -2.75,
+                "Area__LabelDYMm" : 0.01,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Kitchen"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_154",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    291.8,
+                    343.5
+                ],
+                [
+                    291.782,
+                    347.6
+                ],
+                [
+                    235.704,
+                    347.592
+                ],
+                [
+                    235.70800000000003,
+                    270.404
+                ],
+                [
+                    296.296,
+                    270.408
+                ],
+                [
+                    296.3,
+                    343.482
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#bee5ef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Dining",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 0,
+                "Area__LabelDYMm" : -2.058,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Dining"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_155",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    233.02,
+                    264.1
+                ],
+                [
+                    233.00199999999998,
+                    202.094
+                ],
+                [
+                    250.896,
+                    184.20199999999997
+                ],
+                [
+                    277.106,
+                    184.20199999999997
+                ],
+                [
+                    295,
+                    202.1
+                ],
+                [
+                    294.99800000000005,
+                    264.09000000000003
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#c3beef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Conservatory",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : 0.009,
+                "Area__LabelDYMm" : 8.941,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Conservatory"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_156",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    512.5,
+                    450
+                ],
+                [
+                    507.2,
+                    449.98
+                ],
+                [
+                    507.202,
+                    330.61199999999997
+                ],
+                [
+                    563.688,
+                    330.602
+                ],
+                [
+                    563.698,
+                    449.98800000000006
+                ],
+                [
+                    558.4,
+                    450
+                ],
+                [
+                    558.38,
+                    459.6
+                ],
+                [
+                    512.516,
+                    459.6
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#ccbeef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Entrance Atrium",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : -10.449,
+                "Area__LabelDYMm" : -0.101,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Entrance Atrium"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_157",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    504.2,
+                    449.98
+                ],
+                [
+                    405.70799999999997,
+                    449.996
+                ],
+                [
+                    405.704,
+                    373.20799999999997
+                ],
+                [
+                    504.192,
+                    373.204
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#beefd0",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Guest Bedroom",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 0,
+                "Area__LabelDYMm" : -0.008,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Guest Bedroom"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_158",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    566.7,
+                    330.62
+                ],
+                [
+                    665.1959999999999,
+                    330.608
+                ],
+                [
+                    665.192,
+                    449.996
+                ],
+                [
+                    640.8,
+                    450
+                ],
+                [
+                    640.7819999999999,
+                    455.2
+                ],
+                [
+                    594.818,
+                    455.2
+                ],
+                [
+                    594.8,
+                    450
+                ],
+                [
+                    572.716,
+                    450
+                ],
+                [
+                    572.7,
+                    444
+                ],
+                [
+                    566.704,
+                    443.99199999999996
+                ],
+                [
+                    566.7,
+                    426.11400000000003
+                ],
+                [
+                    572.7,
+                    426.1
+                ],
+                [
+                    572.7,
+                    420.1
+                ],
+                [
+                    566.7,
+                    420.082
+                ],
+                [
+                    566.7,
+                    360.118
+                ],
+                [
+                    572.7,
+                    360.1
+                ],
+                [
+                    572.7,
+                    354.1
+                ],
+                [
+                    566.7,
+                    354.086
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efe2be",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Lounge",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 3.008,
+                "Area__LabelDYMm" : -2.594,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Lounge"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_159",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    470.6,
+                    346.1
+                ],
+                [
+                    470.6,
+                    344
+                ],
+                [
+                    453.606,
+                    343.994
+                ],
+                [
+                    453.606,
+                    330.606
+                ],
+                [
+                    504.192,
+                    330.60400000000004
+                ],
+                [
+                    504.19599999999997,
+                    370.592
+                ],
+                [
+                    453.608,
+                    370.596
+                ],
+                [
+                    453.60400000000004,
+                    346.108
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efbebe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Cloakroom",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__Label"     : "none",
+                "Area__LabelDXMm" : 8.498,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Cloakroom"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_160",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    405.72,
+                    370.6
+                ],
+                [
+                    405.70799999999997,
+                    330.60400000000004
+                ],
+                [
+                    435.482,
+                    330.6
+                ],
+                [
+                    435.5,
+                    334.6
+                ],
+                [
+                    438.5,
+                    334.6
+                ],
+                [
+                    438.51599999999996,
+                    331.6
+                ],
+                [
+                    448.482,
+                    331.6
+                ],
+                [
+                    448.5,
+                    334.6
+                ],
+                [
+                    451.496,
+                    334.608
+                ],
+                [
+                    451.492,
+                    358.596
+                ],
+                [
+                    433.4,
+                    358.6
+                ],
+                [
+                    433.38599999999997,
+                    370.6
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#bedcef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Guest En-Suite",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : -9.05,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Guest En-Suite"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_161",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    435.52,
+                    370.6
+                ],
+                [
+                    435.508,
+                    360.704
+                ],
+                [
+                    451.496,
+                    360.70799999999997
+                ],
+                [
+                    451.492,
+                    370.596
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efebbe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Guest Closet",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__Label"     : "none",
+                "Area__LabelDXMm" : 0.006,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Guest Closet"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_162",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    470.1,
+                    205.62
+                ],
+                [
+                    665.19,
+                    205.60199999999998
+                ],
+                [
+                    665.1980000000001,
+                    321.19
+                ],
+                [
+                    659,
+                    321.2
+                ],
+                [
+                    658.982,
+                    327.2
+                ],
+                [
+                    586.518,
+                    327.2
+                ],
+                [
+                    586.5,
+                    314.7
+                ],
+                [
+                    585.205,
+                    314.7
+                ],
+                [
+                    585.205,
+                    264.6
+                ],
+                [
+                    587.2,
+                    264.6
+                ],
+                [
+                    587.2,
+                    260.6
+                ],
+                [
+                    586.2,
+                    260.58000000000004
+                ],
+                [
+                    586.2,
+                    248.61800000000002
+                ],
+                [
+                    587.2,
+                    248.6
+                ],
+                [
+                    587.2,
+                    244.6
+                ],
+                [
+                    583.2,
+                    244.6
+                ],
+                [
+                    583.2,
+                    248.6
+                ],
+                [
+                    584.2,
+                    248.62
+                ],
+                [
+                    584.2,
+                    260.582
+                ],
+                [
+                    583.2,
+                    260.6
+                ],
+                [
+                    583.2,
+                    264.6
+                ],
+                [
+                    585.1949999999999,
+                    264.6
+                ],
+                [
+                    585.1949999999999,
+                    314.7
+                ],
+                [
+                    583.9,
+                    314.7
+                ],
+                [
+                    583.888,
+                    327.198
+                ],
+                [
+                    556.818,
+                    327.2
+                ],
+                [
+                    556.8,
+                    314.7
+                ],
+                [
+                    554.2,
+                    314.7
+                ],
+                [
+                    554.188,
+                    327.198
+                ],
+                [
+                    520.42,
+                    327.2
+                ],
+                [
+                    520.4,
+                    314.7
+                ],
+                [
+                    517.8,
+                    314.7
+                ],
+                [
+                    517.786,
+                    327.2
+                ],
+                [
+                    470.11,
+                    327.198
+                ],
+                [
+                    470.1,
+                    231.01800000000003
+                ],
+                [
+                    483.1,
+                    231
+                ],
+                [
+                    483.1,
+                    228.4
+                ],
+                [
+                    470.102,
+                    228.39
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#beefe7",
+            "Shape__Stroked"       : false,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Kitchen / Dining",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 60.351,
+                "Area__LabelDYMm" : -26.401,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Kitchen / Dining"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_163",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    467.08,
+                    205.6
+                ],
+                [
+                    467.098,
+                    327.19
+                ],
+                [
+                    405.71,
+                    327.198
+                ],
+                [
+                    405.702,
+                    205.61
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#d1beef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Utility",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : -0.01,
+                "Area__LabelDYMm" : 0.005,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Utility"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_164",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    409.5,
+                    199
+                ],
+                [
+                    409.4,
+                    198.98000000000002
+                ],
+                [
+                    409.4,
+                    188.22
+                ],
+                [
+                    409.5,
+                    188.2
+                ],
+                [
+                    409.502,
+                    142.01
+                ],
+                [
+                    437.49,
+                    142.00199999999998
+                ],
+                [
+                    437.498,
+                    202.59
+                ],
+                [
+                    409.518,
+                    202.6
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#c3efbe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Shower Room",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 0.059,
+                "Area__LabelDYMm" : -0.005,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Shower Room"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_165",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    460.1,
+                    202.57999999999998
+                ],
+                [
+                    440.1,
+                    202.58599999999998
+                ],
+                [
+                    440.11400000000003,
+                    142
+                ],
+                [
+                    460.1,
+                    142.014
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#efdfbe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Porch",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 2.4,
+                "Area__LabelDYMm" : -10.293,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Porch"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_166",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    476.5,
+                    138.98
+                ],
+                [
+                    405.70799999999997,
+                    138.99599999999998
+                ],
+                [
+                    405.704,
+                    95.00800000000002
+                ],
+                [
+                    476.492,
+                    95.00400000000002
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#960000",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#c3beef",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "Shed",
+                "Area__Group"     : "Proposed - Ground Floor",
+                "Area__LabelDXMm" : 0,
+                "Area__LabelDYMm" : -0.008,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "Shed"
+            }
+        },
+        {
+            "Shape__Id"      : "Shape_272",
+            "Shape__LayerId" : "Layer_005",
+            "Shape__Points"  : [
+                [
+                    198.7,
+                    330.62
+                ],
+                [
+                    232.49800000000002,
+                    330.61
+                ],
+                [
+                    232.49599999999998,
+                    347.592
+                ],
+                [
+                    218.8,
+                    347.6
+                ],
+                [
+                    218.79,
+                    365.798
+                ],
+                [
+                    198.70199999999997,
+                    365.79
+                ]
+            ],
+            "Shape__Closed"        : true,
+            "Shape__StrokeColour"  : "#1f407a",
+            "Shape__StrokePt"      : 0.3,
+            "Shape__FillColour"    : "#c3efbe",
+            "Shape__Stroked"       : true,
+            "Shape__FillOpacity"   : 0.3,
+            "Shape__StrokeOpacity" : 1,
+            "Shape__Gradient"      : null,
+            "Shape__LineStyle"     : null,
+            "Shape__Area"          : {
+                "Area__Name"      : "WC",
+                "Area__Group"     : "Existing - Ground Floor",
+                "Area__LabelDXMm" : -6.855,
+                "Area__LabelDYMm" : 0,
+                "Area__AreaM2"    : null,
+                "Area__LabelText" : "WC"
+            }
+        }
+    ],
+    "Elements__LayerSvg" : {
+        "Layer_005" : "<path d=\"M175.05 466.9L174.65 466.88L174.65 445.42L175.05 445.4L175.05 444.2L175 444.184L175.01 444.002L215.098 444.01L215.1 455.982L214.5 456L214.5 457.4L214.902 457.42L214.918 466.88L214.5 466.9L214.49 468.098L213.3 468.1L213.28 468.5L193.62 468.5L193.6 468.1L175.07 468.1Z\" fill=\"#efbee6\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"194.78\" y=\"455.708\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Porch</text><text x=\"194.78\" y=\"458.12\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">2.45 m²</text><path d=\"M70.72 439.5L70.7 385.82L73.1 385.8L73.1 381.3L70.7 381.28L70.702 330.612L121.388 330.602L121.398 438.488L120.5 438.5L120.48 439.5Z\" fill=\"#ccbeef\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"97.244\" y=\"384.202\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Garage</text><text x=\"97.244\" y=\"386.614\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">13.77 m²</text><path d=\"M173.5 437.18L127.902 437.188L127.912 330.602L173.498 330.612Z\" fill=\"#beefe7\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"150.706\" y=\"383.558\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Converted Garage Room</text><text x=\"150.706\" y=\"385.97\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">12.15 m²</text><path d=\"M196.18 330.6L196.2 368.4L215 368.416L215 437.384L176.216 437.4L176.2 330.616Z\" fill=\"#d1beef\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"195\" y=\"419.658\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Hall</text><text x=\"195\" y=\"422.07\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">8.58 m²</text><path d=\"M221.42 449.5L221.404 351.108L295.992 351.104L295.996 449.492Z\" fill=\"#efe2be\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"258.708\" y=\"399.96\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Lounge</text><text x=\"258.708\" y=\"402.372\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">18.35 m²</text><path d=\"M85.62 325.3L85.604 277.808L120.892 277.804L120.896 325.292Z\" fill=\"#efebbe\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"103.258\" y=\"301.21\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Utility</text><text x=\"103.258\" y=\"303.622\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">4.19 m²</text><path d=\"M127.1 270.82L226.59 270.802L226.6 274.2L232.1 274.218L232.098 327.19L127.11 327.198Z\" fill=\"#efbebe\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"176.85\" y=\"298.668\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Kitchen</text><text x=\"176.85\" y=\"301.08\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">14.75 m²</text><path d=\"M291.8 343.5L291.782 347.6L235.704 347.592L235.708 270.404L296.296 270.408L296.3 343.482Z\" fill=\"#bee5ef\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"266.002\" y=\"306.602\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Dining</text><text x=\"266.002\" y=\"309.014\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">11.65 m²</text><path d=\"M233.02 264.1L233.002 202.094L250.896 184.202L277.106 184.202L295 202.1L294.998 264.09Z\" fill=\"#c3beef\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"264.01\" y=\"232.75\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Conservatory</text><text x=\"264.01\" y=\"235.162\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">11.58 m²</text><path d=\"M512.5 450L507.2 449.98L507.202 330.612L563.688 330.602L563.698 449.988L558.4 450L558.38 459.6L512.516 459.6Z\" fill=\"#ccbeef\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"525\" y=\"394.658\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Entrance Atrium</text><text x=\"525\" y=\"397.07\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">17.96 m²</text><path d=\"M504.2 449.98L405.708 449.996L405.704 373.208L504.192 373.204Z\" fill=\"#beefd0\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"454.952\" y=\"411.25\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Guest Bedroom</text><text x=\"454.952\" y=\"413.662\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">18.91 m²</text><path d=\"M566.7 330.62L665.196 330.608L665.192 449.996L640.8 450L640.782 455.2L594.818 455.2L594.8 450L572.716 450L572.7 444L566.704 443.992L566.7 426.114L572.7 426.1L572.7 420.1L566.7 420.082L566.7 360.118L572.7 360.1L572.7 354.1L566.7 354.086Z\" fill=\"#efe2be\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"618.956\" y=\"389.968\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Lounge</text><text x=\"618.956\" y=\"392.38\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">29.72 m²</text><path d=\"M470.6 346.1L470.6 344L453.606 343.994L453.606 330.606L504.192 330.604L504.196 370.592L453.608 370.596L453.604 346.108Z\" fill=\"#efbebe\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M405.72 370.6L405.708 330.604L435.482 330.6L435.5 334.6L438.5 334.6L438.516 331.6L448.482 331.6L448.5 334.6L451.496 334.608L451.492 358.596L433.4 358.6L433.386 370.6Z\" fill=\"#bedcef\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"419.552\" y=\"350.258\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Guest En-Suite</text><text x=\"419.552\" y=\"352.67\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">3.95 m²</text><path d=\"M435.52 370.6L435.508 360.704L451.496 360.708L451.492 370.596Z\" fill=\"#efebbe\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M470.1 205.62L665.19 205.602L665.198 321.19L659 321.2L658.982 327.2L586.518 327.2L586.5 314.7L585.205 314.7L585.205 264.6L587.2 264.6L587.2 260.6L586.2 260.58L586.2 248.618L587.2 248.6L587.2 244.6L583.2 244.6L583.2 248.6L584.2 248.62L584.2 260.582L583.2 260.6L583.2 264.6L585.195 264.6L585.195 314.7L583.9 314.7L583.888 327.198L556.818 327.2L556.8 314.7L554.2 314.7L554.188 327.198L520.42 327.2L520.4 314.7L517.8 314.7L517.786 327.2L470.11 327.198L470.1 231.018L483.1 231L483.1 228.4L470.102 228.39Z\" fill=\"#beefe7\" fill-opacity=\"0.3\" stroke=\"none\" stroke-width=\"0\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"628\" y=\"239.658\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Kitchen / Dining</text><text x=\"628\" y=\"242.07\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">58.74 m²</text><path d=\"M467.08 205.6L467.098 327.19L405.71 327.198L405.702 205.61Z\" fill=\"#d1beef\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"436.39\" y=\"266.062\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Utility</text><text x=\"436.39\" y=\"268.474\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">18.66 m²</text><path d=\"M409.5 199L409.4 198.98L409.4 188.22L409.5 188.2L409.502 142.01L437.49 142.002L437.498 202.59L409.518 202.6Z\" fill=\"#c3efbe\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"423.508\" y=\"171.954\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Shower Room</text><text x=\"423.508\" y=\"174.366\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">4.24 m²</text><path d=\"M460.1 202.58L440.1 202.586L440.114 142L460.1 142.014Z\" fill=\"#efdfbe\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"452.5\" y=\"161.658\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Porch</text><text x=\"452.5\" y=\"164.07\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">3.03 m²</text><path d=\"M476.5 138.98L405.708 138.996L405.704 95.008L476.492 95.004Z\" fill=\"#c3beef\" fill-opacity=\"0.3\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"441.102\" y=\"116.65\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">Shed</text><text x=\"441.102\" y=\"119.062\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">7.78 m²</text><path d=\"M198.7 330.62L232.498 330.61L232.496 347.592L218.8 347.6L218.79 365.798L198.702 365.79Z\" fill=\"#c3efbe\" fill-opacity=\"0.3\" stroke=\"#1f407a\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><text x=\"208.744\" y=\"347.862\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.4\" font-weight=\"600\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">WC</text><text x=\"208.744\" y=\"350.274\" font-family=\"&#39;Open Sans&#39;, Helvetica, Arial, sans-serif\" font-size=\"2.1\" font-weight=\"400\" fill=\"#172b3a\" text-anchor=\"middle\" xml:space=\"preserve\">2.35 m²</text><path d=\"M470.1 205.62L665.19 205.602L665.198 321.19L659 321.2L658.982 327.2L586.518 327.2L586.5 314.7L583.9 314.7L583.888 327.198L556.818 327.2L556.8 314.7L554.2 314.7L554.188 327.198L520.42 327.2L520.4 314.7L517.8 314.7L517.786 327.2L470.11 327.198L470.1 231.018L483.1 231L483.1 228.4L470.102 228.39ZM583.2 264.6L587.2 264.6L587.2 260.6L586.2 260.58L586.2 248.618L587.2 248.6L587.2 244.6L583.2 244.6L583.2 248.6L584.2 248.62L584.2 260.582L583.2 260.6Z\" fill-rule=\"evenodd\" fill=\"none\" stroke=\"#960000\" stroke-width=\"0.106\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"
+    },
+    "Elements__AreaGroups" : [
+        {
+            "AreaGroup__Name"   : "Existing - Ground Floor",
+            "AreaGroup__Colour" : "#bcd9ee"
+        },
+        {
+            "AreaGroup__Name"   : "Proposed - Ground Floor",
+            "AreaGroup__Colour" : "#f2cfcf"
+        }
+    ]
+}

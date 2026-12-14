@@ -1,0 +1,130 @@
+{
+    "Elements__Meta" : {
+        "Meta__FileName" : "Elements__Viewports__.json",
+        "Meta__Kind"     : "viewport",
+        "Meta__Document" : "SK02_T01_D06"
+    },
+    "Elements__LayerSvg"  : {},
+    "Elements__Viewports" : [
+        {
+            "Viewport__Id"      : "Viewport_001",
+            "Viewport__Kind"    : "2d",
+            "Viewport__Name"    : "Proposed Front Boundary Wall & Sliding Gate",
+            "Viewport__LayerId" : "Layer_001",
+            "Viewport__FrameMm" : {
+                "X"        : 185,
+                "Y"        : 20,
+                "WidthMm"  : 360,
+                "HeightMm" : 214
+            },
+            "Viewport__RotationDeg"      : 0,
+            "Viewport__ScaleDenominator" : 50,
+            "Viewport__SitePlan"         : false,
+            "Viewport__PictureRectMm"    : {
+                "X"        : 0,
+                "Y"        : 0,
+                "WidthMm"  : 360,
+                "HeightMm" : 214
+            },
+            "Viewport__BaseImage"    : true,
+            "Viewport__RasterOpaque" : true,
+            "Viewport__Rasters"      : [
+                {
+                    "Tier__Id"     : "Print",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Print__dad4e0ece5.png",
+                    "Tier__PixelW" : 7200,
+                    "Tier__PixelH" : 4280
+                },
+                {
+                    "Tier__Id"     : "Tier03",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier03__Detail__dad4e0ece5.webp",
+                    "Tier__PixelW" : 4320,
+                    "Tier__PixelH" : 2568
+                },
+                {
+                    "Tier__Id"     : "Tier02",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier02__Read__dad4e0ece5.webp",
+                    "Tier__PixelW" : 2160,
+                    "Tier__PixelH" : 1284
+                },
+                {
+                    "Tier__Id"     : "Tier01",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_001__Tier01__Fit__dad4e0ece5.webp",
+                    "Tier__PixelW" : 720,
+                    "Tier__PixelH" : 428
+                }
+            ],
+            "Viewport__FogMasks"   : [],
+            "Viewport__PointCloud" : null,
+            "Viewport__Vector"     : {
+                "Vector__File"         : "02__Viewports__Vector/Viewport_001__Linework__dad4e0ece5.svg",
+                "Vector__WidthMm"      : 360,
+                "Vector__HeightMm"     : 214,
+                "Vector__PathCount"    : 13,
+                "Vector__SegmentCount" : 4748
+            },
+            "Viewport__SceneSvg" : "",
+            "Viewport__FrameSvg" : ""
+        },
+        {
+            "Viewport__Id"      : "Viewport_002",
+            "Viewport__Kind"    : "2d",
+            "Viewport__Name"    : "Proposed Left Roadside Boundary Wall",
+            "Viewport__LayerId" : "Layer_001",
+            "Viewport__FrameMm" : {
+                "X"        : 50,
+                "Y"        : 306,
+                "WidthMm"  : 638,
+                "HeightMm" : 214
+            },
+            "Viewport__RotationDeg"      : 0,
+            "Viewport__ScaleDenominator" : 50,
+            "Viewport__SitePlan"         : false,
+            "Viewport__PictureRectMm"    : {
+                "X"        : 0,
+                "Y"        : 0,
+                "WidthMm"  : 638,
+                "HeightMm" : 214
+            },
+            "Viewport__BaseImage"    : true,
+            "Viewport__RasterOpaque" : true,
+            "Viewport__Rasters"      : [
+                {
+                    "Tier__Id"     : "Print",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Print__9c080683bf.png",
+                    "Tier__PixelW" : 8192,
+                    "Tier__PixelH" : 2748
+                },
+                {
+                    "Tier__Id"     : "Tier03",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier03__Detail__9c080683bf.webp",
+                    "Tier__PixelW" : 5120,
+                    "Tier__PixelH" : 1717
+                },
+                {
+                    "Tier__Id"     : "Tier02",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier02__Read__9c080683bf.webp",
+                    "Tier__PixelW" : 3072,
+                    "Tier__PixelH" : 1030
+                },
+                {
+                    "Tier__Id"     : "Tier01",
+                    "Tier__File"   : "03__Viewports__Raster/Viewport_002__Tier01__Fit__9c080683bf.webp",
+                    "Tier__PixelW" : 1024,
+                    "Tier__PixelH" : 343
+                }
+            ],
+            "Viewport__FogMasks"   : [],
+            "Viewport__PointCloud" : null,
+            "Viewport__Vector"     : {
+                "Vector__File"         : "02__Viewports__Vector/Viewport_002__Linework__9c080683bf.svg",
+                "Vector__WidthMm"      : 638,
+                "Vector__HeightMm"     : 214,
+                "Vector__PathCount"    : 11,
+                "Vector__SegmentCount" : 4279
+            },
+            "Viewport__SceneSvg" : "",
+            "Viewport__FrameSvg" : ""
+        }
+    ]
+}

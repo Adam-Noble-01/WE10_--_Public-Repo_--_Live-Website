@@ -1,0 +1,1488 @@
+{
+    "Elements__Meta" : {
+        "Meta__FileName"  : "Elements__Groups__.json",
+        "Meta__Kind"      : "group",
+        "Meta__LayerType" : null,
+        "Meta__Document"  : "SK02_T01_D10",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments",
+        "Meta__Note"      : "Published by TrueVision. The array is the elements as the sheet holds them, authoring keys verbatim, with resolved keys added. Elements__LayerSvg is each layer's markup exactly as the editor draws it; the reader paints that."
+    },
+    "Elements__Groups" : [
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_001"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_002"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_003"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_004"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_005"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_006"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_007"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_008"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_009"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_010"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_011"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_023"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_024"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_025"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_026"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_027"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_028"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_029"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_030"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_031"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_032"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_033"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_034"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_035"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_036"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_037"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_038"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_039"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_040"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_001"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_002"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_003"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_004"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_005"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_006"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_007"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_015"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_016"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_017"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_018"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_019"
+                }
+            ],
+            "Group__Parametric" : {
+                "Parametric__Type"    : "DrawingTitle",
+                "Parametric__Version" : 1,
+                "Parametric__Params"  : {
+                    "ScaleDenominator" : 50,
+                    "DivisionMm"       : 1000,
+                    "Divisions"        : 10,
+                    "SubdivideFirst"   : true,
+                    "SubdivisionMm"    : 200,
+                    "Units"            : "m",
+                    "ShowUnits"        : false,
+                    "ShowScaleBar"     : true,
+                    "PhaseMode"        : "existing",
+                    "TitleText"        : "EXISTING GROUND FLOOR PLAN",
+                    "Uppercase"        : true,
+                    "UnderlineMm"      : 60,
+                    "BarPlacement"     : "below",
+                    "BarOffsetMm"      : 150,
+                    "ViewKind"         : "plan",
+                    "ViewPhase"        : "existing",
+                    "ViewFacing"       : "",
+                    "ViewLevel"        : "Ground Floor Plan",
+                    "ViewName"         : "Existing Ground Floor Plan",
+                    "ViewDrawing"      : "Existing Ground Floor Plan"
+                },
+                "Parametric__Link" : {
+                    "Link__SheetId"    : "Sheet_007",
+                    "Link__ViewportId" : "Viewport_001"
+                }
+            },
+            "Group__Id" : "Group_001"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_012"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_013"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_014"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_015"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_016"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_017"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_018"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_019"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_020"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_021"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_022"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_041"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_042"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_043"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_044"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_045"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_046"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_047"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_048"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_049"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_050"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_051"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_052"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_053"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_054"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_055"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_056"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_057"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_058"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_008"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_009"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_010"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_011"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_012"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_013"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_014"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_020"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_021"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_022"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_023"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_024"
+                }
+            ],
+            "Group__Parametric" : {
+                "Parametric__Type"    : "DrawingTitle",
+                "Parametric__Version" : 1,
+                "Parametric__Params"  : {
+                    "ScaleDenominator" : 50,
+                    "DivisionMm"       : 1000,
+                    "Divisions"        : 10,
+                    "SubdivideFirst"   : true,
+                    "SubdivisionMm"    : 200,
+                    "Units"            : "m",
+                    "ShowUnits"        : false,
+                    "ShowScaleBar"     : true,
+                    "PhaseMode"        : "proposed",
+                    "TitleText"        : "PROPOSED GROUND FLOOR PLAN",
+                    "Uppercase"        : true,
+                    "UnderlineMm"      : 60,
+                    "BarPlacement"     : "below",
+                    "BarOffsetMm"      : 150,
+                    "ViewKind"         : "plan",
+                    "ViewPhase"        : "proposed",
+                    "ViewFacing"       : "",
+                    "ViewLevel"        : "Ground Floor Plan",
+                    "ViewName"         : "Proposed Ground Floor Plan",
+                    "ViewDrawing"      : "Proposed Ground Floor Plan"
+                },
+                "Parametric__Link" : {
+                    "Link__SheetId"    : "Sheet_007",
+                    "Link__ViewportId" : "Viewport_002"
+                }
+            },
+            "Group__Id" : "Group_002"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_531"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_532"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_533"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_534"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_535"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_536"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_537"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_538"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_539"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_540"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_541"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_542"
+                }
+            ],
+            "Group__Id" : "Group_030"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_543"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_544"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_545"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_546"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_547"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_548"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_549"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_550"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_551"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_552"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_553"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_554"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_555"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_556"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_557"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_558"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_559"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_560"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_561"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_562"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_563"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_564"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_565"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_566"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_567"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_568"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_569"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_570"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_571"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_572"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_573"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_574"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_575"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_576"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_577"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_578"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_579"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_580"
+                }
+            ],
+            "Group__Id" : "Group_031"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_581"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_582"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_583"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_584"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_585"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_586"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_587"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_588"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_589"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_590"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_591"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_592"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_593"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_594"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_595"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_596"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_597"
+                }
+            ],
+            "Group__Id" : "Group_032"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_647"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_648"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_402"
+                }
+            ],
+            "Group__Id" : "Group_040"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_649"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_650"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_403"
+                }
+            ],
+            "Group__Id" : "Group_041"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_651"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_652"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_653"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_654"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_655"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_404"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_405"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_406"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_407"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_408"
+                }
+            ],
+            "Group__Id" : "Group_042"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_161"
+                },
+                {
+                    "kind" : "leader",
+                    "id"   : "Leader_014"
+                }
+            ],
+            "Group__Id" : "Group_043"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_162"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_656"
+                }
+            ],
+            "Group__Id" : "Group_044"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_671"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_672"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_673"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_674"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_675"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_676"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_677"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_678"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_679"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_680"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_681"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_682"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_683"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_684"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_685"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_436"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_437"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_438"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_439"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_440"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_441"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_442"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_443"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_444"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_445"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_446"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_447"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_448"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_449"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_450"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_451"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_452"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_453"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_454"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_455"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_456"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_457"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_458"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_459"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_460"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_461"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_462"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_463"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_464"
+                }
+            ],
+            "Group__Parametric" : {
+                "Parametric__Type"    : "AreaSchedule",
+                "Parametric__Version" : 1,
+                "Parametric__Params"  : {
+                    "Form"        : "areas",
+                    "Group"       : "Proposed - Ground Floor",
+                    "ShowGroups"  : true,
+                    "ShowTotal"   : true,
+                    "ShowSwatch"  : true,
+                    "Units"       : "m2",
+                    "Decimals"    : 2,
+                    "TitleText"   : "Proposed Floor Areas",
+                    "TitleSuffix" : "Ground Floor",
+                    "WidthMm"     : 92,
+                    "TextSizeMm"  : 2.4,
+                    "Data"        : {
+                        "Areas" : [
+                            {
+                                "Name"   : "Porch",
+                                "AreaM2" : 2.445068,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efbee6"
+                            },
+                            {
+                                "Name"   : "Garage",
+                                "AreaM2" : 13.769423,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#ccbeef"
+                            },
+                            {
+                                "Name"   : "Converted Garage Room",
+                                "AreaM2" : 12.147646,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#beefe7"
+                            },
+                            {
+                                "Name"   : "Hall",
+                                "AreaM2" : 8.578368,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#d1beef"
+                            },
+                            {
+                                "Name"   : "Lounge",
+                                "AreaM2" : 18.345308,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efe2be"
+                            },
+                            {
+                                "Name"   : "Utility",
+                                "AreaM2" : 4.188856,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efebbe"
+                            },
+                            {
+                                "Name"   : "Kitchen",
+                                "AreaM2" : 14.752936,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efbebe"
+                            },
+                            {
+                                "Name"   : "Dining",
+                                "AreaM2" : 11.646488,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#bee5ef"
+                            },
+                            {
+                                "Name"   : "Conservatory",
+                                "AreaM2" : 11.580933,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#c3beef"
+                            },
+                            {
+                                "Name"   : "Entrance Atrium",
+                                "AreaM2" : 17.96283,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#ccbeef"
+                            },
+                            {
+                                "Name"   : "Guest Bedroom",
+                                "AreaM2" : 18.905648,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#beefd0"
+                            },
+                            {
+                                "Name"   : "Lounge",
+                                "AreaM2" : 29.723906,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efe2be"
+                            },
+                            {
+                                "Name"   : "Cloakroom",
+                                "AreaM2" : 4.967893,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efbebe"
+                            },
+                            {
+                                "Name"   : "Guest En-Suite",
+                                "AreaM2" : 3.949543,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#bedcef"
+                            },
+                            {
+                                "Name"   : "Guest Closet",
+                                "AreaM2" : 0.395185,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efebbe"
+                            },
+                            {
+                                "Name"   : "Kitchen / Dining",
+                                "AreaM2" : 58.737037,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#beefe7"
+                            },
+                            {
+                                "Name"   : "Utility",
+                                "AreaM2" : 18.658744,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#d1beef"
+                            },
+                            {
+                                "Name"   : "Shower Room",
+                                "AreaM2" : 4.24282,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#c3efbe"
+                            },
+                            {
+                                "Name"   : "Porch",
+                                "AreaM2" : 3.02774,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efdfbe"
+                            },
+                            {
+                                "Name"   : "Shed",
+                                "AreaM2" : 7.783715,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#c3beef"
+                            },
+                            {
+                                "Name"   : "WC",
+                                "AreaM2" : 2.348901,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#c3efbe"
+                            }
+                        ],
+                        "Groups" : [
+                            {
+                                "Name"   : "Existing - Ground Floor",
+                                "AreaM2" : 99.803927,
+                                "Colour" : "#bcd9ee",
+                                "Count"  : 10
+                            },
+                            {
+                                "Name"   : "Proposed - Ground Floor",
+                                "AreaM2" : 168.355061,
+                                "Colour" : "#f2cfcf",
+                                "Count"  : 11
+                            }
+                        ],
+                        "TotalM2" : 268.158988
+                    }
+                },
+                "Parametric__Link" : null
+            },
+            "Group__Id" : "Group_046"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_686"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_687"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_688"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_689"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_690"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_691"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_692"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_693"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_694"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_695"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_696"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_697"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_698"
+                },
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_699"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_465"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_466"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_467"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_468"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_469"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_470"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_471"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_472"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_473"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_474"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_475"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_476"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_477"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_478"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_479"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_480"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_481"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_482"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_483"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_484"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_485"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_486"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_487"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_488"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_489"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_490"
+                },
+                {
+                    "kind" : "annotation",
+                    "id"   : "Text_491"
+                }
+            ],
+            "Group__Parametric" : {
+                "Parametric__Type"    : "AreaSchedule",
+                "Parametric__Version" : 1,
+                "Parametric__Params"  : {
+                    "Form"        : "areas",
+                    "Group"       : "Existing - Ground Floor",
+                    "ShowGroups"  : true,
+                    "ShowTotal"   : true,
+                    "ShowSwatch"  : true,
+                    "Units"       : "m2",
+                    "Decimals"    : 2,
+                    "TitleText"   : "Existing Floor Areas",
+                    "TitleSuffix" : "Ground Floor",
+                    "WidthMm"     : 92,
+                    "TextSizeMm"  : 2.4,
+                    "Data"        : {
+                        "Areas" : [
+                            {
+                                "Name"   : "Porch",
+                                "AreaM2" : 2.445068,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efbee6"
+                            },
+                            {
+                                "Name"   : "Garage",
+                                "AreaM2" : 13.769423,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#ccbeef"
+                            },
+                            {
+                                "Name"   : "Converted Garage Room",
+                                "AreaM2" : 12.147646,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#beefe7"
+                            },
+                            {
+                                "Name"   : "Hall",
+                                "AreaM2" : 8.578368,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#d1beef"
+                            },
+                            {
+                                "Name"   : "Lounge",
+                                "AreaM2" : 18.345308,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efe2be"
+                            },
+                            {
+                                "Name"   : "Utility",
+                                "AreaM2" : 4.188856,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efebbe"
+                            },
+                            {
+                                "Name"   : "Kitchen",
+                                "AreaM2" : 14.752936,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#efbebe"
+                            },
+                            {
+                                "Name"   : "Dining",
+                                "AreaM2" : 11.646488,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#bee5ef"
+                            },
+                            {
+                                "Name"   : "Conservatory",
+                                "AreaM2" : 11.580933,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#c3beef"
+                            },
+                            {
+                                "Name"   : "Entrance Atrium",
+                                "AreaM2" : 17.96283,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#ccbeef"
+                            },
+                            {
+                                "Name"   : "Guest Bedroom",
+                                "AreaM2" : 18.905648,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#beefd0"
+                            },
+                            {
+                                "Name"   : "Lounge",
+                                "AreaM2" : 29.723906,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efe2be"
+                            },
+                            {
+                                "Name"   : "Cloakroom",
+                                "AreaM2" : 4.967893,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efbebe"
+                            },
+                            {
+                                "Name"   : "Guest En-Suite",
+                                "AreaM2" : 3.949543,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#bedcef"
+                            },
+                            {
+                                "Name"   : "Guest Closet",
+                                "AreaM2" : 0.395185,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efebbe"
+                            },
+                            {
+                                "Name"   : "Kitchen / Dining",
+                                "AreaM2" : 58.737037,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#beefe7"
+                            },
+                            {
+                                "Name"   : "Utility",
+                                "AreaM2" : 18.658744,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#d1beef"
+                            },
+                            {
+                                "Name"   : "Shower Room",
+                                "AreaM2" : 4.24282,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#c3efbe"
+                            },
+                            {
+                                "Name"   : "Porch",
+                                "AreaM2" : 3.02774,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#efdfbe"
+                            },
+                            {
+                                "Name"   : "Shed",
+                                "AreaM2" : 7.783715,
+                                "Group"  : "Proposed - Ground Floor",
+                                "Colour" : "#c3beef"
+                            },
+                            {
+                                "Name"   : "WC",
+                                "AreaM2" : 2.348901,
+                                "Group"  : "Existing - Ground Floor",
+                                "Colour" : "#c3efbe"
+                            }
+                        ],
+                        "Groups" : [
+                            {
+                                "Name"   : "Existing - Ground Floor",
+                                "AreaM2" : 99.803927,
+                                "Colour" : "#bcd9ee",
+                                "Count"  : 10
+                            },
+                            {
+                                "Name"   : "Proposed - Ground Floor",
+                                "AreaM2" : 168.355061,
+                                "Colour" : "#f2cfcf",
+                                "Count"  : 11
+                            }
+                        ],
+                        "TotalM2" : 268.158988
+                    }
+                },
+                "Parametric__Link" : null
+            },
+            "Group__Id" : "Group_047"
+        },
+        {
+            "Group__Members" : [
+                {
+                    "kind" : "shape",
+                    "id"   : "Shape_159"
+                },
+                {
+                    "kind" : "leader",
+                    "id"   : "Leader_015"
+                }
+            ],
+            "Group__Id" : "Group_048"
+        }
+    ],
+    "Elements__LayerSvg" : {}
+}

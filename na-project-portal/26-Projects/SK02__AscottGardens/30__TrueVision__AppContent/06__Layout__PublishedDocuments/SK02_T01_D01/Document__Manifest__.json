@@ -1,0 +1,42 @@
+{
+    "PublishedDocument__Meta" : {
+        "Meta__FileName"  : "Document__Manifest__.json",
+        "Meta__Note"      : "Everything this published document is made of. Written LAST, after every file it names is in place, so its presence means the document is whole.",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments"
+    },
+    "PublishedDocument__Identity" : {
+        "Document__Id"            : "SK02_T01_D01",
+        "Document__ProjectCode"   : "SK02",
+        "Document__Phase"         : "T01",
+        "Document__Number"        : "D01",
+        "Document__Name"          : "Project Introduction",
+        "Document__Revision"      : "A",
+        "Document__Status"        : "PRELIMINARY",
+        "Document__SourceSheetId" : "Sheet_001"
+    },
+    "PublishedDocument__Publish" : {
+        "Publish__SchemaVersion"  : 1,
+        "Publish__AtIso"          : "2026-12-14T21:46:01.184Z",
+        "Publish__AtEpochMs"      : 1797284761184,
+        "Publish__ByApp"          : "TrueVision3D Layout Editor",
+        "Publish__ByAppVersion"   : "v2.176.0",
+        "Publish__RevisionAction" : "new",
+        "Publish__Archived"       : null
+    },
+    "PublishedDocument__Files" : {
+        "Files__Sheet" : {
+            "File__Path"   : "Document__Sheet__.json",
+            "File__Bytes"  : 14614,
+            "File__Sha256" : "5d71c966d7"
+        },
+        "Files__Elements"  : [],
+        "Files__Viewports" : [],
+        "Files__Pdf"       : {
+            "File__Path"   : "Document__Print__2b80befb76.pdf",
+            "File__Bytes"  : 121749,
+            "File__Sha256" : "2b80befb76",
+            "File__Name"   : "SK02_T01_D01__ProjectIntroduction__A1__RevA__14-Dec-2026__.pdf"
+        },
+        "Files__TotalBytes" : 136363
+    }
+}

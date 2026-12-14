@@ -107,8 +107,7 @@
     // ------------------------------------------------------------
     const Na__WalkMode__RAYCAST_DOWN_OFFSET                = 0.05;       // <-- Small offset above step threshold for downward ray
     const Na__WalkMode__MIN_FLOOR_NORMAL_Y                 = 0.45;       // <-- Minimum |normal.y| (~63 deg max slope) to count as walkable floor
-    const Na__WalkMode__SHOULDER_OFFSET_RATIO              = 0.55;       // <-- Lateral offset of shoulder feelers as fraction of capsule radius
-    const Na__WalkMode__SHOULDER_REACH_RATIO               = 0.835;      // <-- Forward reach of shoulder feelers (sqrt(1 - 0.55^2)) on capsule arc
+    const Na__WalkMode__WHISKER_TAN_RATIO                  = 0.70;       // <-- Lateral tangent (~35 deg) of angled waist whisker feelers
     const Na__WalkMode__DYNAMIC_DOOR_BOX_PAD               = 1.50;       // <-- World-AABB padding (units) around swinging door assemblies
     const Na__WalkMode__BVH_MIN_TRIANGLES                  = 48;         // <-- Minimum triangle count before building a lazy MeshBVH
     const Na__WalkMode__PITCH_CLAMP_RAD                    = 1.483;      // <-- ~85 degrees pitch clamp (radians)
@@ -859,6 +858,173 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Verify Whether a Low Obstacle Hit Is a Climbable Architectural Step
+    // ------------------------------------------------------------
+    // Because capsuleRadius (240 to 280 mm) is wider than a standard stair tread
+    // going (220 to 250 mm), horizontal foot/shin rays hit the next riser up to
+    // one full capsuleRadius before proposedPosition crosses onto that tread.
+    // Probing walkable GroundEntries 60 mm and 160 mm past the hit point finds
+    // the raised stair tread while still rejecting walls, sofas, and low tables
+    // (excluded from GroundEntries, where ground past the hit remains at footY).
+    // Returns the resolved footY for (targetX, targetZ), or null if not a step.
+    // ------------------------------------------------------------
+    function Na__WalkMode__TryResolveStepUp(lowHit, startX, startZ, targetX, targetZ, dir, footY, capsuleRadius, capsuleHeight, horizCandidates) {
+        const maxStep       = Na__WalkMode__Units__MaxStepHeight;
+        const stepProbeTopY = footY + maxStep + 0.12;
+
+        let treadY = Na__WalkMode__RaycastGround(targetX, targetZ, stepProbeTopY);
+        if (treadY === null || treadY <= footY + 0.008 || (treadY - footY) > maxStep) {
+            const lookDist1 = lowHit.distance + 0.06;
+            treadY = Na__WalkMode__RaycastGround(
+                startX + dir.x * lookDist1,
+                startZ + dir.z * lookDist1,
+                stepProbeTopY
+            );
+        }
+        if (treadY === null || treadY <= footY + 0.008 || (treadY - footY) > maxStep) {
+            const lookDist2 = lowHit.distance + 0.16;
+            treadY = Na__WalkMode__RaycastGround(
+                startX + dir.x * lookDist2,
+                startZ + dir.z * lookDist2,
+                stepProbeTopY
+            );
+        }
+
+        if (treadY === null || treadY <= footY + 0.008 || (treadY - footY) > maxStep) {
+            return null;                                                                                 // <-- Not a climbable floor/stair step
+        }
+
+        // Verify upper-body clearance at the stepped height so we never step into a wall or low soffit
+        const rayOrigin       = Na__WalkMode__Scratch__RayOrigin;
+        const steppedMidY     = treadY + Math.max(capsuleHeight * 0.5, maxStep + 0.25);
+        const steppedHeadY    = treadY + capsuleHeight * 0.9;
+
+        rayOrigin.set(targetX, steppedMidY, targetZ);
+        const midClearHit = Na__WalkMode__RaycastHorizontal(rayOrigin, dir, capsuleRadius, horizCandidates);
+        if (midClearHit && midClearHit.distance < capsuleRadius) return null;
+
+        rayOrigin.set(targetX, steppedHeadY, targetZ);
+        const headClearHit = Na__WalkMode__RaycastHorizontal(rayOrigin, dir, capsuleRadius, horizCandidates);
+        if (headClearHit && headClearHit.distance < capsuleRadius) return null;
+
+        // Lift capsule base as soon as targetX/targetZ crosses onto the raised tread;
+        // while still crossing the capsuleRadius approach gap, keep footY and allow forward progress.
+        const groundAtTarget = Na__WalkMode__RaycastGround(targetX, targetZ, stepProbeTopY);
+        if (groundAtTarget !== null
+            && groundAtTarget > footY + 0.008
+            && (groundAtTarget - footY) <= maxStep) {
+            return groundAtTarget;
+        }
+
+        return footY;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Attempt Verified Horizontal Wall Slide Against a Candidate XZ Normal
+    // ------------------------------------------------------------
+    // Projects moveDelta onto the tangent plane of candidateNormal, verifies
+    // waist, head, and low step-zone clearance along the resulting slide
+    // direction (allowing stair step-up when sliding along a stairwell wall or
+    // balustrade), and writes the valid target into Scratch__ResolvedPosition.
+    // Returns Scratch__ResolvedPosition on success, or null if blocked.
+    // ------------------------------------------------------------
+    function Na__WalkMode__TrySlideWithNormal(
+        candidateNormal,
+        moveDelta,
+        moveDirection,
+        previousPosition,
+        proposedY,
+        footY,
+        ankleHeight,
+        shinHeight,
+        waistHeight,
+        headHeight,
+        capsuleRadius,
+        capsuleHeight,
+        horizCandidates
+    ) {
+        candidateNormal.y = 0;
+        const normalLen = candidateNormal.length();
+        if (normalLen <= 1e-5) return null;
+
+        candidateNormal.multiplyScalar(1 / normalLen);
+        if (candidateNormal.dot(moveDirection) > 0) {
+            candidateNormal.negate();                                                                    // <-- Ensure normal faces outward toward walker
+        }
+
+        const intoWall      = moveDelta.dot(candidateNormal);
+        const slideVelocity = Na__WalkMode__Scratch__SlideVelocity.copy(moveDelta);
+        if (intoWall < 0) {
+            slideVelocity.addScaledVector(candidateNormal, -intoWall);
+        }
+
+        const slideDist = Math.hypot(slideVelocity.x, slideVelocity.z);
+        if (slideDist <= 0.0001) return null;
+
+        const slideDir     = Na__WalkMode__Scratch__SlideDirection.set(slideVelocity.x, 0, slideVelocity.z).normalize();
+        const slideRayDist = slideDist + capsuleRadius;
+        const rayOrigin    = Na__WalkMode__Scratch__RayOrigin;
+
+        rayOrigin.set(previousPosition.x, waistHeight, previousPosition.z);
+        const slideWaistHit = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, slideRayDist, horizCandidates);
+        rayOrigin.set(previousPosition.x, headHeight, previousPosition.z);
+        const slideHeadHit  = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, slideRayDist, horizCandidates);
+
+        let allowedSlide = slideDist;
+        if (slideWaistHit && slideWaistHit.distance < slideRayDist) {
+            allowedSlide = Math.min(allowedSlide, Math.max(0, slideWaistHit.distance - capsuleRadius));
+        }
+        if (slideHeadHit && slideHeadHit.distance < slideRayDist) {
+            allowedSlide = Math.min(allowedSlide, Math.max(0, slideHeadHit.distance - capsuleRadius));
+        }
+        if (allowedSlide <= 0.0001) return null;
+
+        const slideTargetX    = previousPosition.x + slideDir.x * allowedSlide;
+        const slideTargetZ    = previousPosition.z + slideDir.z * allowedSlide;
+        const lowSlideRayDist = allowedSlide + capsuleRadius;
+
+        rayOrigin.set(previousPosition.x, ankleHeight, previousPosition.z);
+        let slideLowHit = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, lowSlideRayDist, horizCandidates);
+        if (!slideLowHit) {
+            rayOrigin.set(previousPosition.x, shinHeight, previousPosition.z);
+            slideLowHit = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, lowSlideRayDist, horizCandidates);
+        }
+
+        if (!slideLowHit || slideLowHit.distance >= lowSlideRayDist) {
+            return Na__WalkMode__Scratch__ResolvedPosition.set(slideTargetX, proposedY, slideTargetZ);
+        }
+
+        // Sliding along a stairwell wall or balustrade into a stair riser: allow step-up along slideDir
+        const slideStepFootY = Na__WalkMode__TryResolveStepUp(
+            slideLowHit,
+            previousPosition.x,
+            previousPosition.z,
+            slideTargetX,
+            slideTargetZ,
+            slideDir,
+            footY,
+            capsuleRadius,
+            capsuleHeight,
+            horizCandidates
+        );
+        if (slideStepFootY !== null) {
+            Na__WalkMode__CapsulePosition.y = slideStepFootY;
+            return Na__WalkMode__Scratch__ResolvedPosition.set(slideTargetX, slideStepFootY, slideTargetZ);
+        }
+
+        const clampedLowSlide = Math.max(0, slideLowHit.distance - capsuleRadius);
+        if (clampedLowSlide > 0.0001) {
+            return Na__WalkMode__Scratch__ResolvedPosition.set(
+                previousPosition.x + slideDir.x * clampedLowSlide,
+                proposedY,
+                previousPosition.z + slideDir.z * clampedLowSlide
+            );
+        }
+
+        return null;
+    }
+    // ------------------------------------------------------------
     // FUNCTION | Resolve Horizontal Collisions with Stair Stepping and Verified Wall Slide
     // ------------------------------------------------------------
     function Na__WalkMode__ResolveHorizontalCollisions(proposedPosition, previousPosition) {
@@ -872,150 +1038,165 @@
         const moveDirection = Na__WalkMode__Scratch__MoveDirection.copy(moveDelta).normalize();           // <-- Reused scratch (no allocation)
         const capsuleRadius = Na__WalkMode__Units__CapsuleRadius;
         const capsuleHeight = Na__WalkMode__Units__CapsuleHeight;
+        const maxStep       = Na__WalkMode__Units__MaxStepHeight;
         const rayDistance   = moveDistance + capsuleRadius;
         const footY         = Na__WalkMode__CapsulePosition.y;
 
-        // Broadphase pass once for the swept capsule volume
-        const reachPad = rayDistance + capsuleRadius + 0.05;
+        // Broadphase pass once for the swept capsule volume (including look-ahead step probe range)
+        const reachPad = rayDistance + capsuleRadius + 0.20;
         const horizCandidates = Na__WalkMode__GatherBoxCandidates(
             Na__WalkMode__CollisionEntries,
             Math.min(previousPosition.x, proposedPosition.x) - reachPad,
             footY - 0.05,
             Math.min(previousPosition.z, proposedPosition.z) - reachPad,
             Math.max(previousPosition.x, proposedPosition.x) + reachPad,
-            footY + capsuleHeight + Na__WalkMode__Units__MaxStepHeight + 0.05,
+            footY + capsuleHeight + maxStep + 0.15,
             Math.max(previousPosition.z, proposedPosition.z) + reachPad,
             Na__WalkMode__Scratch__HorizCandidates
         );
 
         if (horizCandidates.length === 0) return proposedPosition;
 
-        const ankleHeight = footY + 0.08;
-        const waistHeight = footY + capsuleHeight * 0.5;
+        const ankleHeight = footY + 0.06;
+        const shinHeight  = footY + Math.min(0.22, maxStep * 0.6);
+        const waistHeight = footY + Math.max(capsuleHeight * 0.5, maxStep + 0.25);
         const headHeight  = footY + capsuleHeight * 0.9;
 
-        const rayOrigin      = Na__WalkMode__Scratch__RayOrigin;
-        let blocked          = false;
-        let blockingHit      = null;
-        let closestClearance = Infinity;
-        let centerAnkleHit   = null;
+        const rayOrigin           = Na__WalkMode__Scratch__RayOrigin;
+        let lowBlockingHit        = null;
+        let closestLowClearance   = Infinity;
+        let upperBlockingHit      = null;
+        let closestUpperClearance = Infinity;
 
-        // 1. Centre column probes (ankle, waist, head)
-        for (let i = 0; i < 3; i++) {
-            const rayHeight = (i === 0) ? ankleHeight : (i === 1) ? waistHeight : headHeight;
+        // 1. Low step-zone probes (ankle + shin, catching both closed risers and open-riser floating treads)
+        for (let i = 0; i < 2; i++) {
+            const rayHeight = (i === 0) ? ankleHeight : shinHeight;
             rayOrigin.set(previousPosition.x, rayHeight, previousPosition.z);
             const hit = Na__WalkMode__RaycastHorizontal(rayOrigin, moveDirection, rayDistance, horizCandidates);
-
             if (hit && hit.distance < rayDistance) {
-                blocked = true;
-                if (i === 0) centerAnkleHit = hit;
                 const clearance = hit.distance - capsuleRadius;
-                if (clearance < closestClearance) {
-                    closestClearance = clearance;
-                    blockingHit      = hit;
+                if (clearance < closestLowClearance) {
+                    closestLowClearance = clearance;
+                    lowBlockingHit      = hit;
                 }
             }
         }
 
-        // 2. Parallel left/right shoulder feelers at waist height (catches door jambs and furniture corners)
-        const rightPerp      = Na__WalkMode__Scratch__RightPerp.set(-moveDirection.z, 0, moveDirection.x);
-        const shoulderOffset = capsuleRadius * Na__WalkMode__SHOULDER_OFFSET_RATIO;
-        const shoulderReach  = capsuleRadius * Na__WalkMode__SHOULDER_REACH_RATIO;
-        const shoulderDist   = moveDistance + shoulderReach;
+        // 2. Upper-body centre probes (waist + head)
+        for (let i = 0; i < 2; i++) {
+            const rayHeight = (i === 0) ? waistHeight : headHeight;
+            rayOrigin.set(previousPosition.x, rayHeight, previousPosition.z);
+            const hit = Na__WalkMode__RaycastHorizontal(rayOrigin, moveDirection, rayDistance, horizCandidates);
+            if (hit && hit.distance < rayDistance) {
+                const clearance = hit.distance - capsuleRadius;
+                if (clearance < closestUpperClearance) {
+                    closestUpperClearance = clearance;
+                    upperBlockingHit      = hit;
+                }
+            }
+        }
+
+        // 3. Angled left/right whisker feelers (+/- 35 deg at waist height) gated by inward normal dot-product
+        // Keeps full capsuleRadius clearance on shallow grazing approaches to walls/balustrades without ever snagging parallel slides
+        const rightPerp = Na__WalkMode__Scratch__RightPerp.set(-moveDirection.z, 0, moveDirection.x);
+        const whiskerDir = Na__WalkMode__Scratch__SlideDirection;
 
         for (let side = -1; side <= 1; side += 2) {
-            rayOrigin.set(
-                previousPosition.x + rightPerp.x * (shoulderOffset * side),
-                waistHeight,
-                previousPosition.z + rightPerp.z * (shoulderOffset * side)
+            whiskerDir.set(
+                moveDirection.x + rightPerp.x * (Na__WalkMode__WHISKER_TAN_RATIO * side),
+                0,
+                moveDirection.z + rightPerp.z * (Na__WalkMode__WHISKER_TAN_RATIO * side)
+            ).normalize();
+            rayOrigin.set(previousPosition.x, waistHeight, previousPosition.z);
+            const hit = Na__WalkMode__RaycastHorizontal(rayOrigin, whiskerDir, rayDistance, horizCandidates);
+            if (hit && hit.distance < rayDistance) {
+                const hitNormal = Na__WalkMode__ExtractWorldNormal(hit, Na__WalkMode__Scratch__HitNormal);
+                if (hitNormal) {
+                    hitNormal.y = 0;
+                    if (hitNormal.lengthSq() > 1e-8) {
+                        hitNormal.normalize();
+                        if (hitNormal.dot(whiskerDir) > 0) hitNormal.negate();
+                        if (moveDirection.dot(hitNormal) >= -0.02) {
+                            continue;                                                                    // <-- Moving parallel or away from side wall: never snag
+                        }
+                    }
+                }
+                const clearance = hit.distance - capsuleRadius;
+                if (clearance < closestUpperClearance) {
+                    closestUpperClearance = clearance;
+                    upperBlockingHit      = hit;
+                }
+            }
+        }
+
+        if (!lowBlockingHit && !upperBlockingHit) return proposedPosition;
+
+        // 4. Direct stair / threshold step-up when only low step-zone rays were hit
+        if (lowBlockingHit && !upperBlockingHit) {
+            const steppedFootY = Na__WalkMode__TryResolveStepUp(
+                lowBlockingHit,
+                previousPosition.x,
+                previousPosition.z,
+                proposedPosition.x,
+                proposedPosition.z,
+                moveDirection,
+                footY,
+                capsuleRadius,
+                capsuleHeight,
+                horizCandidates
             );
-            const hit = Na__WalkMode__RaycastHorizontal(rayOrigin, moveDirection, shoulderDist, horizCandidates);
-            if (hit && hit.distance < shoulderDist) {
-                blocked = true;
-                const clearance = hit.distance - shoulderReach;
-                if (clearance < closestClearance) {
-                    closestClearance = clearance;
-                    blockingHit      = hit;
-                }
+            if (steppedFootY !== null) {
+                proposedPosition.y              = steppedFootY;
+                Na__WalkMode__CapsulePosition.y = steppedFootY;
+                return proposedPosition;
             }
         }
 
-        if (!blocked) return proposedPosition;
-
-        // 3. Stair step-up check (reuses centerAnkleHit directly without firing a duplicate ankle ray)
-        if (centerAnkleHit) {
-            const obstacleY  = centerAnkleHit.point.y;
-            const stepHeight = obstacleY - footY;
-
-            if (stepHeight > 0 && stepHeight <= Na__WalkMode__Units__MaxStepHeight) {
-                const stepCheckStartY = footY + Na__WalkMode__Units__MaxStepHeight + 0.15;
-                const stepGroundY = Na__WalkMode__RaycastGround(
-                    proposedPosition.x,
-                    proposedPosition.z,
-                    stepCheckStartY
-                );
-
-                if (stepGroundY !== null
-                    && stepGroundY > footY + 0.005
-                    && (stepGroundY - footY) <= Na__WalkMode__Units__MaxStepHeight) {
-                    rayOrigin.set(proposedPosition.x, stepGroundY + capsuleHeight * 0.5, proposedPosition.z);
-                    const waistClearHit = Na__WalkMode__RaycastHorizontal(rayOrigin, moveDirection, capsuleRadius, horizCandidates);
-                    rayOrigin.set(proposedPosition.x, stepGroundY + capsuleHeight * 0.9, proposedPosition.z);
-                    const headClearHit  = Na__WalkMode__RaycastHorizontal(rayOrigin, moveDirection, capsuleRadius, horizCandidates);
-
-                    if (!waistClearHit && !headClearHit) {
-                        proposedPosition.y              = stepGroundY;
-                        Na__WalkMode__CapsulePosition.y = stepGroundY;
-                        return proposedPosition;
-                    }
-                }
-            }
-        }
-
-        // 4. World-space wall slide with secondary corner collision verification
-        const worldNormal = Na__WalkMode__ExtractWorldNormal(blockingHit, Na__WalkMode__Scratch__HitNormal);
+        // 5. World-space wall slide (prefers upper-body wall/handrail normal, with radial post/spindle fallback)
+        const primaryWallHit = upperBlockingHit || lowBlockingHit;
+        const worldNormal    = Na__WalkMode__ExtractWorldNormal(primaryWallHit, Na__WalkMode__Scratch__HitNormal);
         if (worldNormal) {
-            worldNormal.y = 0;
-            const normalLen = worldNormal.length();
-            if (normalLen > 1e-5) {
-                worldNormal.multiplyScalar(1 / normalLen);
-                if (worldNormal.dot(moveDirection) > 0) {
-                    worldNormal.negate();                                                                // <-- Double-sided back-face: ensure normal faces walker
-                }
+            const slidByFace = Na__WalkMode__TrySlideWithNormal(
+                worldNormal,
+                moveDelta,
+                moveDirection,
+                previousPosition,
+                proposedPosition.y,
+                footY,
+                ankleHeight,
+                shinHeight,
+                waistHeight,
+                headHeight,
+                capsuleRadius,
+                capsuleHeight,
+                horizCandidates
+            );
+            if (slidByFace) return slidByFace;
+        }
 
-                const intoWall = moveDelta.dot(worldNormal);
-                const slideVelocity = Na__WalkMode__Scratch__SlideVelocity.copy(moveDelta);
-                if (intoWall < 0) {
-                    slideVelocity.addScaledVector(worldNormal, -intoWall);
-                }
-
-                const slideDist = Math.hypot(slideVelocity.x, slideVelocity.z);
-                if (slideDist > 0.0001) {
-                    const slideDir = Na__WalkMode__Scratch__SlideDirection.set(slideVelocity.x, 0, slideVelocity.z).normalize();
-                    const slideRayDist = slideDist + capsuleRadius;
-
-                    rayOrigin.set(previousPosition.x, waistHeight, previousPosition.z);
-                    const slideWaistHit = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, slideRayDist, horizCandidates);
-                    rayOrigin.set(previousPosition.x, headHeight, previousPosition.z);
-                    const slideHeadHit  = Na__WalkMode__RaycastHorizontal(rayOrigin, slideDir, slideRayDist, horizCandidates);
-
-                    let allowedSlide = slideDist;
-                    if (slideWaistHit && slideWaistHit.distance < slideRayDist) {
-                        allowedSlide = Math.min(allowedSlide, Math.max(0, slideWaistHit.distance - capsuleRadius));
-                    }
-                    if (slideHeadHit && slideHeadHit.distance < slideRayDist) {
-                        allowedSlide = Math.min(allowedSlide, Math.max(0, slideHeadHit.distance - capsuleRadius));
-                    }
-
-                    if (allowedSlide > 0.0001) {
-                        return Na__WalkMode__Scratch__ResolvedPosition.set(
-                            previousPosition.x + slideDir.x * allowedSlide,
-                            proposedPosition.y,
-                            previousPosition.z + slideDir.z * allowedSlide
-                        );
-                    }
-                }
-            }
+        // Fallback for thin balusters/spindles, columns, and door-jamb edges where ray hit the narrow front face
+        if (primaryWallHit && primaryWallHit.point) {
+            const radialNormal = Na__WalkMode__Scratch__HitNormal.set(
+                previousPosition.x - primaryWallHit.point.x,
+                0,
+                previousPosition.z - primaryWallHit.point.z
+            );
+            const slidByRadial = Na__WalkMode__TrySlideWithNormal(
+                radialNormal,
+                moveDelta,
+                moveDirection,
+                previousPosition,
+                proposedPosition.y,
+                footY,
+                ankleHeight,
+                shinHeight,
+                waistHeight,
+                headHeight,
+                capsuleRadius,
+                capsuleHeight,
+                horizCandidates
+            );
+            if (slidByRadial) return slidByRadial;
         }
 
         return Na__WalkMode__Scratch__ResolvedPosition.set(previousPosition.x, proposedPosition.y, previousPosition.z);

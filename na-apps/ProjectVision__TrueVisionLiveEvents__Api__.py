@@ -43,6 +43,15 @@
 #   sandbox"). Drafting on the sandbox, which reaches neither R2 nor this
 #   server, shows too. Nothing here acts on a line beyond saying who is at
 #   work: writes still announce themselves as before.
+# - WHERE THE JOURNALS ARE. An MCP the Claude desktop app starts runs inside
+#   that packaged app, and Windows keeps the files such a process makes in
+#   %LOCALAPPDATA% in the app's own store instead:
+#   %LOCALAPPDATA%\Packages\<app>\LocalCache\Local\TrueVision__McpServer\.
+#   This server starts at login, outside the app, so at the ordinary path it
+#   sees only a journal an MCP run from a terminal wrote (on Adam's PC an old
+#   one that no longer grows). Every journal found in either place is read,
+#   each from its own end, and one file seen through both paths (as it is
+#   from inside the app) is read once.
 # - REPLAY. Each project keeps its last LIVE_EVENTS_LOG_LIMIT events in
 #   memory with a sequence number. A tab that reconnects says the last one it
 #   had (Last-Event-ID, or ?since=) and the boot it had it from (?boot=):
@@ -73,6 +82,15 @@
 # -----
 #
 # DEVELOPMENT LOG:
+# 14-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.28)
+# - Found on Adam's 8090 after its restart: no agent ever showed. The MCPs
+#   the Claude app starts write their journal into the app's own store
+#   (Packages\<app>\LocalCache\Local), which a server started at login
+#   cannot see at the ordinary path; it watched an old journal there that no
+#   longer grows. Every journal in the ordinary path and in each packaged
+#   app's store is now read, each file once, looked for again every
+#   LIVE_EVENTS_JOURNAL_FIND_SECONDS.
+#
 # 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)
 # - Agents at work show on the chip while they work, not only when a save
 #   lands: the MCP journal is read and each line naming a project becomes
@@ -140,8 +158,12 @@ LIVE_EVENTS_KEY_PATTERN       = re.compile(r'^[A-Za-z0-9_]{1,120}$')
 LIVE_EVENTS_FILE_PATTERN      = re.compile(r'^[A-Za-z0-9_.-]{1,120}\.json$')
 
 # Agents at work, read from the TrueVision MCP's journal (one line per tool call, every MCP server on this PC)
-LIVE_EVENTS_JOURNAL_FILE           = Path(os.environ.get('LOCALAPPDATA') or (Path.home() / 'AppData' / 'Local')) / 'TrueVision__McpServer' / 'Journal__TrueVisionMcp__.jsonl'
-LIVE_EVENTS_JOURNAL_POLL_SECONDS   = 1.5                            # <-- How often the journal is looked at
+LIVE_EVENTS_LOCAL_APPDATA          = Path(os.environ.get('LOCALAPPDATA') or (Path.home() / 'AppData' / 'Local'))
+LIVE_EVENTS_JOURNAL_FILE           = LIVE_EVENTS_LOCAL_APPDATA / 'TrueVision__McpServer' / 'Journal__TrueVisionMcp__.jsonl'
+LIVE_EVENTS_JOURNAL_PACKAGES       = LIVE_EVENTS_LOCAL_APPDATA / 'Packages'          # <-- Packaged apps' own stores: an MCP the Claude app starts writes its journal in one
+LIVE_EVENTS_JOURNAL_IN_PACKAGE     = Path('LocalCache', 'Local', 'TrueVision__McpServer', 'Journal__TrueVisionMcp__.jsonl')
+LIVE_EVENTS_JOURNAL_FIND_SECONDS   = 30                             # <-- How often the journals are looked for again
+LIVE_EVENTS_JOURNAL_POLL_SECONDS   = 1.5                            # <-- How often the journals are looked at
 LIVE_EVENTS_JOURNAL_REPEAT_SECONDS = 20                             # <-- The same agent, project and words are said again at most this often
 LIVE_EVENTS_JOURNAL_READ_LIMIT     = 4 * 1024 * 1024                # <-- Bytes read in one look
 LIVE_EVENTS_AGENT_PRESENCE_MS      = 120000                         # <-- An agent shows this long after its last call (the chip's own linger)
@@ -458,7 +480,7 @@ def _live_int(text):
 # the last look (from the end at the first look: old lines say nothing about
 # now). Only this thread touches _live_journal_state.
 
-_live_journal_state = {'thread': None, 'offset': None, 'buffer': b'', 'said': {}, 'codes': (0.0, frozenset()), 'data': {}, 'numbers': {}}
+_live_journal_state = {'thread': None, 'journals': {}, 'found': (0.0, []), 'said': {}, 'codes': (0.0, frozenset()), 'data': {}, 'numbers': {}}
 
 
 def _live_known_codes():
@@ -606,19 +628,60 @@ def _live_journal_say(code, name, client, words):
     return 1
 
 
+def _live_journal_files():
+    """
+    Every MCP journal on this PC, each file once: the ordinary path, where an
+    MCP run from a terminal writes, and each packaged app's own store, where
+    an MCP the Claude app starts writes (see WHERE THE JOURNALS ARE). Looked
+    for again every LIVE_EVENTS_JOURNAL_FIND_SECONDS.
+    """
+    stamp, found = _live_journal_state['found']
+    if time.time() - stamp < LIVE_EVENTS_JOURNAL_FIND_SECONDS:
+        return found
+    candidates = [Path(LIVE_EVENTS_JOURNAL_FILE)]
+    if LIVE_EVENTS_JOURNAL_PACKAGES:
+        try:
+            candidates += sorted(entry / LIVE_EVENTS_JOURNAL_IN_PACKAGE for entry in Path(LIVE_EVENTS_JOURNAL_PACKAGES).iterdir())
+        except OSError:
+            pass
+    found, seen = [], set()
+    for path in candidates:
+        try:
+            info = path.stat()
+        except OSError:
+            continue
+        identity = (info.st_dev, info.st_ino) if info.st_ino else str(path).lower()
+        if identity in seen:
+            continue                                                # <-- From inside a packaged app both paths are one file
+        seen.add(identity)
+        found.append(path)
+    _live_journal_state['found'] = (time.time(), found)
+    return found
+
+
 def live_events_journal_poll(path=None):
     """
-    Read what the journal gained since the last look and put each agent at
-    work on its project's chip. The first look only finds the end. Returns
-    the number of presence events sent.
+    Read what each MCP journal gained since its last look (only `path` when
+    given) and put each agent at work on its project's chip. A journal's
+    first look only finds its end. Returns the number of presence events sent.
     """
-    state = _live_journal_state
-    path  = Path(path or LIVE_EVENTS_JOURNAL_FILE)
+    sent = 0
+    for each in ([Path(path)] if path else _live_journal_files()):
+        try:
+            sent += _live_journal_read(each)
+        except OSError:
+            continue                                                # <-- A journal that cannot be read never stops the others
+    return sent
+
+
+def _live_journal_read(path):
+    """What one journal gained since its last look, put on the chips: the presence events sent."""
+    state = _live_journal_state['journals'].setdefault(str(path), {'offset': None, 'buffer': b''})
     try:
         size = path.stat().st_size
     except OSError:
         return 0
-    if state['offset'] is None or size < state['offset']:           # <-- The first look, or a journal started afresh
+    if state['offset'] is None or size < state['offset']:           # <-- Its first look, or a journal started afresh
         state['offset'], state['buffer'] = size, b''
         return 0
     if size == state['offset']:

@@ -840,6 +840,83 @@ import { tmpdir } from 'node:os';
         WalkLogic.Na__WalkMode__Deactivate(ctrl);
     }
 
+    // 12. Multi-tread staircase climbing (straight-on and angled against stairwell wall) + non-climbable sofa block
+    {
+        const fov20 = focalToFov(20);
+        const cam   = makeCamera(0, 1.55, 0.8, 0, 0, fov20);
+        const ctrl  = makeControls(cam, 0, 1.55, -5);
+
+        // Ground floor + 8 stair treads (190 mm rise, 240 mm going, narrower than capsuleRadius!) + upper landing at y = 1.52 m
+        const stairMeshes = [
+            makeMesh(-3, -0.2, -2.0, 3, 0.0, 3.0, 'GroundFloor')
+        ];
+        for (let s = 0; s < 8; s++) {
+            const zFront = -s * 0.24;
+            const zBack  = (s === 7) ? -4.5 : -(s + 1) * 0.24;
+            const topY   = (s + 1) * 0.19;
+            stairMeshes.push(makeMesh(-1.2, 0.0, zBack, 1.2, topY, zFront, `Proposed__Staircases__Tread_${s + 1}`));
+        }
+        // Enclosing right stairwell wall at x = +0.55 m
+        const rightStairWall = makeMesh(0.55, 0.0, -4.5, 0.75, 3.5, 1.0, 'StairwellRightWall');
+        rightStairWall._faceNormal = new Vector3(-1, 0, 0);
+        stairMeshes.push(rightStairWall);
+
+        // Low 360 mm coffee table / ottoman off to the left at x = -2.0, z = [0.0 .. -1.0] (must NOT be climbed)
+        const lowSofa = makeMesh(-2.8, 0.0, -1.0, -1.5, 0.36, 0.0, 'Proposed__Furniture__Ottoman');
+        stairMeshes.push(lowSofa);
+
+        const stairRoot = {
+            traverse        : (fn) => stairMeshes.forEach(fn),
+            traverseVisible : (fn) => stairMeshes.forEach(fn)
+        };
+
+        WalkLogic.Na__WalkMode__Initialize({}, cam, {}, shippedConfig.Navmode__Settings.Navmode__WalkMode);
+        WalkLogic.Na__WalkMode__SetCollisionMeshes(stairRoot);
+
+        // 12a. Straight stair climb from z = +0.80 m (y = 0.00) up to upper landing (y = 1.52 m)
+        WalkLogic.Na__WalkMode__Activate(ctrl);
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 120; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        const topPosStraight = WalkLogic.Na__WalkMode__GetCapsulePosition();
+        WalkLogic.Na__WalkMode__Deactivate(ctrl);
+
+        check(
+            'Walk climbs full 8-tread staircase (240 mm going, 190 mm rise) cleanly onto upper landing (1.52 m)',
+            Math.abs(topPosStraight.y - 1.52) < 1e-3 && topPosStraight.z < -2.0,
+            `topPosStraight=(${topPosStraight.x.toFixed(2)}, ${topPosStraight.y.toFixed(2)}, ${topPosStraight.z.toFixed(2)})`
+        );
+
+        // 12b. Diagonal stair climb angled 14 deg into right stairwell wall slides and climbs simultaneously
+        cam.position.set(0.20, 1.55, 0.80);
+        cam.quaternion.setFromEuler(new Euler(0, -0.25, 0, 'YXZ'));
+        WalkLogic.Na__WalkMode__Activate(ctrl);
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 130; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        const topPosAngled = WalkLogic.Na__WalkMode__GetCapsulePosition();
+        WalkLogic.Na__WalkMode__Deactivate(ctrl);
+
+        check(
+            'Walk climbs full 8-tread staircase even when angled into stairwell side wall',
+            Math.abs(topPosAngled.y - 1.52) < 1e-3 && topPosAngled.z < -2.0,
+            `topPosAngled=(${topPosAngled.x.toFixed(2)}, ${topPosAngled.y.toFixed(2)}, ${topPosAngled.z.toFixed(2)})`
+        );
+
+        // 12c. Low 360 mm furniture ottoman (< MaxStepHeight 400 mm) is still blocked horizontally and never climbed
+        cam.position.set(-2.1, 1.55, 0.80);
+        cam.quaternion.setFromEuler(new Euler(0, 0, 0, 'YXZ'));
+        WalkLogic.Na__WalkMode__Activate(ctrl);
+        WalkLogic.Na__WalkMode__SetMovementInput(1, 0, false);
+        for (let i = 0; i < 80; i++) WalkLogic.Na__WalkMode__Update(16.67);
+        const sofaStopPos = WalkLogic.Na__WalkMode__GetCapsulePosition();
+        WalkLogic.Na__WalkMode__Deactivate(ctrl);
+
+        check(
+            'Low 360 mm furniture ottoman blocks walking and is never climbed onto',
+            Math.abs(sofaStopPos.y) < 1e-3 && sofaStopPos.z > 0.20,
+            `sofaStopPos=(${sofaStopPos.x.toFixed(2)}, ${sofaStopPos.y.toFixed(2)}, ${sofaStopPos.z.toFixed(2)})`
+        );
+    }
+
 // endregion -------------------------------------------------------------------
 
 

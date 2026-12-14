@@ -1,0 +1,284 @@
+{
+    "PublishedDocuments__Meta" : {
+        "Meta__FileName"  : "PublishedDocuments__Index__.json",
+        "Meta__Note"      : "Which drawings of this project are published. The first file a reader downloads. An unpublished drawing's sheet paper is in PublishedDocuments__Unpublished__.json, fetched only when one is opened. Written LAST by a publish.",
+        "Meta__SchemaRef" : "na-project-portal/26-Projects/AA00__ExampleProjectStructure/30__TrueVision__AppContent/06__Layout__PublishedDocuments"
+    },
+    "PublishedDocuments__Project" : {
+        "Project__Code"          : "SK02",
+        "Project__Folder"        : "26-Projects/SK02__AscottGardens",
+        "Project__ContentFolder" : "30__TrueVision__AppContent/06__Layout__PublishedDocuments"
+    },
+    "PublishedDocuments__Publish" : {
+        "Publish__SchemaVersion"    : 1,
+        "Publish__AtIso"            : "2026-12-14T21:49:22.726Z",
+        "Publish__AtEpochMs"        : 1797284962726,
+        "Publish__ByApp"            : "TrueVision3D Layout Editor",
+        "Publish__ByAppVersion"     : "v2.176.0",
+        "Publish__LastPublishedIso" : "2026-12-14T21:49:22.726Z",
+        "Publish__DocumentCount"    : 9,
+        "Publish__UnpublishedCount" : 0,
+        "Publish__ArchiveFolder"    : "00__Archive__Revisions"
+    },
+    "PublishedDocuments__RasterTiers" : {
+        "RasterTiers__Tiers" : [
+            {
+                "Tier__Id"          : "Tier01",
+                "Tier__Name"        : "Fit",
+                "Tier__PixelsPerMm" : 2,
+                "Tier__MaxPixels"   : 1024,
+                "Tier__Format"      : "image/webp",
+                "Tier__Quality"     : 0.9,
+                "Tier__UpToZoom"    : 1.5
+            },
+            {
+                "Tier__Id"          : "Tier02",
+                "Tier__Name"        : "Read",
+                "Tier__PixelsPerMm" : 6,
+                "Tier__MaxPixels"   : 3072,
+                "Tier__Format"      : "image/webp",
+                "Tier__Quality"     : 0.92,
+                "Tier__UpToZoom"    : 4.5
+            },
+            {
+                "Tier__Id"          : "Tier03",
+                "Tier__Name"        : "Detail",
+                "Tier__PixelsPerMm" : 12,
+                "Tier__MaxPixels"   : 5120,
+                "Tier__Format"      : "image/webp",
+                "Tier__Quality"     : 0.94,
+                "Tier__UpToZoom"    : null
+            },
+            {
+                "Tier__Id"          : "Print",
+                "Tier__Name"        : "Print",
+                "Tier__PixelsPerMm" : 20,
+                "Tier__MaxPixels"   : 8192,
+                "Tier__Format"      : "image/png",
+                "Tier__Quality"     : null,
+                "Tier__UpToZoom"    : null
+            }
+        ]
+    },
+    "PublishedDocuments__Documents" : [
+        {
+            "Document__Id"            : "SK02_T01_D01",
+            "Document__Number"        : "D01",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "Project Introduction",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 831,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D01",
+            "Document__PublishedAtIso" : "2026-12-14T21:46:01.184Z",
+            "Document__HasViewports"   : false,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 1
+        },
+        {
+            "Document__Id"            : "SK02_T01_D02",
+            "Document__Number"        : "D02",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "North-West Elevation",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D02",
+            "Document__PublishedAtIso" : "2026-12-14T21:46:37.392Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 2
+        },
+        {
+            "Document__Id"            : "SK02_T01_D03",
+            "Document__Number"        : "D03",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "South-East Elevation",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D03",
+            "Document__PublishedAtIso" : "2026-12-14T21:47:16.719Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 3
+        },
+        {
+            "Document__Id"            : "SK02_T01_D04",
+            "Document__Number"        : "D04",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "North-East Elevation",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D04",
+            "Document__PublishedAtIso" : "2026-12-14T21:47:53.042Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 4
+        },
+        {
+            "Document__Id"            : "SK02_T01_D05",
+            "Document__Number"        : "D05",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "South-West Elevation",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D05",
+            "Document__PublishedAtIso" : "2026-12-14T21:48:24.578Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 5
+        },
+        {
+            "Document__Id"            : "SK02_T01_D06",
+            "Document__Number"        : "D06",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "Garden Boundary Walls",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D06",
+            "Document__PublishedAtIso" : "2026-12-14T21:49:07.135Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 6
+        },
+        {
+            "Document__Id"            : "SK02_T01_D10",
+            "Document__Number"        : "D10",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "Ground Floor Plans",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D10",
+            "Document__PublishedAtIso" : "2026-12-14T21:49:12.989Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 7
+        },
+        {
+            "Document__Id"            : "SK02_T01_D11",
+            "Document__Number"        : "D11",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "First Floor Plans",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D11",
+            "Document__PublishedAtIso" : "2026-12-14T21:49:16.726Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 8
+        },
+        {
+            "Document__Id"            : "SK02_T01_D12",
+            "Document__Number"        : "D12",
+            "Document__Phase"         : "T01",
+            "Document__Name"          : "Roof Plans",
+            "Document__PaperSize"     : "A1",
+            "Document__Orientation"   : "landscape",
+            "Document__PaperWidthMm"  : 841,
+            "Document__PaperHeightMm" : 594,
+            "Document__DrawingAreaMm" : {
+                "X"        : 5,
+                "Y"        : 5,
+                "WidthMm"  : 728,
+                "HeightMm" : 571
+            },
+            "Document__Revision"       : "A",
+            "Document__Status"         : "PRELIMINARY",
+            "Document__State"          : "published",
+            "Document__Folder"         : "SK02_T01_D12",
+            "Document__PublishedAtIso" : "2026-12-14T21:49:20.081Z",
+            "Document__HasViewports"   : true,
+            "Document__HasPdf"         : true,
+            "Document__Order"          : 9
+        }
+    ],
+    "PublishedDocuments__Superseded" : {
+        "Superseded__Documents" : []
+    }
+}
