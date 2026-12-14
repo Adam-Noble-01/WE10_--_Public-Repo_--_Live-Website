@@ -1148,6 +1148,7 @@
     import { Na__Vegetation__Initialize } from './02__Src__AppModules/24__System__Vegetation/Na__Vegetation__.js';
     import { Na__Entourage__Initialize } from './02__Src__AppModules/28__System__Entourage/Na__Entourage__.js';
     import { Na__Annotations__Initialize } from './02__Src__AppModules/18__System__Annotations/Na__Annotations__.js';
+    import { Na__LiveCollab__Initialize } from './02__Src__AppModules/73__System__LiveCollaboration/Na__LiveCollab__.js';
     import { Na__NorthPick__Initialize } from './02__Src__AppModules/46__System__NorthDirection/Na__North__PickTool__.js';
     import { Na__ElevFog__Initialise } from './02__Src__AppModules/49__System__ElevationDepthFog/Na__ElevationDepthFog__RenderLayer__.js';
     // ------------------------------------------------------------
@@ -2163,6 +2164,14 @@
         showToast   : Na__UiFeature__ShowToast
     });
     Na__North__DevMenu__Initialize({ modelRoot : Na__ModelGroup__Root, showToast : Na__UiFeature__ShowToast });   // <-- Authoring only; a saved north is read without it
+
+    // LIVE COLLABORATION | Agents working alongside Adam, as in IdeaSpace (v2.190.23)
+    // @delegate: ./02__Src__AppModules/73__System__LiveCollaboration/Na__LiveCollab__.js
+    // Authors only. An agent's save shows in this window as it lands (the drawings and the
+    // drawing notes live; anything else named with Reload), a chip at the top names the agent
+    // at work, and a save from this window never puts back what an agent saved. The stream
+    // needs the local server's live events (localhost); saves are checked everywhere.
+    Na__LiveCollab__Initialize({ showToast : Na__UiFeature__ShowToast });
 
     // ELEVATION DEPTH FOG | A drawing's own fog, behind its plane, laid over the finished drawing as a render layer
     // @delegate: ./02__Src__AppModules/49__System__ElevationDepthFog/

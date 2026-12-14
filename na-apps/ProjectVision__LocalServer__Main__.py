@@ -34,6 +34,14 @@
 #   window that loaded an older copy of the drawings than the one on disk
 #   (the X-TrueVision-Drawings-Base header against the block's fingerprint),
 #   so two windows can never overwrite each other's sheets unseen
+# - Registers the TrueVision live events routes (ProjectVision__TrueVision
+#   LiveEvents__Api__.py, 14-Dec-2026, v2.190.23): one event stream per
+#   project that every open TrueVision tab on this PC listens to, so an
+#   agent's change shows in Adam's tab as it happens. The project data and
+#   sibling file routes announce what they wrote (which keys changed, and who
+#   by: the X-TrueVision-Actor and X-TrueVision-Client headers), and
+#   /api/health lists the capability. A running server needs a restart to
+#   offer it; until then the app works as before
 #
 # USAGE:
 #   python ProjectVision__LocalServer__Main__.py
@@ -76,6 +84,10 @@ from ProjectVision__TrueVisionSheetImages__Api__ import truevision_sheet_images_
 from ProjectVision__TrueVisionPublished__Api__ import truevision_published_api   # <-- TrueVision published drawings: baked files, revision archive, prune
 from ProjectVision__TrueVisionUserConfig__Api__ import truevision_user_config_api, write_text_atomic   # <-- TrueVision user config: the spelling dictionary; and the atomic write every JSON save uses
 from ProjectVision__ProjectAdminEditors__Api__ import project_admin_editors_api, EDITOR_TOOLS_CAPABILITY, DEFAULT_YEAR_CONFIG_KEY   # <-- Project Admin's Editor Tools: load, save, create, scan; shared with the port 8081 server
+from ProjectVision__TrueVisionLiveEvents__Api__ import (                 # <-- TrueVision live events: every open tab hears a project's changes as they happen
+    truevision_live_events_api, LIVE_EVENTS_CAPABILITY, LIVE_EVENTS_ACTOR_HEADER, LIVE_EVENTS_CLIENT_HEADER,
+    live_events_announce_project, live_events_announce_file
+)
 
 try:
     from flask import Flask, send_from_directory, jsonify, abort, request
@@ -233,7 +245,7 @@ CORS(app, resources={
     r"/*": {
         "origins"        : "*",
         "methods"        : ["GET", "POST", "OPTIONS"],
-        "allow_headers"  : ["Content-Type", DRAWINGS_BASE_HEADER]
+        "allow_headers"  : ["Content-Type", DRAWINGS_BASE_HEADER, LIVE_EVENTS_ACTOR_HEADER, LIVE_EVENTS_CLIENT_HEADER, "Last-Event-ID"]
     }
 })
 
@@ -244,6 +256,7 @@ app.register_blueprint(truevision_sheet_images_api)              # <-- /api/true
 app.register_blueprint(truevision_published_api)                 # <-- /api/truevision/published... published drawings (06__Layout__PublishedDocuments); restart to pick up new routes
 app.register_blueprint(truevision_user_config_api)               # <-- /api/truevision/user-config/spellings... the spelling dictionary (50__TrueVision__UserConfig)
 app.register_blueprint(project_admin_editors_api)                # <-- /api/project/..., /api/projects/scan, /api/config/project-index: Project Admin's Editor Tools
+app.register_blueprint(truevision_live_events_api)               # <-- /api/projects/<code>/events, /presence, /changed: TrueVision live events
 
 # endregion -------------------------------------------------------------------
 
@@ -650,7 +663,8 @@ def health_check():
         'service'        : 'na-projectvision-local-dev',
         'port'           : PORT,
         'repoRoot'       : REPO_ROOT,
-        'capabilities'   : [EDITOR_TOOLS_CAPABILITY]                 # <-- Project Admin shows its Editor Tools when this is listed
+        'capabilities'   : [EDITOR_TOOLS_CAPABILITY,                 # <-- Project Admin shows its Editor Tools when this is listed
+                            LIVE_EVENTS_CAPABILITY]                  # <-- TrueVision opens a project's event stream when this is listed
     })
 
 
@@ -683,9 +697,10 @@ def project_data_api(project_code):
     # -------------------------------------------------------------------------
     # Only a save that says what it loaded is judged. "none" is a project that
     # had no drawings block when it was loaded.
+    previous  = _read_json_file(project_file_path)                    # <-- What is there before this write: the guard, and the live event's list of changed keys
     base_sent = request.headers.get(DRAWINGS_BASE_HEADER)
     if base_sent is not None:
-        on_disk = _drawings_fingerprint(_read_json_file(project_file_path))
+        on_disk = _drawings_fingerprint(previous)
         if (base_sent.strip() or 'none') != (on_disk['digest'] or 'none'):
             print(f"[LocalServer] Refused a drawings save for {safe_project_code}: the block on disk is not the one the app loaded")
             return jsonify({
@@ -704,12 +719,18 @@ def project_data_api(project_code):
         print(f"[LocalServer] {type(error).__name__}: {error}")
         return jsonify({'error': 'Failed to write project data file'}), 500
 
+    drawings_now = _drawings_fingerprint(payload)
+    try:
+        live_events_announce_project(safe_project_code, previous, payload, drawings_now)   # <-- Every open tab on the project hears which keys changed, and who by
+    except Exception as error:
+        print(f"[LocalServer] The live event for {safe_project_code} was not sent: {type(error).__name__}: {error}")
+
     return jsonify({
         'status': 'ok',
         'message': f'Project data updated for {safe_project_code}',
         'projectFile': project_file_path,
         'backup': backup_path,
-        'drawings': _drawings_fingerprint(payload)                      # <-- What is on disk now: the app's next base
+        'drawings': drawings_now                                        # <-- What is on disk now: the app's next base
     })
 
 
@@ -799,6 +820,11 @@ def project_sibling_file_api(project_code, filename):
         print(f"[LocalServer] Failed to write sibling file: {sibling_path}")
         print(f"[LocalServer] {type(error).__name__}: {error}")
         return jsonify({'error': 'Failed to write project file'}), 500
+
+    try:
+        live_events_announce_file(safe_project_code, safe_filename)    # <-- The drawing notes, written: every open tab on the project hears it
+    except Exception as error:
+        print(f"[LocalServer] The live event for {safe_filename} was not sent: {type(error).__name__}: {error}")
 
     return jsonify({
         'status': 'ok',

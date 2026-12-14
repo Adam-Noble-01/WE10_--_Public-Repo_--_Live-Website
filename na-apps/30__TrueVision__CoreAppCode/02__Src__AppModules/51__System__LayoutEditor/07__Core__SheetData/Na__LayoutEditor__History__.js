@@ -40,12 +40,21 @@
 // - Ported from   : ValeVision3D 51__System__LayoutEditor/Na__LayoutEditor__History__.js
 // - Ported on     : 10-Sep-2026 for TrueVision3D v2.21.0 (re-alignment)
 // - Parity        : verbatim
-// - Divergences   : Console prefix, header and folder numbers only.
+// - Divergences   : Console prefix, header and folder numbers; a live adopt's 'loaded'
+//                   keeps the steps of the sheets it did not change, TrueVision first on 14-Dec-2026.
 // - Back-port     : n/a (this IS the back-port)
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.8.0 (TrueVision3D v2.190.23)
+// - A LIVE ADOPT ('loaded' with remote and adopted, 73__System__LiveCollaboration)
+//   clears only the steps of the sheets R2's copy changed, and of sheets that
+//   are gone: an undo there would put back what an agent has just saved. The
+//   other sheets keep their steps (snapshots are kept by sheet id and put back
+//   into whichever record has that id). A remote load that does not say which
+//   sheets it changed clears them all, as a project load does.
+//
 // 21-Sep-2026 - Version 1.7.0
 // - 'areas' counts as a step: a floor area's name, the group it is filed
 //   under, and the sheet's own list of groups. An unlisted reason is not
@@ -247,6 +256,16 @@
                     step.json = JSON.stringify(snapshot);
                 });
             });
+            return;
+        }
+        if (reason === 'loaded' && detail.remote === true && Array.isArray(detail.adopted)) {   // <-- A live adopt: only the sheets it changed lose their steps
+            const adopted = detail.adopted.map(String);
+            [ ...Na__LeHist__Entries.keys() ].forEach((id) => {
+                if (adopted.indexOf(String(id)) >= 0 || !Na__LeModel__GetSheetById(id)) Na__LeHist__Entries.delete(id);
+            });
+            const active = Na__LeModel__GetActiveSheet();
+            Na__LeHist__Track(active);
+            Na__LeHist__Dispatch(active ? active.Sheet__Id : null);
             return;
         }
         if (reason === 'loaded') { Na__LeHist__Entries.clear(); Na__LeHist__Track(Na__LeModel__GetActiveSheet()); Na__LeHist__Dispatch(null); return; }

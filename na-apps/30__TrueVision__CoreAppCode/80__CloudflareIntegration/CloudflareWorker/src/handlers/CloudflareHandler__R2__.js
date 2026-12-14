@@ -19,6 +19,17 @@
 // -----
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.23)
+// - Live collaboration: a read answers the object's etag and when it was
+//   uploaded; a write takes an optional ifMatch (the etag the writer read)
+//   and is then made only while R2 still holds that copy: otherwise nothing
+//   is written and the answer is 412 { conflict : true, etag } with the etag
+//   now there, so the writer reads again and merges. A write answers the
+//   new etag. Its metadata keeps only short text values (who wrote, which
+//   window, which keys), so a bad value can never fail the write. A write
+//   without ifMatch is written as before. Deployed 14-Dec-2026 on Adam's
+//   word ("You do both"), through the Cloudflare API as a new version.
+//
 // 03-Dec-2026 - Version 1.1.1
 // - IdeaVision guard: every operation refuses with 403 a key, prefix, source
 //   or destination holding 40__IdeaVision__AppContent (any case, also after
@@ -119,22 +130,27 @@
 
             const contentType    = object.httpMetadata?.contentType || 'application/octet-stream';
 
+            const version        = {                                             // <-- Which copy this is: a write sends etag back as ifMatch
+                etag             : object.etag || null,
+                uploaded         : object.uploaded ? new Date(object.uploaded).toISOString() : null
+            };
+
             if (contentType.includes('json')) {
                 const data       = await object.json();
-                return jsonResponse({
+                return jsonResponse(Object.assign({
                     success      : true,
                     key          : key,
                     data         : data,
                     metadata     : object.customMetadata
-                });
+                }, version));
             } else if (contentType.includes('text')) {
                 const text       = await object.text();
-                return jsonResponse({
+                return jsonResponse(Object.assign({
                     success      : true,
                     key          : key,
                     data         : text,
                     metadata     : object.customMetadata
-                });
+                }, version));
             } else {
                 const arrayBuffer = await object.arrayBuffer();
                 const base64     = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
@@ -196,17 +212,37 @@
                 content          = data;
             }
 
-            await env.R2_BUCKET.put(key, content, {
+            const putOptions     = {
                 httpMetadata     : httpMetadata,
-                customMetadata   : metadata || {}
-            });
+                customMetadata   : cleanMetadata(metadata)
+            };
+
+            // ONLY OVER THE COPY THE WRITER READ | ifMatch is the etag its read answered
+            const ifMatch        = (typeof body.ifMatch === 'string') ? body.ifMatch.trim().replace(/^W\//, '').replace(/"/g, '') : '';
+            if (ifMatch) {
+                putOptions.onlyIf = { etagMatches: ifMatch };
+            }
+
+            const written        = await env.R2_BUCKET.put(key, content, putOptions);
+
+            if (written === null) {                                          // <-- R2's answer when onlyIf did not hold: nothing was written
+                const current    = await env.R2_BUCKET.head(key);
+                console.log('R2 write refused, changed since read:', key);
+                return jsonResponse({
+                    error        : 'Not written: the file changed on R2 since it was read. Read it again and merge.',
+                    conflict     : true,
+                    key          : key,
+                    etag         : current ? current.etag : null
+                }, 412);
+            }
 
             console.log('R2 write:', key);
 
             return jsonResponse({
                 success          : true,
                 message          : 'File written successfully',
-                key              : key
+                key              : key,
+                etag             : (written && written.etag) || null
             });
 
         } catch (error) {
@@ -216,6 +252,39 @@
             console.error('R2 write error:', error);
             return jsonResponse({ error: 'Failed to write to R2' }, 500);
         }
+    }
+
+// endregion ----
+
+// #Region ---
+// REGION | Write Metadata
+// -----
+
+    // HELPER FUNCTION | Short Text Values Only, So a Bad Value Never Fails a Write
+    // ------------------------------------------------------------
+    // R2 keeps custom metadata as text, two kilobytes in all. Who wrote a copy
+    // (actor), from which window (client) and which keys it changed travel
+    // here; anything that is not a short string is left out.
+    // ------------------------------------------------------------
+    function cleanMetadata(metadata) {
+        const out                = {};
+        if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+            return out;
+        }
+        let total                = 0;
+        Object.keys(metadata).slice(0, 12).forEach((name) => {
+            const value          = metadata[name];
+            if (typeof value !== 'string' || !/^[A-Za-z0-9_.-]{1,40}$/.test(name)) {
+                return;
+            }
+            const text           = value.slice(0, 300);
+            if (total + name.length + text.length > 1800) {
+                return;
+            }
+            total               += name.length + text.length;
+            out[name]            = text;
+        });
+        return out;
     }
 
 // endregion ----

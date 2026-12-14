@@ -61,6 +61,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.4.0 (TrueVision3D v2.190.23)
+// - LIVE ADOPT. AdoptLive takes the cloud copy in when the live events say an
+//   agent (or another window) changed the notes, with no question and no
+//   reload: notes with nothing unsynced simply become the cloud's; unsynced
+//   notes are set aside first (KeepDiscarded, and handed back for the chip's
+//   Put mine back) - Adam, 14-Dec-2026: "the live version should always
+//   win". A cloud copy that is the one this window last synced changes
+//   nothing. PutBackLive puts a set-aside copy back as this window's notes,
+//   unsynced, for Sync to write.
+//
 // 29-Sep-2026 - Version 1.3.0
 // - The lockstep with the local file (Na__LayoutEditor__SpecData__Lockstep__).
 //   The file's queue, the stamped copy (FileCopy), the local mirror and
@@ -142,6 +152,7 @@
         Na__LeSpec__LoadPromise,
         Na__LeSpec__BaseStamp,
         Na__LeSpec__Syncing,
+        Na__LeSpec__SyncedJson,
         Na__LeSpec__IdFloor,
         Na__LeSpec__Editable,
         Na__LeSpec__FileJson,
@@ -542,6 +553,73 @@
     // ------------------------------------------------------------
 
 
+    // FUNCTION | Take the Cloud Copy In Live, Setting Unsynced Notes Aside (no question)
+    // ------------------------------------------------------------
+    // options: { actor } for the console line. Resolves to { ok, adopted,
+    // unchanged, skipped, setAside, error }: setAside is this window's copy
+    // when it held unsynced notes, already kept in this browser too. Skipped
+    // when the notes were never loaded here, or a load or a Sync is running.
+    // ------------------------------------------------------------
+    async function Na__LeSpec__AdoptLive(options) {
+        const opts = options || {};
+        if (Na__LeSpec__Syncing || !Na__LeSpec__LoadPromise || Na__LeSpec__Status === Na__LeSpec__STATUS_LOADING) return { ok : false, skipped : true };
+        if (Na__LeSpec__ProjectCode !== Na__DrawData__GetProjectCode()) return { ok : false, skipped : true };
+        if (!Na__LeSpec__CanReloadCloud()) return { ok : false, skipped : true };
+        const setup = Na__LeCfg__GetSpecificationSetup();
+        let read = await Na__LeSpec__ReadCloudFile(setup.fileName, setup.loadTimeoutMs);
+        if (read && read.ok && (read.missing || !Na__LeSpec__HasDoc(read.data)) && setup.legacyFileName) {
+            const legacy = await Na__LeSpec__ReadCloudFile(setup.legacyFileName, setup.loadTimeoutMs);
+            if (legacy && legacy.ok && !legacy.missing && Na__LeSpec__HasDoc(legacy.data)) read = legacy;
+        }
+        if (!read || !read.ok) return { ok : false, error : (read && read.error) || 'the cloud copy could not be read' };
+        if (!Na__LeSpec__HasDoc(read.data)) return { ok : true, unchanged : true };
+        if (Na__LeSpec__Syncing) return { ok : false, skipped : true };          // <-- A Sync began while the copy was read: it looks before it writes
+        const incoming = Na__LeSpec__ContentJson(Na__LeSpec__Normalise(JSON.parse(JSON.stringify(read.data))));
+        if (incoming === Na__LeSpec__SyncedJson) return { ok : true, unchanged : true };   // <-- The copy this window already has in step
+        if (Na__LeSpec__Doc && incoming === Na__LeSpec__ContentJson(Na__LeSpec__Doc)) {
+            Na__LeSpec__SetBaseStamp(Na__LeSpec__Stamp(read.data) || null);    // <-- Already showing it: only the bookkeeping moves
+            Na__LeSpec__SetSyncedJson(incoming);
+            Na__LeSpec__Dispatch('status');
+            return { ok : true, unchanged : true };
+        }
+        let setAside = null;
+        if (Na__LeSpec__IsDirty() && Na__LeSpec__Doc) {
+            setAside = JSON.parse(JSON.stringify(Na__LeSpec__Doc));
+            Na__LeSpec__KeepDiscarded(setAside, 'a live change replaced it');      // <-- Kept in this browser as well as on the chip
+        }
+        Na__LeSpec__ClearDraft();
+        Na__LeSpec__SetConflict(null);
+        Na__LeSpec__Adopt({ status : Na__LeSpec__STATUS_READY, data : read.data, source : 'cloud' });
+        Na__LeSpec__SetCodeSig(Na__LeSpec__CodeSignature());
+        Na__LeSpec__SetLiveIso(new Date().toISOString());
+        Na__LeSpec__Dispatch('loaded', { codesChanged : true, remote : true });
+        Na__LeSpec__ScheduleLocalSave();                                        // <-- The local file follows, after a look
+        console.log('[TrueVision3D] Drawing notes taken in live from the cloud copy' + (opts.actor ? ' (' + opts.actor + ')' : '') + (setAside ? '; this window\'s unsynced notes are set aside.' : '.'));
+        return { ok : true, adopted : true, setAside };
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Put a Set-Aside Copy Back as This Window's Notes (unsynced)
+    // ------------------------------------------------------------
+    // The chip's Put mine back. The notes become doc again, unsynced, so
+    // Sync writes them; nothing is written here.
+    // ------------------------------------------------------------
+    function Na__LeSpec__PutBackLive(doc) {
+        if (!doc || typeof doc !== 'object' || !Na__LeSpec__HasDoc(doc)) return false;
+        const kept = Na__LeSpec__Normalise(JSON.parse(JSON.stringify(doc)));
+        Na__LeSpec__SetIdFloor(Math.max(Na__LeSpec__IdFloor, kept[Na__LeSpec__K_LAST_ID]));
+        Na__LeSpec__SetDoc(kept);
+        Na__LeSpec__SetIndex(null);
+        Na__LeSpec__SetHistory({ undo : [], redo : [], current : JSON.stringify(kept) });
+        Na__LeSpec__SetCodeSig(Na__LeSpec__CodeSignature());
+        Na__LeSpec__Dispatch('loaded', { codesChanged : true });
+        Na__LeSpec__ScheduleDraft();
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Force-Reload the Specification From the Local Repository Copy, Asking First When Edits Would Be Lost
     // ------------------------------------------------------------
     // The counterpart to ReloadFromCloud: on localhost only, where the
@@ -698,7 +776,9 @@
         Na__LeSpec__CanReloadCloud,
         Na__LeSpec__CanReloadLocal,
         Na__LeSpec__ReloadFromCloud,
-        Na__LeSpec__ReloadFromLocal
+        Na__LeSpec__ReloadFromLocal,
+        Na__LeSpec__AdoptLive,
+        Na__LeSpec__PutBackLive
     };
     // ------------------------------------------------------------
 

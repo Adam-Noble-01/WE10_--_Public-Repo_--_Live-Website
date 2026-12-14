@@ -1,0 +1,172 @@
+/* ============================================================================= */
+/* TRUEVISION3D - LIVE COLLABORATION - THE CHIP AT THE TOP                        */
+/* ============================================================================= */
+/*                                                                               */
+/* FILE       : Na__LiveCollab__Styles__.css                                     */
+/* MODULE     : System - Live Collaboration                                      */
+/* AUTHOR     : Adam Noble - Noble Architecture                                  */
+/* PURPOSE    : The agent chips and the live dot in the header's middle, and the */
+/*              notices under it                                                 */
+/* CREATED    : 14-Dec-2026                                                      */
+/*                                                                               */
+/* DESCRIPTION:                                                                  */
+/* - IdeaSpace's look (Ids__CoreUi__Styles__Board__.css): an agent is a 600 11px */
+/*   white name on orange #e8590c, radius 10px; the live pill a grey label with  */
+/*   a dot, green Live, orange Reconnecting.                                     */
+/* - The bar sits in the middle of the header's band, fixed, one layer over the  */
+/*   header. The Layout Editor hides the header and puts its tab strip at the    */
+/*   top, so there the bar moves to the strip's empty right end, and the notices */
+/*   to the top of the drawing area, under the toolbar.                          */
+/*                                                                               */
+/* DEVELOPMENT LOG:                                                              */
+/* 14-Dec-2026 - Version 1.0.0 (TrueVision3D v2.190.23)                          */
+/* - Initial implementation.                                                     */
+/*                                                                               */
+/* ============================================================================= */
+
+
+/* ----------------------------------------------------------------------------- */
+/* REGION  |  The Bar in the Header's Middle                                     */
+/* ----------------------------------------------------------------------------- */
+
+.na-livecollab {
+    position                           : fixed;
+    top                                : calc(var(--Vale_HeaderHeight, 60px) / 2);   /* <-- The middle of the header's band */
+    left                               : 50%;
+    transform                          : translate(-50%, -50%);
+    display                            : flex;
+    align-items                        : center;
+    gap                                : 6px;
+    max-width                          : 52vw;
+    z-index                            : 1002;                         /* <-- One over the header (1001) */
+    pointer-events                     : auto;
+}
+.na-livecollab[hidden] { display: none; }
+
+.na-livecollab__live {
+    font                               : 600 11px 'Open Sans', system-ui, sans-serif;
+    color                              : #5b6670;
+    background                         : #f1f3f5;
+    padding                            : 3px 8px 3px 18px;
+    border-radius                      : 10px;
+    position                           : relative;
+    white-space                        : nowrap;
+}
+.na-livecollab__live[hidden] { display: none; }
+.na-livecollab__live::before {
+    content                            : '';
+    position                           : absolute;
+    left                               : 6px;
+    top                                : 50%;
+    width                              : 7px;
+    height                             : 7px;
+    margin-top                         : -3.5px;
+    border-radius                      : 50%;
+    background                         : #adb5bd;
+}
+.na-livecollab__live[data-na-status="Live"]::before         { background: #2f9e44; }   /* <-- IdeaSpace's ok green */
+.na-livecollab__live[data-na-status="Reconnecting"]::before { background: #e8590c; }
+.na-livecollab__live[data-na-status="Connecting"]::before   { background: #e8590c; }
+
+.na-livecollab__agents {
+    display                            : flex;
+    gap                                : 6px;
+    min-width                          : 0;
+}
+
+.na-livecollab__agent {
+    font                               : 600 11px 'Open Sans', system-ui, sans-serif;
+    color                              : #ffffff;
+    background                         : var(--na-livecollab-agent-colour, #e8590c);
+    border-radius                      : 10px;
+    padding                            : 3px 9px;
+    display                            : inline-flex;
+    align-items                        : baseline;
+    gap                                : 6px;
+    white-space                        : nowrap;
+    overflow                           : hidden;
+    max-width                          : 30vw;
+    cursor                             : default;
+}
+.na-livecollab__agent-act {
+    font-weight                        : 400;
+    opacity                            : 0.9;
+    overflow                           : hidden;
+    text-overflow                      : ellipsis;
+}
+
+/* The Layout Editor: no header, its tab strip at the top. The bar takes the      */
+/* strip's empty right end, clear of the tabs and of the panels under it.        */
+body.na-layout-editor--active .na-livecollab {
+    top                                : 20px;                         /* <-- The middle of the tab strip's row */
+    left                               : auto;
+    right                              : 16px;
+    transform                          : translateY(-50%);
+    max-width                          : 44vw;
+}
+
+/* endregion -------------------------------------------------------- */
+
+
+/* ----------------------------------------------------------------------------- */
+/* REGION  |  Notices Under the Header                                           */
+/* ----------------------------------------------------------------------------- */
+
+.na-livecollab__notices {
+    position                           : fixed;
+    top                                : calc(var(--Vale_HeaderHeight, 60px) + 8px);
+    left                               : 50%;
+    transform                          : translateX(-50%);
+    display                            : flex;
+    flex-direction                     : column;
+    gap                                : 8px;
+    width                              : min(520px, 92vw);
+    z-index                            : 1002;
+    pointer-events                     : none;                         /* <-- Only the cards take clicks */
+}
+
+body.na-layout-editor--active .na-livecollab__notices {
+    top                                : 84px;                         /* <-- Under the editor's toolbar, over the top of the drawing area */
+}
+
+.na-livecollab__notice {
+    pointer-events                     : auto;
+    background                         : #ffffff;
+    color                              : #172b3a;
+    border-left                        : 4px solid #e8590c;
+    border-radius                      : 6px;
+    box-shadow                         : 0 4px 16px rgba(0, 0, 0, 0.16);
+    padding                            : 10px 12px;
+    font                               : 400 13px/1.4 'Open Sans', system-ui, sans-serif;
+}
+.na-livecollab__notice--warn { border-left-color: #c92a2a; }
+.na-livecollab__notice-detail {
+    margin-top                         : 4px;
+    font-size                          : 12px;
+    color                              : #5b6670;
+}
+.na-livecollab__notice-actions {
+    display                            : flex;
+    gap                                : 8px;
+    justify-content                    : flex-end;
+    margin-top                         : 8px;
+}
+.na-livecollab__button {
+    font                               : 600 12px 'Open Sans', system-ui, sans-serif;
+    color                              : #172b3a;
+    background                         : #f1f3f5;
+    border                             : 1px solid #dee2e6;
+    border-radius                      : 4px;
+    padding                            : 4px 10px;
+    cursor                             : pointer;
+}
+.na-livecollab__button:hover    { background: #e9ecef; }
+.na-livecollab__button:disabled { opacity: 0.6; cursor: default; }
+.na-livecollab__button--primary {
+    color                              : #ffffff;
+    background                         : #e8590c;
+    border-color                       : #e8590c;
+}
+.na-livecollab__button--primary:hover { background: #d9480f; }
+
+/* endregion -------------------------------------------------------- */

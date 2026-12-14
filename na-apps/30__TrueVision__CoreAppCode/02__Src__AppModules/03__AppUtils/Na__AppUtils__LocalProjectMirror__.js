@@ -50,6 +50,17 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.5.0 (v2.190.23)
+// - LIVE COLLABORATION. Every write to the local server carries who wrote it
+//   and from which window (X-TrueVision-Actor, X-TrueVision-Client, from
+//   Na__AppUtils__LiveIdentity__): the server's live events name them to
+//   every other open tab, and a tab ignores its own. Same origin, so no
+//   preflight; a server from before the live events ignores the headers.
+// - LiveEvents answers whether the server offers the project event stream
+//   (truevision-live-events in /api/health, asked once per page) and its
+//   address; Announce tells the other tabs of a save that reached R2 alone
+//   (POST .../changed).
+//
 // 15-Nov-2026 - Version 1.4.0 (v2.185.0)
 // - DeleteKeys: top-level keys taken out of the repository copy, read fresh and
 //   written whole like a merge, on the same queue. Remove All Vegetation and
@@ -103,6 +114,11 @@
     import { Na__SceneSync__StrippedCopy } from '../23__System__SceneSync/Na__SceneSync__Records__.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | Who Is Writing, From Which Window (rides on every write)
+    // ------------------------------------------------------------
+    import { Na__LiveId__Headers } from './Na__AppUtils__LiveIdentity__.js';
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -121,6 +137,7 @@
     ];
     const Na__LocalMirror__ServerService  = 'na-projectvision-local-dev';          // <-- The name the ProjectVision local server gives in /api/health
     const Na__LocalMirror__DrawingsBaseHeader = 'X-TrueVision-Drawings-Base';      // <-- The drawings fingerprint a save was built on (the server's DRAWINGS_BASE_HEADER)
+    const Na__LocalMirror__LiveCapability     = 'truevision-live-events';          // <-- Listed in /api/health by a server with the project event stream
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -195,7 +212,7 @@
         try {
             const response = await fetch(url, {
                 method  : 'POST',
-                headers : Object.assign({ 'Content-Type' : 'application/json' }, headers || {}),
+                headers : Object.assign({ 'Content-Type' : 'application/json' }, Na__LiveId__Headers(), headers || {}),   // <-- Who wrote it: the live events name them
                 body    : JSON.stringify(payload)
             });
             const answer = await response.json().catch(() => null);                                  // <-- The local server answers in JSON; a static server does not
@@ -353,6 +370,65 @@
 
 
 // -----------------------------------------------------------------------------
+// REGION | Live Events (the project's event stream on the local server)
+// -----------------------------------------------------------------------------
+
+    // FUNCTION | Does the Local Server Offer the Project Event Stream, and Where
+    // ------------------------------------------------------------
+    // Resolves to { ok, live, url, error }: live true when /api/health lists
+    // truevision-live-events; url the stream's address for this project,
+    // without since or boot. Asked once per page; never rejects.
+    // ------------------------------------------------------------
+    let Na__LocalMirror__LiveAnswer = null;
+    function Na__LocalMirror__LiveEvents() {
+        if (Na__LocalMirror__LiveAnswer) return Na__LocalMirror__LiveAnswer;
+        Na__LocalMirror__LiveAnswer = (async () => {
+            if (!Na__AppUtils__IsRunningOnLocalhost()) return { ok : false, live : false, url : null, error : 'the web build has no local server' };
+            const place = Na__LocalMirror__Locate();
+            if (!place) return { ok : false, live : false, url : null, error : 'no project in the URL' };
+            try {
+                const response = await fetch(`${place.origin}/api/health`, { cache : 'no-store' });
+                const health   = response.ok ? await response.json().catch(() => null) : null;
+                const live     = !!(health && Array.isArray(health.capabilities) && health.capabilities.indexOf(Na__LocalMirror__LiveCapability) >= 0);
+                return {
+                    ok    : !!health,
+                    live  : live,
+                    url   : live ? `${place.origin}/api/projects/${encodeURIComponent(place.code)}/events` : null,
+                    error : live ? null : 'the local server does not offer live events (restart it to load them)'
+                };
+            } catch (error) {
+                return { ok : false, live : false, url : null, error : `the local server did not answer (${(error && error.message) || 'no answer'})` };
+            }
+        })();
+        return Na__LocalMirror__LiveAnswer;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Tell the Other Open Tabs of a Save That Reached R2 Alone
+    // ------------------------------------------------------------
+    // change: { keys, file, etag }. Resolves to { ok, skipped, error }; skipped
+    // when the server has no live events. Never rejects.
+    // ------------------------------------------------------------
+    async function Na__LocalMirror__Announce(change) {
+        const live = await Na__LocalMirror__LiveEvents();
+        if (!live.live) return Na__LocalMirror__Result(false, true, null);
+        const place = Na__LocalMirror__Locate();
+        if (!place) return Na__LocalMirror__Result(false, false, 'no project in the URL');
+        const body = {
+            keys   : Array.isArray(change && change.keys) ? change.keys : [],
+            file   : (change && typeof change.file === 'string') ? change.file : undefined,
+            etag   : (change && typeof change.etag === 'string') ? change.etag : undefined,
+            source : 'r2'
+        };
+        return Na__LocalMirror__PostJson(`${place.origin}/api/projects/${encodeURIComponent(place.code)}/changed`, place.origin, body);
+    }
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
 // REGION | Statement Files (a folder of markdown and pictures, not one document)
 // -----------------------------------------------------------------------------
 
@@ -467,6 +543,8 @@
         Na__LocalMirror__DeleteKeys,
         Na__LocalMirror__DrawingsFingerprint,
         Na__LocalMirror__WriteSiblingFile,
+        Na__LocalMirror__LiveEvents,
+        Na__LocalMirror__Announce,
         Na__LocalMirror__StatementTree,
         Na__LocalMirror__WriteStatementFile,
         Na__LocalMirror__MakeStatementFolder,

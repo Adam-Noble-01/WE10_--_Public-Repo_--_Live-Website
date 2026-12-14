@@ -56,12 +56,20 @@
 // - Ported on     : 10-Sep-2026 for TrueVision3D v2.21.0 (re-alignment)
 // - Parity        : verbatim
 // - Divergences   : Console prefix, header and folder numbers; the draft key waits for the
-//                   project's sheets (Na__DrawData__IsLoaded), TrueVision first on 22-Sep-2026.
+//                   project's sheets (Na__DrawData__IsLoaded), TrueVision first on 22-Sep-2026;
+//                   a live adopt's 'loaded' puts no draft back, TrueVision first on 14-Dec-2026.
 // - Back-port     : n/a (this IS the back-port)
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.6.0 (TrueVision3D v2.190.23)
+// - A LIVE ADOPT ('loaded' with remote, 73__System__LiveCollaboration) is not a
+//   project load: no draft is put back and none is asked about, so an agent's
+//   save never brings up the draft question or lays an old draft over what
+//   it saved. When the adopt kept this window's unsaved edits (keepDirty),
+//   the draft is written again a moment later, so it holds the merged sheets.
+//
 // 22-Sep-2026 - Version 1.5.0
 // - A DRAFT IS JUDGED BEFORE IT GOES BACK. Every draft now records what it
 //   grew from (base: the drawings' identity from Na__DrawData__GetBase - the
@@ -477,6 +485,11 @@
     function Na__LeAuto__OnModelChanged(event) {
         const detail = event.detail || {};
         const reason = detail.reason || '';
+        if (reason === 'loaded' && detail.remote === true) {                    // <-- A live adopt: nothing put back, nothing asked
+            Na__LeAuto__DropDraftWrite();
+            if (detail.keepDirty === true) Na__LeAuto__ScheduleDraft();          // <-- The unsaved edits, merged with R2's copy, are the draft now
+            return;
+        }
         if (reason === 'loaded') { Na__LeAuto__DropDraftWrite(); void Na__LeAuto__RestoreDraft(); return; }   // <-- A write still queued from the last project must not overwrite this one's draft
         if (Na__LeAuto__IGNORED.indexOf(reason) >= 0) return;
         Na__LeAuto__ScheduleDraft();

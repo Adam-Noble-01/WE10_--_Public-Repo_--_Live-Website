@@ -41,6 +41,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.23)
+// - NormalisePlan is exported, for the live collaboration merge (73): a plan this
+//   window has read carries its filled-in defaults, so R2's copy is compared with
+//   it normalised the same way, never as a change both sides made. No behaviour change.
+//
 // 20-Sep-2026 - Version 1.1.0
 // - The building storey a plan is a plan of: FloorPlan__StoreyLevel, with
 //   GetStoreyLevel (chosen, or guessed from the name and the cut height and
@@ -743,6 +748,7 @@
     // MODULE EXPORTS | Floor Plan Project Data API
     // ------------------------------------------------------------
     export {
+        Na__FpData__NormalisePlan,
         Na__FpData__GetStyles,
         Na__FpData__SetStyle,
         Na__FpData__GetExcludeTokens,

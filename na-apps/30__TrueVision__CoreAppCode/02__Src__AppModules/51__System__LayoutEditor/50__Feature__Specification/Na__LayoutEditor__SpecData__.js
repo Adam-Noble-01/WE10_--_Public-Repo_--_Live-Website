@@ -104,6 +104,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.6.0 (TrueVision3D v2.190.23)
+// - Re-exports the Transport unit's AdoptLive and PutBackLive, for the live
+//   collaboration system (73): the notes an agent saved appear without a reload.
+//
 // 29-Sep-2026 - Version 1.5.0
 // - The lockstep with the local file (Na__LayoutEditor__SpecData__Lockstep__),
 //   the Statement Writer's system brought to the specification. Adam,
@@ -238,7 +242,9 @@
         Na__LeSpec__CanReloadCloud,
         Na__LeSpec__CanReloadLocal,
         Na__LeSpec__ReloadFromCloud,
-        Na__LeSpec__ReloadFromLocal
+        Na__LeSpec__ReloadFromLocal,
+        Na__LeSpec__AdoptLive,
+        Na__LeSpec__PutBackLive
     } from './Na__LayoutEditor__SpecData__Transport__.js';
     import { Na__DrawData__CHANGED_EVENT } from '../../40__System__DrawingViewCore/Na__DrawView__ProjectData__.js';
     // ------------------------------------------------------------
@@ -315,6 +321,8 @@
         Na__LeSpec__CanReloadLocal,
         Na__LeSpec__ReloadFromCloud,
         Na__LeSpec__ReloadFromLocal,
+        Na__LeSpec__AdoptLive,
+        Na__LeSpec__PutBackLive,
         Na__LeSpec__SaveLocal,
         Na__LeSpec__CheckFile,
         Na__LeSpec__StartWatch,

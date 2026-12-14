@@ -67,6 +67,35 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.9.0 (TrueVision v2.190.23)
+// - LIVE COLLABORATION. The save hands its keys to the R2 client's checked
+//   save (CfApi 1.7.0), which builds on R2's copy rather than this window's:
+//   the drawings merge sheet by sheet with what an agent saved since this
+//   window last saw them (the merge is the live collaboration system's,
+//   73), and the presentation and section blocks are left as R2 has them
+//   unless this window changed them. When R2's drawings came into the
+//   merge, the window takes the merged block in after the save (Load with
+//   options.remote), so what is on screen is what was saved.
+// - The local copy gets what R2 got (the save's written values), not what
+//   this window sent.
+// - THE GUARD, LOOSENED FOR THE MIRROR OF R2. The drawings on disk differing
+//   from this window's base used to refuse the save outright. Now, when the
+//   disk's saved stamp is R2's own (an agent wrote R2 and then the mirror),
+//   the save goes on: the R2 merge takes care of the agent's sheets, and the
+//   mirror write is built on the disk as it is. A change on disk alone (a
+//   hand edit, a checkout: the stamp not R2's) is still refused as before.
+// - THE MIRROR HEALS FROM R2 (HealMirror). An agent that saves between the
+//   base check and the local write moves the disk on, and the local server
+//   refused the copy R2 had already taken: the mirror stayed behind R2 until
+//   the next save. Now the refused write is sent once more with R2's copy of
+//   those keys as it is now, built on the fingerprint the refusal named.
+//   Found on the sandbox proof, 14-Dec-2026.
+// - Load takes options ({ remote, actor, merged, adopted, keepDirty }), carried
+//   on the 'loaded' event's detail, so listeners can tell a live adopt from a
+//   project load: adopted names the sheets R2's copy changed, keepDirty says
+//   the block still holds this window's unsaved sheet edits.
+// - IsSaving: true while a save is on its way (a live adopt waits for it).
+//
 // 19-Oct-2026 - Version 1.8.0 (TrueVision v2.177.0)
 // - CUSTOM SCALES. LayoutEditor__DrawingsData__CustomScaleDenominators holds
 //   the pack's own extra viewport scales (1:500 and the like), added with the
@@ -174,7 +203,9 @@
     // ------------------------------------------------------------
     import {
         Na__CfApi__IsConfigured,
-        Na__CfApi__MergeAndSaveKeys
+        Na__CfApi__MergeAndSaveKeys,
+        Na__CfApi__ReadProjectData,
+        Na__CfApi__AdoptKey
     } from '../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
     // ------------------------------------------------------------
 
@@ -481,7 +512,8 @@
     // module whether it has been initialised yet is a race waiting to be lost,
     // and losing it would silently skip the migration and look like data loss.
     // ------------------------------------------------------------
-    function Na__DrawData__Load(block, projectCode, sceneConfigIn) {
+    function Na__DrawData__Load(block, projectCode, sceneConfigIn, options) {
+        const loadOptions = (options && typeof options === 'object') ? options : {};   // <-- { remote, actor, merged, adopted, keepDirty }: a live adopt, not a project load
         const hasNewBlock = Boolean(block && typeof block === 'object' && !Array.isArray(block));
         const sceneConfig = sceneConfigIn || Na__PresentationMode__ProjectJson__GetActiveConfig();
 
@@ -517,7 +549,15 @@
         Na__DrawData__BaseKnown   = Na__DrawData__LearnBase();
 
         window.dispatchEvent(new CustomEvent(Na__DrawData__CHANGED_EVENT, {
-            detail : { reason : 'loaded', projectCode : Na__DrawData__ProjectCode }
+            detail : {
+                reason      : 'loaded',
+                projectCode : Na__DrawData__ProjectCode,
+                remote      : loadOptions.remote === true,                   // <-- Taken in live from R2 (an agent's or another window's save)
+                actor       : loadOptions.actor || null,
+                merged      : loadOptions.merged === true,                   // <-- This window's own save, merged with R2's
+                adopted     : Array.isArray(loadOptions.adopted) ? loadOptions.adopted.slice() : null,   // <-- The sheets R2's copy changed: their undo steps go
+                keepDirty   : loadOptions.keepDirty === true                 // <-- The block still holds this window's unsaved sheet edits
+            }
         }));
         return Na__DrawData__Block;
     }
@@ -577,6 +617,15 @@
         if (!answer.ok) return { ok : true, message : null };
         const onDisk = answer.drawings.digest || null;
         if (onDisk === Na__DrawData__Base) return { ok : true, message : null };
+
+        // THE DISK IS R2'S MIRROR? | An agent wrote R2, then the mirror: both carry its stamp, and the R2 merge takes care of it
+        const diskIso = answer.drawings.savedIso || null;
+        if (diskIso) {
+            const live  = await Na__CfApi__ReadProjectData();
+            const block = (live.ok && !live.missing && live.data) ? live.data[Na__DrawData__BLOCK_KEY] : null;
+            const r2Iso = (block && typeof block === 'object') ? block[Na__DrawData__SAVED_ISO_KEY] : null;
+            if (r2Iso && r2Iso === diskIso) return { ok : true, message : null, mirrorBase : onDisk };   // <-- The mirror write is built on the disk as it is
+        }
         return { ok : false, message : Na__DrawData__ConflictWords(answer.drawings) };
     }
     function Na__DrawData__ConflictWords(drawings) {
@@ -798,7 +847,74 @@
     // { ok, skipped, error }, and the caller then owns saying where the save
     // landed. Without one, only a local failure is shown, as an error.
     // ------------------------------------------------------------
+    // HELPER FUNCTION | The Sheets Whose Records Differ Between Two Drawings Blocks
+    // ------------------------------------------------------------
+    // By Sheet__Id, on the records as stored (canonical JSON). A sheet in one
+    // block only counts as changed. Used to tell the undo history which
+    // sheets a merged save took from R2.
+    // ------------------------------------------------------------
+    function Na__DrawData__ChangedSheetIds(before, after) {
+        const canon = (value) => {
+            const sortKeys = (node) => {
+                if (Array.isArray(node)) return node.map(sortKeys);
+                if (!node || typeof node !== 'object') return node;
+                const out = {};
+                Object.keys(node).sort().forEach((name) => { if (node[name] !== undefined) out[name] = sortKeys(node[name]); });
+                return out;
+            };
+            return JSON.stringify(sortKeys(value));
+        };
+        const byId = (block) => {
+            const map = new Map();
+            const list = (block && Array.isArray(block[Na__DrawData__SHEETS_KEY])) ? block[Na__DrawData__SHEETS_KEY] : [];
+            list.forEach((sheet) => { if (sheet && sheet.Sheet__Id !== undefined) map.set(String(sheet.Sheet__Id), canon(sheet)); });
+            return map;
+        };
+        const was = byId(before);
+        const now = byId(after);
+        const ids = new Set([ ...was.keys(), ...now.keys() ]);
+        return [ ...ids ].filter((id) => was.get(id) !== now.get(id));
+    }
+    // ------------------------------------------------------------
+
+
+    let Na__DrawData__SavesRunning = 0;                                          // <-- A live adopt waits while a save is on its way
     async function Na__DrawData__Save(showToast, report, registerKeys) {
+        Na__DrawData__SavesRunning += 1;
+        try { return await Na__DrawData__SaveNow(showToast, report, registerKeys); }
+        finally { Na__DrawData__SavesRunning -= 1; }
+    }
+    function Na__DrawData__IsSaving() { return Na__DrawData__SavesRunning > 0; }
+
+
+    // HELPER FUNCTION | The Mirror Refused a Copy R2 Took: It Takes What R2 Holds Now
+    // ------------------------------------------------------------
+    // The base is checked before R2 is written. An agent that saves between
+    // that check and this window's local write (R2, then the mirror) moves
+    // the file on disk, and the local server refuses the copy (409), though
+    // R2 took it, merged with the agent's: the mirror would stay behind R2
+    // until this window saved again. The disk is R2's mirror, so it takes
+    // R2's copy of these keys as it is now, built on the fingerprint the
+    // refusal named. Once only: a second refusal stands, and a window whose
+    // R2 read fails keeps the first answer.
+    // ------------------------------------------------------------
+    async function Na__DrawData__HealMirror(localKeys, cloudKeyNames, refused) {
+        try {
+            const live = await Na__CfApi__ReadProjectData();
+            if (!live.ok || live.missing || !live.data) return refused;
+            const fresh = JSON.parse(JSON.stringify(localKeys));
+            cloudKeyNames.forEach((key) => { if (live.data[key] !== undefined) fresh[key] = JSON.parse(JSON.stringify(live.data[key])); });
+            Na__SceneSync__StripDoc(fresh);                                          // <-- Synced SketchUp records never reach the disk
+            const healed = await Na__LocalMirror__MergeKeys(fresh, { drawingsBase : refused.drawings.digest || null });
+            if (healed.ok) console.log('[TrueVision3D] The local copy had moved on (an agent saved meanwhile); it now holds R2\'s copy, this save included.');
+            return healed.ok ? healed : refused;
+        } catch (error) {
+            console.warn('[TrueVision3D] The local copy could not be brought up to R2\'s:', error);
+            return refused;
+        }
+    }
+    // ------------------------------------------------------------
+    async function Na__DrawData__SaveNow(showToast, report, registerKeys) {
         const toast       = (typeof showToast === 'function') ? showToast : () => {};
         const projectCode = Na__DrawData__GetProjectCode();
 
@@ -870,8 +986,9 @@
             stepContext.block = cloudKeys[Na__DrawData__BLOCK_KEY] || null;
             await Na__DrawData__RunSaveSteps('payload', stepContext);                // <-- The copy about to be written points at the files the before phase put in place
             Na__SceneSync__StripDoc(cloudKeys);                                      // <-- Synced SketchUp records are rebuilt on every load, never saved (the local copy is cut from this)
-            const localKeys = JSON.parse(JSON.stringify(cloudKeys));                 // <-- The local copy gets exactly what R2 gets, whatever is edited during the write
-            const mirrorOptions = Na__DrawData__BaseJudged ? { drawingsBase : Na__DrawData__Base } : undefined;   // <-- What this save was built on: the local server refuses it if the disk has moved on
+            let   localKeys = JSON.parse(JSON.stringify(cloudKeys));                 // <-- The local copy gets exactly what R2 gets, whatever is edited during the write
+            const mirrorBase = (guard.mirrorBase !== undefined) ? guard.mirrorBase : Na__DrawData__Base;
+            const mirrorOptions = Na__DrawData__BaseJudged ? { drawingsBase : mirrorBase } : undefined;   // <-- What this save was built on: the local server refuses it if the disk has moved on
             // DELETION | Explicit local-first mode; a local failure never reaches R2.
             let firstLocal = null;
             if (registerKeys && registerKeys.localFirst) {
@@ -880,14 +997,23 @@
                 if (report) { report.local = firstLocal; report.localKeys = localKeys; report.localFirstWritten = !!firstLocal.ok; }
                 if (!firstLocal.ok) { toast('Drawing deletion was not saved locally: ' + (firstLocal.error || 'Local server unavailable.'), true); return false; }
             }
-            const result = await Na__CfApi__MergeAndSaveKeys(cloudKeys);
+            const result = await Na__CfApi__MergeAndSaveKeys(cloudKeys, { announce : false });   // <-- Checked against R2; the local write below tells the other tabs
             if (!result || !result.ok) {
                 const reason = (result && result.error) ? result.error : 'unknown error';
                 toast(`Drawings save failed: ${reason}`, true);
                 return false;
             }
 
+            // WHAT R2 HOLDS NOW | The local copy takes it, and the window takes in R2's drawings when they came into the save
+            const written    = (result.written && typeof result.written === 'object') ? result.written : {};
+            const fromR2     = written[Na__DrawData__BLOCK_KEY];
+            const takeR2     = !!fromR2 && (!!(result.merged && result.merged[Na__DrawData__BLOCK_KEY]) || (result.keptLive || []).indexOf(Na__DrawData__BLOCK_KEY) >= 0);
+            if (!firstLocal) {
+                Object.keys(localKeys).forEach((key) => { if (written[key] !== undefined) localKeys[key] = JSON.parse(JSON.stringify(written[key])); });
+            }
+
             if (report) report.cloudSaved = true;
+            if (report) report.setAside = result.setAside || [];
             Na__DrawData__GetBlock()[Na__DrawData__SAVED_ISO_KEY] = stampIso;      // <-- The live block now says when it was saved, as the copies do
             if (!Na__DrawData__BaseJudged) Na__DrawData__Base = 'iso:' + stampIso;  // <-- Unjudged (the web build): the stamp is the drawings' identity from here
 
@@ -906,14 +1032,24 @@
             // confirmation, and any other caller is shown it here as an error.
             if (registerKeys && registerKeys.local) Object.assign(localKeys, registerKeys.local);
             if (report && typeof report === 'object') report.localKeys = localKeys;
-            const local = firstLocal || await Na__LocalMirror__MergeKeys(localKeys, mirrorOptions);
+            let   local = firstLocal || await Na__LocalMirror__MergeKeys(localKeys, mirrorOptions);
+            if (!firstLocal && local.conflict && local.drawings) local = await Na__DrawData__HealMirror(localKeys, Object.keys(cloudKeys), local);
             if (local.ok && local.drawings) { Na__DrawData__Base = local.drawings.digest || null; Na__DrawData__BaseJudged = true; }   // <-- The file's new identity: the next save is built on this one
             if (local.conflict) console.warn('[TrueVision3D] Drawings saved to R2, but the local server refused the copy: the drawings on disk were saved elsewhere since this window loaded them. Reload before saving again.');
             else if (!local.ok && !local.skipped) console.warn('[TrueVision3D] Drawings saved to R2; the local copy was not written:', local.error);
             if (report && typeof report === 'object') report.local = local;
             else if (!local.ok && !local.skipped) toast(`Drawings saved to R2, but the local copy was not written: ${local.error}`, true);
             stepContext.local = local;
+
             await Na__DrawData__RunSaveSteps('after', stepContext);                  // <-- R2 has the drawings: the steps adopt their pointers and tidy up
+            // R2'S DRAWINGS CAME INTO THIS SAVE | The window shows what was saved: the merged block, or R2's own
+            if (takeR2) {
+                const adopted = JSON.parse(JSON.stringify(fromR2));
+                const sentIds = Na__DrawData__ChangedSheetIds(cloudKeys[Na__DrawData__BLOCK_KEY], fromR2);
+                Na__CfApi__AdoptKey(Na__DrawData__BLOCK_KEY, JSON.parse(JSON.stringify(fromR2)));
+                Na__DrawData__Load(adopted, projectCode, undefined, { remote : true, merged : true, adopted : sentIds });
+                console.log('[TrueVision3D] Drawings saved, merged with what was saved on R2 since this window last saw it; the window now shows the merged drawings.');
+            }
             if (!(report && typeof report === 'object')) {
                 const failed = stepNotes.filter((entry) => entry.error).map((entry) => entry.message);
                 if (failed.length) toast(failed.join(' '), true);
@@ -1072,7 +1208,8 @@
         Na__DrawData__IsFloorPlanScene,
         Na__DrawData__IsElevationScene,
         Na__DrawData__IsDrawingScene,
-        Na__DrawData__Save
+        Na__DrawData__Save,
+        Na__DrawData__IsSaving
     };
     // ------------------------------------------------------------
 

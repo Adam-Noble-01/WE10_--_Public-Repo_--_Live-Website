@@ -32,6 +32,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.23)
+// - The R2 save passes overwrite : true: it reads R2 itself and asks before
+//   replacing a register that changed there, so the R2 client's new rule (a key
+//   changed on R2 since the window saw it keeps the live copy, CfApi 1.7.0)
+//   must not set the answered save aside.
+//
 // 19-Sep-2026 - Version 1.0.1
 // - Headers, region breakdown, function wrapping and the export block brought
 //   in line with the Layout Editor coding conventions. No behaviour change.
@@ -277,7 +283,7 @@
                 }
                 // Notes never write an older numbering policy over a structural save.
                 out.DrawingRegister__Numbering = remote.DrawingRegister__Numbering;
-                const result = await Na__CfApi__MergeAndSaveKeys({ [Na__LeReg__BLOCK] : out });
+                const result = await Na__CfApi__MergeAndSaveKeys({ [Na__LeReg__BLOCK] : out }, { overwrite : true });   // <-- Asked above when R2 had moved on
                 if (!result.ok) throw new Error(result.error || 'R2 write failed.');
                 Na__LeReg__Base = Na__LeReg__Clone(out);
             }

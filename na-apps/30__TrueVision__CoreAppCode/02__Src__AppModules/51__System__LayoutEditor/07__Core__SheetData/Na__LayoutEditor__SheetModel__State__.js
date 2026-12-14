@@ -40,12 +40,19 @@
 // PORT NOTE:
 // - Ported from   : the ValeVision3D v2.47.0 split of the same module (same unit, same functions)
 // - Parity        : verbatim (moved code)
-// - Divergences   : header and folder numbers; DRAWING_ARCHITECTURAL and DRAWING_SITEPLAN are TrueVision only, Dispatch and Touch carry the restore detail (TrueVision's AnnounceRestore), RegisterBeforeAnnounce is TrueVision first (19-Sep-2026), and so is Revision (21-Sep-2026).
+// - Divergences   : header and folder numbers; DRAWING_ARCHITECTURAL and DRAWING_SITEPLAN are TrueVision only, Dispatch and Touch carry the restore detail (TrueVision's AnnounceRestore), RegisterBeforeAnnounce is TrueVision first (19-Sep-2026), and so is Revision (21-Sep-2026), and Dispatch's extra detail for a live adopt (14-Dec-2026).
 // - Back-port     : n/a (this IS the back-port)
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.3.0 (TrueVision3D v2.190.23)
+// - Dispatch takes an optional fifth argument, extra: names laid onto the
+//   event's detail beside the usual four (never over them). The live adopt
+//   of the drawings (73__System__LiveCollaboration) announces its 'loaded'
+//   with remote, actor, adopted and keepDirty, so the history and the
+//   draft can tell it from a project load.
+//
 // 21-Sep-2026 - Version 1.2.0
 // - Revision: a count that goes up with every announcement (Dispatch), read
 //   live by the Sheets unit. GetSheets keeps what it has normalised until the
@@ -143,11 +150,11 @@
     // to read the sheets (GetSheets) gets them normalised afresh, and every
     // read after that, until the next announcement, gets them as they are.
     // ------------------------------------------------------------
-    function Na__LeModel__Dispatch(reason, sheetId, itemId, restore) {
+    function Na__LeModel__Dispatch(reason, sheetId, itemId, restore, extra) {
         Na__LeModel__Revision += 1;
-        window.dispatchEvent(new CustomEvent(Na__LeModel__CHANGED_EVENT, {
-            detail : { reason : reason || 'change', sheetId : sheetId || Na__LeModel__ActiveSheetId, itemId : itemId || null, restore : restore || null }
-        }));
+        const detail = { reason : reason || 'change', sheetId : sheetId || Na__LeModel__ActiveSheetId, itemId : itemId || null, restore : restore || null };
+        if (extra && typeof extra === 'object') Object.keys(extra).forEach((name) => { if (!(name in detail)) detail[name] = extra[name]; });   // <-- A live adopt's remote, actor, adopted, keepDirty
+        window.dispatchEvent(new CustomEvent(Na__LeModel__CHANGED_EVENT, { detail : detail }));
     }
     // ------------------------------------------------------------
 

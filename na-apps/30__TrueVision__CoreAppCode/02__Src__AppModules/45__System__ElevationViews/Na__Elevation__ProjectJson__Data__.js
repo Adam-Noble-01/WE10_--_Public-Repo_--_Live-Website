@@ -56,6 +56,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.23)
+// - Normalise is exported, for the live collaboration merge (73): an elevation this
+//   window has read carries its filled-in defaults, so R2's copy is compared with it
+//   normalised the same way, never as a change both sides made. No behaviour change.
+//
 // 20-Sep-2026 - Version 1.1.0 (Elevation Depth Fog)
 // - Each elevation carries its own depth fog, Elevation__DepthFog: whether it
 //   has any, where it starts and where it is full - both BEHIND the drawing
@@ -864,6 +869,7 @@
     // MODULE EXPORTS | Elevation Project Data API
     // ------------------------------------------------------------
     export {
+        Na__ElevData__Normalise,
         Na__ElevData__AzimuthFromNormal,
         Na__ElevData__GetStyles,
         Na__ElevData__SetStyle,

@@ -31,6 +31,15 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.7.7 (v2.190.23)
+// - Live collaboration: the R2 client is told which keys R2 owns (Na__DevSavedKeys,
+//   Na__CfApi__SetR2OwnedKeys) before the merge base is registered, so a save that
+//   finds one of them missing on R2 leaves it reset rather than putting this
+//   window's copy back. Registering the base also notes what each key was (the
+//   seen copies every later save is checked against: CfApi 1.7.0). On localhost the
+//   seen copies are then set from R2's own copy, read for the overlay
+//   (Na__CfApi__NoteSeenFromR2): the file's value of a key R2 lacks is not R2's.
+//
 // 14-Dec-2026 - Version 1.7.6 (v2.190.21)
 // - Annotations (18__System__Annotations, ported from ValeVision 3D v2.99.35): the project's
 //   Annotations__SceneData is dispatched after the plants' and people's, with or without a key,
@@ -315,7 +324,9 @@
     import {
         Na__CfApi__IsConfigured,
         Na__CfApi__ReadProjectData,
-        Na__CfApi__SetLoadedProjectData
+        Na__CfApi__SetLoadedProjectData,
+        Na__CfApi__SetR2OwnedKeys,
+        Na__CfApi__NoteSeenFromR2
     } from '../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
     // ------------------------------------------------------------
 
@@ -824,6 +835,7 @@
         let Na__Saved__ProjectOrbitTarget  = null;                           // <-- Hoisted for post-OrbitCube re-apply
         let Na__ProjectData__AllModelGroups = null;                          // <-- Store all model groups for group selector UI
         let Na__ProjectData__Full = null;                                    // <-- Full project data (nav modes + presentation scenes)
+        let Na__AppFlow__R2CopyAtLoad = null;                                // <-- localhost: R2's own copy as read for the overlay (the seen copies)
 
         // HELPER FUNCTION | Pick Latest Concept Group (prefer non-existing, newest at end)
         // ------------------------------------------------------------
@@ -1093,6 +1105,7 @@
                     const r2Result = await Na__CfApi__ReadProjectData();       // <-- Fresh read from R2 via worker
                     if (r2Result.ok && !r2Result.missing && r2Result.data) {
                         const r2Data = r2Result.data;
+                        Na__AppFlow__R2CopyAtLoad = r2Data;                     // <-- What R2 held as the window loaded: the seen copies, once the loaded one is registered
                         Na__DevSavedKeys.forEach((key) => {
                             if (r2Data[key] !== undefined) projectData[key] = r2Data[key]; // <-- Overlay dev-saved value from R2
                         });
@@ -1298,7 +1311,11 @@
         // REGISTER FULL PROJECT DATA AS THE DEV-MENU SAVE MERGE BASE
         // Dev-menu saves merge changed keys into this object and write the whole
         // document back to R2, so model groups / camera / etc. are never dropped.
+        // Since v2.190.23 a save builds on R2's own copy and this is what each
+        // key was when the window started (the seen copies the save checks).
+        Na__CfApi__SetR2OwnedKeys(Na__DevSavedKeys);                          // <-- A dev key missing on R2 was reset there: a save leaves it reset
         Na__CfApi__SetLoadedProjectData(Na__ProjectData__Full);
+        if (Na__AppFlow__R2CopyAtLoad) Na__CfApi__NoteSeenFromR2(Na__AppFlow__R2CopyAtLoad);   // <-- localhost: what each key is on R2, not in the file
 
         // APPLY THE PROJECT'S OWN LIGHTING (the app default when key absent)
         // Before any scene or drawing is announced, so every scene resolves

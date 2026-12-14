@@ -2,6 +2,127 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.23  -  14-Dec-2026
+### Live Collaboration: Agents Work Alongside Adam, as in IdeaSpace
+
+**What Adam asked for** (14-Dec-2026)
+- "Nothing has changed on the live drawing. It's really annoying when I have agents working on stuff ... If I say to
+  do something, update it in the live version, and the live version should always win."
+- "Here, I'm refreshing it. It takes a minute to refresh. I have to go back to the drawing, and then I can see now you
+  haven't done the updates."
+- "Look at how IdeaSpace works. That's a great example of an app like this that has great two-way working for agents
+  ... update this so it comes up with a chip on the top, the same one that tells me when an agent's working in the
+  space, etc. Let agents work in there with less friction, without me having to constantly keep completely resetting
+  the app."
+- "in this local version, when I'm working on it, agents can update stuff in real time alongside me".
+- His answers to the plan ("Yes, build it"): the live version wins a clash and his copy is set aside behind Put mine
+  back, never lost; the drawings and the drawing notes go live first, anything else is named with Reload; the stream
+  runs on his localhost only, the checked save everywhere; agents name themselves; 8090 and the Worker are his to
+  restart and deploy. Then, asked whether he would do both: "You do both".
+
+**What was missing**
+- An open tab knew nothing of an agent's save until it was reloaded, and its next save wrote the whole project
+  document back as the tab had loaded it, every top-level key. The agent's change was undone, and Adam saw nothing.
+
+**Now**
+- THE STREAM. On Adam's localhost, authoring on, the tab listens to the local server's live events for its project
+  (`/api/projects/<code>/events`, server-sent events, IdeaSpace's pattern: replay from the last number seen, a
+  heartbeat every 15 s, reconnecting on its own). Every write through the local server and every agent write through
+  the MCP is announced, with who made it. Elsewhere nothing changes.
+- THE CHIP. At the top, as in IdeaSpace: a Live pill (green dot Live, orange Reconnecting) and an orange chip for each
+  agent at work, with what it last did ("changed D02"), for two minutes after its last act. An agent can say what it
+  is doing before it saves (MCP `tv3d_presence`). In the Layout Editor, which hides the header, the bar sits at the
+  tab strip's empty right end and the notices under the toolbar.
+- LIVE DRAWINGS. An agent's change to the drawings (sheets, plans, elevations) shows in the open tab in under a
+  second, with no reload: R2's copy is read and merged sheet by sheet with the tab's. A sheet only the agent changed
+  is taken in; a sheet only Adam changed stays his. While he drags, saves or types, the change waits for him.
+- A CLASH. A sheet Adam has unsaved edits on that an agent also changed stays as he has it, with a notice. When he
+  saves, the live version wins and his copy of that sheet is set aside behind "Put mine back", which puts it back and
+  saves it over the live version. Nothing is lost without a word.
+- LIVE DRAWING NOTES. An agent's change to the drawing notes file is taken in the same way, waiting while he types;
+  his unsaved note that the agent also changed is set aside the same way.
+- EVERYTHING ELSE (scenes, plants, annotations, north, navigation and the rest) is named on a notice with Reload.
+  Scenes and annotations go live in the next round.
+- SAVES NO LONGER UNDO AN AGENT'S CHANGE. Every save is checked against R2's copy (CfApi 1.7.0): it reads R2, keeps
+  R2's copy of every key the tab did not change, merges the drawings record by record, and writes only if R2 has not
+  moved meanwhile (the Worker's conditional write; on a 412 it reads again and merges again). A save also no longer
+  puts back, from the local file, keys the build owns.
+- THE MIRROR. The local copy takes exactly what R2 took. When an agent saves between the tab's mirror check and its
+  mirror write, the local server refuses the copy (409) and the save now sends R2's copy as it is then, instead of
+  leaving the mirror behind R2.
+- AGENTS NAME THEMSELVES. The MCP sends its name with every write (`X-TrueVision-Actor: agent:<name>`, set once with
+  `tv3d_status agent_name`), and R2 keeps who wrote its copy. A page an agent drives carries `?tvActor=agent:<name>`.
+
+**Where**
+- New: `02__Src__AppModules/73__System__LiveCollaboration/` (1.0.0): `Na__LiveCollab__.js` (the door),
+  `Na__LiveCollab__Feed__.js` (the stream), `Na__LiveCollab__Chip__.js` and `Na__LiveCollab__Styles__.css` (the chip
+  and notices), `Na__LiveCollab__Apply__.js` (taking changes in), `Na__LiveCollab__Merge__.js` (the merge, pure),
+  `README__LiveCollaboration__.md` (how it works, the envelope, who gets what).
+- New: `03__AppUtils/Na__AppUtils__LiveIdentity__.js` (0.0.1): who this window is, human or the agent `?tvActor=`
+  names, and its client id.
+- New: `na-apps/ProjectVision__TrueVisionLiveEvents__Api__.py` (1.0.0): the local server's stream, presence and
+  changed routes. `na-apps/ProjectVision__LocalServer__Main__.py` registers it, announces after its writes, and lists
+  `truevision-live-events` in its health.
+- `Index.html` (the start) and `03__Style__AppStylesheets/Na__CoreUi__Styles__Index__.css` (the stylesheet).
+- `80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js` (1.7.0): the checked save, merges by key,
+  set-aside, the saved event.
+- `80__CloudflareIntegration/CloudflareWorker/src/handlers/CloudflareHandler__R2__.js` (1.2.0): a read answers the
+  etag; a write takes ifMatch (412 on a mismatch) and keeps who wrote. NOT DEPLOYED.
+- `01__AppCore/Na__AppFlow__LoadingSequence.js` (1.7.7): R2's own copy at load is what the tab has seen.
+- `03__AppUtils/Na__AppUtils__LocalProjectMirror__.js` (1.5.0): identity headers, the live events check, announce.
+- `40__System__DrawingViewCore/Na__DrawView__ProjectData__.js` (1.9.0): the checked save, live loads, the guard
+  loosened for R2's mirror, the mirror healed from R2.
+- `42__System__FloorPlanViews/Na__FloorPlan__ProjectJson__Data__.js` and
+  `45__System__ElevationViews/Na__Elevation__ProjectJson__Data__.js` (1.1.1): their normalisers exported for the merge.
+- `22__System__SceneAssets/Na__SceneAssets__Api__.js` (1.0.2): its explicit saves overwrite.
+- Layout Editor: `07__Core__SheetData/` SheetModel (1.37.0), SheetModel State (1.3.0), History (1.8.0) and AutoSave
+  (1.6.0); `50__Feature__Specification/` SpecData (1.6.0) and its Transport (1.4.0);
+  `51__Feature__DrawingRegister/Na__LayoutEditor__Register__Data__.js` (1.0.2).
+- `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.23): service worker token
+  `2026-12-14-03` (v2.190.22's was `2026-12-14-02`). The stream is not the service worker's: `/api/` is in no folder
+  it owns.
+- **IdeaSpace:** the Layout Editor files above are synced into IdeaSpace. Every import they gained is inside the
+  Layout Editor; IdeaSpace never loads `73__System__LiveCollaboration`, so its loads are never remote and nothing
+  there changes. Sync and check them there before IdeaSpace's next release.
+
+**Made live on Adam's word (14-Dec-2026)**
+- The Worker: version 6 of `na-truevision-api` (R2 handler 1.2.0), uploaded through the Cloudflare API (wrangler's
+  login had lapsed) with version 5's settings and its two unchanged files, which matched the repository byte for
+  byte. It was tested on its own preview address against real R2, then given all traffic at 17:00. Version 5
+  (`ec0f3450`) is the way back. For about a minute after the switch some requests still reached version 5.
+- The local server (8090): stopped and started again from its Startup-folder shortcut at 17:03, as at login; its
+  health lists `truevision-live-events`.
+- Adam reloads each TrueVision tab once. A tab on this version shows the Live pill at the top; a tab loaded
+  before it still rewrites the whole document when it saves.
+
+**Tested**
+- Node: the merge, all pass; the R2 client's checked save, all pass; the Worker's handler, 7 of 7. Python: the local
+  server's live events, 16 of 16. The MCP's self-test part two: 40 checks, 0 failed, eight of them new live checks.
+- On the MCP sandbox, JW02, one tab as Adam:
+  - an agent renamed D02: on screen 0.34 s after its write, no reload, the chip naming the agent;
+  - an agent changed D02 while the tab had an unsaved note on it: the tab kept its copy and showed the clash notice;
+    its save kept the agent's D02, saved its note on D03 and set its D02 aside; Put mine back restored it and saved;
+  - an agent changed the orbit distance: named with Reload, and the tab's next save left it alone;
+  - an agent retitled a drawing note: in the tab within 0.1 s;
+  - a save held between its mirror check and its mirror write while an agent saved: the mirror refused (409), the
+    save healed it, and R2 and the mirror held the same drawings after.
+- No write tried to leave the sandbox.
+- On real R2 through the new Worker, first on its preview address and then live, on a scratch key it deleted after:
+  16 checks, among them a read with its etag, a write at that etag, a stale write refused 412 and nothing written,
+  the IdeaVision folder still refused, and the cross-site checks from localhost and the live site.
+- On Adam's 8090 after the restart: a tab as Adam showed Live, and the chip named an agent from its presence note.
+
+**Not tested**
+- An agent's real save reaching Adam's own browser on 8090: proved with a presence note in an MCP tab, not with a
+  save, as nothing real was to change. The live web (no stream there; the checked save runs); phones; IdeaSpace's
+  synced copies (not opened there).
+
+**Note**
+- On the MCP sandbox a live change can look slow between calls: the MCP's write guard answers the page's requests
+  only while the MCP is inside a call. Adam's browser has no guard.
+
+# ---------------------------------------------------------
+
 ## TrueVision3D v2.190.21  -  14-Dec-2026
 ### Annotations: Notes and Drawn Volumes on the Model, Ported From ValeVision 3D
 

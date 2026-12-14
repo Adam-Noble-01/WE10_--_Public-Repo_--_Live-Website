@@ -70,6 +70,13 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.23)
+// - Save and RemoveAll pass overwrite : true to the R2 client, whose saves now keep the
+//   live copy of a key changed on R2 since the window saw it (CfApi 1.7.0): this file
+//   looks at R2 itself first (ReadFromR2 against its own seen copy) and refuses a
+//   conflict, so what it then writes is meant. Without it a panel opened after an
+//   agent's change, edited and saved, would have been kept back as stale.
+//
 // 14-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.21)
 // - Annotations (18__System__Annotations, ported from ValeVision 3D v2.99.35): a third system,
 //   Annotations__SceneData, read and saved the same way. Its refusal to a reader says adding
@@ -258,7 +265,7 @@
             }
 
             // R2 FIRST | Then the repository copy, as the drawings save does
-            const cloud = await Na__CfApi__MergeAndSaveKeys({ [key] : snapshot });
+            const cloud = await Na__CfApi__MergeAndSaveKeys({ [key] : snapshot }, { overwrite : true });   // <-- Checked against R2 just above
             if (!cloud || !cloud.ok) return { ok : false, error : 'R2 refused the save: ' + ((cloud && cloud.error) || 'no answer') };
             Na__SceneApi__State.seen[system] = Na__SceneApi__Canon(snapshot);
 
@@ -281,7 +288,7 @@
             const refusal = Na__SceneApi__Refusal(system);
             if (refusal) return { ok : false, error : refusal };
             const key   = Na__SceneApi__KeyOf(system);
-            const cloud = await Na__CfApi__DeleteProjectKeys([key]);
+            const cloud = await Na__CfApi__DeleteProjectKeys([key], { overwrite : true });   // <-- An author's removal, asked for: final
             if (!cloud || !cloud.ok) return { ok : false, error : 'R2 refused the removal: ' + ((cloud && cloud.error) || 'no answer') };
             Na__SceneApi__State.seen[system] = Na__SceneApi__Canon(null);
 

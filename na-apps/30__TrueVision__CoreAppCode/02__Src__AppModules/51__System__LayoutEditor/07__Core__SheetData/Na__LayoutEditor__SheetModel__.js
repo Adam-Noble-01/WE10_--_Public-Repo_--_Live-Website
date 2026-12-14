@@ -127,12 +127,23 @@
 // - Ported on     : 10-Sep-2026 for TrueVision3D v2.21.0 (re-alignment)
 // - Parity        : verbatim
 // - Divergences   : Console prefix, header and folder numbers; site plan drawings (Sheet__DrawingType), TrueVision first on 14-Sep-2026;
-//                   the load that landed before Initialize announced, on the change event alone, TrueVision first on 22-Sep-2026.
+//                   the load that landed before Initialize announced, on the change event alone, TrueVision first on 22-Sep-2026;
+//                   the live adopt's 'loaded' (remote), TrueVision first on 14-Dec-2026.
 // - Back-port     : n/a (this IS the back-port)
 //
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.37.0 (TrueVision3D v2.190.23)
+// - A LIVE ADOPT IS NOT A PROJECT LOAD. The drawings data's 'loaded' with
+//   remote true (an agent's or another window's save taken in live, 73)
+//   is announced as 'loaded' with remote, actor, adopted and keepDirty on
+//   its detail. With keepDirty the model stays dirty (the block still holds
+//   this window's unsaved sheet edits, merged with R2's copy); the picked
+//   items stay picked when the sheet on show was not one R2's copy changed;
+//   and the pack's client and site address are not reset and seeded again,
+//   being the same project's.
+//
 // 19-Oct-2026 - Version 1.36.0 (TrueVision)
 // - Re-exports IsPointCloudViewport from the Viewports unit: a 2D viewport
 //   that lays a SketchUp point cloud scene over its drawing
@@ -761,13 +772,20 @@
         if (Na__LeModel__Initialized) return true;
         Na__LeModel__Initialized = true;
         const reload = (event) => {
-            const saved = !!(event && event.detail && event.detail.reason === 'saved');
-            Na__LeModel__AssignDirty(false);
+            const detail  = (event && event.detail) || {};
+            const saved   = detail.reason === 'saved';
+            const remote  = detail.remote === true;                              // <-- A live adopt: the same project, R2's newer copy
+            const adopted = Array.isArray(detail.adopted) ? detail.adopted.map(String) : null;
+            if (!(remote && detail.keepDirty === true)) Na__LeModel__AssignDirty(false);   // <-- A live merge into unsaved edits leaves them unsaved
             if (Na__LeModel__ActiveSheetId && !Na__LeModel__GetSheetById(Na__LeModel__ActiveSheetId)) Na__LeModel__AssignActiveSheetId(null);
             if (saved) { Na__LeModel__Dispatch('saved', Na__LeModel__ActiveSheetId); return; }   // <-- The same records, now on disk: selection and undo history stay
             Na__LeModel__LoadHeard = true;
-            Na__LeModel__AssignSelectionItems([]);
-            Na__LeModel__Dispatch('loaded', Na__LeModel__ActiveSheetId);
+            const keepPicked = remote && !!Na__LeModel__ActiveSheetId && !!adopted && adopted.indexOf(String(Na__LeModel__ActiveSheetId)) === -1;
+            if (!keepPicked) Na__LeModel__AssignSelectionItems([]);              // <-- The sheet on show unchanged by R2's copy: what is picked on it stays picked
+            Na__LeModel__Dispatch('loaded', Na__LeModel__ActiveSheetId, null, null, remote
+                ? { remote : true, actor : detail.actor || null, adopted : adopted, keepDirty : detail.keepDirty === true, merged : detail.merged === true }
+                : null);
+            if (remote) return;                                                  // <-- The same project: its pack's client and site address stay as they are
             // THE PACK'S CLIENT AND SITE ADDRESS | A new project brings a new
             // admin record, so both caches are dropped before the seed runs.
             // Fire and forget: it reads two small JSON documents off the

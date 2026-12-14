@@ -205,6 +205,14 @@
 /* endregion -------------------------------------------------------- */
 
 /* ----------------------------------------------------------------- */
+/* REGION  |  Live Collaboration - the Agent Chip and Its Notices     */
+/* ----------------------------------------------------------------- */
+/* Its own system: the chip sits over the top bar's middle, above the  */
+/* Layout Editor, as IdeaSpace's agent chip does (v2.190.23).          */
+@import url('../02__Src__AppModules/73__System__LiveCollaboration/Na__LiveCollab__Styles__.css');
+/* endregion -------------------------------------------------------- */
+
+/* ----------------------------------------------------------------- */
 /* REGION  |  Phone UI - LAST, So It Wins on a Phone                  */
 /* ----------------------------------------------------------------- */
 /* Every rule hangs off <html class="na-phone-ui"> (Index.html's head   */

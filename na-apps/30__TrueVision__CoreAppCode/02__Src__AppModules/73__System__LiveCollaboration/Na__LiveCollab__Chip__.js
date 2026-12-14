@@ -1,0 +1,267 @@
+// =============================================================================
+// TRUEVISION3D - LIVE COLLABORATION - THE CHIP AT THE TOP
+// =============================================================================
+//
+// FILE       : Na__LiveCollab__Chip__.js
+// NAMESPACE  : Na__LiveChip
+// MODULE     : System - Live Collaboration - Chip
+// AUTHOR     : Adam Noble - Noble Architecture
+// PURPOSE    : Show at the top of the window that an agent is working, whether the live feed
+//              is live, and the notices a live change leaves (set aside, waiting, reload)
+// CREATED    : 14-Dec-2026
+//
+// DESCRIPTION:
+// - IDEASPACE'S CHIP (Adam, 14-Dec-2026: "update this so it comes up with a chip on the top,
+//   the same one that tells me when an agent's working in the space"). The same look as
+//   IdeaSpace's top bar (Ids__AgentCollab__Presence__): an orange chip per agent, named by its
+//   session (agent:WORKER__Sheets shows WORKER__Sheets), its latest act beside the name and
+//   its note on hover; shown for 2 minutes after the agent's last act, redrawn every 15
+//   seconds. Beside it the feed's dot: green Live, orange Reconnecting.
+// - NOTICES sit under the header, one card each, with their own buttons: Put mine back when
+//   this window's copy was set aside, Reload for a change not yet taken in live, Dismiss on
+//   every one. A notice of the same id replaces the last.
+// - Nothing shows for a reader, or on a page whose local server has no live events.
+//
+// INTEGRATION:
+// - Driven by Na__LiveCollab__.js and Na__LiveCollab__Apply__.js.
+// - Styles: Na__LiveCollab__Styles__.css, imported from Na__CoreUi__Styles__Index__.css.
+//
+// -----------------------------------------------------------------------------
+//
+// DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.0.0 (TrueVision3D v2.190.23)
+// - Initial implementation.
+//
+// =============================================================================
+
+
+// -----------------------------------------------------------------------------
+// REGION | Module Constants and State
+// -----------------------------------------------------------------------------
+
+    // MODULE CONSTANTS | Timings and Labels
+    // ------------------------------------------------------------
+    const Na__LiveChip__AGENT_LINGER_MS = 120000;                               // <-- An agent shows for 2 minutes after its last act (IdeaSpace's)
+    const Na__LiveChip__REDRAW_MS       = 15000;
+    const Na__LiveChip__ACT_MAX_CHARS   = 48;
+    const Na__LiveChip__STATUS_WORDS    = { Live : 'Live', Reconnecting : 'Reconnecting', Connecting : 'Connecting' };
+    // ------------------------------------------------------------
+
+    // MODULE STATE | The Chip's Elements, the Agents and the Notices
+    // ------------------------------------------------------------
+    const Na__LiveChip__State = {
+        Bar     : null,
+        Live    : null,
+        Agents  : null,
+        Notices : null,
+        People  : new Map(),                                                    // <-- name -> { last, act, note }
+        Cards   : new Map(),                                                    // <-- notice id -> element
+        Timer   : 0
+    };
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// REGION | Helpers
+// -----------------------------------------------------------------------------
+
+    // HELPER FUNCTION | An Element With a Class and Text
+    // ------------------------------------------------------------
+    function Na__LiveChip__El(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined && text !== null) element.textContent = String(text);
+        return element;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | An Agent's Display Name From Its Actor
+    // ------------------------------------------------------------
+    function Na__LiveChip__Name(actor) {
+        return String(actor || '').replace(/^agent:/, '') || 'Agent';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Shorten an Act for the Chip
+    // ------------------------------------------------------------
+    function Na__LiveChip__Short(text) {
+        const words = String(text || '').trim();
+        return (words.length > Na__LiveChip__ACT_MAX_CHARS) ? words.slice(0, Na__LiveChip__ACT_MAX_CHARS - 1) + '…' : words;
+    }
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// REGION | Public API
+// -----------------------------------------------------------------------------
+
+    // FUNCTION | Build the Chip Bar and the Notice Stack (once)
+    // ------------------------------------------------------------
+    function Na__LiveChip__Mount() {
+        if (Na__LiveChip__State.Bar) return true;
+        if (typeof document === 'undefined' || !document.body) return false;
+        const bar = Na__LiveChip__El('div', 'na-livecollab');
+        bar.id = 'naLiveCollab';
+        bar.setAttribute('aria-live', 'polite');
+        const live = Na__LiveChip__El('span', 'na-livecollab__live', '');
+        live.hidden = true;
+        const agents = Na__LiveChip__El('span', 'na-livecollab__agents');
+        bar.appendChild(live);
+        bar.appendChild(agents);
+        const notices = Na__LiveChip__El('div', 'na-livecollab__notices');
+        notices.id = 'naLiveCollabNotices';
+        document.body.appendChild(bar);
+        document.body.appendChild(notices);
+        Object.assign(Na__LiveChip__State, { Bar : bar, Live : live, Agents : agents, Notices : notices });
+        Na__LiveChip__State.Timer = window.setInterval(Na__LiveChip__Draw, Na__LiveChip__REDRAW_MS);
+        Na__LiveChip__Draw();
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | The Feed's Status Beside the Agents
+    // ------------------------------------------------------------
+    function Na__LiveChip__SetStatus(status) {
+        const live = Na__LiveChip__State.Live;
+        if (!live) return;
+        const words = Na__LiveChip__STATUS_WORDS[status];
+        live.hidden = !words;
+        live.textContent = words || '';
+        live.dataset.naStatus = status || 'Off';
+        live.title = (status === 'Live')
+            ? 'Changes agents save to this project appear here as they are saved.'
+            : 'The live feed from the local server dropped; it is reconnecting by itself.';
+        Na__LiveChip__Draw();
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Remember an Agent's Latest Act (Presence or a Change)
+    // ------------------------------------------------------------
+    // actor: 'agent:<name>' (a person's own acts are not shown). act: a few words, such as
+    // 'changed sheet D02'. note: the agent's own words from its presence call.
+    // ------------------------------------------------------------
+    function Na__LiveChip__Touch(actor, act, note) {
+        if (!String(actor || '').startsWith('agent:')) return;
+        const name  = Na__LiveChip__Name(actor);
+        const entry = Na__LiveChip__State.People.get(name) || { last : 0, act : '', note : '' };
+        entry.last = Date.now();
+        if (act)  entry.act  = act;
+        if (note) entry.note = note;
+        Na__LiveChip__State.People.set(name, entry);
+        Na__LiveChip__Draw();
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Redraw the Agents (an Agent Shows for 2 Minutes After Its Last Act)
+    // ------------------------------------------------------------
+    function Na__LiveChip__Draw() {
+        const host = Na__LiveChip__State.Agents;
+        if (!host) return;
+        const now = Date.now();
+        host.textContent = '';
+        Na__LiveChip__State.People.forEach((entry, name) => {
+            if (now - entry.last > Na__LiveChip__AGENT_LINGER_MS) { Na__LiveChip__State.People.delete(name); return; }
+            const chip = Na__LiveChip__El('span', 'na-livecollab__agent');
+            chip.dataset.naAgent = name;
+            chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-name', name));
+            if (entry.act) chip.appendChild(Na__LiveChip__El('span', 'na-livecollab__agent-act', Na__LiveChip__Short(entry.act)));
+            chip.title = [ name + ' is working on this project', entry.note, entry.act ].filter(Boolean).join('\n');
+            host.appendChild(chip);
+        });
+        const bar = Na__LiveChip__State.Bar;
+        if (bar) bar.hidden = Na__LiveChip__State.Live.hidden && !host.childElementCount;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Show a Notice Under the Header
+    // ------------------------------------------------------------
+    // notice: { id, text, detail, tone ('info' | 'warn'), actions : [{ label, primary, run }] }.
+    // Every notice has Dismiss; an action that answers true (or a promise of true) closes it.
+    // A notice of the same id replaces the last. Answers the id.
+    // ------------------------------------------------------------
+    function Na__LiveChip__Notice(notice) {
+        if (!Na__LiveChip__State.Notices && !Na__LiveChip__Mount()) return null;
+        const id = notice.id || ('notice-' + Date.now());
+        Na__LiveChip__Remove(id);
+        const card = Na__LiveChip__El('div', 'na-livecollab__notice' + (notice.tone === 'warn' ? ' na-livecollab__notice--warn' : ''));
+        card.dataset.naNotice = id;
+        card.appendChild(Na__LiveChip__El('div', 'na-livecollab__notice-text', notice.text || ''));
+        if (notice.detail) card.appendChild(Na__LiveChip__El('div', 'na-livecollab__notice-detail', notice.detail));
+        const row = Na__LiveChip__El('div', 'na-livecollab__notice-actions');
+        (notice.actions || []).forEach((action) => {
+            const button = Na__LiveChip__El('button', 'na-livecollab__button' + (action.primary ? ' na-livecollab__button--primary' : ''), action.label);
+            button.type = 'button';
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                let close = false;
+                try { close = await action.run(); } catch (error) { console.warn('[TrueVision3D] Live collaboration: ' + action.label + ' failed.', error); }
+                if (close === true) Na__LiveChip__Remove(id);
+                else button.disabled = false;
+            });
+            row.appendChild(button);
+        });
+        const dismiss = Na__LiveChip__El('button', 'na-livecollab__button', 'Dismiss');
+        dismiss.type = 'button';
+        dismiss.addEventListener('click', () => Na__LiveChip__Remove(id));
+        row.appendChild(dismiss);
+        card.appendChild(row);
+        Na__LiveChip__State.Notices.appendChild(card);
+        Na__LiveChip__State.Cards.set(id, card);
+        return id;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Take a Notice Away
+    // ------------------------------------------------------------
+    function Na__LiveChip__Remove(id) {
+        const card = Na__LiveChip__State.Cards.get(id);
+        if (card && card.parentNode) card.parentNode.removeChild(card);
+        Na__LiveChip__State.Cards.delete(id);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | What the Chip Shows Now (for checks and the MCP)
+    // ------------------------------------------------------------
+    function Na__LiveChip__Read() {
+        const live = Na__LiveChip__State.Live;
+        return {
+            status  : live ? (live.dataset.naStatus || 'Off') : 'Off',
+            agents  : [ ...Na__LiveChip__State.People.entries() ].map(([ name, entry ]) => ({ name, act : entry.act, note : entry.note, last : entry.last })),
+            notices : [ ...Na__LiveChip__State.Cards.keys() ]
+        };
+    }
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
+// REGION | Module Exports
+// -----------------------------------------------------------------------------
+
+    // MODULE EXPORTS | The Chip at the Top
+    // ------------------------------------------------------------
+    export {
+        Na__LiveChip__Mount,
+        Na__LiveChip__SetStatus,
+        Na__LiveChip__Touch,
+        Na__LiveChip__Draw,
+        Na__LiveChip__Notice,
+        Na__LiveChip__Remove,
+        Na__LiveChip__Read
+    };
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------

@@ -34,6 +34,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 14-Dec-2026 - Version 1.22.23
+// - Token BUMPED to 2026-12-14-03 for v2.190.23 (live collaboration: a new
+//   module folder, 73, wired from Index.html, with new exports in the R2
+//   client, the drawings data, the local mirror, the loading sequence, the
+//   sheet model, its history and autosave, and the drawing notes; an old
+//   cached one would miss a name and stop the page). The live events stream
+//   is not this worker's: it goes to the local server's /api/ path, which is
+//   in no folder this worker owns. The token before it, 2026-12-14-02, was
+//   v2.190.22's (Ctrl+click adds a point).
+//
 // 14-Dec-2026 - Version 1.22.21
 // - Token BUMPED to 2026-12-14-01 for v2.190.21 (annotations, ported from
 //   ValeVision 3D: Index.html, the loader, the scene editor and scene data, the
@@ -959,7 +969,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-14-01';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-14-03';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
