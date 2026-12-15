@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<!--=========================================================================
+NOBLE ARCHITECTURE - IDEASPACE REGION SHARE LINK RESOLVER
+=============================================================================
+
+FILE        :  index.html
+DIRECTORY   :  ./i/
+NAMESPACE   :  Na__IdsShareResolver
+MODULE      :  IdeaSpace Region Share Link Resolver
+AUTHOR      :  Adam Noble - Noble Architecture
+PURPOSE     :  Turn a shared IdeaSpace region link into the app's address,
+               opened on that region in view only
+CREATED     :  15-Dec-2026
+
+       - - - - - -  ! ! !  CRITICAL NOTE  ! ! !  - - - - - - -
+- SHARED LINKS POINT HERE. THIS FOLDER MUST NEVER BE MOVED, RENAMED OR REMOVED.
+  A link sent in an email, a WhatsApp message or a Teams chat is kept.
+
+DESCRIPTION:
+- IdeaSpace's right-click "Copy link to region" (89__Feature__RegionLinks,
+  IdeaSpace v0.0.75) hands out
+      /i/?<page id>&r=<region id>&n=<region name>
+  and this page sends the reader on to
+      https://app.noble-architecture.com/ideaspace/?board=<page id>&region=<region id>&view=1
+  where IdeaSpace opens the page framed on that region, in view only.
+- THE SIBLING OF s/ (TrueVision's share links). It exists for the same
+  reason: a messaging app's link preview. IdeaSpace sits behind Cloudflare
+  Access, where no preview can read it, so the preview below (the Noble
+  Architecture logo) is drawn from this public page. It is static, so it
+  cannot name the region: the region's name rides along in n= and is shown
+  on this page only, as text.
+- NOTHING SECRET IS HERE: only the page and region ids, which open nothing
+  without signing in to IdeaSpace through Cloudflare Access.
+- IDS ARE NEVER TRUSTED: each must be three capitals, an underscore and eight
+  hex digits, and is only ever written into the address, never the page.
+- THE APP ADDRESS lives here once (NA_IDS_APP_ADDRESS) and in IdeaSpace's
+  Ids__RegionLinks__Config__.json. If IdeaSpace moves, change both.
+
+=============================================================================
+-->
+
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Opening the board | Noble Architecture</title>
+    <meta name="description" content="A region of an IdeaSpace board shared by Noble Architecture. It opens in view only." />
+
+    <!-- THE PREVIEW A MESSAGING APP DRAWS FOR THE LINK: the same logo as
+         TrueVision's s/ links. The person sending it names the region. -->
+    <meta property="og:site_name"   content="Noble Architecture" />
+    <meta property="og:type"        content="website" />
+    <meta property="og:title"       content="Noble Architecture | IdeaSpace Board" />
+    <meta property="og:description" content="A region of an IdeaSpace board shared by Noble Architecture. Opens in view only." />
+    <meta property="og:image"       content="https://www.noble-architecture.com/assets/NA03_-_LIBR_-_NA-Site_-_Core-Brand-Image-Assets/NA03_42_-_PNG_-_Profile-Logo_-_h512px.png" />
+    <meta name="twitter:card"       content="summary" />
+
+    <link rel="icon" type="image/svg+xml" href="https://www.noble-architecture.com/assets/AD05_-_LIBR_-_Common_-_Icons-and-favicons/AD05_01_-_NA_Favicon_-_SVG-h50mm.svg">
+
+    <style>
+        :root {
+            --Color_Primary    : #555041;
+            --Color_Secondary  : #86847d;
+            --Color_Background : #f5f5f5;
+        }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex; align-items: center; justify-content: center;
+            background: var(--Color_Background); color: var(--Color_Primary);
+            font: 400 16px/1.5 'Open Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+            text-align: center; padding: 24px; box-sizing: border-box;
+        }
+        main   { max-width: 28em; }
+        h1     { font-size: 1.05em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 0.6em; }
+        p      { margin: 0 0 1em; color: var(--Color_Secondary); }
+        a      { color: var(--Color_Primary); }
+        .name  { font-weight: 600; color: var(--Color_Primary); }
+    </style>
+</head>
+
+
+<body>
+    <main>
+        <h1>Noble Architecture</h1>
+        <p id="naIdsShareStatus" role="status" aria-live="polite">Opening the board&hellip;</p>
+        <noscript><p>This link needs JavaScript to open the board. Please enable it and open the link again, or visit <a href="https://www.noble-architecture.com/">noble-architecture.com</a>.</p></noscript>
+    </main>
+
+
+    <script>
+    // =========================================================================
+    // REGION | IdeaSpace Region Share Link Resolver
+    // =========================================================================
+    (function () {
+        'use strict';
+
+        // MODULE CONSTANTS | Where IdeaSpace Is, and What an Id Looks Like
+        // ------------------------------------------------------------
+        var NA_IDS_APP_ADDRESS = 'https://app.noble-architecture.com/ideaspace/';   // <-- Its twin: RegionLinks__Links__AppAddress in IdeaSpace's Ids__RegionLinks__Config__.json
+        var NA_IDS_HOME_URL    = 'https://www.noble-architecture.com/';
+        var NA_IDS_ID_PATTERN  = /^[A-Z]{3}_[0-9a-f]{8}$/;
+        // ------------------------------------------------------------
+
+
+        // HELPER FUNCTION | Say Something on the Page (Text Nodes, Never Markup)
+        // ------------------------------------------------------------
+        function Na__IdsShareResolver__Say(before, name, after, withHomeLink) {
+            var status = document.getElementById('naIdsShareStatus');
+            if (!status) return;
+            while (status.firstChild) status.removeChild(status.firstChild);
+            status.appendChild(document.createTextNode(before));
+            if (name) {
+                var mark = document.createElement('span');
+                mark.className = 'name';
+                mark.appendChild(document.createTextNode(name));
+                status.appendChild(mark);
+            }
+            status.appendChild(document.createTextNode(after || ''));
+            if (withHomeLink) {
+                var link = document.createElement('a');
+                link.href = NA_IDS_HOME_URL;
+                link.appendChild(document.createTextNode('noble-architecture.com'));
+                status.appendChild(document.createTextNode(' '));
+                status.appendChild(link);
+            }
+        }
+        // ------------------------------------------------------------
+
+
+        // HELPER FUNCTION | The Query's Tokens, Decoded, Each as { name, value, bare }
+        // ------------------------------------------------------------
+        function Na__IdsShareResolver__Tokens() {
+            var search = (window.location.search || '').replace(/^\?/, '');
+            var out = [];
+            if (search === '') return out;
+            var parts = search.split('&');
+            for (var i = 0; i < parts.length; i++) {
+                if (parts[i] === '') continue;
+                var at    = parts[i].indexOf('=');
+                var name  = at === -1 ? parts[i] : parts[i].slice(0, at);
+                var value = at === -1 ? '' : parts[i].slice(at + 1);
+                try { name = decodeURIComponent(name.replace(/\+/g, ' ')); value = decodeURIComponent(value.replace(/\+/g, ' ')); }
+                catch (error) { continue; }
+                out.push({ name : name.trim(), value : value.trim(), bare : at === -1 || value === '' });
+            }
+            return out;
+        }
+        // ------------------------------------------------------------
+
+
+        // HELPER FUNCTION | Read the Link: { board, region, name }
+        // ------------------------------------------------------------
+        // ?<page id>&r=<region id>&n=<name>, as Copy link to region hands out;
+        // board= and region= are answered too.
+        // ------------------------------------------------------------
+        function Na__IdsShareResolver__Read(tokens) {
+            var out = { board : '', region : '', name : '' };
+            if (tokens.length && tokens[0].bare && NA_IDS_ID_PATTERN.test(tokens[0].name)) out.board = tokens[0].name;
+            for (var i = 0; i < tokens.length; i++) {
+                var token = tokens[i];
+                if ((token.name === 'board' || token.name === 'b') && NA_IDS_ID_PATTERN.test(token.value)) out.board = token.value;
+                if ((token.name === 'region' || token.name === 'r') && NA_IDS_ID_PATTERN.test(token.value)) out.region = token.value;
+                if (token.name === 'n') out.name = token.value.replace(/[^A-Za-z0-9]+/g, ' ').trim().slice(0, 80);
+            }
+            return out;
+        }
+        // ------------------------------------------------------------
+
+
+        // FUNCTION | IdeaSpace's Address, Opened on the Region in View Only
+        // ------------------------------------------------------------
+        function Na__IdsShareResolver__Target(link) {
+            return NA_IDS_APP_ADDRESS +
+                '?board='  + encodeURIComponent(link.board) +
+                (link.region ? '&region=' + encodeURIComponent(link.region) + '&view=1' : '');
+        }
+        // ------------------------------------------------------------
+
+
+        // FUNCTION | Resolve the Address This Page Was Opened With
+        // ------------------------------------------------------------
+        function Na__IdsShareResolver__Run() {
+            var link = Na__IdsShareResolver__Read(Na__IdsShareResolver__Tokens());
+            if (!link.board) {
+                Na__IdsShareResolver__Say('This link does not name an IdeaSpace board. Please check the link you were sent, or visit', '', '', true);
+                return;
+            }
+            if (link.name) Na__IdsShareResolver__Say('Opening ', link.name, '…', false);
+            window.location.replace(Na__IdsShareResolver__Target(link));        // <-- replace, so Back leaves rather than bouncing through here again
+        }
+        // ------------------------------------------------------------
+
+        window.Na__IdsShareResolver = { Tokens : Na__IdsShareResolver__Tokens, Read : Na__IdsShareResolver__Read, Target : Na__IdsShareResolver__Target };
+
+        Na__IdsShareResolver__Run();
+    })();
+    // endregion ===============================================================
+    </script>
+</body>
+</html>
