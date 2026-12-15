@@ -1,0 +1,133 @@
+{
+    "Asset__Id"          : "VVL_07_3501",
+    "Asset__Name"        : "English Ivy",
+    "Asset__Description" : "A tightly clinging evergreen English ivy wall climber with sinuous vertically ascending woody stems, branching creeping runners, crisp angular pointed-leaf clusters and fine leaf-shingle texture. Grows a continuous vertical stem network across stone or brick facades and weaves cleanly around windows.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Climbers",
+        "Identity__Family"         : "350",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "EnglishIvy",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "WallVine",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Box",
+        "Proxy__RingCount"   : 4,
+        "Proxy__SectorCount" : 8
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 0,
+        "Placement__ScaleVariationPercent"  : 14,
+        "Placement__HeightVariationPercent" : 12,
+        "Placement__AlignToPath"            : true,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__Surface"                : "Wall",
+        "Placement__MinSpacingMm"           : 520,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Wall Vines",
+        "Catalogue__Keywords"      : ["wall vine", "climber", "ivy", "english ivy", "evergreen", "wall", "facade", "masonry", "trailing"],
+        "Catalogue__Season"        : "AllYear",
+        "Catalogue__BotanicalName" : "Hedera helix"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 1260,
+        "Size__DepthMm"     : 170,
+        "Size__HeightMm"    : 1480,
+        "Size__JitterShare" : 0.10
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "WallMat",
+        "Masses__CountMin"          : 12,
+        "Masses__CountMax"          : 15,
+        "Masses__ScallopChordMinMm" : 38,
+        "Masses__ScallopChordMaxMm" : 88,
+        "Masses__ScallopDepth"      : 0.54,
+        "Masses__ScallopSkew"       : 1.32,
+        "Masses__TipShare"          : 0.74
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 46,
+        "Clumps__RadiusMaxMm"  : 86,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.68,
+        "Clumps__ReachMin"     : 0.86,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.38,
+        "Clumps__TipShare"     : 0.78,
+        "Clumps__Ellipse"      : 0.16,
+        "Clumps__Wobble"       : 0.025
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.24,
+        "Nubs__RadiusMinMm" : 18,
+        "Nubs__RadiusMaxMm" : 34
+    },
+
+    "Asset__WallVine": {
+        "WallVine__Habit"             : "Ivy",
+        "WallVine__DepthMm"           : 170,
+        "WallVine__CushionInsetShare" : 0.24,
+        "WallVine__FaceMarkShare"     : 0.60,
+        "WallVine__StemCountMin"      : 3,
+        "WallVine__StemCountMax"      : 5,
+        "WallVine__StemWidthMm"       : 22,
+        "WallVine__TendrilCountMin"   : 7,
+        "WallVine__TendrilCountMax"   : 11,
+        "WallVine__FlowerType"        : "None",
+        "WallVine__FlowerCountMin"    : 0,
+        "WallVine__FlowerCountMax"    : 0,
+        "WallVine__RacemeLengthMinMm" : 0,
+        "WallVine__RacemeLengthMaxMm" : 0,
+        "WallVine__FlowerRadiusMinMm" : 0,
+        "WallVine__FlowerRadiusMaxMm" : 0,
+        "WallVine__FlowerSpacing"     : 0,
+        "WallVine__FlowerLodShare"    : 0
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.58,
+        "Line__InteriorSpanDeg" : 94,
+        "Line__TailChance"      : 0.62,
+        "Line__TailMinRad"      : 0.22,
+        "Line__TailMaxRad"      : 0.96,
+        "Line__CurlChance"      : 0.32,
+        "Line__CurlAmount"      : 0.56,
+        "Line__BreakChance"     : 0.08,
+        "Line__CuspHookChance"  : 0.64,
+        "Line__CuspHookMinMm"   : 26,
+        "Line__CuspHookMaxMm"   : 74,
+        "Line__SpurShare"       : 0.38
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

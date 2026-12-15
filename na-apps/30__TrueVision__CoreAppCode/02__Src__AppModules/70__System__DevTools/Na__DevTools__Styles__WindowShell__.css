@@ -1,0 +1,478 @@
+/* =============================================================================
+ * TRUEVISION3D - DEV TOOLS - WINDOW SHELL STYLES
+ * =============================================================================
+ *
+ * FILE       : Na__DevTools__Styles__WindowShell__.css
+ * MODULE     : System - Dev Tools
+ * AUTHOR     : Adam Noble - Noble Architecture
+ * PURPOSE    : Shared frame for windowed Dev Tools panels (Scene Environment,
+ *              Floor Plans, Elevations, Cross Sections, and future tool
+ *              windows): docked floating card or full pop-out window, with the
+ *              Scene Inspector's clean white-and-navy palette
+ * CREATED    : 15-Dec-2026
+ *
+ * DESCRIPTION:
+ * - Linked lazily by Na__DevTools__WindowShell__.js on authoring pages only,
+ *   before any window opens (Na__DevTools__PopOutWindow__ copies the page's
+ *   stylesheets into each popped-out window).
+ * - Everything is scoped under .na-dev-win so nothing outside the tool windows
+ *   changes.
+ * - Panels moved out of the old Dev Tools dropdown (.na-dropdown-menu__panel)
+ *   drop their nested dropdown box chrome when inside .na-dev-win__body, so
+ *   their existing controls breathe cleanly inside the dedicated window.
+ *
+ * -----------------------------------------------------------------------------
+ *
+ * DEVELOPMENT LOG:
+ * 15-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.38)
+ * - Added reusable card field, key-value readout, note and action-bar rules
+ *   (.na-dev-win__note, __kv, __field, __actions) for Camera Tools and future
+ *   windowed Dev Tools panels.
+ *
+ * 15-Dec-2026 - Version 0.0.1 (TrueVision3D v2.190.36)
+ * - Initial build alongside Scene Environment, Floor Plans, Elevations and
+ *   Cross Sections dedicated tool windows.
+ *
+ * ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Tokens and Frame (Docked and Popped Out)
+ * ----------------------------------------------------------------------------- */
+
+    .na-dev-win {
+        --na-dw-ink                        : #172b3a;
+        --na-dw-muted                      : #5c6b78;
+        --na-dw-faint                      : #8995a0;
+        --na-dw-rule                       : rgba(23, 43, 58, 0.12);
+        --na-dw-wash                       : #f5f7f9;
+        --na-dw-hover                      : #f2f5f8;
+        --na-dw-blue                       : #1a7fc4;
+        --na-dw-blue-wash                  : #e8f2fa;
+        --na-dw-red                        : #b3261e;
+
+        position                           : fixed;
+        display                            : flex;
+        flex-direction                     : column;
+        background                         : #ffffff;
+        color                              : var(--na-dw-ink);
+        font-family                        : 'Open Sans', 'Segoe UI', sans-serif;
+        font-size                          : 13px;
+        line-height                        : 1.4;
+        z-index                            : 950;
+        overflow                           : hidden;
+        box-sizing                         : border-box;
+    }
+
+    .na-dev-win[hidden] {
+        display                            : none;
+    }
+
+    .na-dev-win *,
+    .na-dev-win *::before,
+    .na-dev-win *::after {
+        box-sizing                         : border-box;
+    }
+
+    /* DOCKED | Floating card on the Right or Left, clear of the header and tab strip */
+    .na-dev-win.na-dev-win--docked {
+        top                                : calc(var(--Vale_HeaderHeight, 60px) + var(--Vale_LayoutTabStripHeight, 0px) + 74px);
+        bottom                             : 12px;
+        width                              : 440px;
+        min-width                          : 340px;
+        max-width                          : calc(100vw - 24px);
+        border                             : 1px solid rgba(23, 43, 58, 0.08);
+        border-radius                      : 12px;
+        box-shadow                         : 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .na-dev-win.na-dev-win--docked.na-dev-win--right {
+        right                              : 12px;
+    }
+
+    .na-dev-win.na-dev-win--docked.na-dev-win--left {
+        left                               : 12px;
+        bottom                             : 60px;
+    }
+
+    .na-dev-win.na-dev-win--docked.is-folded {
+        bottom                             : auto;
+    }
+
+    .na-dev-win.is-folded > :not(.na-dev-win__head):not(.na-dev-win__resize) {
+        display                            : none;
+    }
+
+    @media (max-width: 768px) {
+        .na-dev-win.na-dev-win--docked {
+            display                        : none;
+        }
+    }
+
+    /* POPPED OUT | Fills its own OS browser window cleanly */
+    .na-dev-win.na-dev-win--window {
+        inset                              : 0;
+        width                              : auto;
+        min-width                          : 0;
+        max-width                          : none;
+        border                             : none;
+        border-radius                      : 0;
+        box-shadow                         : none;
+    }
+
+    /* RESIZE EDGE | Drags the docked panel width */
+    .na-dev-win .na-dev-win__resize {
+        position                           : absolute;
+        top                                : 0;
+        bottom                             : 0;
+        width                              : 6px;
+        cursor                             : ew-resize;
+        z-index                            : 3;
+    }
+
+    .na-dev-win.na-dev-win--right .na-dev-win__resize {
+        left                               : 0;
+    }
+
+    .na-dev-win.na-dev-win--left .na-dev-win__resize {
+        right                              : 0;
+    }
+
+    .na-dev-win .na-dev-win__resize:hover {
+        background                         : var(--na-dw-blue-wash);
+    }
+
+    .na-dev-win.na-dev-win--window .na-dev-win__resize {
+        display                            : none;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Head Bar
+ * ----------------------------------------------------------------------------- */
+
+    .na-dev-win .na-dev-win__head {
+        flex                               : 0 0 44px;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        padding                            : 0 10px 0 14px;
+        border-bottom                      : 1px solid var(--na-dw-rule);
+        background                         : #ffffff;
+        user-select                        : none;
+    }
+
+    .na-dev-win .na-dev-win__title {
+        flex                               : 0 1 auto;
+        min-width                          : 0;
+        padding                            : 0;
+        border                             : none;
+        background                         : none;
+        font                               : inherit;
+        font-size                          : 14px;
+        font-weight                        : 600;
+        color                              : var(--na-dw-ink);
+        text-align                         : left;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        cursor                             : pointer;
+    }
+
+    .na-dev-win .na-dev-win__title::before {
+        content                            : '\25BE';
+        display                            : inline-block;
+        width                              : 14px;
+        color                              : var(--na-dw-muted);
+    }
+
+    .na-dev-win.is-folded .na-dev-win__title::before {
+        content                            : '\25B8';
+    }
+
+    .na-dev-win.na-dev-win--window .na-dev-win__title {
+        cursor                             : default;
+    }
+
+    .na-dev-win.na-dev-win--window .na-dev-win__title::before {
+        content                            : none;
+    }
+
+    .na-dev-win .na-dev-win__subtitle {
+        flex                               : 0 1 auto;
+        min-width                          : 0;
+        font-size                          : 12px;
+        color                              : var(--na-dw-muted);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-dev-win .na-dev-win__subtitle[hidden] {
+        display                            : none;
+    }
+
+    .na-dev-win .na-dev-win__spacer {
+        flex                               : 1 1 auto;
+    }
+
+    .na-dev-win .na-dev-win__head-btn {
+        display                            : inline-flex;
+        align-items                        : center;
+        justify-content                    : center;
+        gap                                : 6px;
+        height                             : 28px;
+        padding                            : 0 8px;
+        border                             : 1px solid var(--na-dw-rule);
+        border-radius                      : 6px;
+        background                         : none;
+        font                               : inherit;
+        font-size                          : 12px;
+        color                              : var(--na-dw-ink);
+        cursor                             : pointer;
+        flex                               : 0 0 auto;
+    }
+
+    .na-dev-win .na-dev-win__head-btn--close {
+        border-color                       : transparent;
+        color                              : var(--na-dw-muted);
+        padding                            : 0 6px;
+    }
+
+    .na-dev-win .na-dev-win__head-btn:hover {
+        background                         : var(--na-dw-hover);
+        color                              : var(--na-dw-ink);
+    }
+
+    .na-dev-win .na-dev-win__head-btn:focus-visible {
+        outline                            : 2px solid var(--na-dw-blue);
+        outline-offset                     : 1px;
+    }
+
+    .na-dev-win .na-dev-win__head-btn[hidden] {
+        display                            : none;
+    }
+
+    .na-dev-win .na-dev-win__head-btn svg {
+        display                            : block;
+        width                              : 16px;
+        height                             : 16px;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Body, Sections and Adopted Dev Panels
+ * ----------------------------------------------------------------------------- */
+
+    .na-dev-win .na-dev-win__body {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        overflow-y                         : auto;
+        overscroll-behavior                : contain;
+        padding                            : 14px 16px 18px;
+        background                         : var(--na-dw-wash);
+        scrollbar-width                    : thin;
+    }
+
+    /* MULTI-SECTION LAYOUT | Clean white cards stacked, or 2 columns when stretched wide */
+    .na-dev-win .na-dev-win__sections {
+        display                            : grid;
+        grid-template-columns              : minmax(0, 1fr);
+        gap                                : 14px;
+        align-items                        : start;
+    }
+
+    @media (min-width: 840px) {
+        .na-dev-win.na-dev-win--window.na-dev-win--wide-grid .na-dev-win__sections {
+            grid-template-columns          : minmax(0, 1fr) minmax(0, 1fr);
+        }
+    }
+
+    .na-dev-win .na-dev-win__section {
+        background                         : #ffffff;
+        border                             : 1px solid var(--na-dw-rule);
+        border-radius                      : 8px;
+        padding                            : 12px 14px 14px;
+    }
+
+    .na-dev-win .na-dev-win__section[hidden] {
+        display                            : none;
+    }
+
+    .na-dev-win .na-dev-win__section-head {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 8px;
+        margin                             : 0 0 10px;
+        padding-bottom                     : 8px;
+        border-bottom                      : 1px solid var(--na-dw-rule);
+        font-size                          : 12px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+        color                              : var(--na-dw-ink);
+    }
+
+    /* SINGLE-PANEL SURFACE | White card for Floor Plans, Elevations, Cross Sections */
+    .na-dev-win .na-dev-win__surface {
+        background                         : #ffffff;
+        border                             : 1px solid var(--na-dw-rule);
+        border-radius                      : 8px;
+        padding                            : 12px 14px 14px;
+    }
+
+    /* ADOPTED DROPDOWN PANEL | Strip old inline dropdown box borders and scroll cap */
+    .na-dev-win .na-dropdown-menu__panel,
+    .na-dev-win .na-pm-dev__panel {
+        display                            : block;
+        position                           : static;
+        margin                             : 0;
+        padding                            : 0;
+        border                             : none;
+        border-radius                      : 0;
+        background                         : transparent;
+        box-shadow                         : none;
+        max-height                         : none;
+        overflow                           : visible;
+    }
+
+    .na-dev-win .na-dropdown-menu__panel:not(.is-open) {
+        display                            : block;
+    }
+
+    /* REUSABLE CARD CONTROLS | Clean typography & alignment for windowed tool cards */
+    .na-dev-win .na-dev-win__note {
+        margin                             : 0 0 10px;
+        font-size                          : 12px;
+        line-height                        : 1.45;
+        color                              : var(--na-dw-muted);
+    }
+
+    .na-dev-win .na-dev-win__kv-list {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 4px;
+        margin                             : 0 0 10px;
+        padding                            : 8px 10px;
+        border-radius                      : 6px;
+        background                         : var(--na-dw-wash);
+    }
+
+    .na-dev-win .na-dev-win__kv {
+        display                            : flex;
+        align-items                        : baseline;
+        justify-content                    : space-between;
+        gap                                : 10px;
+        font-size                          : 12px;
+    }
+
+    .na-dev-win .na-dev-win__kv-label {
+        color                              : var(--na-dw-muted);
+        flex                               : 0 0 auto;
+    }
+
+    .na-dev-win .na-dev-win__kv-val {
+        color                              : var(--na-dw-ink);
+        font-weight                        : 600;
+        font-variant-numeric               : tabular-nums;
+        text-align                         : right;
+        min-width                          : 0;
+    }
+
+    .na-dev-win .na-dev-win__field-row {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        margin-bottom                      : 8px;
+    }
+
+    .na-dev-win .na-dev-win__field-label {
+        flex                               : 1 1 auto;
+        font-size                          : 12.5px;
+        font-weight                        : 600;
+        color                              : var(--na-dw-ink);
+    }
+
+    .na-dev-win .na-dev-win__field-unit {
+        flex                               : 0 0 28px;
+        font-size                          : 12px;
+        color                              : var(--na-dw-muted);
+    }
+
+    .na-dev-win .na-dev-win__field-input {
+        width                              : 104px;
+        height                             : 30px;
+        padding                            : 4px 8px;
+        border                             : 1px solid rgba(23, 43, 58, 0.22);
+        border-radius                      : 5px;
+        background                         : #ffffff;
+        color                              : var(--na-dw-ink);
+        font-family                        : inherit;
+        font-size                          : 12.5px;
+        font-weight                        : 600;
+        font-variant-numeric               : tabular-nums;
+        text-align                         : right;
+    }
+
+    .na-dev-win .na-dev-win__field-input:focus {
+        outline                            : none;
+        border-color                       : var(--na-dw-blue);
+        box-shadow                         : 0 0 0 2px rgba(26, 127, 196, 0.16);
+    }
+
+    .na-dev-win .na-dev-win__actions {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        gap                                : 6px;
+        margin-top                         : 10px;
+    }
+
+    .na-dev-win .na-dev-win__actions .na-pm-dev__btn {
+        flex                               : 1 1 auto;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Footer Status Line (Mirrors Toasts in Popped-Out Windows)
+ * ----------------------------------------------------------------------------- */
+
+    .na-dev-win .na-dev-win__status {
+        flex                               : 0 0 26px;
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 10px;
+        padding                            : 0 14px;
+        border-top                         : 1px solid var(--na-dw-rule);
+        background                         : var(--na-dw-wash);
+        color                              : var(--na-dw-muted);
+        font-size                          : 11.5px;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-dev-win .na-dev-win__status-text {
+        min-width                          : 0;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-dev-win .na-dev-win__status-text.is-said {
+        color                              : var(--na-dw-ink);
+        font-weight                        : 600;
+    }
+
+    .na-dev-win .na-dev-win__status-text.is-failed {
+        color                              : var(--na-dw-red);
+        font-weight                        : 600;
+    }
+
+/* endregion ------------------------------------------------------------------- */

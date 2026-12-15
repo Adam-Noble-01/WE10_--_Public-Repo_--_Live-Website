@@ -421,9 +421,9 @@
                                 min="0"
                                 max="100"
                                 step="1"
-                                value="0"
+                                value="30"
                             />
-                            <span class="na-dropdown-menu__value" id="naVegetationTransparencyValue">0%</span>
+                            <span class="na-dropdown-menu__value" id="naVegetationTransparencyValue">30%</span>
                         </div>
                         <div id="naVegetationDevRows" hidden></div>
                     </div>
@@ -577,7 +577,8 @@
             <ul class="na-dropdown-menu__list">
                 <li class="na-dropdown-menu__item">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naModelToggleButton">
-                        Toggle Model Layers
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__ToolsMenu/Icon__ToolsMenu__ViewModelLayers__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Toggle Model Layers</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel" id="naModelTogglePanel">
@@ -589,90 +590,25 @@
                 </li>
                 <li class="na-dropdown-menu__item">
                     <!-- The Scene Inspector opens docked on the right, or in its own window (72__System__SceneInspector) -->
-                    <button class="na-dropdown-menu__button" id="naSceneInspectorToggle" aria-expanded="false">Scene Inspector</button>
-                </li>
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naSaveCameraSettingsItem" style="display:none;">
-                    <button class="na-dropdown-menu__button" id="naSaveCameraSettingsButton">
-                        Save Camera Settings
+                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naSceneInspectorToggle" aria-expanded="false">
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__SceneInspector__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Scene Inspector</span>
                     </button>
                 </li>
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naOrbitMaxDistanceItem" style="display:none;">
-                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naOrbitMaxDistanceToggle" aria-expanded="false">
-                        Orbit Max Zoom Radius
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                <!-- -------------------------------------------------------- -->
+                <!-- CAMERA TOOLS (localhost only): Start Camera, Orbit Max Zoom Radius, Default View FOVs and Asset Cull Distance -->
+                <!-- @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__CameraTools__Controls__.js -->
+                <!-- -------------------------------------------------------- -->
+                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naCameraToolsDevItem" style="display:none;">
+                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naCameraToolsDevToggle" aria-expanded="false">
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__SaveCameraSettings__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Camera Tools</span>
                     </button>
-                    <div class="na-dropdown-menu__panel" id="naOrbitMaxDistancePanel">
-                        <div class="na-dropdown-menu__panel-title">Orbit Max Zoom Radius</div>
-                        <div class="na-dropdown-menu__panel-row">
-                            <span class="na-dropdown-menu__value">Current:</span>
-                            <span class="na-dropdown-menu__value" id="naOrbitMaxDistanceCurrent">-</span>
-                        </div>
-                        <div class="na-dropdown-menu__panel-row">
-                            <input type="number" id="naOrbitMaxDistanceInput" class="na-pm-dev__input na-pm-dev__input--short" min="1000" step="1000" />
-                            <span class="na-dropdown-menu__value">mm</span>
-                        </div>
-                        <div class="na-pm-dev__actions">
-                            <button class="na-pm-dev__btn" id="naOrbitMaxDistanceApply">Apply Live</button>
-                            <button class="na-pm-dev__btn na-pm-dev__btn--primary" id="naOrbitMaxDistanceSave">Save</button>
-                            <button class="na-pm-dev__btn na-pm-dev__btn--danger" id="naOrbitMaxDistanceClear">Clear</button>
-                        </div>
-
-                        <hr class="na-dropdown-menu__panel-divider" />
-
-                        <div id="naAssetCullDistanceSection" style="display:none;">
-                            <div class="na-dropdown-menu__panel-title">Asset Cull Distance</div>
-                            <div class="na-dropdown-menu__panel-row">
-                                <span class="na-dropdown-menu__value">Current:</span>
-                                <span class="na-dropdown-menu__value" id="naAssetCullDistanceCurrent">-</span>
-                            </div>
-                            <div class="na-dropdown-menu__panel-row">
-                                <span class="na-dropdown-menu__value">Source:</span>
-                                <span class="na-dropdown-menu__value" id="naAssetCullDistanceSource">-</span>
-                            </div>
-                            <div class="na-dropdown-menu__panel-row">
-                                <span class="na-dropdown-menu__value" id="naAssetCullDistanceStats">-</span>
-                            </div>
-                            <div class="na-dropdown-menu__panel-row">
-                                <input type="number" id="naAssetCullDistanceInput" class="na-pm-dev__input na-pm-dev__input--short" min="1000" step="1000" />
-                                <span class="na-dropdown-menu__value">mm</span>
-                            </div>
-                            <div class="na-pm-dev__actions">
-                                <button class="na-pm-dev__btn" id="naAssetCullDistanceApply">Apply Live</button>
-                                <button class="na-pm-dev__btn na-pm-dev__btn--primary" id="naAssetCullDistanceSave">Save</button>
-                                <button class="na-pm-dev__btn na-pm-dev__btn--danger" id="naAssetCullDistanceClear">Clear</button>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naViewModeFovItem" style="display:none;">
-                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naViewModeFovToggle" aria-expanded="false">
-                        Default View FOVs
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
-                    </button>
-                    <div class="na-dropdown-menu__panel" id="naViewModeFovPanel">
-                        <div class="na-dropdown-menu__panel-title">Default Camera FOVs (degrees)</div>
-                        <div class="na-dropdown-menu__panel-row">
-                            <span class="na-dropdown-menu__value">Orbit</span>
-                            <input type="number" id="naViewModeFovOrbitInput" class="na-pm-dev__input na-pm-dev__input--short" min="5" max="120" step="0.5" />
-                        </div>
-                        <div class="na-dropdown-menu__panel-row">
-                            <span class="na-dropdown-menu__value">Walk</span>
-                            <input type="number" id="naViewModeFovWalkInput" class="na-pm-dev__input na-pm-dev__input--short" min="5" max="120" step="0.5" />
-                        </div>
-                        <div class="na-dropdown-menu__panel-row">
-                            <span class="na-dropdown-menu__value">Fly</span>
-                            <input type="number" id="naViewModeFovFlyInput" class="na-pm-dev__input na-pm-dev__input--short" min="5" max="120" step="0.5" />
-                        </div>
-                        <div class="na-pm-dev__actions">
-                            <button class="na-pm-dev__btn" id="naViewModeFovApply">Apply Live</button>
-                            <button class="na-pm-dev__btn na-pm-dev__btn--primary" id="naViewModeFovSave">Save</button>
-                            <button class="na-pm-dev__btn na-pm-dev__btn--danger" id="naViewModeFovClear">Clear</button>
-                        </div>
-                    </div>
                 </li>
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naNavModesDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naNavModesDevToggle" aria-expanded="false">
-                        Navigation Modes
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__NavigationModes__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Navigation Modes</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel" id="naNavModesDevPanel">
@@ -689,65 +625,46 @@
                     </div>
                 </li>
                 <!-- -------------------------------------------------------- -->
-                <!-- PROJECT LIGHTING (localhost only): this project's sun and fill, saved to R2 after a confirm -->
-                <!-- @delegate: ./02__Src__AppModules/06__Scene__LightingEffects/Na__Scene__ProjectLighting__DevMenu__.js -->
+                <!-- SCENE ENVIRONMENT (localhost only): Project Lighting + North Direction in one pop-out window -->
+                <!-- @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneEnvironment__Controls__.js -->
                 <!-- -------------------------------------------------------- -->
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naProjectLightingDevItem" style="display:none;">
-                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naProjectLightingDevToggle" aria-expanded="false">
-                        Project Lighting
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naSceneEnvironmentDevItem" style="display:none;">
+                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naSceneEnvironmentDevToggle" aria-expanded="false">
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__ProjectLighting__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Scene Environment</span>
                     </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naProjectLightingDevPanel">
-                        <!-- Controls generated dynamically by Na__Scene__ProjectLighting__DevMenu__.js -->
-                    </div>
                 </li>
                 <!-- -------------------------------------------------------- -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naPmDevEditorItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naPmDevEditorToggle" aria-expanded="false">
-                        Presentation Scenes
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__PresentationScenes__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Presentation Scenes</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naPmDevEditorPanel">
                         <!-- Scene rows generated dynamically by Na__PresentationMode__DevMenu__SceneEditor.js -->
                     </div>
                 </li>
+                <!-- @delegate: ./02__Src__AppModules/42__System__FloorPlanViews/Na__FloorPlan__DevMenu__Editor__.js -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naFloorPlanDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naFloorPlanDevToggle" aria-expanded="false">
-                        Floor Plans
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__FloorPlans__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Floor Plans</span>
                     </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naFloorPlanDevPanel">
-                        <!-- Plan rows generated dynamically by Na__FloorPlan__DevMenu__Editor__.js -->
-                    </div>
                 </li>
+                <!-- @delegate: ./02__Src__AppModules/45__System__ElevationViews/Na__Elevation__DevMenu__Editor__.js -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naElevationDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naElevationDevToggle" aria-expanded="false">
-                        Elevations
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__Elevations__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Elevations</span>
                     </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naElevationDevPanel">
-                        <!-- Elevation rows generated dynamically by Na__Elevation__DevMenu__Editor__.js -->
-                    </div>
                 </li>
                 <!-- @delegate: ./02__Src__AppModules/48__System__CrossSectionViews/Na__CrossSection__DevMenu__Editor__.js -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naCrossSectionDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naCrossSectionDevToggle" aria-expanded="false">
-                        Cross Sections
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__CrossSections__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Cross Sections</span>
                     </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naCrossSectionDevPanel">
-                        <!-- Placeholder panel generated by Na__CrossSection__DevMenu__Editor__.js - the system itself is not built yet -->
-                    </div>
-                </li>
-                <!-- @delegate: ./02__Src__AppModules/46__System__NorthDirection/Na__North__DevMenu__Editor__.js -->
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naNorthDevItem" style="display:none;">
-                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naNorthDevToggle" aria-expanded="false">
-                        North Direction
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
-                    </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naNorthDevPanel">
-                        <!-- Compass controls generated dynamically by Na__North__DevMenu__Editor__.js -->
-                    </div>
                 </li>
                 <!-- -------------------------------------------------------- -->
                 <!-- ASSETS (localhost only): entourage, vegetation and furnishings, nested, each with its own switch (v2.185.0, from ValeVision 3D) -->
@@ -755,7 +672,8 @@
                 <!-- @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__AssetsSection__DevControls__.js -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naAssetsDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naAssetsDevToggle" aria-expanded="false">
-                        Assets
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__Assets__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Assets</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel na-assets-dev" id="naAssetsDevPanel">
@@ -797,20 +715,11 @@
                     </div>
                 </li>
                 <!-- -------------------------------------------------------- -->
-                <!-- @delegate: ./02__Src__AppModules/50__System__ProjectedLinework/Na__ProjectedLinework__DevMenu__Controls__.js -->
-                <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naProjectedLineworkDevItem" style="display:none;">
-                    <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naProjectedLineworkDevToggle" aria-expanded="false">
-                        Projected Linework
-                        <span class="na-dropdown-menu__subarrow">&#9662;</span>
-                    </button>
-                    <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naProjectedLineworkDevPanel">
-                        <!-- Controls generated dynamically by Na__ProjectedLinework__DevMenu__Controls__.js -->
-                    </div>
-                </li>
                 <!-- @delegate: ./02__Src__AppModules/51__System__LayoutEditor/70__DevTools__DevMenu/Na__LayoutEditor__DevMenu__Controls__.js -->
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naLayoutEditorDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naLayoutEditorDevToggle" aria-expanded="false">
-                        Layout Editor
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__LayoutEditor__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Layout Editor</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel na-pm-dev__panel" id="naLayoutEditorDevPanel">
@@ -819,7 +728,8 @@
                 </li>
                 <li class="na-dropdown-menu__item na-dropdown-menu__item--localhost-only" id="naCacheStorageDevItem" style="display:none;">
                     <button class="na-dropdown-menu__button na-dropdown-menu__button--has-submenu" id="naCacheStorageDevToggle" aria-expanded="false">
-                        Cache &amp; Storage
+                        <img class="na-dropdown-menu__btn-icon" src="01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/Icon__DevMenu__CacheAndStorage__.svg" alt="" />
+                        <span class="na-dropdown-menu__btn-label">Cache &amp; Storage</span>
                         <span class="na-dropdown-menu__subarrow">&#9662;</span>
                     </button>
                     <div class="na-dropdown-menu__panel" id="naCacheStorageDevPanel">
@@ -1069,7 +979,6 @@
     import { Na__AppConfig__LoadConfig, Na__AppConfig__LoadHotkeysConfig } from './02__Src__AppModules/01__AppCore/Na__AppConfig__Loader.js';
     import { Na__UiFeature__InitializeCameraLensControls } from './02__Src__AppModules/11__CameraUtils/Na__UiFeature__CameraLens__Controls.js';
     import { Na__UiFeature__InitializeImageExportControls } from './02__Src__AppModules/30__System__ImageExport/Na__UiFeature__ImageExport__Controls.js';
-    import { Na__UiFeature__InitializeSaveCameraButton } from './02__Src__AppModules/11__CameraUtils/Na__UiFeature__SaveCameraSettings.js';
     import { Na__UiFeature__InitializeLocalhostDevMenu } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__DevMenu__LocalhostOnly.js';
     import { Na__UiFeature__InitializeSceneInspector } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneInspector__Controls.js';
     import { Na__UiFeature__InitializeCacheAndStorageDevControls } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__DevMenu__CacheAndStorage__Controls.js';
@@ -1102,10 +1011,8 @@
     import { Na__CameraStartState__ResetView } from './02__Src__AppModules/10__NavigationAndCameras/Na__Camera__ProjectStartState.js';
     import { Na__UiFeature__InitializeNavigationHelpPanel, Na__UiFeature__OpenNavigationHelpPanel } from './02__Src__AppModules/10__NavigationAndCameras/Na__UiFeature__NavigationHelpPanel__Controls.js';
     import { Na__UiFeature__InitializeNavigationModesDevControls } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__NavigationModes__DevControls.js';
-    import { Na__ProjLightDev__Initialize } from './02__Src__AppModules/06__Scene__LightingEffects/Na__Scene__ProjectLighting__DevMenu__.js';
-    import { Na__UiFeature__InitializeOrbitMaxDistanceDevControls } from './02__Src__AppModules/11__CameraUtils/Na__UiFeature__OrbitMaxDistance__DevControls.js';
-    import { Na__UiFeature__InitializeAssetCullDistanceDevControls } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__AssetCullDistance__DevControls.js';
-    import { Na__UiFeature__InitializeViewModeFovDevControls } from './02__Src__AppModules/11__CameraUtils/Na__UiFeature__ViewModeFov__DevControls.js';
+    import { Na__UiFeature__InitializeSceneEnvironment } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneEnvironment__Controls__.js';
+    import { Na__UiFeature__InitializeCameraTools } from './02__Src__AppModules/70__System__DevTools/Na__UiFeature__CameraTools__Controls__.js';
     import { Na__PresentationMode__UI__InitializeSceneCarousel, Na__PresentationMode__UI__GoToNextScene, Na__PresentationMode__UI__GoToPreviousScene, Na__PresentationMode__UI__IsCarouselVisible, Na__PresentationMode__UI__GoToSceneAtIndex } from './02__Src__AppModules/21__System__PresentationMode/Na__PresentationMode__UI__SceneCarousel.js';
     import { Na__PresentationMode__UI__InitializeSceneGroupSelector } from './02__Src__AppModules/21__System__PresentationMode/Na__PresentationMode__UI__SceneGroupSelector__.js';
     import { Na__Feature__PhoneUi__Initialize } from './02__Src__AppModules/65__Feature__PhoneUi/Na__Feature__PhoneUi__.js';
@@ -1127,7 +1034,6 @@
     import { Na__PlCfg__SetAppConfig } from './02__Src__AppModules/50__System__ProjectedLinework/Na__ProjectedLinework__ConfigAccess__.js';
     import { Na__PlOverlay__Initialize } from './02__Src__AppModules/50__System__ProjectedLinework/Na__ProjectedLinework__SvgOverlay__.js';
     import { Na__PlPipe__Initialize } from './02__Src__AppModules/50__System__ProjectedLinework/Na__ProjectedLinework__Pipeline__.js';
-    import { Na__ProjectedLinework__DevMenu__Initialize } from './02__Src__AppModules/50__System__ProjectedLinework/Na__ProjectedLinework__DevMenu__Controls__.js';
     import { Na__LeMode__Initialize } from './02__Src__AppModules/51__System__LayoutEditor/05__Core__ModeController/Na__LayoutEditor__ModeController__.js';
     import { Na__LeTabs__Initialize } from './02__Src__AppModules/51__System__LayoutEditor/05__Core__ModeController/Na__LayoutEditor__TabStrip__.js';
     import { Na__LayoutEditor__DevMenu__Initialize } from './02__Src__AppModules/51__System__LayoutEditor/70__DevTools__DevMenu/Na__LayoutEditor__DevMenu__Controls__.js';
@@ -1143,7 +1049,6 @@
     import { Na__PlaneOverlay__Initialize } from './02__Src__AppModules/47__System__DrawingPlanes/Na__DrawingPlanes__Overlay__.js';
     import { Na__PlaneGrip__Initialize } from './02__Src__AppModules/47__System__DrawingPlanes/Na__DrawingPlanes__Grip__.js';
     import { Na__PlaneUi__Initialize } from './02__Src__AppModules/47__System__DrawingPlanes/Na__DrawingPlanes__DevMenu__Controls__.js';
-    import { Na__North__DevMenu__Initialize } from './02__Src__AppModules/46__System__NorthDirection/Na__North__DevMenu__Editor__.js';
     import { Na__NorthGizmo__Initialize } from './02__Src__AppModules/46__System__NorthDirection/Na__North__CompassGizmo__.js';
     import { Na__Vegetation__Initialize } from './02__Src__AppModules/24__System__Vegetation/Na__Vegetation__.js';
     import { Na__Entourage__Initialize } from './02__Src__AppModules/28__System__Entourage/Na__Entourage__.js';
@@ -1956,7 +1861,6 @@
     });
     // @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__DevMenu__CacheAndStorage__Controls.js
     Na__UiFeature__InitializeCacheAndStorageDevControls();                       // <-- Localhost-only cache bust / full reset
-    Na__UiFeature__InitializeSaveCameraButton(Na__Camera__Main, Na__Controls__Orbit, Na__UiFeature__ShowToast);
     // ------------------------------------------------------------
 
 
@@ -2055,12 +1959,11 @@
     Na__DrawView__MaterialPreset__Initialize({ modelRoot : Na__ModelGroup__Root });
     // ------------------------------------------------------------
 
-    // PROJECTED LINEWORK | Config, overlay, pipeline and Dev section (re-alignment Phase D)
+    // PROJECTED LINEWORK | Config, overlay and pipeline (drives Floor Plans, Elevations and Layout Editor)
     // @delegate: ./02__Src__AppModules/50__System__ProjectedLinework/
     Na__PlCfg__SetAppConfig(Na__AppConfig__Data);                               // <-- Main config overrides the exclusion tokens
     Na__PlOverlay__Initialize({ canvas : Na__Renderer__Main.domElement });
     Na__PlPipe__Initialize({ modelRoot : Na__ModelGroup__Root });
-    Na__ProjectedLinework__DevMenu__Initialize({ modelRoot : Na__ModelGroup__Root, showToast : Na__UiFeature__ShowToast });
     // ------------------------------------------------------------
 
     // LAYOUT EDITOR | Sheets, tab strip and Dev section (re-alignment Phase E)
@@ -2113,7 +2016,7 @@
             camera    : Na__Camera__Main,
             showToast : Na__UiFeature__ShowToast
         });
-        Na__CrossSection__DevMenu__Initialize();                // <-- Placeholder panel under Elevations; a section is an elevation whose type is Section until that system is built
+        Na__CrossSection__DevMenu__Initialize({ showToast : Na__UiFeature__ShowToast });   // <-- Placeholder window; a section is an elevation whose type is Section until that system is built
     });
 
     // NORTH DIRECTION | Draw a compass in the 3D view; elevations and drawing titles are named by it
@@ -2163,7 +2066,6 @@
         getPipeline : () => Na__AppFlow__PipelineRef.current,
         showToast   : Na__UiFeature__ShowToast
     });
-    Na__North__DevMenu__Initialize({ modelRoot : Na__ModelGroup__Root, showToast : Na__UiFeature__ShowToast });   // <-- Authoring only; a saved north is read without it
 
     // LIVE COLLABORATION | Agents working alongside Adam, as in IdeaSpace (v2.190.23)
     // @delegate: ./02__Src__AppModules/73__System__LiveCollaboration/Na__LiveCollab__.js
@@ -2194,14 +2096,19 @@
         }
     });
 
-    // DEV MENU | Project Lighting (localhost-only, save to R2 after a confirm)
+    // DEV MENU | Scene Environment Window (Project Lighting + North Direction, authoring only)
     // ------------------------------------------------------------
-    // @delegate: ./02__Src__AppModules/06__Scene__LightingEffects/Na__Scene__ProjectLighting__DevMenu__.js
-    // The module guards itself. The project's lighting itself is read by the
-    // loading sequence for everyone, clients included.
-    Na__ProjLightDev__Initialize({ showToast : Na__UiFeature__ShowToast });
+    // @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneEnvironment__Controls__.js
+    // The module guards itself (Na__DevGate__IsAuthoringEnabled). Saved lighting
+    // and north direction are read by the loading sequence for clients without it.
+    Na__UiFeature__InitializeSceneEnvironment({
+        modelRoot : Na__ModelGroup__Root,
+        showToast : Na__UiFeature__ShowToast
+    });
 
-    // @delegate: ./02__Src__AppModules/11__CameraUtils/Na__UiFeature__OrbitMaxDistance__DevControls.js
+    // DEV MENU | Camera Tools Window (Start Camera, Orbit Max, Default FOVs, Asset Cull Distance)
+    // ------------------------------------------------------------
+    // @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__CameraTools__Controls__.js
     const Na__OrbitMaxTouchMultiplier = (Number.isFinite(Na__Navmode__ConfigIpad.Navmode__IpadControls__OrbitMaxDistanceMultiplier)
         && Na__Navmode__ConfigIpad.Navmode__IpadControls__OrbitMaxDistanceMultiplier > 0)
         ? Na__Navmode__ConfigIpad.Navmode__IpadControls__OrbitMaxDistanceMultiplier
@@ -2209,27 +2116,10 @@
     const Na__OrbitMaxDefaultMm = Na__Device__UseTouchControls
         ? Na__Navmode__ConfigIpad.Navmode__IpadControls__OrbitMaxDistanceMm * Na__OrbitMaxTouchMultiplier
         : Na__Navmode__ConfigMouse.Navmode__MouseControls__OrbitMaxDistanceMm;
-    Na__UiFeature__InitializeOrbitMaxDistanceDevControls({
-        controls             : Na__Controls__Orbit,
-        defaultMaxDistanceMm : Na__OrbitMaxDefaultMm,
-        showToast            : Na__UiFeature__ShowToast
-    });
-
-    // @delegate: ./02__Src__AppModules/70__System__DevTools/Na__UiFeature__AssetCullDistance__DevControls.js
-    // Sits under a divider inside the Orbit Max Zoom Radius panel; the default
-    // it restores on Clear is the AppConfig distance, matching the culling
-    // engine's own fallback when the config key is absent.
     const Na__AssetCullDefaultMm = (Na__Config__DistanceCulling
         && Number.isFinite(Na__Config__DistanceCulling.RenderEffect__DistanceCulling__CullDistanceMm))
         ? Na__Config__DistanceCulling.RenderEffect__DistanceCulling__CullDistanceMm
         : 15000;                                                 // <-- Engine fallback (15 m)
-    Na__UiFeature__InitializeAssetCullDistanceDevControls({
-        camera                : Na__Camera__Main,
-        defaultCullDistanceMm : Na__AssetCullDefaultMm,
-        showToast             : Na__UiFeature__ShowToast
-    });
-
-    // @delegate: ./02__Src__AppModules/11__CameraUtils/Na__UiFeature__ViewModeFov__DevControls.js
     const Na__MasterFovs = {
         orbitDeg : (Na__Config__CameraDefault && Na__Config__CameraDefault.Camera__DefaultMisc && Number.isFinite(Na__Config__CameraDefault.Camera__DefaultMisc.Camera__DefaultMisc__Fov))
             ? Na__Config__CameraDefault.Camera__DefaultMisc.Camera__DefaultMisc__Fov
@@ -2237,10 +2127,13 @@
         walkDeg  : Na__Config__WalkMode ? Na__Config__WalkMode.Navmode__WalkMode__HorizontalFovDeg : undefined,  // <-- Master walk FOV
         flyDeg   : Na__Config__FlyMode  ? Na__Config__FlyMode.Navmode__FlyMode__HorizontalFovDeg   : undefined   // <-- Master fly FOV
     };
-    Na__UiFeature__InitializeViewModeFovDevControls({
-        camera     : Na__Camera__Main,
-        masterFovs : Na__MasterFovs,
-        showToast  : Na__UiFeature__ShowToast
+    Na__UiFeature__InitializeCameraTools({
+        camera                : Na__Camera__Main,
+        controls              : Na__Controls__Orbit,
+        defaultMaxDistanceMm  : Na__OrbitMaxDefaultMm,
+        defaultCullDistanceMm : Na__AssetCullDefaultMm,
+        masterFovs            : Na__MasterFovs,
+        showToast             : Na__UiFeature__ShowToast
     });
 
     // UPDATE DEV CHECKBOXES once project data loads (async timing)

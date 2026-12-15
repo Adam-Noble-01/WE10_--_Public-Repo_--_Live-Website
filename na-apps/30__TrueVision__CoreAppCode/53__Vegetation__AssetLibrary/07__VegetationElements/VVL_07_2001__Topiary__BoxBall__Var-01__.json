@@ -42,6 +42,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Topiary",
         "Catalogue__Keywords"      : ["ornamental", "topiary", "ball", "clipped", "formal", "accent"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null

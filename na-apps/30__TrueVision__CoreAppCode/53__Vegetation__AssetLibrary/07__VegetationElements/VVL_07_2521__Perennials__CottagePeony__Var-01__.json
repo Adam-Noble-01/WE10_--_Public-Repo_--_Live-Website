@@ -1,0 +1,130 @@
+{
+    "Asset__Id"          : "VVL_07_2521",
+    "Asset__Name"        : "Cottage Peony",
+    "Asset__Description" : "A lush English country cottage peony: a rounded mound of deeply divided pointed foliage crowned with generous ruffled cup blooms, central stamen rings and tight round buds tucked beside them. For front-to-mid borders and gravel path edges beside garden rooms. Drawn from Adam's reference photos, 15-Dec-2026.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Perennials",
+        "Identity__Family"         : "252",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "CottagePeony",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "CottagePerennial",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 4,
+        "Proxy__SectorCount" : 10
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 12,
+        "Placement__HeightVariationPercent" : 10,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 580,
+        "Placement__DefaultWeight"          : 18
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Bedding Plants",
+        "Catalogue__Keywords"      : ["peony", "cottage", "anemone", "perennial", "bedding", "flowering", "white", "border"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Paeonia lactiflora"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 820,
+        "Size__DepthMm"     : 760,
+        "Size__HeightMm"    : 780,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Mound",
+        "Masses__CountMin"          : 4,
+        "Masses__CountMax"          : 6,
+        "Masses__ScallopChordMinMm" : 28,
+        "Masses__ScallopChordMaxMm" : 84,
+        "Masses__ScallopDepth"      : 0.46,
+        "Masses__ScallopSkew"       : 1.25,
+        "Masses__TipShare"          : 0.60
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 22,
+        "Clumps__RadiusMaxMm"  : 44,
+        "Clumps__Skew"         : 1.12,
+        "Clumps__Spacing"      : 0.92,
+        "Clumps__ReachMin"     : 0.94,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.38,
+        "Clumps__TipShare"     : 0.86,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.38,
+        "Nubs__RadiusMinMm" : 10,
+        "Nubs__RadiusMaxMm" : 20
+    },
+
+    "Asset__Perennial": {
+        "Perennial__Habit"              : "Peony",
+        "Perennial__CushionWidthShare"  : 0.92,
+        "Perennial__CushionHeightShare" : 0.62,
+        "Perennial__StemCountMin"       : 17,
+        "Perennial__StemCountMax"       : 21,
+        "Perennial__StemWidthMm"        : 5.5,
+        "Perennial__Splay"              : 0.92,
+        "Perennial__TopMinShare"        : 0.24,
+        "Perennial__BloomRadiusMinMm"   : 56,
+        "Perennial__BloomRadiusMaxMm"   : 82,
+        "Perennial__SpireLengthMinMm"   : 0,
+        "Perennial__SpireLengthMaxMm"   : 0,
+        "Perennial__BloomSpacing"       : 0.82,
+        "Perennial__EyeShare"           : 0.31,
+        "Perennial__BudShare"           : 0.40,
+        "Perennial__BloomLodShare"      : 1.12
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.32,
+        "Line__InteriorSpanDeg" : 84,
+        "Line__TailChance"      : 0.50,
+        "Line__TailMinRad"      : 0.25,
+        "Line__TailMaxRad"      : 0.94,
+        "Line__CurlChance"      : 0.30,
+        "Line__CurlAmount"      : 0.60,
+        "Line__BreakChance"     : 0.05,
+        "Line__CuspHookChance"  : 0.46,
+        "Line__CuspHookMinMm"   : 18,
+        "Line__CuspHookMaxMm"   : 58,
+        "Line__SpurShare"       : 0.34
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

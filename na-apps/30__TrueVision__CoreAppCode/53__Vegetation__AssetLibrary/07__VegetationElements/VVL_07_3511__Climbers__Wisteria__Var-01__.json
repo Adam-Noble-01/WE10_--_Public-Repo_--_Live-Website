@@ -1,0 +1,133 @@
+{
+    "Asset__Id"          : "VVL_07_3511",
+    "Asset__Name"        : "Wisteria",
+    "Asset__Description" : "A romantic country-house wall wisteria with gnarled twining woody stems, billowing pinnate foliage standing proud of the masonry, and abundant pendulous flower racemes cascading gracefully downward around windows and conservatories.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Climbers",
+        "Identity__Family"         : "351",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "Wisteria",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "WallVine",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Box",
+        "Proxy__RingCount"   : 4,
+        "Proxy__SectorCount" : 8
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 0,
+        "Placement__ScaleVariationPercent"  : 14,
+        "Placement__HeightVariationPercent" : 12,
+        "Placement__AlignToPath"            : true,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__Surface"                : "Wall",
+        "Placement__MinSpacingMm"           : 580,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Wall Vines",
+        "Catalogue__Keywords"      : ["wall vine", "climber", "wisteria", "flowering", "raceme", "cascading", "wall", "facade", "conservatory"],
+        "Catalogue__Season"        : "Spring",
+        "Catalogue__BotanicalName" : "Wisteria sinensis"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 1580,
+        "Size__DepthMm"     : 360,
+        "Size__HeightMm"    : 1820,
+        "Size__JitterShare" : 0.10
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "WallMat",
+        "Masses__CountMin"          : 7,
+        "Masses__CountMax"          : 9,
+        "Masses__ScallopChordMinMm" : 50,
+        "Masses__ScallopChordMaxMm" : 122,
+        "Masses__ScallopDepth"      : 0.48,
+        "Masses__ScallopSkew"       : 1.28,
+        "Masses__TipShare"          : 0.44
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 58,
+        "Clumps__RadiusMaxMm"  : 108,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.82,
+        "Clumps__ReachMin"     : 0.88,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.28,
+        "Clumps__TipShare"     : 0.44,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.22,
+        "Nubs__RadiusMinMm" : 22,
+        "Nubs__RadiusMaxMm" : 40
+    },
+
+    "Asset__WallVine": {
+        "WallVine__Habit"             : "Wisteria",
+        "WallVine__DepthMm"           : 360,
+        "WallVine__CushionInsetShare" : 0.22,
+        "WallVine__FaceMarkShare"     : 0.22,
+        "WallVine__StemCountMin"      : 2,
+        "WallVine__StemCountMax"      : 3,
+        "WallVine__StemWidthMm"       : 62,
+        "WallVine__TendrilCountMin"   : 4,
+        "WallVine__TendrilCountMax"   : 6,
+        "WallVine__FlowerType"        : "Raceme",
+        "WallVine__FlowerCountMin"    : 11,
+        "WallVine__FlowerCountMax"    : 15,
+        "WallVine__RacemeLengthMinMm" : 340,
+        "WallVine__RacemeLengthMaxMm" : 580,
+        "WallVine__FlowerRadiusMinMm" : 38,
+        "WallVine__FlowerRadiusMaxMm" : 52,
+        "WallVine__FlowerSpacing"     : 1.15,
+        "WallVine__FlowerLodShare"    : 1.15
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.28,
+        "Line__InteriorSpanDeg" : 84,
+        "Line__TailChance"      : 0.54,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.02,
+        "Line__CurlChance"      : 0.26,
+        "Line__CurlAmount"      : 0.55,
+        "Line__BreakChance"     : 0.10,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 32,
+        "Line__CuspHookMaxMm"   : 92,
+        "Line__SpurShare"       : 0.28
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

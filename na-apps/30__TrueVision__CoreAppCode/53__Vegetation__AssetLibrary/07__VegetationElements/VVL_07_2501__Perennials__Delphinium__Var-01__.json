@@ -1,0 +1,130 @@
+{
+    "Asset__Id"          : "VVL_07_2501",
+    "Asset__Name"        : "Delphinium",
+    "Asset__Description" : "A classic British country cottage perennial: deeply lobed basal leaves sending up five to seven tall, stately tapering flower spires packed with ruffled florets. For the middle and back of herbaceous borders beside Vale orangeries and garden rooms. Drawn from Adam's reference photos, 15-Dec-2026.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Perennials",
+        "Identity__Family"         : "250",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "Delphinium",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "CottagePerennial",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 5,
+        "Proxy__SectorCount" : 10
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 12,
+        "Placement__HeightVariationPercent" : 12,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 500,
+        "Placement__DefaultWeight"          : 15
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Bedding Plants",
+        "Catalogue__Keywords"      : ["delphinium", "cottage", "perennial", "bedding", "spire", "flowering", "tall", "border"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Delphinium elatum"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 780,
+        "Size__DepthMm"     : 720,
+        "Size__HeightMm"    : 1480,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Mound",
+        "Masses__CountMin"          : 4,
+        "Masses__CountMax"          : 6,
+        "Masses__ScallopChordMinMm" : 28,
+        "Masses__ScallopChordMaxMm" : 80,
+        "Masses__ScallopDepth"      : 0.46,
+        "Masses__ScallopSkew"       : 1.25,
+        "Masses__TipShare"          : 0.62
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 24,
+        "Clumps__RadiusMaxMm"  : 46,
+        "Clumps__Skew"         : 1.15,
+        "Clumps__Spacing"      : 0.92,
+        "Clumps__ReachMin"     : 0.94,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.38,
+        "Clumps__TipShare"     : 0.84,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.34,
+        "Nubs__RadiusMinMm" : 10,
+        "Nubs__RadiusMaxMm" : 20
+    },
+
+    "Asset__Perennial": {
+        "Perennial__Habit"              : "Delphinium",
+        "Perennial__CushionWidthShare"  : 0.88,
+        "Perennial__CushionHeightShare" : 0.30,
+        "Perennial__StemCountMin"       : 7,
+        "Perennial__StemCountMax"       : 9,
+        "Perennial__StemWidthMm"        : 9,
+        "Perennial__Splay"              : 0.84,
+        "Perennial__TopMinShare"        : 0.56,
+        "Perennial__BloomRadiusMinMm"   : 38,
+        "Perennial__BloomRadiusMaxMm"   : 54,
+        "Perennial__SpireLengthMinMm"   : 440,
+        "Perennial__SpireLengthMaxMm"   : 740,
+        "Perennial__BloomSpacing"       : 0.88,
+        "Perennial__EyeShare"           : 0.24,
+        "Perennial__BudShare"           : 0.52,
+        "Perennial__BloomLodShare"      : 1.15
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.22,
+        "Line__InteriorSpanDeg" : 78,
+        "Line__TailChance"      : 0.46,
+        "Line__TailMinRad"      : 0.25,
+        "Line__TailMaxRad"      : 0.90,
+        "Line__CurlChance"      : 0.28,
+        "Line__CurlAmount"      : 0.58,
+        "Line__BreakChance"     : 0.05,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 16,
+        "Line__CuspHookMaxMm"   : 52,
+        "Line__SpurShare"       : 0.34
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 3,
+        "Tufts__CountMax"     : 4,
+        "Tufts__HeightMinMm"  : 180,
+        "Tufts__HeightMaxMm"  : 280,
+        "Tufts__BladesMin"    : 3,
+        "Tufts__BladesMax"    : 4,
+        "Tufts__BladeWidthMm" : 16
+    }
+}

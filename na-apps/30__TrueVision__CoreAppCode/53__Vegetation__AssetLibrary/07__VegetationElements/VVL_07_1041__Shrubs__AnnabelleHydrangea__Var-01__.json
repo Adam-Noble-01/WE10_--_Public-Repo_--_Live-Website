@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Shrubs",
         "Catalogue__Keywords"      : ["ornamental", "flowering", "hydrangea", "annabelle", "white", "mound", "border", "planter"],
         "Catalogue__Season"        : "Summer",
         "Catalogue__BotanicalName" : "Hydrangea arborescens 'Annabelle'"

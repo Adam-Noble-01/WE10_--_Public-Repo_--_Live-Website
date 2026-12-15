@@ -30,6 +30,20 @@
 # -----------------------------------------------------------------------------
 #
 # DEVELOPMENT LOG:
+# 15-Dec-2026 - Version 1.6.0 (ValeVision3D v2.99.53, TrueVision3D v2.190.41)
+# - CottagePerennial block (Asset__Perennial) and min/max range checks.
+#
+# 15-Dec-2026 - Version 1.5.0 (ValeVision3D v2.99.51)
+# - WallVine block, min/max range and WallMat layout checks, plus optional Asset__Surface
+#   ('Wall') carried in the index for Wall Vines so tools recognise wall-clinging assets.
+#
+# 15-Dec-2026 - Version 1.4.0 (ValeVision3D v2.99.47, TrueVision3D v2.190.32)
+# - LandscapeTree and ConiferTree block, min/max range and layout checks.
+#
+# 15-Dec-2026 - Version 1.3.0 (ValeVision3D v2.99.49)
+# - Index carries Asset__Category from Asset__Catalogue.Catalogue__Category (falling
+#   back to Type__Label when omitted) for Asset Browser category grouping and pills.
+#
 # 14-Dec-2026 - Version 1.2.0 (ValeVision3D v2.99.39, TrueVision3D v2.190.24)
 # - CanopyTree block and range checks: requires Asset__Tree, checks Asset__Tree and optional
 #   Asset__Fruit min/max pairs, and warns when Masses__Layout is not Crown.
@@ -69,6 +83,10 @@ NA__VEGLIB__GENERATOR_BLOCKS = {
     "GrassFountain": "Asset__Fountain",
     "MultiStem": "Asset__Stems",
     "CanopyTree": "Asset__Tree",
+    "LandscapeTree": "Asset__Tree",
+    "ConiferTree": "Asset__Conifer",
+    "WallVine": "Asset__WallVine",
+    "CottagePerennial": "Asset__Perennial",
 }
 NA__VEGLIB__OPTIONAL_PAIRS = [
     ("Asset__Heads", "Heads__CountMin", "Heads__CountMax"),
@@ -88,6 +106,17 @@ NA__VEGLIB__OPTIONAL_PAIRS = [
     ("Asset__Fruit", "Fruit__CountMin", "Fruit__CountMax"),
     ("Asset__Fruit", "Fruit__RadiusMinMm", "Fruit__RadiusMaxMm"),
     ("Asset__Fruit", "Fruit__LowShare", "Fruit__HighShare"),
+    ("Asset__Conifer", "Conifer__TrunkWidthMinMm", "Conifer__TrunkWidthMaxMm"),
+    ("Asset__Conifer", "Conifer__TierCountMin", "Conifer__TierCountMax"),
+    ("Asset__Conifer", "Conifer__BranchesPerTierMin", "Conifer__BranchesPerTierMax"),
+    ("Asset__WallVine", "WallVine__StemCountMin", "WallVine__StemCountMax"),
+    ("Asset__WallVine", "WallVine__TendrilCountMin", "WallVine__TendrilCountMax"),
+    ("Asset__WallVine", "WallVine__FlowerCountMin", "WallVine__FlowerCountMax"),
+    ("Asset__WallVine", "WallVine__RacemeLengthMinMm", "WallVine__RacemeLengthMaxMm"),
+    ("Asset__WallVine", "WallVine__FlowerRadiusMinMm", "WallVine__FlowerRadiusMaxMm"),
+    ("Asset__Perennial", "Perennial__StemCountMin", "Perennial__StemCountMax"),
+    ("Asset__Perennial", "Perennial__BloomRadiusMinMm", "Perennial__BloomRadiusMaxMm"),
+    ("Asset__Perennial", "Perennial__SpireLengthMinMm", "Perennial__SpireLengthMaxMm"),
 ]
 
 # endregion -------------------------------------------------------------------
@@ -296,6 +325,12 @@ def Na__VegLibTool__Validate():
             warnings.append("%s: MultiStem lays its canopy out as a vase whatever Masses__Layout says: say Vase" % where)
         if generator["Generator__Name"] == "CanopyTree" and asset["Asset__Masses"]["Masses__Layout"] != "Crown":
             warnings.append("%s: CanopyTree lays its canopy out as a crown whatever Masses__Layout says: say Crown" % where)
+        if generator["Generator__Name"] == "LandscapeTree" and asset["Asset__Masses"]["Masses__Layout"] != "Crown":
+            warnings.append("%s: LandscapeTree lays its canopy out as a crown whatever Masses__Layout says: say Crown" % where)
+        if generator["Generator__Name"] == "ConiferTree" and asset["Asset__Masses"]["Masses__Layout"] != "Conifer":
+            warnings.append("%s: ConiferTree lays its canopy out as a conifer whatever Masses__Layout says: say Conifer" % where)
+        if generator["Generator__Name"] == "WallVine" and asset["Asset__Masses"]["Masses__Layout"] != "WallMat":
+            warnings.append("%s: WallVine lays its foliage out as a wall mat whatever Masses__Layout says: say WallMat" % where)
 
     # THE INDEX | Stale is a warning: `index` puts it right
     if os.path.isfile(os.path.join(NA__VEGLIB__ROOT, NA__VEGLIB__INDEX)):
@@ -323,18 +358,26 @@ def Na__VegLibTool__IndexText():
         size = asset["Asset__Size"]
         collection = collections.get(identity["Identity__CollectionCode"], {})
         label = next((row["Type__Label"] for row in collection.get("Collection__Types", []) if row["Type__Name"] == identity["Identity__Type"]), identity["Identity__Type"])
-        rows.append({
+        catalogue = asset.get("Asset__Catalogue", {})
+        category = catalogue.get("Catalogue__Category") or label
+        placement = asset.get("Asset__Placement", {})
+        surface = placement.get("Placement__Surface", "Ground")
+        entry = {
             "Asset__Id": asset["Asset__Id"],
             "Asset__Name": asset["Asset__Name"],
             "Asset__File": rel,
             "Asset__CollectionLabel": collection.get("Collection__Label", ""),
             "Asset__TypeLabel": label,
+            "Asset__Category": category,
             "Asset__Status": asset["Asset__Meta"]["Meta__Status"],
             "Asset__Version": asset["Asset__Meta"]["Meta__Version"],
             "Asset__WidthMm": size["Size__WidthMm"],
             "Asset__HeightMm": size["Size__HeightMm"],
-            "Asset__Keywords": asset["Asset__Catalogue"]["Catalogue__Keywords"],
-        })
+            "Asset__Keywords": catalogue["Catalogue__Keywords"],
+        }
+        if surface != "Ground":
+            entry["Asset__Surface"] = surface
+        rows.append(entry)
     document = {
         "VegetationLibrary__Index__Meta": {
             "Meta__Description": "Generated by Na__Vegetation__BuildUtil__Library__.py index: never edit by hand. Nothing lists a directory on the server, so an asset not listed here does not exist as far as the app knows."

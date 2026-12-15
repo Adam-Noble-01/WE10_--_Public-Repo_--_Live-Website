@@ -303,7 +303,8 @@
             const isAuto  = Na__ElevName__IsAuto(elevation);
             const derived = Na__ElevName__Derive(elevation);
 
-            if (document.activeElement !== input) input.value = elevation.Elevation__Name;   // <-- Never rewrite a box somebody is typing in
+            const activeDoc = input.ownerDocument || document;
+            if (activeDoc.activeElement !== input) input.value = elevation.Elevation__Name;   // <-- Never rewrite a box somebody is typing in
             input.title = isAuto
                 ? 'Named from the way it faces. Type over it to give it a name of its own - "Coach House East Elevation". '
                   + 'Also the label on its carousel card.'

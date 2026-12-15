@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Trees",
         "Catalogue__Keywords"      : ["tree", "fruit", "plum", "orchard", "deciduous", "goblet", "oval", "border", "background"],
         "Catalogue__Season"        : "Summer",
         "Catalogue__BotanicalName" : "Prunus domestica"

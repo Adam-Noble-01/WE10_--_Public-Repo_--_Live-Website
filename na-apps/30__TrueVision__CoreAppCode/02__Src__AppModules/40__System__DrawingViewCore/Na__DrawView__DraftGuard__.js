@@ -349,10 +349,13 @@
     // for Keep Editing. The accordion asks this before its slot moves; a
     // panel asks it before closing or adding a drawing.
     // ------------------------------------------------------------
-    async function Na__DrawDraft__ConfirmLeave() {
+    async function Na__DrawDraft__ConfirmLeave(hostDocument) {
         const draft = Na__DrawDraft__Active;
         if (!draft || !Na__DrawDraft__IsDirty()) return true;
 
+        const targetDoc = hostDocument
+            || (draft.owner && typeof draft.owner.getHostDocument === 'function' ? draft.owner.getHostDocument() : null)
+            || undefined;
         const name = Na__DrawDraft__ActiveName();
         const discard = await Na__PresentationMode__DevMenu__Confirm({
             title         : 'Discard the changes to "' + name + '"?',
@@ -362,7 +365,8 @@
             details       : Na__DrawDraft__Describe(),
             confirmLabel  : 'Discard Changes',
             cancelLabel   : 'Keep Editing',
-            isDestructive : true
+            isDestructive : true,
+            hostDocument  : targetDoc
         });
         if (!discard) return false;
 
@@ -440,7 +444,7 @@
     Na__DrawData__RegisterPayloadGuard(Na__DrawDraft__GuardPayload);
 
     // The accordion asks before its slot moves...
-    Na__DrawFold__SetChangeGuard(() => Na__DrawDraft__ConfirmLeave());
+    Na__DrawFold__SetChangeGuard((nextId, currentId, hostDocument) => Na__DrawDraft__ConfirmLeave(hostDocument));
 
     // ...and says when it has: the draft follows the open row. A draft still
     // changed at this point was moved past on purpose (a delete, a project

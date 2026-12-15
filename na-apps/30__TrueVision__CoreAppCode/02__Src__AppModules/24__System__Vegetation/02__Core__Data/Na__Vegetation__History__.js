@@ -36,6 +36,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+// - Vegetation__SceneData__Shadows joins the undo snapshot so toggling Vegetation Shadows
+//   in Visual Settings undoes and redoes cleanly.
+//
+// 15-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.35, ValeVision3D v2.99.46)
+// - Vegetation__SceneData__Patches joins the undo snapshot so painted areas undo and redo
+//   in lockstep with their plants.
+//
 // 04-Nov-2026 - Version 1.0.0 (ValeVision3D v2.85.0)
 // - Initial build: Stage 4 of ValeVision__PLAN__VegetationSystem__.md.
 //
@@ -51,10 +59,12 @@
     const Na__VegHist__EVENT      = 'na-vegetation-history-changed';
     const Na__VegHist__MERGE_MS   = 900;                                       // <-- Pushes with one label this close together are one step
     const Na__VegHist__KEYS       = [
+        'Vegetation__SceneData__Shadows',
         'Vegetation__SceneData__LineRules',
         'Vegetation__SceneData__Assets',
         'Vegetation__SceneData__Palettes',
         'Vegetation__SceneData__Paths',
+        'Vegetation__SceneData__Patches',
         'Vegetation__SceneData__Plops',
         'Vegetation__SceneData__Tools'
     ];

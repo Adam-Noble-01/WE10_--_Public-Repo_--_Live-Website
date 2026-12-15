@@ -626,5 +626,12 @@
         "Na__Hotkeys__Ui__LabelEditor"            : "Enter keeps a plan label being typed, Escape abandons it",
         "Na__Hotkeys__Ui__MetresSuffix"           : "m typed after a number in a millimetre box (Depth Fog) reads it as metres"
 
+    },
+
+    "Na__Hotkeys__Pointer__Reference" : {
+
+        "Na__Hotkeys__Pointer__Reference__Description" : "Modifiers held through a drag or wheel scroll, read off the pointer as it moves. They stay in their modules and are listed here for reference only.",
+        "Na__Hotkeys__Pointer__VegetationBrushAdjust"  : "Vegetation Brush Tool: Shift + middle mouse drag or scroll adjusts brush area; Ctrl + Shift + middle mouse drag or scroll adjusts falloff"
+
     }
 }

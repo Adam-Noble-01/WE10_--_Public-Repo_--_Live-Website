@@ -32,6 +32,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.50)
+// - Added middle-mouse drag look (button 1) with Windows autoscroll/auxclick
+//   suppression, window blur release, and Na__FlyModeDesktop__SetLeftDragLookBlocked
+//   so left-painting tools (Vegetation Brush) can paint with LMB while users
+//   look around freely with the middle mouse button (matching Orbit's MMB swap).
+//
 // 02-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.12)
 // - THE KEYS COME FROM THE HOTKEY FILE (Adam, 02-Dec-2026). The key state
 //   records only keys the file binds to Fly; the six motions and the boost
@@ -126,9 +132,11 @@
     // Every pointer-lock path is still present and gated on this one flag.
     // ------------------------------------------------------------
     // let Na__FlyModeDesktop__DragLookEnabled               = false;      // <-- ORIGINAL: pointer lock, hidden cursor, free look
-    let Na__FlyModeDesktop__DragLookEnabled                  = true;       // <-- CURRENT : left-click drag to look
-    let Na__FlyModeDesktop__IsDragLooking                    = false;      // <-- Left button currently held
+    let Na__FlyModeDesktop__DragLookEnabled                  = true;       // <-- CURRENT : left-click or middle-click drag to look
+    let Na__FlyModeDesktop__IsDragLooking                    = false;      // <-- Look drag currently held
     let Na__FlyModeDesktop__DragPointerId                    = null;       // <-- Pointer that owns the look drag
+    let Na__FlyModeDesktop__DragButton                       = null;       // <-- Mouse button (0 = left, 1 = middle) owning the drag
+    let Na__FlyModeDesktop__LeftDragLookBlocked              = false;      // <-- True while a left-painting tool (e.g. Vegetation Brush) owns LMB
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -279,6 +287,7 @@
     function Na__FlyModeDesktop__OnCanvasClick() {
         if (!Na__FlyModeDesktop__Active) return;
         if (Na__FlyModeDesktop__DragLookEnabled) return;                  // <-- Drag look never grabs the pointer
+        if (Na__FlyModeDesktop__LeftDragLookBlocked) return;              // <-- Painting tool owns canvas clicks
         if (Na__FlyModeDesktop__PointerLocked) return;
 
         if (Na__FlyModeDesktop__DomElement && Na__FlyModeDesktop__DomElement.requestPointerLock) {
@@ -288,15 +297,46 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Begin a Look Drag
+    // HELPER FUNCTION | Suppress Browser Middle-Click Autoscroll on Drag Look
+    // ------------------------------------------------------------
+    function Na__FlyModeDesktop__OnMouseDown(event) {
+        if (!Na__FlyModeDesktop__Active)          return;
+        if (!Na__FlyModeDesktop__DragLookEnabled) return;
+        if (event.button !== 1)                   return;
+        event.preventDefault();                                           // <-- Stops Windows middle-click autoscroll circle
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Suppress Middle-Click Auxclick After a Middle-Drag Look
+    // ------------------------------------------------------------
+    function Na__FlyModeDesktop__OnAuxClick(event) {
+        if (!Na__FlyModeDesktop__Active)          return;
+        if (!Na__FlyModeDesktop__DragLookEnabled) return;
+        if (event.button !== 1)                   return;
+        event.preventDefault();
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Begin a Look Drag (Left Button, or Middle Button Always)
     // ------------------------------------------------------------
     function Na__FlyModeDesktop__OnDragLookStart(event) {
         if (!Na__FlyModeDesktop__Active)          return;
         if (!Na__FlyModeDesktop__DragLookEnabled) return;
-        if (event.button !== 0)                   return;                 // <-- Left button only
+
+        const isLeft   = (event.button === 0);
+        const isMiddle = (event.button === 1);
+        if (!isLeft && !isMiddle) return;
+        if (isLeft && Na__FlyModeDesktop__LeftDragLookBlocked) return;    // <-- Left button owned by an active painting tool
+
+        if (isMiddle) {
+            event.preventDefault();                                       // <-- Keep middle drag from triggering browser autoscroll
+        }
 
         Na__FlyModeDesktop__IsDragLooking = true;
         Na__FlyModeDesktop__DragPointerId = event.pointerId;
+        Na__FlyModeDesktop__DragButton    = event.button;
 
         // Capture so a fast drag that leaves the canvas keeps turning the view
         // rather than stopping dead at the edge.
@@ -311,15 +351,34 @@
     // ------------------------------------------------------------
     function Na__FlyModeDesktop__OnDragLookEnd(event) {
         if (!Na__FlyModeDesktop__IsDragLooking) return;
-        if (event && Na__FlyModeDesktop__DragPointerId !== null
+        const isPointerEvent = Boolean(event && typeof event.pointerId === 'number');
+        if (isPointerEvent && Na__FlyModeDesktop__DragPointerId !== null
             && event.pointerId !== Na__FlyModeDesktop__DragPointerId) return;
 
+        const pointerId = isPointerEvent ? event.pointerId : Na__FlyModeDesktop__DragPointerId;
         Na__FlyModeDesktop__IsDragLooking = false;
 
-        if (event && Na__FlyModeDesktop__DomElement && Na__FlyModeDesktop__DomElement.releasePointerCapture) {
-            try { Na__FlyModeDesktop__DomElement.releasePointerCapture(event.pointerId); } catch (releaseError) { /* already released */ }
+        if (pointerId !== null && Na__FlyModeDesktop__DomElement && Na__FlyModeDesktop__DomElement.releasePointerCapture) {
+            try { Na__FlyModeDesktop__DomElement.releasePointerCapture(pointerId); } catch (releaseError) { /* already released */ }
         }
         Na__FlyModeDesktop__DragPointerId = null;
+        Na__FlyModeDesktop__DragButton    = null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Block or Restore Left-Button Drag Look While a Painting Tool Owns LMB
+    // ------------------------------------------------------------
+    // Persists across Activate/Deactivate so entering Fly with a left-painting
+    // tool already armed keeps LMB for painting and leaves middle mouse to look.
+    // ------------------------------------------------------------
+    function Na__FlyModeDesktop__SetLeftDragLookBlocked(blocked) {
+        Na__FlyModeDesktop__LeftDragLookBlocked = Boolean(blocked);
+        if (Na__FlyModeDesktop__LeftDragLookBlocked
+            && Na__FlyModeDesktop__IsDragLooking
+            && Na__FlyModeDesktop__DragButton === 0) {
+            Na__FlyModeDesktop__OnDragLookEnd();
+        }
     }
     // ------------------------------------------------------------
 
@@ -375,9 +434,12 @@
         document.addEventListener('pointerlockchange', Na__FlyModeDesktop__OnPointerLockChange);
         domElement.addEventListener('click', Na__FlyModeDesktop__OnCanvasClick);
 
+        domElement.addEventListener('mousedown',     Na__FlyModeDesktop__OnMouseDown);
+        domElement.addEventListener('auxclick',      Na__FlyModeDesktop__OnAuxClick);
         domElement.addEventListener('pointerdown',   Na__FlyModeDesktop__OnDragLookStart);
         window.addEventListener('pointerup',         Na__FlyModeDesktop__OnDragLookEnd);
         window.addEventListener('pointercancel',     Na__FlyModeDesktop__OnDragLookEnd);
+        window.addEventListener('blur',              Na__FlyModeDesktop__OnDragLookEnd);
 
         if (!Na__FlyModeDesktop__DragLookEnabled && domElement.requestPointerLock) {
             domElement.requestPointerLock();
@@ -401,13 +463,17 @@
 
         if (Na__FlyModeDesktop__DomElement) {
             Na__FlyModeDesktop__DomElement.removeEventListener('click', Na__FlyModeDesktop__OnCanvasClick);
+            Na__FlyModeDesktop__DomElement.removeEventListener('mousedown', Na__FlyModeDesktop__OnMouseDown);
+            Na__FlyModeDesktop__DomElement.removeEventListener('auxclick', Na__FlyModeDesktop__OnAuxClick);
             Na__FlyModeDesktop__DomElement.removeEventListener('pointerdown', Na__FlyModeDesktop__OnDragLookStart);
         }
         window.removeEventListener('pointerup',     Na__FlyModeDesktop__OnDragLookEnd);
         window.removeEventListener('pointercancel', Na__FlyModeDesktop__OnDragLookEnd);
+        window.removeEventListener('blur',          Na__FlyModeDesktop__OnDragLookEnd);
 
         Na__FlyModeDesktop__IsDragLooking = false;
         Na__FlyModeDesktop__DragPointerId = null;
+        Na__FlyModeDesktop__DragButton    = null;
 
         if (document.pointerLockElement) {
             document.exitPointerLock();
@@ -437,7 +503,8 @@
     export {
         Na__FlyModeDesktop__Activate,
         Na__FlyModeDesktop__Deactivate,
-        Na__FlyModeDesktop__SetDragLookEnabled
+        Na__FlyModeDesktop__SetDragLookEnabled,
+        Na__FlyModeDesktop__SetLeftDragLookBlocked
     };
     // ------------------------------------------------------------
 

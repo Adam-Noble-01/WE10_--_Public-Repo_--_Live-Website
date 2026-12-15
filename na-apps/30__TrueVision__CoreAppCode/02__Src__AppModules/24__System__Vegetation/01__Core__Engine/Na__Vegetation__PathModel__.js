@@ -56,17 +56,21 @@
 //
 // -----------------------------------------------------------------------------
 //
-// PORT NOTE:
-// - Ported from   : ValeVision3D 24__System__Vegetation/01__Core__Engine/Na__Vegetation__PathModel__.js (ValeVision3D v2.98.6)
-// - Ported on     : 15-Nov-2026 for TrueVision3D v2.185.0
-// - Parity        : identical (header, console prefix and the Entourage folder's number apart)
-// - Divergences   : none in behaviour. Entourage is 28__System__Entourage in TrueVision (its 23
-//                   is Scene Sync); the vegetation and entourage READMEs list what differs around it.
-// - Back-port     : n/a (this IS the port).
-//
-// -----------------------------------------------------------------------------
-//
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.4.0 (ValeVision3D v2.99.55)
+// - Continuous intertwined climbing stems for Wall Vine paths (Na__VegPath__WallVineRuns):
+//   splits multi-face paths at wall corners or long intervals, weaves 2-3 intertwined
+//   woody trunks/canes continuously along the drawn 3D path with branching lateral shoots,
+//   and emits Vegetation__Plop__StemsMm so Wisteria garlands and Climbing Rose arches
+//   read as real continuous climbing vines rather than disconnected blobs.
+//
+// 15-Dec-2026 - Version 1.3.0 (ValeVision3D v2.99.55)
+// - Wall Vine paths (Vegetation__Path__Surface === 'Wall' + Vegetation__Path__PointNormals):
+//   interpolates wall normals along 3D vertical/diagonal/corner paths, offsets sideOffset
+//   in the wall tangent plane, emits Vegetation__Plop__WallNormal and wall-facing YawDeg,
+//   and supports 3D segment distance in InsertIndex(pointsMm, point, is3D). Ground paths
+//   remain bit-for-bit unchanged.
+//
 // 05-Nov-2026 - Version 1.2.0 (ValeVision3D v2.89.0)
 // - A single plant of a path can be swapped, scaled or removed, with no other plant moving. Cloud
 //   Sync's Python is a port of this: change both.
@@ -85,10 +89,15 @@
 // REGION | Module Imports
 // -----------------------------------------------------------------------------
 
-    // MODULE IMPORTS | Seeded Numbers and Palette Draws
+    // MODULE IMPORTS | Seeded Numbers, Palette Draws and Wall Math
     // ------------------------------------------------------------
     import { Na__VegRand__Create } from './Na__Vegetation__Random__.js';
-    import { Na__VegBrush__DrawItem } from './Na__Vegetation__BrushModel__.js';
+    import {
+        Na__VegBrush__DrawItem,
+        Na__VegBrush__NormalArray,
+        Na__VegBrush__WallBasis,
+        Na__VegBrush__WallYawDeg
+    } from './Na__Vegetation__BrushModel__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -152,23 +161,46 @@
 
     // FUNCTION | The Line a Path Follows, and How Far Along Each Point Is
     // ------------------------------------------------------------
-    // Returns { points : [[x, y, z]...], lengths : [0, ...], total }. Straight is
-    // the points themselves. Curved passes through them.
+    // Returns { points : [[x, y, z]...], lengths : [0, ...], total, normals? }. Straight is
+    // the points themselves. Curved passes through them. When pointNormals is supplied (wall
+    // paths), per-sample unit normals are interpolated alongside the points.
     // ------------------------------------------------------------
-    function Na__VegPath__Line(pointsMm, curved) {
-        const given = (pointsMm || []).filter((p) => Array.isArray(p) && p.length >= 3);
-        let points = given;
+    function Na__VegPath__Line(pointsMm, curved, pointNormals) {
+        const rawPts   = Array.isArray(pointsMm) ? pointsMm : [];
+        const hasNorms = Array.isArray(pointNormals) && pointNormals.length >= rawPts.length && rawPts.length > 0;
+        const given    = [];
+        const givenN   = hasNorms ? [] : null;
+        for (let i = 0; i < rawPts.length; i++) {
+            const p = rawPts[i];
+            if (!Array.isArray(p) || p.length < 3) continue;
+            given.push(p);
+            if (hasNorms) givenN.push(Na__VegBrush__NormalArray(pointNormals[i]) || [0, 0, 1]);
+        }
+        let points  = given;
+        let normals = givenN;
         if (curved && given.length > 2) {
-            points = [];
+            points  = [];
+            normals = hasNorms ? [] : null;
             for (let i = 0; i < given.length - 1; i++) {
                 const p1 = given[i], p2 = given[i + 1];
                 const p0 = i > 0 ? given[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1], 2 * p1[2] - p2[2]];
                 const p3 = i + 2 < given.length ? given[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1], 2 * p2[2] - p1[2]];
                 const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
                 const steps = Math.max(2, Math.min(Na__VegPath__CURVE_MAX_STEPS, Math.ceil(chord / Na__VegPath__CURVE_STEP_MM)));
-                for (let s = 0; s < steps; s++) points.push(Na__VegPath__CurvePoint(p0, p1, p2, p3, s / steps));
+                for (let s = 0; s < steps; s++) {
+                    const frac = s / steps;
+                    points.push(Na__VegPath__CurvePoint(p0, p1, p2, p3, frac));
+                    if (hasNorms) {
+                        const na = givenN[i], nb = givenN[i + 1];
+                        const nx = na[0] + (nb[0] - na[0]) * frac;
+                        const ny = na[1] + (nb[1] - na[1]) * frac;
+                        const nz = na[2] + (nb[2] - na[2]) * frac;
+                        normals.push(Na__VegBrush__NormalArray([nx, ny, nz]) || na);
+                    }
+                }
             }
             points.push(given[given.length - 1]);
+            if (hasNorms) normals.push(givenN[givenN.length - 1]);
         }
         const lengths = [0];
         let total = 0;
@@ -176,18 +208,18 @@
             total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1], points[i][2] - points[i - 1][2]);
             lengths.push(total);
         }
-        return { points, lengths, total };
+        return normals ? { points, lengths, total, normals } : { points, lengths, total };
     }
     // ------------------------------------------------------------
 
 
     // FUNCTION | Where a Line Is at a Distance Along It, and Which Way It Runs
     // ------------------------------------------------------------
-    // Returns { x, y, z, dx, dz } with (dx, dz) a level unit direction. A stretch of
-    // line going straight up keeps the direction of the last one that went anywhere.
+    // Returns { x, y, z, dx, dz, tx, ty, tz, wallNormal? } with (dx, dz) a level unit direction
+    // and (tx, ty, tz) the 3D unit tangent.
     // ------------------------------------------------------------
     function Na__VegPath__AtDistance(line, distance) {
-        const { points, lengths, total } = line;
+        const { points, lengths, total, normals } = line;
         const d = Math.max(0, Math.min(total, distance));
         let i = 1;
         while (i < lengths.length - 1 && lengths[i] < d) i++;
@@ -202,7 +234,27 @@
             if (level > 1e-6) { dx = ex / level; dz = ez / level; }
         }
         if (dx === 0 && dz === 0) dx = 1;
-        return { x : a[0] + (b[0] - a[0]) * t, y : a[1] + (b[1] - a[1]) * t, z : a[2] + (b[2] - a[2]) * t, dx, dz };
+
+        const segDx = b[0] - a[0], segDy = b[1] - a[1], segDz = b[2] - a[2];
+        const segLen = Math.hypot(segDx, segDy, segDz);
+        const tx = segLen > 1e-6 ? segDx / segLen : dx;
+        const ty = segLen > 1e-6 ? segDy / segLen : 0;
+        const tz = segLen > 1e-6 ? segDz / segLen : dz;
+
+        const out = {
+            x : a[0] + segDx * t,
+            y : a[1] + segDy * t,
+            z : a[2] + segDz * t,
+            dx, dz, tx, ty, tz
+        };
+        if (normals && normals.length >= points.length) {
+            const na = normals[i - 1], nb = normals[i];
+            const nx = na[0] + (nb[0] - na[0]) * t;
+            const ny = na[1] + (nb[1] - na[1]) * t;
+            const nz = na[2] + (nb[2] - na[2]) * t;
+            out.wallNormal = Na__VegBrush__NormalArray([nx, ny, nz]) || na;
+        }
+        return out;
     }
     // ------------------------------------------------------------
 
@@ -266,6 +318,236 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Continuous Intertwined Climbing Stem Runs Along a 3D Wall Path
+    // ------------------------------------------------------------
+    // Partitions the 3D wall path into coplanar facade runs (splitting at > 35 deg corners
+    // or every ~4.2 m with seamless overlap), weaves 2-3 continuous intertwined woody stems
+    // along the entire drawn curve, sprouts organic lateral shoots/bough spurs, and emits
+    // WallVine plops carrying Vegetation__Plop__StemsMm.
+    // ------------------------------------------------------------
+    function Na__VegPath__WallVineRuns(path, line, usable, rules, recipeOf) {
+        const pathSeed   = path.Vegetation__Path__Seed || 1;
+        const pathZoom   = path.Vegetation__Path__PlantScale > 0 ? path.Vegetation__Path__PlantScale : 1;
+        const sideOffset = rules.Vegetation__PathAdvanced__SideOffsetMm || 0;
+        const depthFit   = rules.Vegetation__PathAdvanced__DepthAcrossMm || 0;
+        const changes    = path.Vegetation__Path__PlantChanges || null;
+
+        // 1. SAMPLE THE 3D WALL PATH EVENLY (~220 mm INTERVALS)
+        const stepMm   = 220;
+        const nSamples = Math.max(2, Math.min(220, Math.ceil(line.total / stepMm)));
+        const samples  = [];
+        for (let i = 0; i <= nSamples; i++) {
+            const d  = (line.total * i) / nSamples;
+            const sp = Na__VegPath__AtDistance(line, d);
+            samples.push({
+                x      : sp.x,
+                y      : sp.y,
+                z      : sp.z,
+                normal : sp.wallNormal || [0, 0, 1],
+                dist   : d
+            });
+        }
+
+        // 2. PARTITION INTO COPLANAR WALL-FACE RUNS (MAX ~4.2 m WITH 360 mm SEAMLESS OVERLAP)
+        const MAX_RUN_MM = 4200;
+        const runs = [];
+        let runStart = 0;
+        for (let i = 1; i < samples.length; i++) {
+            const n0  = samples[runStart].normal;
+            const ni  = samples[i].normal;
+            const dot = n0[0] * ni[0] + n0[1] * ni[1] + n0[2] * ni[2];
+            const len = samples[i].dist - samples[runStart].dist;
+            const cornerTurn = dot < 0.82;
+            const tooLong    = len >= MAX_RUN_MM && i < samples.length - 2;
+            if (cornerTurn || tooLong) {
+                runs.push({
+                    samples  : samples.slice(runStart, i + 1),
+                    normal   : n0,
+                    isFirst  : runs.length === 0,
+                    isLast   : false
+                });
+                // Overlap by 2 samples (~440 mm) on straight length splits so stems join seamlessly!
+                runStart = cornerTurn ? i : Math.max(runStart + 1, i - 2);
+            }
+        }
+        if (runStart < samples.length - 1) {
+            runs.push({
+                samples : samples.slice(runStart),
+                normal  : samples[runStart].normal,
+                isFirst : runs.length === 0,
+                isLast  : true
+            });
+        } else if (runs.length > 0) {
+            runs[runs.length - 1].isLast = true;
+        }
+
+        const plants = [];
+        for (let r = 0; r < runs.length; r++) {
+            const run    = runs[r];
+            const rng    = Na__VegRand__Create(Na__VegPath__PlantSeed(pathSeed, r));
+            let item     = Na__VegBrush__DrawItem(usable, rng.next());
+            const change = changes ? changes[String(r + 1)] : null;
+            if (change && change.Vegetation__PlantChange__Removed === true) continue;
+            if (change && change.Vegetation__PlantChange__AssetId && recipeOf) {
+                const swapped = recipeOf(change.Vegetation__PlantChange__AssetId);
+                if (swapped) item = Object.assign({}, item, { assetId : change.Vegetation__PlantChange__AssetId, recipe : swapped });
+            }
+            const recipe = item.recipe;
+            const vine   = recipe.Asset__WallVine || {};
+            const habit  = vine.WallVine__Habit || 'Ivy';
+            const isWist = habit === 'Wisteria';
+            const isRose = habit === 'Rose';
+            const stemW  = Math.max(16, vine.WallVine__StemWidthMm || 24);
+            let zoom     = pathZoom * (item.scale > 0 ? item.scale : 1);
+            if (change && change.Vegetation__PlantChange__Scale > 0) {
+                zoom = Math.round(zoom * change.Vegetation__PlantChange__Scale * 1000) / 1000;
+            }
+            const depthMm = depthFit > 0 ? depthFit / zoom : ((recipe.Asset__Size && recipe.Asset__Size.Size__DepthMm) || 260);
+
+            // PROJECT RUN SAMPLES INTO LOCAL WALL-FACE (u, v) COORDINATES
+            const b  = Na__VegBrush__WallBasis(run.normal);
+            const p0 = run.samples[0];
+            const uv = [];
+            let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+            for (let i = 0; i < run.samples.length; i++) {
+                const s  = run.samples[i];
+                const dx = s.x - p0.x, dy = s.y - p0.y, dz = s.z - p0.z;
+                const u  = dx * b.ux + dy * b.uy + dz * b.uz;
+                const v  = dx * b.vx + dy * b.vy + dz * b.vz;
+                uv.push({ u, v, dist : s.dist });
+            }
+
+            // WEAVE 2-3 CONTINUOUS INTERTWINED CLIMBING STEMS ALONG THE DRAWN PATH CURVE
+            const nMains   = isWist ? 2 : 3;
+            const rawStems = [];
+            const swayBase = Math.max(isWist ? 72 : (isRose ? 102 : 70), sideOffset * 1.10);
+            const runStartFrac = uv[0].dist / Math.max(1, line.total);
+            const runEndFrac   = uv[uv.length - 1].dist / Math.max(1, line.total);
+
+            for (let m = 0; m < nMains; m++) {
+                const phase = (m / nMains) * Math.PI * 2 + rng.range(-0.4, 0.4);
+                const freq  = (isWist ? 0.0048 : 0.0042) * rng.range(0.85, 1.18);
+                const amp   = swayBase * (m === 0 ? rng.range(0.62, 0.92) : rng.range(1.00, 1.48)) * zoom;
+                const bias  = (nMains > 1 ? ((m / (nMains - 1)) - 0.5) : 0) * Math.min(185, swayBase * 1.42) * zoom;
+                const pts   = [];
+
+                for (let i = 0; i < uv.length; i++) {
+                    const prev = uv[Math.max(0, i - 1)];
+                    const next = uv[Math.min(uv.length - 1, i + 1)];
+                    const tx   = next.u - prev.u, ty = next.v - prev.v;
+                    const tLen = Math.hypot(tx, ty) || 1;
+                    const nu   = -ty / tLen, nv = tx / tLen;
+                    const wv   = Math.sin(uv[i].dist * freq + phase) * amp + bias;
+                    pts.push([uv[i].u + nu * wv, uv[i].v + nv * wv]);
+                }
+
+                const wScale = (m === 0 ? 1.16 : (m === 1 ? 0.80 : 0.68)) * (isRose ? 1.15 : 1.0);
+                const wBase  = stemW * wScale;
+                const w0     = Math.max(8, Math.round(wBase * (1.0 - 0.48 * runStartFrac)));
+                const w1     = Math.max(6, Math.round(wBase * (1.0 - 0.62 * runEndFrac)));
+                rawStems.push({
+                    pts,
+                    w0,
+                    w1,
+                    m : 1,
+                    r : (run.isFirst && m < 2) ? 1 : 0,
+                    b : run.isFirst ? (isWist ? 0.22 : (isRose ? 0.12 : 0.09)) : 0,
+                    t : run.isLast ? (habit === 'Ivy' ? 0.10 : 0.0) : 0
+                });
+            }
+
+            // BRANCH ORGANIC LATERAL SHOOTS & BOUGH SPURS OFF THE MAIN PATH STEMS
+            const branchStep = Math.max(250, Math.min(410, (path.Vegetation__Path__SpacingMm || 520) * 0.48));
+            let nextDist = uv[0].dist + (run.isFirst ? (isWist ? 840 : 420) : 140);
+            let bSide    = rng.chance(0.5) ? 1 : -1;
+            for (let i = 1; i < uv.length - 1; i++) {
+                if (uv[i].dist < nextDist) continue;
+                nextDist = uv[i].dist + branchStep * rng.range(0.75, 1.20);
+
+                const prev = uv[Math.max(0, i - 1)];
+                const next = uv[Math.min(uv.length - 1, i + 1)];
+                const tdx  = next.u - prev.u, tdy = next.v - prev.v;
+                const tLen = Math.hypot(tdx, tdy) || 1;
+                const tx   = tdx / tLen, ty = tdy / tLen;
+                const nx   = -ty, ny = tx;
+                const isHoriz = Math.abs(tx) > 0.52;
+                const twigsHere = (isWist || isRose) ? (isHoriz ? 2 : (rng.chance(0.65) ? 2 : 1)) : 1;
+
+                for (let tw = 0; tw < twigsHere; tw++) {
+                    bSide = -bSide;
+                    const len  = rng.range(isWist ? 280 : (isRose ? 360 : 280), isWist ? 560 : (isRose ? 660 : 520)) * zoom;
+                    // Curve organically upward on verticals, or gracefully outward/arching on horizontal lintels
+                    const fwd  = rng.range(0.28, 0.68);
+                    const out  = bSide * rng.range(0.72, 1.15);
+                    let d1x = tx * fwd + nx * out;
+                    let d1y = ty * fwd + ny * out + (isHoriz ? (isWist ? 0.08 : 0.22) : 0.34);
+                    const d1L = Math.hypot(d1x, d1y) || 1;
+                    d1x /= d1L; d1y /= d1L;
+
+                    const sx = uv[i].u + nx * rng.range(-45, 45);
+                    const sy = uv[i].v + ny * rng.range(-45, 45);
+                    const m1x = sx + d1x * len * 0.54;
+                    const m1y = sy + d1y * len * 0.54 + (isRose ? 65 : 28);
+                    const e1x = sx + d1x * len;
+                    const e1y = sy + d1y * len + (isWist ? -15 : (isRose ? -45 : 40));
+                    rawStems.push({
+                        pts : [[sx, sy], [m1x, m1y], [e1x, e1y]],
+                        w0  : Math.max(8, Math.round(stemW * rng.range(0.36, 0.52))),
+                        w1  : isWist ? 8 : 4,
+                        m   : 0,
+                        r   : 0,
+                        b   : 0.0,
+                        t   : habit === 'Ivy' ? 0.14 : 0.0
+                    });
+                }
+            }
+
+            // COMPUTE BOUNDING BOX & ANCHOR POSITION AT WALL-FACE CENTROID
+            for (let s = 0; s < rawStems.length; s++) {
+                const pts = rawStems[s].pts;
+                for (let k = 0; k < pts.length; k++) {
+                    if (pts[k][0] < minU) minU = pts[k][0];
+                    if (pts[k][0] > maxU) maxU = pts[k][0];
+                    if (pts[k][1] < minV) minV = pts[k][1];
+                    if (pts[k][1] > maxV) maxV = pts[k][1];
+                }
+            }
+            const midU = (minU + maxU) * 0.5;
+            const midV = (minV + maxV) * 0.5;
+            const ax   = p0.x + b.ux * midU + b.vx * midV;
+            const ay   = p0.y + b.uy * midU + b.vy * midV;
+            const az   = p0.z + b.uz * midU + b.vz * midV;
+
+            const stemsMm = rawStems.map((st) => ({
+                p : st.pts.map(([pu, pv]) => [Math.round(pu - midU), Math.round(pv - midV)]),
+                w : [st.w0, st.w1],
+                m : st.m,
+                r : st.r,
+                b : st.b,
+                t : st.t
+            }));
+
+            const spanU = Math.max(360, (maxU - minU) + 340 * zoom);
+            const spanV = Math.max(360, (maxV - minV) + 340 * zoom);
+            const plant = {
+                Vegetation__Plop__Uid        : path.Vegetation__Path__Uid + '-' + String(r + 1).padStart(3, '0'),
+                Vegetation__Plop__AssetId    : item.assetId,
+                Vegetation__Plop__Seed       : Math.floor(rng.next() * 1000000000),
+                Vegetation__Plop__PositionMm : [Math.round(ax), Math.round(ay), Math.round(az)],
+                Vegetation__Plop__YawDeg     : Na__VegBrush__WallYawDeg(run.normal),
+                Vegetation__Plop__SizeMm     : [Math.round(spanU / zoom), Math.round(depthMm), Math.round(spanV / zoom)],
+                Vegetation__Plop__PathUid    : path.Vegetation__Path__Uid,
+                Vegetation__Plop__WallNormal : run.normal.slice(),
+                Vegetation__Plop__StemsMm    : stemsMm
+            };
+            if (Math.abs(zoom - 1) > 1e-4) plant.Vegetation__Plop__Scale = Math.round(zoom * 1000) / 1000;
+            plants.push(plant);
+        }
+        return plants;
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Every Plant of a Path
     // ------------------------------------------------------------
     // items: [{ assetId, weight, scale, recipe }], the palette's assets with their recipes
@@ -274,11 +556,24 @@
     // and an empty list for a path too short or with nothing to plant.
     // ------------------------------------------------------------
     function Na__VegPath__PlantsFor(path, items, recipeOf) {
-        const usable = (items || []).filter((item) => item.recipe && (item.weight || 0) > 0);
-        const line   = Na__VegPath__Line(path.Vegetation__Path__PointsMm, path.Vegetation__Path__Curved === true);
+        const usable     = (items || []).filter((item) => item.recipe && (item.weight || 0) > 0);
+        const isWallPath = path.Vegetation__Path__Surface === 'Wall'
+            && Array.isArray(path.Vegetation__Path__PointNormals)
+            && path.Vegetation__Path__PointNormals.length >= (path.Vegetation__Path__PointsMm || []).length;
+        const line       = Na__VegPath__Line(
+            path.Vegetation__Path__PointsMm,
+            path.Vegetation__Path__Curved === true,
+            isWallPath ? path.Vegetation__Path__PointNormals : null
+        );
         if (usable.length === 0 || line.total <= 0) return [];
 
         const rules      = path.Vegetation__Path__Advanced || {};
+        if (isWallPath && line.total >= 250) {
+            const wallUsable = usable.filter((u) => u.recipe && u.recipe.Asset__Generator && u.recipe.Asset__Generator.Generator__Name === 'WallVine');
+            if (wallUsable.length > 0) {
+                return Na__VegPath__WallVineRuns(path, line, wallUsable, rules, recipeOf);
+            }
+        }
         const pathSeed   = path.Vegetation__Path__Seed || 1;
         const spacing    = Math.max(Na__VegPath__MIN_SPACING_MM, path.Vegetation__Path__SpacingMm || Na__VegPath__MIN_SPACING_MM);
         const fit        = rules.Vegetation__PathAdvanced__FitLastPlant !== false;
@@ -370,20 +665,44 @@
 
             const drawnSide = rng.range(-sideOffset, sideOffset);
             const side = kept ? 0 : drawnSide;
-            const x = spot.x - spot.dz * side + spot.dx * along;
-            const z = spot.z + spot.dx * side + spot.dz * along;
+            let px, py, pz, finalYaw;
+            let wallNormal = null;
+            if (isWallPath && spot.wallNormal) {
+                wallNormal = spot.wallNormal;
+                // OFFSET ALONG THE WALL FACE PERPENDICULAR TO THE 3D PATH TANGENT
+                let sx = wallNormal[1] * spot.tz - wallNormal[2] * spot.ty;
+                let sy = wallNormal[2] * spot.tx - wallNormal[0] * spot.tz;
+                let sz = wallNormal[0] * spot.ty - wallNormal[1] * spot.tx;
+                const sLen = Math.hypot(sx, sy, sz);
+                if (sLen > 1e-6) {
+                    sx /= sLen; sy /= sLen; sz /= sLen;
+                } else {
+                    const b = Na__VegBrush__WallBasis(wallNormal);
+                    sx = b.ux; sy = b.uy; sz = b.uz;
+                }
+                px = spot.x + sx * side;
+                py = spot.y + sy * side;
+                pz = spot.z + sz * side;
+                finalYaw = Na__VegBrush__WallYawDeg(wallNormal);
+            } else {
+                px = spot.x - spot.dz * side + spot.dx * along;
+                py = spot.y;
+                pz = spot.z + spot.dx * side + spot.dz * along;
+                finalYaw = Na__VegPath__NeatYaw(yawDeg);
+            }
 
             const plant = {
                 Vegetation__Plop__Uid        : path.Vegetation__Path__Uid + '-' + String(number + 1).padStart(3, '0'),
                 Vegetation__Plop__AssetId    : item.assetId,
                 Vegetation__Plop__Seed       : Math.floor(rng.next() * 1000000000),
-                Vegetation__Plop__PositionMm : [Math.round(x), Math.round(spot.y), Math.round(z)],
-                Vegetation__Plop__YawDeg     : Na__VegPath__NeatYaw(yawDeg),
+                Vegetation__Plop__PositionMm : [Math.round(px), Math.round(py), Math.round(pz)],
+                Vegetation__Plop__YawDeg     : finalYaw,
                 Vegetation__Plop__SizeMm     : [Math.round(widthMm), Math.round(depthMm), Math.round(heightMm)],
                 Vegetation__Plop__PathUid    : path.Vegetation__Path__Uid
             };
             if (zoom !== 1) plant.Vegetation__Plop__Scale = Math.round(zoom * 1000) / 1000;
             if (ends) plant.Vegetation__Plop__Ends = ends;
+            if (wallNormal) plant.Vegetation__Plop__WallNormal = wallNormal;
 
             // CHANGED BY HAND | After every draw, so what follows does not depend on this
             const change = changes ? changes[String(number + 1)] : null;
@@ -420,18 +739,21 @@
 
     // FUNCTION | How Far a Screen-Free Point Is from a Line, and Where the Nearest Is
     // ------------------------------------------------------------
-    // Which of a path's given points does a new point belong between? Measured in
-    // plan, since that is what the click was about. Returns the index to insert at.
+    // Which of a path's given points does a new point belong between? Measured in plan
+    // for ground paths, or in full 3D when is3D is true (vertical climbing wall paths).
     // ------------------------------------------------------------
-    function Na__VegPath__InsertIndex(pointsMm, point) {
+    function Na__VegPath__InsertIndex(pointsMm, point, is3D) {
         let best = 1, bestSq = Infinity;
         for (let i = 1; i < pointsMm.length; i++) {
             const a = pointsMm[i - 1], b = pointsMm[i];
-            const ex = b[0] - a[0], ez = b[2] - a[2];
-            const lengthSq = ex * ex + ez * ez;
-            const t = lengthSq > 0 ? Math.max(0, Math.min(1, ((point[0] - a[0]) * ex + (point[2] - a[2]) * ez) / lengthSq)) : 0;
-            const nx = a[0] + ex * t - point[0], nz = a[2] + ez * t - point[2];
-            const distanceSq = nx * nx + nz * nz;
+            const ex = b[0] - a[0], ey = is3D ? (b[1] - a[1]) : 0, ez = b[2] - a[2];
+            const lengthSq = ex * ex + ey * ey + ez * ez;
+            const dot = (point[0] - a[0]) * ex + (is3D ? (point[1] - a[1]) * ey : 0) + (point[2] - a[2]) * ez;
+            const t = lengthSq > 0 ? Math.max(0, Math.min(1, dot / lengthSq)) : 0;
+            const nx = a[0] + ex * t - point[0];
+            const ny = is3D ? (a[1] + ey * t - point[1]) : 0;
+            const nz = a[2] + ez * t - point[2];
+            const distanceSq = nx * nx + ny * ny + nz * nz;
             if (distanceSq < bestSq) { bestSq = distanceSq; best = i; }
         }
         return best;

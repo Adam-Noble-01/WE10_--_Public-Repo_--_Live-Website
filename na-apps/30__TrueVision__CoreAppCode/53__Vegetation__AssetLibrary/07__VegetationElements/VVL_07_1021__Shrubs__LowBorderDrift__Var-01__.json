@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Shrubs",
         "Catalogue__Keywords"      : ["border", "drift", "low", "spreading", "planter", "strap leaf"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null

@@ -1,0 +1,133 @@
+{
+    "Asset__Id"          : "VVL_07_3521",
+    "Asset__Name"        : "Climbing Rose",
+    "Asset__Description" : "A classic British rambling climbing rose with graceful arching canes, airy serrated foliage and loose clusters of multi-petal rosette blooms scattered across a masonry facade, doorway or garden wall.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Climbers",
+        "Identity__Family"         : "352",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "ClimbingRose",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "WallVine",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Box",
+        "Proxy__RingCount"   : 4,
+        "Proxy__SectorCount" : 8
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 0,
+        "Placement__ScaleVariationPercent"  : 14,
+        "Placement__HeightVariationPercent" : 12,
+        "Placement__AlignToPath"            : true,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__Surface"                : "Wall",
+        "Placement__MinSpacingMm"           : 560,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Wall Vines",
+        "Catalogue__Keywords"      : ["wall vine", "climber", "rose", "climbing rose", "rambling", "flowering", "bloom", "wall", "facade", "cottage"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Rosa"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 1380,
+        "Size__DepthMm"     : 290,
+        "Size__HeightMm"    : 1680,
+        "Size__JitterShare" : 0.10
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "WallMat",
+        "Masses__CountMin"          : 10,
+        "Masses__CountMax"          : 13,
+        "Masses__ScallopChordMinMm" : 44,
+        "Masses__ScallopChordMaxMm" : 102,
+        "Masses__ScallopDepth"      : 0.48,
+        "Masses__ScallopSkew"       : 1.26,
+        "Masses__TipShare"          : 0.54
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 44,
+        "Clumps__RadiusMaxMm"  : 82,
+        "Clumps__Skew"         : 1.22,
+        "Clumps__Spacing"      : 0.86,
+        "Clumps__ReachMin"     : 0.88,
+        "Clumps__ReachMax"     : 1.10,
+        "Clumps__ScallopDepth" : 0.32,
+        "Clumps__TipShare"     : 0.56,
+        "Clumps__Ellipse"      : 0.14,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.22,
+        "Nubs__RadiusMinMm" : 18,
+        "Nubs__RadiusMaxMm" : 36
+    },
+
+    "Asset__WallVine": {
+        "WallVine__Habit"             : "Rose",
+        "WallVine__DepthMm"           : 290,
+        "WallVine__CushionInsetShare" : 0.22,
+        "WallVine__FaceMarkShare"     : 0.24,
+        "WallVine__StemCountMin"      : 4,
+        "WallVine__StemCountMax"      : 5,
+        "WallVine__StemWidthMm"       : 20,
+        "WallVine__TendrilCountMin"   : 6,
+        "WallVine__TendrilCountMax"   : 9,
+        "WallVine__FlowerType"        : "Bloom",
+        "WallVine__FlowerCountMin"    : 12,
+        "WallVine__FlowerCountMax"    : 16,
+        "WallVine__RacemeLengthMinMm" : 0,
+        "WallVine__RacemeLengthMaxMm" : 0,
+        "WallVine__FlowerRadiusMinMm" : 46,
+        "WallVine__FlowerRadiusMaxMm" : 66,
+        "WallVine__FlowerSpacing"     : 1.32,
+        "WallVine__FlowerLodShare"    : 1.15
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.30,
+        "Line__InteriorSpanDeg" : 82,
+        "Line__TailChance"      : 0.54,
+        "Line__TailMinRad"      : 0.22,
+        "Line__TailMaxRad"      : 1.00,
+        "Line__CurlChance"      : 0.26,
+        "Line__CurlAmount"      : 0.56,
+        "Line__BreakChance"     : 0.11,
+        "Line__CuspHookChance"  : 0.46,
+        "Line__CuspHookMinMm"   : 30,
+        "Line__CuspHookMaxMm"   : 86,
+        "Line__SpurShare"       : 0.30
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

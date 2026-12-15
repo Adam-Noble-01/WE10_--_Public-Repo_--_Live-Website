@@ -1,0 +1,132 @@
+{
+    "Asset__Id"          : "VVL_07_0043",
+    "Asset__Name"        : "Oak (Mature)",
+    "Asset__Description" : "A monumental mature estate English oak with a heavily buttressed furrowed trunk, massive gnarled horizontal-sweeping scaffold boughs beneath a vaulted canopy skirt, and a wide undulating dome of bold leafy cloud billows.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Trees",
+        "Identity__Family"         : "004",
+        "Identity__Item"           : 3,
+        "Identity__Name"           : "Oak-Mature",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "LandscapeTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 8,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 11500,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "oak", "english oak", "mature", "deciduous", "spreading", "monarch", "parkland", "estate", "background"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Quercus robur"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 13400,
+        "Size__DepthMm"     : 12600,
+        "Size__HeightMm"    : 13800,
+        "Size__JitterShare" : 0.07
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Crown",
+        "Masses__CountMin"          : 13,
+        "Masses__CountMax"          : 16,
+        "Masses__ScallopChordMinMm" : 310,
+        "Masses__ScallopChordMaxMm" : 820,
+        "Masses__ScallopDepth"      : 0.50,
+        "Masses__ScallopSkew"       : 1.30,
+        "Masses__TipShare"          : 0.24
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 350,
+        "Clumps__RadiusMaxMm"  : 650,
+        "Clumps__Skew"         : 1.22,
+        "Clumps__Spacing"      : 0.90,
+        "Clumps__ReachMin"     : 0.92,
+        "Clumps__ReachMax"     : 1.10,
+        "Clumps__ScallopDepth" : 0.26,
+        "Clumps__TipShare"     : 0.26,
+        "Clumps__Ellipse"      : 0.10,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.26,
+        "Nubs__RadiusMinMm" : 125,
+        "Nubs__RadiusMaxMm" : 225
+    },
+
+    "Asset__Tree": {
+        "Tree__CrownShape"         : "Oak",
+        "Tree__CanopyBaseShare"    : 0.28,
+        "Tree__TrunkWidthMinMm"    : 590,
+        "Tree__TrunkWidthMaxMm"    : 710,
+        "Tree__TrunkTaper"         : 0.74,
+        "Tree__TrunkLeanShare"     : 0.06,
+        "Tree__TrunkFlare"         : 0.64,
+        "Tree__CentralLeaderShare" : 0.12,
+        "Tree__BoughsCountMin"     : 5,
+        "Tree__BoughsCountMax"     : 6,
+        "Tree__BoughWidthShare"    : 0.60,
+        "Tree__SubBranchShare"     : 0.66,
+        "Tree__UndersideReach"     : 0.72,
+        "Tree__BarkStyle"          : "Furrowed",
+        "Tree__BarkLines"          : 2,
+        "Tree__CrownOpenness"      : 0.14,
+        "Tree__BoughGnarl"         : 0.72,
+        "Tree__WeepShare"          : 0,
+        "Tree__Flatness"           : 0.11
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.25,
+        "Line__InteriorSpanDeg" : 88,
+        "Line__TailChance"      : 0.55,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.06,
+        "Line__CurlChance"      : 0.28,
+        "Line__CurlAmount"      : 0.58,
+        "Line__BreakChance"     : 0.08,
+        "Line__CuspHookChance"  : 0.42,
+        "Line__CuspHookMinMm"   : 170,
+        "Line__CuspHookMaxMm"   : 500,
+        "Line__SpurShare"       : 0.22
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

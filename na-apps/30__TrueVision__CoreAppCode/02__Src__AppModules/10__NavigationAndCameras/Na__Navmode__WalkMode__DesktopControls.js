@@ -21,6 +21,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.50)
+// - Added middle-mouse drag look (button 1) with Windows autoscroll/auxclick
+//   suppression, window blur release, and Na__WalkModeDesktop__SetLeftDragLookBlocked
+//   matching Fly mode so left-painting tools (Vegetation Brush) work smoothly.
+//
 // 14-Dec-2026 - Version 1.0.2
 // - Added input-field focus guard so typing in panel inputs does not move the
 //   walker, and suppressed default browser scrolling on held Walk arrow keys.
@@ -114,9 +119,11 @@
     // Every pointer-lock path is still present and gated on this one flag.
     // ------------------------------------------------------------
     // let Na__WalkModeDesktop__DragLookEnabled            = false;      // <-- ORIGINAL: pointer lock, hidden cursor, free look
-    let Na__WalkModeDesktop__DragLookEnabled               = true;       // <-- CURRENT : left-click drag to look
-    let Na__WalkModeDesktop__IsDragLooking                 = false;      // <-- Left button currently held
+    let Na__WalkModeDesktop__DragLookEnabled               = true;       // <-- CURRENT : left-click or middle-click drag to look
+    let Na__WalkModeDesktop__IsDragLooking                 = false;      // <-- Look drag currently held
     let Na__WalkModeDesktop__DragPointerId                 = null;       // <-- Pointer that owns the look drag
+    let Na__WalkModeDesktop__DragButton                    = null;       // <-- Mouse button (0 = left, 1 = middle) owning the drag
+    let Na__WalkModeDesktop__LeftDragLookBlocked           = false;      // <-- True while a left-painting tool (e.g. Vegetation Brush) owns LMB
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -246,6 +253,7 @@
     function Na__WalkModeDesktop__OnCanvasClick() {
         if (!Na__WalkModeDesktop__Active) return;
         if (Na__WalkModeDesktop__DragLookEnabled) return;                 // <-- Drag look never grabs the pointer
+        if (Na__WalkModeDesktop__LeftDragLookBlocked) return;             // <-- Painting tool owns canvas clicks
         if (Na__WalkModeDesktop__PointerLocked) return;
 
         if (Na__WalkModeDesktop__DomElement && Na__WalkModeDesktop__DomElement.requestPointerLock) {
@@ -255,15 +263,46 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Begin a Look Drag
+    // HELPER FUNCTION | Suppress Browser Middle-Click Autoscroll on Drag Look
+    // ------------------------------------------------------------
+    function Na__WalkModeDesktop__OnMouseDown(event) {
+        if (!Na__WalkModeDesktop__Active)          return;
+        if (!Na__WalkModeDesktop__DragLookEnabled) return;
+        if (event.button !== 1)                    return;
+        event.preventDefault();                                           // <-- Stops Windows middle-click autoscroll circle
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Suppress Middle-Click Auxclick After a Middle-Drag Look
+    // ------------------------------------------------------------
+    function Na__WalkModeDesktop__OnAuxClick(event) {
+        if (!Na__WalkModeDesktop__Active)          return;
+        if (!Na__WalkModeDesktop__DragLookEnabled) return;
+        if (event.button !== 1)                    return;
+        event.preventDefault();
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Begin a Look Drag (Left Button, or Middle Button Always)
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__OnDragLookStart(event) {
         if (!Na__WalkModeDesktop__Active)          return;
         if (!Na__WalkModeDesktop__DragLookEnabled) return;
-        if (event.button !== 0)                    return;                // <-- Left button only
+
+        const isLeft   = (event.button === 0);
+        const isMiddle = (event.button === 1);
+        if (!isLeft && !isMiddle) return;
+        if (isLeft && Na__WalkModeDesktop__LeftDragLookBlocked) return;   // <-- Left button owned by an active painting tool
+
+        if (isMiddle) {
+            event.preventDefault();                                       // <-- Keep middle drag from triggering browser autoscroll
+        }
 
         Na__WalkModeDesktop__IsDragLooking = true;
         Na__WalkModeDesktop__DragPointerId = event.pointerId;
+        Na__WalkModeDesktop__DragButton    = event.button;
 
         // Capture so a fast drag that leaves the canvas keeps turning the view
         // rather than stopping dead at the edge.
@@ -278,15 +317,31 @@
     // ------------------------------------------------------------
     function Na__WalkModeDesktop__OnDragLookEnd(event) {
         if (!Na__WalkModeDesktop__IsDragLooking) return;
-        if (event && Na__WalkModeDesktop__DragPointerId !== null
+        const isPointerEvent = Boolean(event && typeof event.pointerId === 'number');
+        if (isPointerEvent && Na__WalkModeDesktop__DragPointerId !== null
             && event.pointerId !== Na__WalkModeDesktop__DragPointerId) return;
 
+        const pointerId = isPointerEvent ? event.pointerId : Na__WalkModeDesktop__DragPointerId;
         Na__WalkModeDesktop__IsDragLooking = false;
 
-        if (event && Na__WalkModeDesktop__DomElement && Na__WalkModeDesktop__DomElement.releasePointerCapture) {
-            try { Na__WalkModeDesktop__DomElement.releasePointerCapture(event.pointerId); } catch (releaseError) { /* already released */ }
+        if (pointerId !== null && Na__WalkModeDesktop__DomElement && Na__WalkModeDesktop__DomElement.releasePointerCapture) {
+            try { Na__WalkModeDesktop__DomElement.releasePointerCapture(pointerId); } catch (releaseError) { /* already released */ }
         }
         Na__WalkModeDesktop__DragPointerId = null;
+        Na__WalkModeDesktop__DragButton    = null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Block or Restore Left-Button Drag Look While a Painting Tool Owns LMB
+    // ------------------------------------------------------------
+    function Na__WalkModeDesktop__SetLeftDragLookBlocked(blocked) {
+        Na__WalkModeDesktop__LeftDragLookBlocked = Boolean(blocked);
+        if (Na__WalkModeDesktop__LeftDragLookBlocked
+            && Na__WalkModeDesktop__IsDragLooking
+            && Na__WalkModeDesktop__DragButton === 0) {
+            Na__WalkModeDesktop__OnDragLookEnd();
+        }
     }
     // ------------------------------------------------------------
 
@@ -342,9 +397,12 @@
         document.addEventListener('pointerlockchange', Na__WalkModeDesktop__OnPointerLockChange);
         domElement.addEventListener('click', Na__WalkModeDesktop__OnCanvasClick);
 
+        domElement.addEventListener('mousedown',     Na__WalkModeDesktop__OnMouseDown);
+        domElement.addEventListener('auxclick',      Na__WalkModeDesktop__OnAuxClick);
         domElement.addEventListener('pointerdown',   Na__WalkModeDesktop__OnDragLookStart);
         window.addEventListener('pointerup',         Na__WalkModeDesktop__OnDragLookEnd);
         window.addEventListener('pointercancel',     Na__WalkModeDesktop__OnDragLookEnd);
+        window.addEventListener('blur',              Na__WalkModeDesktop__OnDragLookEnd);
 
         if (!Na__WalkModeDesktop__DragLookEnabled && domElement.requestPointerLock) {
             domElement.requestPointerLock();
@@ -368,13 +426,17 @@
 
         if (Na__WalkModeDesktop__DomElement) {
             Na__WalkModeDesktop__DomElement.removeEventListener('click', Na__WalkModeDesktop__OnCanvasClick);
+            Na__WalkModeDesktop__DomElement.removeEventListener('mousedown', Na__WalkModeDesktop__OnMouseDown);
+            Na__WalkModeDesktop__DomElement.removeEventListener('auxclick', Na__WalkModeDesktop__OnAuxClick);
             Na__WalkModeDesktop__DomElement.removeEventListener('pointerdown', Na__WalkModeDesktop__OnDragLookStart);
         }
         window.removeEventListener('pointerup',     Na__WalkModeDesktop__OnDragLookEnd);
         window.removeEventListener('pointercancel', Na__WalkModeDesktop__OnDragLookEnd);
+        window.removeEventListener('blur',          Na__WalkModeDesktop__OnDragLookEnd);
 
         Na__WalkModeDesktop__IsDragLooking = false;
         Na__WalkModeDesktop__DragPointerId = null;
+        Na__WalkModeDesktop__DragButton    = null;
 
         if (document.pointerLockElement) {
             document.exitPointerLock();
@@ -403,7 +465,8 @@
     export {
         Na__WalkModeDesktop__Activate,
         Na__WalkModeDesktop__Deactivate,
-        Na__WalkModeDesktop__SetDragLookEnabled
+        Na__WalkModeDesktop__SetDragLookEnabled,
+        Na__WalkModeDesktop__SetLeftDragLookBlocked
     };
     // ------------------------------------------------------------
 

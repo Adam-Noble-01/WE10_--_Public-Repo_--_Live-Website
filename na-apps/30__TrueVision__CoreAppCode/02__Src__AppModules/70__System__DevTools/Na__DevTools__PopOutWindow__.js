@@ -57,6 +57,23 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 0.0.4 (TrueVision3D v2.190.36)
+// - Per-machine persistent window layout config via the local server
+//   (/api/truevision/user-config/window-layout): hydrates remembered bounds and
+//   popped-out choices on boot (mirroring into localStorage for synchronous
+//   window.open), and saves changed bounds/choices atomically to this PC's JSON.
+// - Multi-screen restoration in Place restores both position and size onto the
+//   remembered monitor, clamping safely onto a visible screen if a monitor was
+//   disconnected so the title bar can never be stranded off-screen.
+//
+// 15-Dec-2026 - Version 0.0.3 (TrueVision3D v2.190.31)
+// - GetPreference takes an optional defaultPoppedOut boolean so panels such as
+//   the Scene Inspector can open popped out on first use while still
+//   remembering Dock (ported from ValeVision 3D v2.99.43).
+// - PrepareDocument copies meta[name="theme-color"] and meta[name="color-scheme"]
+//   from the main page so popped-out PWA windows keep the app's title bar colour
+//   (#172b3a) instead of falling back to black.
+//
 // 04-Dec-2026 - Version 0.0.2 (TrueVision3D v2.190.14)
 // - The window carries the page's icon link (its full address), as the
 //   page itself does.
@@ -68,6 +85,18 @@
 
 
 // -----------------------------------------------------------------------------
+// REGION | Module Imports
+// -----------------------------------------------------------------------------
+
+    // MODULE IMPORTS | Localhost Detection (for per-machine user config API)
+    // ------------------------------------------------------------
+    import { Na__AppUtils__IsRunningOnLocalhost } from '../03__AppUtils/Na__AppUtils__ProjectLoader.js';
+    // ------------------------------------------------------------
+
+// endregion -------------------------------------------------------------------
+
+
+// -----------------------------------------------------------------------------
 // REGION | Module Constants and State
 // -----------------------------------------------------------------------------
 
@@ -75,16 +104,25 @@
     // ------------------------------------------------------------
     const Na__DevWin__NAME_PREFIX    = 'naTvDevWindow__';                     // <-- window.open name: one window per key
     const Na__DevWin__STORE_PREFIX   = 'TrueVision3D__DevWindow__';           // <-- localStorage: <prefix><key>__Bounds, __PoppedOut
-    const Na__DevWin__WATCH_MS       = 1500;                                  // <-- How often bounds are kept and a lost window noticed
+    const Na__DevWin__CONFIG_API     = '/api/truevision/user-config/window-layout';  // <-- Per-machine JSON via ProjectVision local server
+    const Na__DevWin__WATCH_MS       = 1500;                                  // <-- How often bounds are checked and a lost window noticed
+    const Na__DevWin__SAVE_DEBOUNCE_MS = 600;                                 // <-- Coalesce drag/resize saves before writing the JSON
     const Na__DevWin__MIN_SIZE_PX    = 320;
     const Na__DevWin__DEFAULT_W_PX   = 460;
     const Na__DevWin__BASE_STYLE     = 'html, body { margin: 0; height: 100%; background: #f4f6f8; overflow: hidden; }';
     // ------------------------------------------------------------
 
-    // MODULE VARIABLES | Open Windows by Key
+    // MODULE VARIABLES | Open Windows and Per-Machine Config Cache
     // ------------------------------------------------------------
     const Na__DevWin__State = {
         windows      : new Map(),                                              // <-- key -> { win, timer, onClosed, done }
+        cachedBounds : new Map(),                                              // <-- key -> { left, top, width, height } hydrated from server / saved
+        cachedPopped : new Map(),                                              // <-- key -> boolean hydrated from server / saved
+        lastSentSig  : new Map(),                                              // <-- key -> JSON string of last bounds sent to server
+        saveTimers   : new Map(),                                              // <-- key -> setTimeout id for debounced server writes
+        hydrated     : false,
+        hydrating    : null,
+        serverWritable : false,
         unloadHooked : false
     };
     // ------------------------------------------------------------
@@ -104,17 +142,144 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Can This Page Reach the Local Per-Machine Config API?
+    // ------------------------------------------------------------
+    function Na__DevWin__CanUseServerApi() {
+        try {
+            return typeof fetch === 'function'
+                && typeof window !== 'undefined'
+                && Boolean(window.location && window.location.origin)
+                && Na__AppUtils__IsRunningOnLocalhost();
+        } catch (error) {
+            return false;
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Normalise One Bounds Object, or Null
+    // ------------------------------------------------------------
+    function Na__DevWin__NormaliseBounds(bounds) {
+        if (!bounds || typeof bounds !== 'object') return null;
+        const left   = Math.round(Number(bounds.left));
+        const top    = Math.round(Number(bounds.top));
+        const width  = Math.round(Number(bounds.width));
+        const height = Math.round(Number(bounds.height));
+        const ok = Number.isFinite(left) && Number.isFinite(top)
+            && Number.isFinite(width) && Number.isFinite(height)
+            && width >= Na__DevWin__MIN_SIZE_PX && height >= Na__DevWin__MIN_SIZE_PX;
+        return ok ? { left, top, width, height } : null;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Mirror a Server Config Document Into Memory and localStorage
+    // ------------------------------------------------------------
+    function Na__DevWin__AdoptServerDocument(doc) {
+        if (!doc || typeof doc !== 'object') return;
+        const windows = doc.TrueVision__WindowLayout__Windows;
+        if (!windows || typeof windows !== 'object') return;
+
+        Object.keys(windows).forEach((key) => {
+            const entry = windows[key];
+            if (!entry || typeof entry !== 'object') return;
+
+            const bounds = Na__DevWin__NormaliseBounds({
+                left   : entry.Window__LeftPx,
+                top    : entry.Window__TopPx,
+                width  : entry.Window__WidthPx,
+                height : entry.Window__HeightPx
+            });
+            if (bounds) {
+                Na__DevWin__State.cachedBounds.set(key, bounds);
+                Na__DevWin__State.lastSentSig.set(key, JSON.stringify(bounds));
+                try { window.localStorage.setItem(Na__DevWin__StoreKey(key, 'Bounds'), JSON.stringify(bounds)); } catch (e) { /* storage optional */ }
+            }
+            if (typeof entry.Window__PoppedOut === 'boolean') {
+                Na__DevWin__State.cachedPopped.set(key, entry.Window__PoppedOut);
+                try { window.localStorage.setItem(Na__DevWin__StoreKey(key, 'PoppedOut'), entry.Window__PoppedOut ? 'true' : 'false'); } catch (e) { /* storage optional */ }
+            }
+        });
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Hydrate All Remembered Window Positions From This Machine's Config JSON
+    // ------------------------------------------------------------
+    // Fire-and-forget on localhost boot so synchronous window.open clicks always
+    // have this machine's remembered bounds ready, even after a browser cache wipe.
+    // ------------------------------------------------------------
+    function Na__DevWin__HydrateFromServer(options) {
+        const force = Boolean(options && options.force === true);
+        if (!force && Na__DevWin__State.hydrated) return Promise.resolve(true);
+        if (!force && Na__DevWin__State.hydrating) return Na__DevWin__State.hydrating;
+        if (!Na__DevWin__CanUseServerApi()) {
+            Na__DevWin__State.hydrated = true;
+            return Promise.resolve(false);
+        }
+
+        const run = fetch(window.location.origin + Na__DevWin__CONFIG_API, { cache : 'no-store' })
+            .then((response) => (response.ok ? response.json().catch(() => null) : null))
+            .then((answer) => {
+                if (answer && answer.status === 'ok') {
+                    Na__DevWin__State.serverWritable = answer.writable === true;
+                    if (answer.document) Na__DevWin__AdoptServerDocument(answer.document);
+                }
+                Na__DevWin__State.hydrated  = true;
+                Na__DevWin__State.hydrating = null;
+                return true;
+            })
+            .catch(() => {
+                Na__DevWin__State.hydrated  = true;
+                Na__DevWin__State.hydrating = null;
+                return false;
+            });
+        Na__DevWin__State.hydrating = run;
+        return run;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Send One Window's Bounds and/or Choice to This Machine's Config JSON
+    // ------------------------------------------------------------
+    function Na__DevWin__PostToServer(key, payload, immediate) {
+        if (!Na__DevWin__CanUseServerApi()) return;
+
+        const sendNow = () => {
+            Na__DevWin__State.saveTimers.delete(key);
+            const body = Object.assign({ windowKey : key }, payload);
+            try {
+                fetch(window.location.origin + Na__DevWin__CONFIG_API, {
+                    method    : 'POST',
+                    headers   : { 'Content-Type' : 'application/json' },
+                    body      : JSON.stringify(body),
+                    keepalive : immediate === true
+                }).catch(() => { /* local server offline or older build: localStorage still holds it */ });
+            } catch (error) { /* non-fatal */ }
+        };
+
+        const prevTimer = Na__DevWin__State.saveTimers.get(key);
+        if (prevTimer) window.clearTimeout(prevTimer);
+
+        if (immediate === true) {
+            sendNow();
+            return;
+        }
+        const timer = window.setTimeout(sendNow, Na__DevWin__SAVE_DEBOUNCE_MS);
+        Na__DevWin__State.saveTimers.set(key, timer);
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Where the Window Was Last Left, or Null
     // ------------------------------------------------------------
     function Na__DevWin__ReadBounds(key) {
+        const cached = Na__DevWin__State.cachedBounds.get(key);
+        if (cached) return Object.assign({}, cached);
         try {
             const raw = window.localStorage.getItem(Na__DevWin__StoreKey(key, 'Bounds'));
             if (!raw) return null;
-            const bounds = JSON.parse(raw);
-            const ok = bounds
-                && Number.isFinite(bounds.left) && Number.isFinite(bounds.top)
-                && bounds.width >= Na__DevWin__MIN_SIZE_PX && bounds.height >= Na__DevWin__MIN_SIZE_PX;
-            return ok ? bounds : null;
+            return Na__DevWin__NormaliseBounds(JSON.parse(raw));
         } catch (error) {
             return null;
         }
@@ -125,14 +290,24 @@
     // HELPER FUNCTION | Keep Where the Window Is Now
     // ------------------------------------------------------------
     // A closing window can report zeros, so a size under the minimum is
-    // never written over a good one.
+    // never written over a good one. Server writes happen only when the
+    // coordinates or size actually moved.
     // ------------------------------------------------------------
-    function Na__DevWin__SaveBounds(key, win) {
+    function Na__DevWin__SaveBounds(key, win, immediate) {
         try {
             if (!win || win.closed) return;
-            const bounds = { left : win.screenX, top : win.screenY, width : win.outerWidth, height : win.outerHeight };
-            if (!(bounds.width >= Na__DevWin__MIN_SIZE_PX && bounds.height >= Na__DevWin__MIN_SIZE_PX)) return;
-            window.localStorage.setItem(Na__DevWin__StoreKey(key, 'Bounds'), JSON.stringify(bounds));
+            const bounds = Na__DevWin__NormaliseBounds({ left : win.screenX, top : win.screenY, width : win.outerWidth, height : win.outerHeight });
+            if (!bounds) return;
+
+            const sig = JSON.stringify(bounds);
+            const changed = Na__DevWin__State.lastSentSig.get(key) !== sig;
+            Na__DevWin__State.cachedBounds.set(key, bounds);
+            try { window.localStorage.setItem(Na__DevWin__StoreKey(key, 'Bounds'), sig); } catch (e) { /* storage full or refused */ }
+
+            if (changed) {
+                Na__DevWin__State.lastSentSig.set(key, sig);
+                Na__DevWin__PostToServer(key, { bounds }, immediate === true);
+            }
         } catch (error) {
             /* storage full or refused: the window still works, it just forgets */
         }
@@ -142,11 +317,17 @@
 
     // FUNCTION | Does This Panel Live in Its Own Window? (the person's last choice)
     // ------------------------------------------------------------
-    function Na__DevWin__GetPreference(key) {
+    // defaultPoppedOut: when true, first-time users (no saved choice yet) open
+    // in a pop-out window by default; clicking Dock saves 'false' and wins.
+    // ------------------------------------------------------------
+    function Na__DevWin__GetPreference(key, defaultPoppedOut) {
+        if (Na__DevWin__State.cachedPopped.has(key)) return Na__DevWin__State.cachedPopped.get(key) === true;
         try {
-            return window.localStorage.getItem(Na__DevWin__StoreKey(key, 'PoppedOut')) === 'true';
+            const raw = window.localStorage.getItem(Na__DevWin__StoreKey(key, 'PoppedOut'));
+            if (raw === null) return defaultPoppedOut === true;
+            return raw === 'true';
         } catch (error) {
-            return false;
+            return defaultPoppedOut === true;
         }
     }
     // ------------------------------------------------------------
@@ -155,10 +336,16 @@
     // FUNCTION | Remember Whether This Panel Lives in Its Own Window
     // ------------------------------------------------------------
     function Na__DevWin__SetPreference(key, poppedOut) {
+        const value = poppedOut === true;
+        const prev  = Na__DevWin__State.cachedPopped.get(key);
+        Na__DevWin__State.cachedPopped.set(key, value);
         try {
-            window.localStorage.setItem(Na__DevWin__StoreKey(key, 'PoppedOut'), poppedOut ? 'true' : 'false');
+            window.localStorage.setItem(Na__DevWin__StoreKey(key, 'PoppedOut'), value ? 'true' : 'false');
         } catch (error) {
             /* nothing to do */
+        }
+        if (prev !== value) {
+            Na__DevWin__PostToServer(key, { poppedOut : value }, true);
         }
     }
     // ------------------------------------------------------------
@@ -190,9 +377,20 @@
     function Na__DevWin__PrepareDocument(win, title) {
         const doc = win.document;
 
+        // THE PAGE'S THEME COLOUR | Keeps a popped-out PWA window's title bar matching the app
+        const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let headMeta = '';
+        document.querySelectorAll('meta[name="theme-color"], meta[name="color-scheme"]').forEach((node) => {
+            const content = node.getAttribute('content');
+            if (!content) return;
+            const media = node.getAttribute('media');
+            headMeta += '<meta name="' + escAttr(node.name) + '" content="' + escAttr(content) + '"'
+                + (media ? ' media="' + escAttr(media) + '"' : '') + '>';
+        });
+
         // A DOCTYPED DOCUMENT | The blank one is quirks mode
         doc.open();
-        doc.write('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title></title></head><body></body></html>');
+        doc.write('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">' + headMeta + '<title></title></head><body></body></html>');
         doc.close();
         doc.title = title || 'TrueVision 3D';
 
@@ -262,6 +460,46 @@
     // ------------------------------------------------------------
 
 
+    // HELPER FUNCTION | Find Which Connected Screen Holds These Bounds, or Clamp Safely
+    // ------------------------------------------------------------
+    // Keeps a window on its remembered monitor (including secondary monitors
+    // with negative or offset coordinates), while clamping safely onto the
+    // current screen if an old monitor was unplugged so the title bar is
+    // never stranded out of reach.
+    // ------------------------------------------------------------
+    function Na__DevWin__FitBoundsToScreens(bounds, details) {
+        const screens = (details && details.screens) ? Array.from(details.screens) : [];
+        if (screens.length === 0) return bounds;
+
+        const titleBarMinVisiblePx = 80;
+        const match = screens.find((s) => (
+            bounds.left + bounds.width  >= s.availLeft + titleBarMinVisiblePx
+            && bounds.left              <= s.availLeft + s.availWidth - titleBarMinVisiblePx
+            && bounds.top               >= s.availTop - 16
+            && bounds.top               <= s.availTop + s.availHeight - 48
+        ));
+        if (match) {
+            return {
+                left   : bounds.left,
+                top    : Math.max(match.availTop, bounds.top),
+                width  : Math.min(bounds.width, match.availWidth),
+                height : Math.min(bounds.height, match.availHeight)
+            };
+        }
+
+        const fallback = details.currentScreen || screens[0];
+        const width  = Math.min(bounds.width, fallback.availWidth);
+        const height = Math.min(bounds.height, fallback.availHeight);
+        return {
+            left   : Math.round(fallback.availLeft + Math.max(0, Math.min(fallback.availWidth - width, 40))),
+            top    : Math.round(fallback.availTop + 40),
+            width,
+            height
+        };
+    }
+    // ------------------------------------------------------------
+
+
     // HELPER FUNCTION | Put the Window Where It Belongs Once the Screens Are Known
     // ------------------------------------------------------------
     // Never awaited by Open: the permission question can take as long as the
@@ -281,7 +519,11 @@
 
         try {
             if (remembered) {
-                if (win.screenX !== bounds.left || win.screenY !== bounds.top) win.moveTo(bounds.left, bounds.top);
+                const safe = Na__DevWin__FitBoundsToScreens(bounds, details);
+                if (win.screenX !== safe.left || win.screenY !== safe.top) win.moveTo(safe.left, safe.top);
+                if (Math.abs(win.outerWidth - safe.width) > 4 || Math.abs(win.outerHeight - safe.height) > 4) {
+                    win.resizeTo(safe.width, safe.height);
+                }
                 return;
             }
             const target = Na__DevWin__PickOtherScreen(details);
@@ -289,7 +531,7 @@
             const width = Math.min(bounds.width, target.availWidth);
             win.moveTo(target.availLeft, target.availTop);
             win.resizeTo(width, target.availHeight);
-            Na__DevWin__SaveBounds(key, win);
+            Na__DevWin__SaveBounds(key, win, false);
         } catch (error) {
             console.warn('[TrueVision3D] Dev window placement skipped:', error);
         }
@@ -322,7 +564,7 @@
         if (!entry || entry.done) return;
         entry.done = true;
 
-        Na__DevWin__SaveBounds(key, entry.win);
+        Na__DevWin__SaveBounds(key, entry.win, true);
         window.clearInterval(entry.timer);
         Na__DevWin__State.windows.delete(key);
 
@@ -436,6 +678,11 @@
     }
     // ------------------------------------------------------------
 
+    // AUTO-HYDRATE | Pull this machine's saved window coordinates on localhost boot
+    // ------------------------------------------------------------
+    void Na__DevWin__HydrateFromServer();
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -453,7 +700,8 @@
         Na__DevWin__Focus,
         Na__DevWin__ReadBounds,
         Na__DevWin__GetPreference,
-        Na__DevWin__SetPreference
+        Na__DevWin__SetPreference,
+        Na__DevWin__HydrateFromServer
     };
     // ------------------------------------------------------------
 

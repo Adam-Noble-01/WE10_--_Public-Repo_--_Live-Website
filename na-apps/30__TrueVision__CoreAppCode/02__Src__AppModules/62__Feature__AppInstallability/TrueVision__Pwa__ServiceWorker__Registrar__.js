@@ -39,6 +39,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.4.1 (TrueVision3D v2.190.40)
+// - ClearCacheAndReload also deletes TrueVision3D__SceneAssets__TempCache
+//   IndexedDB so Purge App Cache and Bust Caches clear the temporary asset
+//   browser cache cleanly.
+//
 // 05-Dec-2026 - Version 1.4.0 (TrueVision3D v2.190.16)
 // - Registers the Project Hub's service worker as well when the page offers
 //   the project app, so Chromium can offer the install from TrueVision. Best
@@ -259,6 +264,15 @@
             if (navigator.serviceWorker) {
                 const registrations = await navigator.serviceWorker.getRegistrations();                                             // <-- Enumerate every worker
                 await Promise.all(registrations.map(registration => registration.unregister()));                                    // <-- Unregister them all
+            }
+
+            if (typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.deleteDatabase === 'function') {
+                await new Promise((resolve) => {
+                    const req = indexedDB.deleteDatabase('TrueVision3D__SceneAssets__TempCache');
+                    req.onsuccess = () => resolve();
+                    req.onerror   = () => resolve();
+                    req.onblocked = () => resolve();
+                });
             }
 
             try { sessionStorage.removeItem(REGISTRAR_RELOAD_SESSION_KEY); } catch (error) { /* storage blocked */ }                 // <-- Allow one reload after the reset

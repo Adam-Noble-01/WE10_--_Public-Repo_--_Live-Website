@@ -42,6 +42,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.3.1 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+// - Starting transparency slider uses finite-number check with 30% default fallback
+//   (preserving saved 0%).
+//
 // 05-Nov-2026 - Version 1.3.0 (ValeVision3D v2.89.0)
 // - On by default: the tick shows on for a project with no key, and unticking is what turns one off, for everyone.
 //
@@ -259,7 +263,8 @@
         fade.min = '0';
         fade.max = '100';
         fade.step = '1';
-        fade.value = String(sceneData.Vegetation__SceneData__DefaultTransparencyPercent || 0);
+        const savedFade = sceneData.Vegetation__SceneData__DefaultTransparencyPercent;
+        fade.value = String(Number.isFinite(savedFade) ? savedFade : 30);
         fade.disabled = busy;
         const fadeValue = Na__VegDev__El('span', 'na-dropdown-menu__value', fade.value + '%');
         fade.addEventListener('input', () => { fadeValue.textContent = fade.value + '%'; });

@@ -51,6 +51,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 2.1.1 (TrueVision3D v2.190.36)
+// - Moved into a dedicated pop-out / docked tool window via Na__DevTools__WindowShell__
+//   (popped out by default, per-machine screen position memory, confirm modals routed
+//   to the popped-out window's document, status line mirrors toasts).
+//
 // 19-Oct-2026 - Version 2.1.0 (Scene Sync, TrueVision v2.174.0)
 // - The floor plans TrueVision Sync keeps in step with SketchUp scenes are
 //   SketchUp's: they get no row here, no plane to drag, and are not counted
@@ -275,6 +280,12 @@
     import { Na__SceneSync__IsSynced } from '../23__System__SceneSync/Na__SceneSync__Records__.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | Dedicated Dev Tool Window Shell & Project Code
+    // ------------------------------------------------------------
+    import { Na__DevShell__Create } from '../70__System__DevTools/Na__DevTools__WindowShell__.js';
+    import { Na__AppUtils__GetProjectCodeFromUrl } from '../03__AppUtils/Na__AppUtils__ProjectLoader.js';
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -282,11 +293,19 @@
 // REGION | Module Constants
 // -----------------------------------------------------------------------------
 
-    // MODULE CONSTANTS | DOM Identifiers
+    // MODULE CONSTANTS | DOM Identifiers & Window Geometry
     // ------------------------------------------------------------
-    const Na__FpDev__PANEL_ID  = 'naFloorPlanDevPanel';
-    const Na__FpDev__ITEM_ID   = 'naFloorPlanDevItem';
-    const Na__FpDev__TOGGLE_ID = 'naFloorPlanDevToggle';
+    const Na__FpDev__PANEL_ID    = 'naFloorPlanDevPanel';
+    const Na__FpDev__ITEM_ID     = 'naFloorPlanDevItem';
+    const Na__FpDev__TOGGLE_ID   = 'naFloorPlanDevToggle';
+    const Na__FpDev__ROOT_ID     = 'naFloorPlanWindow';
+    const Na__FpDev__WINDOW_KEY  = 'FloorPlans';
+    const Na__FpDev__DOCKED_W_PX = 440;
+    const Na__FpDev__WINDOW_W_PX = 460;
+    const Na__FpDev__WINDOW_H_PX = 860;
+    const Na__FpDev__INFO_TEXT   =
+        'Open one floor plan row at a time. Edits show live in the preview, on its plane in 3D, and on sheets, '
+        + 'and are kept only when you press Update. Window position is remembered automatically for this PC.';
     // ------------------------------------------------------------
 
     // MODULE CONSTANTS | Section Cut Plane Id Prefix (mirrors the controller)
@@ -317,10 +336,11 @@
 
     // MODULE VARIABLES | Host Context
     // ------------------------------------------------------------
-    let Na__FpDev__Panel      = null;
-    let Na__FpDev__ModelRoot  = null;
-    let Na__FpDev__Camera     = null;
-    let Na__FpDev__ShowToast  = null;
+    let Na__FpDev__Shell       = null;
+    let Na__FpDev__Panel       = null;
+    let Na__FpDev__ModelRoot   = null;
+    let Na__FpDev__Camera      = null;
+    let Na__FpDev__ShowToast   = null;
     let Na__FpDev__Initialized = false;
     // ------------------------------------------------------------
 
@@ -346,10 +366,19 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Show a Toast if the Host Supplied One
+    // HELPER FUNCTION | Document Currently Hosting the Floor Plans Window
+    // ------------------------------------------------------------
+    function Na__FpDev__HostDoc() {
+        return Na__FpDev__Shell ? Na__FpDev__Shell.getDocument() : document;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Show a Toast if the Host Supplied One (and Mirror to Window Footer)
     // ------------------------------------------------------------
     function Na__FpDev__Toast(message, isError) {
         if (typeof Na__FpDev__ShowToast === 'function') Na__FpDev__ShowToast(message, isError === true);
+        if (Na__FpDev__Shell && Na__FpDev__Shell.isOpen()) Na__FpDev__Shell.say(message, isError === true);
     }
     // ------------------------------------------------------------
 
@@ -389,6 +418,7 @@
     // HELPER FUNCTION | Is the Panel Open
     // ------------------------------------------------------------
     function Na__FpDev__IsPanelOpen() {
+        if (Na__FpDev__Shell) return Na__FpDev__Shell.isOpen();
         return Boolean(Na__FpDev__Panel && Na__FpDev__Panel.classList.contains('is-open'));
     }
     // ------------------------------------------------------------
@@ -566,12 +596,13 @@
     // ------------------------------------------------------------
     function Na__FpDev__RegisterDraftOwner() {
         Na__DrawDraft__RegisterOwner(Na__PlaneUi__TYPE_PLAN, {
-            word      : 'floor plan',
-            idKey     : 'FloorPlan__Id',
-            nameKey   : 'FloorPlan__Name',
-            arrayPath : [ Na__DrawData__BLOCK_KEY, Na__DrawData__FLOOR_PLANS_KEY ],
-            viewKeys  : Na__FpDev__VIEW_KEYS,
-            find      : (id) => Na__FpData__GetPlanById(null, id),
+            word            : 'floor plan',
+            idKey           : 'FloorPlan__Id',
+            nameKey         : 'FloorPlan__Name',
+            arrayPath       : [ Na__DrawData__BLOCK_KEY, Na__DrawData__FLOOR_PLANS_KEY ],
+            viewKeys        : Na__FpDev__VIEW_KEYS,
+            find            : (id) => Na__FpData__GetPlanById(null, id),
+            getHostDocument : Na__FpDev__HostDoc,
 
             // Style defaults are written on first read, which a preview would
             // otherwise do AFTER the snapshot and have it look like a change.
@@ -849,7 +880,8 @@
             usage        : Na__DrawShell__UsageFor(plan.FloorPlan__Id, scene ? scene.PresentationMode__Scene__Id : plan.FloorPlan__SceneId),
             movesDrawing : keys.some((key) => Na__FpDev__MOVE_KEYS.indexOf(key) !== -1),
             willCapture  : isPreviewing && !!scene,
-            confirmLabel : Na__FpCfg__GetLabel('UpdateLabel', 'Update Floor Plan')
+            confirmLabel : Na__FpCfg__GetLabel('UpdateLabel', 'Update Floor Plan'),
+            hostDocument : Na__FpDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -923,7 +955,8 @@
             details       : Na__DrawDraft__Describe(),
             confirmLabel  : 'Revert Floor Plan',
             cancelLabel   : 'Keep Editing',
-            isDestructive : true
+            isDestructive : true,
+            hostDocument  : Na__FpDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -956,7 +989,7 @@
             Na__FpDev__Toast(Na__FpCfg__GetLabel('NoModelMessage', 'Load a model before adding floor plans.'), true);
             return null;
         }
-        if (!(await Na__DrawDraft__ConfirmLeave())) return null;                 // <-- Keep Editing: nothing is added
+        if (!(await Na__DrawDraft__ConfirmLeave(Na__FpDev__HostDoc()))) return null;   // <-- Keep Editing: nothing is added
         return config;
     }
     // ------------------------------------------------------------
@@ -1022,7 +1055,8 @@
                              + 'each storey of the model beside them - it replaces nothing - and saves.',
                 confirmLabel : 'Add Plans',
                 cancelLabel  : 'Cancel',
-                isCommit     : true
+                isCommit     : true,
+                hostDocument : Na__FpDev__HostDoc()
             });
             if (!proceed) return 0;
         }
@@ -1060,9 +1094,10 @@
 
         const scene = Na__FpData__FindSceneForPlan(config, plan);
         const confirmed = await Na__DrawShell__ConfirmDelete({
-            word  : 'floor plan',
-            name  : plan.FloorPlan__Name,
-            usage : Na__DrawShell__UsageFor(plan.FloorPlan__Id, scene ? scene.PresentationMode__Scene__Id : plan.FloorPlan__SceneId)
+            word         : 'floor plan',
+            name         : plan.FloorPlan__Name,
+            usage        : Na__DrawShell__UsageFor(plan.FloorPlan__Id, scene ? scene.PresentationMode__Scene__Id : plan.FloorPlan__SceneId),
+            hostDocument : Na__FpDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -1282,8 +1317,16 @@
     function Na__FloorPlan__DevMenu__Initialize(context) {
         const menuItem = document.getElementById(Na__FpDev__ITEM_ID);
         const toggle   = document.getElementById(Na__FpDev__TOGGLE_ID);
-        const panel    = document.getElementById(Na__FpDev__PANEL_ID);
-        if (!menuItem || !toggle || !panel) return false;                        // <-- Markup absent: nothing to mount into
+        if (!menuItem || !toggle) return false;                                  // <-- Markup absent: nothing to mount into
+
+        const existingPanel = document.getElementById(Na__FpDev__PANEL_ID);
+        const panel = existingPanel || document.createElement('div');
+        panel.id        = Na__FpDev__PANEL_ID;
+        panel.className = 'na-pm-dev__panel is-open';
+
+        const surface = document.createElement('div');
+        surface.className = 'na-dev-win__surface';
+        surface.appendChild(panel);
 
         Na__FpDev__Panel       = panel;
         Na__FpDev__ModelRoot   = (context && context.modelRoot) || null;
@@ -1291,37 +1334,49 @@
         Na__FpDev__ShowToast   = (context && context.showToast) || null;
         Na__FpDev__Initialized = true;
 
-        menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
-        Na__FpDev__RegisterPlaneSource();                                        // <-- Plan cuts can now be shown, dragged and picked in the 3D view
-        Na__FpDev__RegisterDraftOwner();                                         // <-- And an open row's edits are held until Update
-
-        toggle.addEventListener('click', async () => {
-            const isOpen = panel.classList.contains('is-open');
-
-            if (isOpen) {
-                // CLOSING | A changed plan is not left behind a closed panel
+        const shell = Na__DevShell__Create({
+            id               : Na__FpDev__ROOT_ID,
+            windowKey        : Na__FpDev__WINDOW_KEY,
+            title            : Na__FpCfg__GetLabel('SectionTitle', 'Floor Plans'),
+            side             : 'right',
+            dockedWidthPx    : Na__FpDev__DOCKED_W_PX,
+            windowWidthPx    : Na__FpDev__WINDOW_W_PX,
+            windowHeightPx   : Na__FpDev__WINDOW_H_PX,
+            defaultPoppedOut : true,
+            infoText         : Na__FpDev__INFO_TEXT,
+            toggleButton     : toggle,
+            showToast        : Na__FpDev__ShowToast,
+            getSubtitle      : () => Na__AppUtils__GetProjectCodeFromUrl() || '',
+            onOpen           : () => {
+                Na__FpDev__FollowPreview();                                      // <-- What is on screen is what is unfolded
+                Na__FpDev__Render();                                             // <-- Rebuild on each open so data is fresh
+            },
+            onBeforeClose    : async () => {
+                // CLOSING | A changed plan is not left behind a closed window
                 // without being asked about. A changed ELEVATION is the other
-                // panel's business and is left alone.
+                // window's business and is left alone.
                 const draft = Na__DrawDraft__GetActive();
                 if (draft && draft.type === Na__PlaneUi__TYPE_PLAN) {
-                    if (!(await Na__DrawDraft__ConfirmLeave())) return;          // <-- Keep Editing: the panel stays open
+                    if (!(await Na__DrawDraft__ConfirmLeave(Na__FpDev__HostDoc()))) return false;   // <-- Keep Editing: window stays open
                     Na__DrawFold__SetOpenId(null);
                 }
-                panel.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-
+                return true;
+            },
+            onClose          : () => {
                 // The plane that was only up because its row was being edited
                 // goes; planes SWITCHED ON stay.
                 Na__PlaneGrip__CancelFacePick(Na__PlaneUi__TYPE_PLAN);
                 Na__PlaneOverlay__DeselectType(Na__PlaneUi__TYPE_PLAN);
-                return;
             }
-
-            panel.classList.add('is-open');
-            toggle.setAttribute('aria-expanded', 'true');
-            Na__FpDev__FollowPreview();                                          // <-- What is on screen is what is unfolded
-            Na__FpDev__Render();                                                 // <-- Rebuild on each open so data is fresh
         });
+        shell.body.appendChild(surface);
+        Na__FpDev__Shell = shell;
+
+        menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
+        Na__FpDev__RegisterPlaneSource();                                        // <-- Plan cuts can now be shown, dragged and picked in the 3D view
+        Na__FpDev__RegisterDraftOwner();                                         // <-- And an open row's edits are held until Update
+
+        toggle.addEventListener('click', () => shell.toggle());
 
         // Preview and Annotate button states are derived from mode, so the
         // panel refreshes whenever the controller reports a change.

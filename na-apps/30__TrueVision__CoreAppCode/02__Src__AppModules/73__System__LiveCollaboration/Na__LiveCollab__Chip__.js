@@ -35,6 +35,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.40)
+// - Na__LiveChip__SyncHeaderOffset measures the right header title container on
+//   mount, font load and resize so the Live chip and agent chips sit cleanly
+//   just to the left of the TrueVision 3D title (Adam, 15-Dec-2026).
+//
 // 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)
 // - The agents sit left of Live; a pulsing dot while an agent is at work; three agents at
 //   most, then +N; Touch takes when the act was heard, so an agent the local server names
@@ -115,6 +120,23 @@
 // REGION | Public API
 // -----------------------------------------------------------------------------
 
+    // HELPER FUNCTION | Measure the Header Title so Live Sits Just to Its Left
+    // ------------------------------------------------------------
+    function Na__LiveChip__SyncHeaderOffset() {
+        const bar = Na__LiveChip__State.Bar;
+        if (!bar) return;
+        const rightBox = document.querySelector('.app-header__logo-container--right');
+        const rect     = rightBox ? rightBox.getBoundingClientRect() : null;
+        if (rect && rect.width > 0 && rect.left > 0) {
+            const offsetPx = Math.max(16, Math.round(window.innerWidth - rect.left + 16));
+            bar.style.setProperty('--na-livecollab-header-right', offsetPx + 'px');
+        } else {
+            bar.style.setProperty('--na-livecollab-header-right', '16px');
+        }
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Build the Chip Bar and the Notice Stack (once)
     // ------------------------------------------------------------
     function Na__LiveChip__Mount() {
@@ -133,6 +155,11 @@
         document.body.appendChild(bar);
         document.body.appendChild(notices);
         Object.assign(Na__LiveChip__State, { Bar : bar, Live : live, Agents : agents, Notices : notices });
+        Na__LiveChip__SyncHeaderOffset();
+        window.addEventListener('resize', Na__LiveChip__SyncHeaderOffset);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(Na__LiveChip__SyncHeaderOffset).catch(() => {});
+        }
         Na__LiveChip__State.Timer = window.setInterval(Na__LiveChip__Draw, Na__LiveChip__REDRAW_MS);
         Na__LiveChip__Draw();
         return true;

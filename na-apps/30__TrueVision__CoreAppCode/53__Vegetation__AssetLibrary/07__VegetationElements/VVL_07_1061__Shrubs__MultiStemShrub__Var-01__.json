@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Shrubs",
         "Catalogue__Keywords"      : ["shrub", "multi-stem", "small tree", "open", "feature", "border", "screening"],
         "Catalogue__Season"        : "Summer",
         "Catalogue__BotanicalName" : null

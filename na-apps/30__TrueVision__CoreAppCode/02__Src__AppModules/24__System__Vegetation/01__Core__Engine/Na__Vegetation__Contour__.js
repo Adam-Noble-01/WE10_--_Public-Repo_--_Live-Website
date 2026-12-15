@@ -68,6 +68,10 @@
 //   before thinning to a single inner-weight line. Blades without wEnd take the old path unchanged,
 //   by the engine hash.
 //
+// - BIRCH BARK LENTICELS (v1.3.3). A woody trunk carrying barkStyle: 'birch' (LandscapeTree)
+//   draws subtle horizontal papery bark dashes across its white stem when wide enough on screen,
+//   dropping out cleanly at distance. Blades without barkStyle take the old path unchanged.
+//
 // - FINE GRASS LINEWORK (v1.3.2). A blade marked fine: true (GrassFountain) draws as a single
 //   stroke into out.fine (with optional fineSegs on CreateOut, falling back to inner if absent)
 //   so ornamental grasses render lighter and thinner than outlines, and overcrowded pinned tufts
@@ -97,6 +101,16 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.3.4 (TrueVision3D v2.190.41, ValeVision3D v2.99.53)
+// - Optional flower-centre eye rings (bush.eyes, bush.eyeStyle, DrawEye) for
+//   CottagePerennial blooms (Coneflower domed cones and Cottage Peony stamen cups).
+//   Every plant without bush.eyes takes the old path unchanged, proven by engine hash.
+//
+// 15-Dec-2026 - Version 1.3.3 (ValeVision3D v2.99.47, TrueVision3D v2.190.32)
+// - Optional horizontal birch bark lenticel dashes (blade.barkStyle === 'birch', blade.barkSeed)
+//   for Silver Birch trunks in LandscapeTree. Every existing blade without barkStyle takes the
+//   old path unchanged, proven by the engine hash.
+//
 // 14-Dec-2026 - Version 1.3.2 (ValeVision3D v2.99.40, TrueVision3D v2.190.26)
 // - Fine grass linework buffer (out.fine, WriteFine, blade.fine), omitting fill triangles on
 //   single-stroke fine grass blades so PureEngine Sobel profile lines never outline them in
@@ -173,8 +187,10 @@
     const Na__VegContour__INK_MIN_PX   = 1.6;                                  // <-- v1.3.0: an inked ball smaller than this on screen drops out, fill and all: a far spike's whorls would be dark beads, or white specks on the ground
     const Na__VegContour__STEM_FOOT    = 0.05;                                 // <-- Of a stem's length: the foot flares this far up
     const Na__VegContour__STEM_FLARE   = 0.5;
-    const Na__VegContour__WOOD_HALF_PX = 1.15;                                 // <-- v1.3.1: below this half-width on screen a tapering bough draws as a single inner line
-    const Na__VegContour__BARK_MIN_PX  = 6.5;                                  // <-- v1.3.1: a trunk must be at least this half-width on screen to show subtle bark lines
+    const Na__VegContour__WOOD_HALF_PX  = 1.15;                                 // <-- v1.3.1: below this half-width on screen a tapering bough draws as a single inner line
+    const Na__VegContour__BARK_MIN_PX   = 6.5;                                  // <-- v1.3.1: a trunk must be at least this half-width on screen to show subtle bark lines
+    const Na__VegContour__BIRCH_MIN_PX  = 1.5;                                  // <-- v1.3.3: a birch trunk must be at least this half-width on screen to show horizontal lenticels
+    const Na__VegContour__EYE_MIN_PX    = 1.8;                                  // <-- v1.3.4: a flower centre eye smaller than this on screen drops out cleanly
     // ------------------------------------------------------------
 
 
@@ -753,6 +769,11 @@
             Na__VegContour__DrawMark(out, bush, i, u, stepRad);
         }
 
+        // A FLOWER'S CENTRE EYE | Coneflower cone or Peony stamen cup on the bloom's near surface (v1.3.4)
+        if (bush.eyes && bush.eyes[i] > 0) {
+            Na__VegContour__DrawEye(out, bush, i, u, style);
+        }
+
         // THE WHOLE OUTLINE IS ONE STATE
         if (m === 0) {
             if (St[0] === Na__VegContour__OUTER) {
@@ -887,6 +908,117 @@
     // ------------------------------------------------------------
 
 
+    // SUB FUNCTION | Draw the Centre Disc, Petal Folds & Stamen Detail of Cottage Perennial Blooms (v1.3.4)
+    // ------------------------------------------------------------
+    // Lifted onto the bloom ball's near surface so it reads cleanly from any 360-degree view
+    // and still hides naturally behind any nearer leaf or flower via IsHidden.
+    //   kind 1 : Coneflower (Echinacea) raised ovoid cone with inner dome contour, fine cone
+    //            stipple ticks and delicate radial petal-base creases
+    //   kind 2 : Cottage Peony multi-layered ruffled inner petal folds, ruffled stamen cup
+    //            and fine radial stamen dashes
+    //   kind 3 : Delphinium floret crisp inner bee/petal eye and delicate fold arc
+    // ------------------------------------------------------------
+    function Na__VegContour__DrawEye(out, bush, i, u, style) {
+        const ratio = bush.eyes[i];
+        const eyePx = PxR[i] * ratio;
+        if (eyePx < Na__VegContour__EYE_MIN_PX) return;
+
+        const kind  = bush.eyeStyle ? bush.eyeStyle[i] : 1;
+        const rr    = Ra[i];
+        const phase = Sty[u + Na__VegContour__U_PHASE] * Na__VegContour__TAU;
+        const steps = Math.min(28, Math.max(10, Math.round((Na__VegContour__TAU * eyePx) / Math.max(1.8, style.segmentPx * 0.65))));
+
+        const projectPt = (x, y) => {
+            const d2   = x * x + y * y;
+            const lift = d2 < rr * rr ? Math.sqrt(rr * rr - d2) : 0;
+            return [
+                Cx[i] + x * RxA[i] + y * UxA[i] - NxA[i] * lift,
+                Cy[i] + x * RyA[i] + y * UyA[i] - NyA[i] * lift,
+                Cz[i] + x * RzA[i] + y * UzA[i] - NzA[i] * lift
+            ];
+        };
+
+        const emitRing = (rxM, ryM, offYM, lobes, wave, aStart, aSpan) => {
+            const nSeg = Math.max(4, Math.round(steps * (aSpan / Na__VegContour__TAU)));
+            let down = false, px = 0, py = 0, pz = 0;
+            for (let s = 0; s <= nSeg; s++) {
+                const a   = aStart + (aSpan * s) / nSeg;
+                const mod = lobes > 0 ? (1 + wave * Math.sin(lobes * a + phase)) : 1;
+                const x   = Math.cos(a) * rxM * mod;
+                const y   = offYM + Math.sin(a) * ryM * mod;
+                const pt  = projectPt(x, y);
+                if (Na__VegContour__IsHidden(i, pt[0], pt[1], pt[2])) {
+                    down = false;
+                    continue;
+                }
+                if (down) Na__VegContour__WriteInner(out, px, py, pz, pt[0], pt[1], pt[2]);
+                px = pt[0]; py = pt[1]; pz = pt[2];
+                down = true;
+            }
+        };
+
+        const emitTick = (x0, y0, x1, y1) => {
+            const p0 = projectPt(x0, y0);
+            const p1 = projectPt(x1, y1);
+            if (Na__VegContour__IsHidden(i, p0[0], p0[1], p0[2]) || Na__VegContour__IsHidden(i, p1[0], p1[1], p1[2])) return;
+            Na__VegContour__WriteInner(out, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+        };
+
+        if (kind === 1) {
+            // CONEFLOWER DOMED CONE | Raised ovoid cone, inner bract crown, stipple ticks & ray-base creases
+            const rx = rr * ratio;
+            const ry = rr * ratio * 1.16;
+            const oy = rr * 0.06;
+            emitRing(rx, ry, oy, 7, 0.05, 0, Na__VegContour__TAU);
+            if (eyePx >= 2.8) {
+                emitRing(rx * 0.62, ry * 0.62, oy + ry * 0.10, 0, 0, Math.PI * 0.14, Math.PI * 0.78);
+            }
+            if (eyePx >= 4.2) {
+                // Fine cone bract hatching inside the domed centre
+                for (let t = 0; t < 3; t++) {
+                    const tx = (t - 1) * rx * 0.34;
+                    const ty = oy - ry * 0.14 + (t === 1 ? ry * 0.12 : 0);
+                    emitTick(tx - rx * 0.08, ty - ry * 0.14, tx + rx * 0.08, ty + ry * 0.16);
+                }
+                // Delicate radial petal creases radiating from the cone base
+                const nRays = 7;
+                for (let k = 0; k < nRays; k++) {
+                    const a  = phase + (Na__VegContour__TAU * k) / nRays;
+                    const ca = Math.cos(a), sa = Math.sin(a);
+                    emitTick(ca * rx * 1.06, oy + sa * ry * 1.02, ca * rr * 0.62, oy * 0.5 + sa * rr * 0.58);
+                }
+            }
+        } else if (kind === 2) {
+            // COTTAGE PEONY | Layered ruffled inner petals, central stamen boss & fine stamen dashes
+            const r = rr * ratio;
+            emitRing(r, r * 0.94, 0, 7, 0.11, 0, Na__VegContour__TAU);
+            if (eyePx >= 2.6) {
+                const a0 = Sty[u + Na__VegContour__U_ARC_ANGLE] * Na__VegContour__TAU;
+                // Two staggered inner ruffled petal cups for lush multi-layered peony depth
+                emitRing(rr * 0.68, rr * 0.64, 0, 6, 0.09, a0, Math.PI * 1.32);
+                emitRing(rr * 0.50, rr * 0.48, 0, 5, 0.10, a0 + Math.PI * 0.88, Math.PI * 1.18);
+            }
+            if (eyePx >= 4.0) {
+                // Fine radial stamen dashes inside the central boss
+                for (let k = 0; k < 5; k++) {
+                    const a  = phase + (Na__VegContour__TAU * k) / 5;
+                    const ca = Math.cos(a), sa = Math.sin(a);
+                    emitTick(ca * r * 0.22, sa * r * 0.22, ca * r * 0.72, sa * r * 0.72);
+                }
+            }
+        } else {
+            // DELPHINIUM FLORET | Crisp central bee eye + delicate petal fold arc
+            const r = rr * ratio;
+            emitRing(r, r * 0.92, 0, 5, 0.08, 0, Na__VegContour__TAU);
+            if (eyePx >= 2.6) {
+                const a0 = Sty[u + Na__VegContour__U_ARC_ANGLE] * Na__VegContour__TAU;
+                emitRing(rr * 0.58, rr * 0.56, 0, 4, 0.08, a0, Math.PI * 0.95);
+            }
+        }
+    }
+    // ------------------------------------------------------------
+
+
     // SUB FUNCTION | Draw One Strap Leaf, Stem, or Tapered Woody Limb
     // ------------------------------------------------------------
     // A true 3D centre line with its width turned square to the eye: narrow at the
@@ -996,6 +1128,52 @@
             }
 
             lx0 = lx; ly0 = ly; lz0 = lz; rx0 = rx; ry0 = ry; rz0 = rz;
+        }
+
+        // HORIZONTAL BIRCH LENTICELS | Subtle papery bark dashes across Silver Birch trunks (v1.3.3)
+        if (isWood && blade.barkStyle === 'birch' && (halfW * scale) >= Na__VegContour__BIRCH_MIN_PX) {
+            const markCount = (halfW * scale) >= 4.2 ? 8 : 5;
+            const bSeed     = blade.barkSeed || 1.3;
+            for (let mk = 0; mk < markCount; mk++) {
+                const h1 = Math.abs(Math.sin(bSeed * 12.9898 + mk * 78.233)) % 1;
+                const h2 = Math.abs(Math.sin(bSeed * 39.3468 + mk * 11.135)) % 1;
+                const t  = 0.12 + ((mk + 0.25 + h1 * 0.50) / markCount) * 0.74;
+                const m  = 1 - t;
+                const c0 = m * m * m, c1 = 3 * m * m * t, c2 = 3 * m * t * t, c3 = t * t * t;
+                const x  = c0 * p[0] + c1 * p[3] + c2 * p[6] + c3 * p[9];
+                const y  = c0 * p[1] + c1 * p[4] + c2 * p[7] + c3 * p[10];
+                const z  = c0 * p[2] + c1 * p[5] + c2 * p[8] + c3 * p[11];
+                const d0 = m * m, d1 = 2 * m * t, d2 = t * t;
+                const tx = d0 * (p[3] - p[0]) + d1 * (p[6] - p[3]) + d2 * (p[9] - p[6]);
+                const ty = d0 * (p[4] - p[1]) + d1 * (p[7] - p[4]) + d2 * (p[10] - p[7]);
+                const tz = d0 * (p[5] - p[2]) + d1 * (p[8] - p[5]) + d2 * (p[11] - p[8]);
+
+                let vx = Fx, vy = Fy, vz = Fz;
+                if (!IsOrtho) { vx = x - Ex; vy = y - Ey; vz = z - Ez; }
+                let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx;
+                const sl = Math.sqrt(sx * sx + sy * sy + sz * sz) || 1;
+                sx /= sl; sy /= sl; sz /= sl;
+
+                const baseW = halfW + (halfE - halfW) * t;
+                const footW = (flare > 0 && t < flareH) ? halfW * flare * (1 - t / flareH) * (1 - t / flareH) : 0;
+                const w     = baseW + footW;
+                if (w * scale < Na__VegContour__BIRCH_MIN_PX * 0.75) continue;
+
+                const vl   = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+                const lift = 0.002;
+                const ux   = vx / vl, uy = vy / vl, uz = vz / vl;
+                const side = ((mk & 1) ? 1 : -1) * (0.06 + h1 * 0.20);
+                const half = 0.42 + h2 * 0.28;
+                const sA   = Math.max(-0.90, Math.min(0.90, side - half)) * w;
+                const sB   = Math.max(-0.90, Math.min(0.90, side + half)) * w;
+                if (Math.abs(sB - sA) * scale < 1.2) continue;
+
+                Na__VegContour__WriteInner(
+                    out,
+                    x + sx * sA - ux * lift, y + sy * sA - uy * lift, z + sz * sA - uz * lift,
+                    x + sx * sB - ux * lift, y + sy * sB - uy * lift, z + sz * sB - uz * lift
+                );
+            }
         }
     }
     // ------------------------------------------------------------

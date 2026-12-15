@@ -1,0 +1,132 @@
+{
+    "Asset__Id"          : "VVL_07_0052",
+    "Asset__Name"        : "European Ash (Semi-Mature)",
+    "Asset__Description" : "A tall graceful semi-mature European ash rising above a two-storey roof ridge, with a straight clear trunk dividing into steeply ascending cathedral-arched limbs and a lofty airy domed crown of feathery pinnate foliage.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Trees",
+        "Identity__Family"         : "005",
+        "Identity__Item"           : 2,
+        "Identity__Name"           : "EuropeanAsh-SemiMature",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "LandscapeTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 10,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 5800,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "ash", "european ash", "semi-mature", "deciduous", "airy", "lofty", "pinnate", "parkland", "estate"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Fraxinus excelsior"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 6300,
+        "Size__DepthMm"     : 6000,
+        "Size__HeightMm"    : 9500,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Crown",
+        "Masses__CountMin"          : 14,
+        "Masses__CountMax"          : 17,
+        "Masses__ScallopChordMinMm" : 155,
+        "Masses__ScallopChordMaxMm" : 410,
+        "Masses__ScallopDepth"      : 0.52,
+        "Masses__ScallopSkew"       : 1.32,
+        "Masses__TipShare"          : 0.44
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 175,
+        "Clumps__RadiusMaxMm"  : 325,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.94,
+        "Clumps__ReachMin"     : 0.92,
+        "Clumps__ReachMax"     : 1.10,
+        "Clumps__ScallopDepth" : 0.28,
+        "Clumps__TipShare"     : 0.46,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.28,
+        "Nubs__RadiusMinMm" : 62,
+        "Nubs__RadiusMaxMm" : 114
+    },
+
+    "Asset__Tree": {
+        "Tree__CrownShape"         : "Ash",
+        "Tree__CanopyBaseShare"    : 0.33,
+        "Tree__TrunkWidthMinMm"    : 255,
+        "Tree__TrunkWidthMaxMm"    : 310,
+        "Tree__TrunkTaper"         : 0.56,
+        "Tree__TrunkLeanShare"     : 0.045,
+        "Tree__TrunkFlare"         : 0.46,
+        "Tree__CentralLeaderShare" : 0.34,
+        "Tree__BoughsCountMin"     : 4,
+        "Tree__BoughsCountMax"     : 5,
+        "Tree__BoughWidthShare"    : 0.54,
+        "Tree__SubBranchShare"     : 0.52,
+        "Tree__UndersideReach"     : 0.62,
+        "Tree__BarkStyle"          : "Furrowed",
+        "Tree__BarkLines"          : 1,
+        "Tree__CrownOpenness"      : 0.36,
+        "Tree__BoughGnarl"         : 0.24,
+        "Tree__WeepShare"          : 0,
+        "Tree__Flatness"           : 0.04
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.32,
+        "Line__InteriorSpanDeg" : 88,
+        "Line__TailChance"      : 0.56,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.06,
+        "Line__CurlChance"      : 0.26,
+        "Line__CurlAmount"      : 0.56,
+        "Line__BreakChance"     : 0.11,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 90,
+        "Line__CuspHookMaxMm"   : 270,
+        "Line__SpurShare"       : 0.32
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

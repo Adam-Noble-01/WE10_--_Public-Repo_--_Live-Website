@@ -18,16 +18,58 @@
  *   while a panel is up still comes in front.
  *
  * PORT NOTE:
- * - Ported from   : ValeVision3D 24__System__Vegetation/10__Ui__Panels/Na__Vegetation__Styles__Panels__.css (ValeVision3D v2.98.6)
- * - Ported on     : 15-Nov-2026 for TrueVision3D v2.185.0
- * - Parity        : identical (header, console prefix and the Entourage folder's number apart)
- * - Divergences   : none in behaviour. Entourage is 28__System__Entourage in TrueVision (its 23
- *                   is Scene Sync); the vegetation and entourage READMEs list what differs around it.
+ * - Ported from   : ValeVision3D 24__System__Vegetation/10__Ui__Panels/Na__Vegetation__Styles__Panels__.css (ValeVision3D v2.99.46)
+ * - Ported on     : 15-Dec-2026 for TrueVision3D v2.190.36
+ * - Parity        : identical (header and 01__AppAssets__TrueVision icon paths apart)
+ * - Divergences   : SVG mask URLs point to 01__AppAssets__TrueVision.
  * - Back-port     : n/a (this IS the port).
  *
  * -----------------------------------------------------------------------------
  *
  * DEVELOPMENT LOG:
+ * 15-Dec-2026 - Version 1.9.0 (TrueVision3D v2.190.47)
+ * - Added visual Palette Browser card grid (.na-veg-pal-grid, .na-veg-pal-card*,
+ *   .na-veg-pal-badge*, .na-veg-pal-species-chip*) and streamlined right-pane
+ *   Active Palette header (.na-veg-pal-active*, .na-veg-btn--browse,
+ *   .na-veg-pal-field-group).
+ *
+ * 15-Dec-2026 - Version 1.8.0 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+ * - Adjusted header tool-switcher responsive breakpoints (1380 px compact single row,
+ *   1200 px 2-row wrap) to fit the top bar including Visual Settings without clipping,
+ *   and added card-header, toggle-row and card-scoped Advanced styles for the Visual
+ *   Settings tab.
+ *
+ * 15-Dec-2026 - Version 1.7.0 (TrueVision3D v2.190.44, ValeVision3D v2.99.52)
+ * - Top-header tool bar slot (.na-veg-panel__tab-slot), compact stacked
+ *   title/subtitle (.na-veg-panel__title-stack) and grouped right header meta
+ *   (.na-veg-panel__head-meta) with responsive wrap below 1120 px so the tool
+ *   switcher occupies generous space in the top bar without crowding.
+ *
+ * 15-Dec-2026 - Version 1.6.0 (TrueVision3D v2.190.43, ValeVision3D v2.99.51)
+ * - Persistent Saved / Saving... / Unsaved Changes header indicator pill
+ *   (.na-veg-save-badge*), docked header spacing, Tools & Settings unsaved
+ *   badge (.na-veg-menu-badge*), and custom unsaved-changes confirmation modal
+ *   (.na-veg-modal*).
+ *
+ * 15-Dec-2026 - Version 1.5.0 (ValeVision3D v2.99.49)
+ * - Horizontal left-to-right palette foliage preview card (na-veg-pal-preview*),
+ *   palette category row and pills (na-veg-pal-meta-row, na-veg-pal-cats), and
+ *   inline Save Global Palette drawer (na-veg-global-save*, na-veg-btn--global).
+ *
+ * 15-Dec-2026 - Version 1.4.0 (ValeVision3D v2.99.44)
+ * - Pop-out window frame (na-veg-panel--window), twin-panel docked sizing,
+ *   header subtitle, status pill, Pop Out / Dock buttons, footer tally,
+ *   multi-column Browser card grid, category pills, non-overlapping card
+ *   actions, In Mix state and Place tab preview card.
+ *
+ * 15-Dec-2026 - Version 1.3.1 (ValeVision3D v2.99.46)
+ * - Muted green patch swatch dots (na-veg-swatch, na-veg-list-row__label) and the active
+ *   painted patch header bar (na-veg-patch-bar) for editing previous brushed areas.
+ *
+ * 15-Dec-2026 - Version 1.3.0 (ValeVision3D v2.99.45)
+ * - Graphic brush configuration card, interactive preview/curve canvases, metric strip,
+ *   size/falloff quick presets and middle-mouse shortcut pills (na-veg-brush-*).
+ *
  * 12-Nov-2026 - Version 1.2.0 (ValeVision3D v2.97.0)
  * - Plant pictures in a palette (na-veg-palette-pic) and Add a Plant's picture tiles.
  *
@@ -195,11 +237,375 @@
         justify-content                    : space-between;
     }
 
-    /* The panels are for a computer. The two rows everyone gets work anywhere */
+    /* The docked panel is for a computer; a popped-out window always stays shown at any width */
     @media (max-width: 768px) {
-        .na-veg-panel {
+        .na-veg-panel:not(.na-veg-panel--window) {
             display                        : none;
         }
+    }
+
+    /* POP-OUT WINDOW FRAME | Fills its own OS window cleanly, matching Scene Inspector */
+    .na-veg-panel.na-veg-panel--window {
+        inset                              : 0;
+        top                                : 0;
+        right                              : 0;
+        bottom                             : 0;
+        left                               : 0;
+        width                              : auto;
+        max-width                          : none;
+        max-height                         : none;
+        border                             : none;
+        border-radius                      : 0;
+        box-shadow                         : none;
+    }
+
+    .na-veg-panel.na-veg-panel--window .na-veg-panel__title {
+        cursor                             : default;
+    }
+
+    .na-veg-panel.na-veg-panel--window .na-veg-panel__title::before,
+    .na-veg-panel.na-veg-panel--window .na-veg-panel__title::after {
+        content                            : none;
+    }
+
+    /* TWIN PANEL DOCKED | Clean tall left panel when user chooses Dock */
+    .na-veg-panel.na-veg-panel--twin:not(.na-veg-panel--window) {
+        width                              : 348px;
+        bottom                             : 60px;
+    }
+
+    .na-veg-panel--twin .na-veg-panel__head {
+        flex                               : 0 0 auto;
+        min-height                         : 50px;
+        padding                            : 6px 12px;
+        gap                                : 12px;
+        background                         : #ffffff;
+    }
+
+    .na-veg-panel--twin .na-veg-panel__title {
+        flex                               : 0 1 auto;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        min-width                          : 0;
+        font-size                          : 14px;
+    }
+
+    .na-veg-panel--twin .na-veg-panel__title::before {
+        content                            : none;
+    }
+
+    .na-veg-panel__title-stack {
+        display                            : flex;
+        flex-direction                     : column;
+        align-items                        : flex-start;
+        min-width                          : 0;
+        line-height                        : 1.2;
+    }
+
+    .na-veg-panel__title-text {
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        max-width                          : 100%;
+    }
+
+    .na-veg-panel__subtitle {
+        font-size                          : 11px;
+        font-weight                        : 400;
+        color                              : var(--na-veg-muted);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        max-width                          : 155px;
+    }
+
+    .na-veg-panel__tab-slot {
+        flex                               : 1 1 auto;
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : center;
+        min-width                          : 0;
+    }
+
+    .na-veg-panel__tab-slot[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-panel__head-meta {
+        flex                               : 0 0 auto;
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        margin-left                        : auto;
+    }
+
+    .na-veg-panel--header-tabs .na-veg-panel__status {
+        max-width                          : 175px;
+    }
+
+    /* COMPACT SINGLE-ROW FIT | Keep all top tools comfortable on default-width pop-out windows */
+    @media (max-width: 1380px) {
+        .na-veg-panel.na-veg-panel--window.na-veg-panel--header-tabs .na-scene-twin__tabs--header {
+            gap                            : 4px;
+        }
+
+        .na-veg-panel.na-veg-panel--window.na-veg-panel--header-tabs .na-scene-twin__tabs--header .na-scene-twin__tab {
+            padding                        : 6px 9px;
+            gap                            : 5px;
+            font-size                      : 12.5px;
+        }
+    }
+
+    /* MEDIUM POP-OUT WINDOWS | Drop the top tool switcher cleanly onto a full-width second header row before anything crowds */
+    @media (max-width: 1200px) {
+        .na-veg-panel.na-veg-panel--window.na-veg-panel--header-tabs .na-veg-panel__head {
+            flex-wrap                      : wrap;
+            row-gap                        : 6px;
+            padding                        : 6px 10px 8px;
+        }
+
+        .na-veg-panel.na-veg-panel--window.na-veg-panel--header-tabs .na-veg-panel__tab-slot {
+            order                          : 3;
+            flex                           : 1 0 100%;
+            justify-content                : stretch;
+        }
+
+        .na-veg-panel.na-veg-panel--window.na-veg-panel--header-tabs .na-scene-twin__tabs--header {
+            max-width                      : none;
+        }
+    }
+
+    .na-veg-panel__status {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 6px;
+        padding                            : 3px 8px 3px 10px;
+        border                             : 1px solid rgba(26, 127, 196, 0.28);
+        border-radius                      : 12px;
+        background                         : #e8f2fa;
+        color                              : #145380;
+        font-size                          : 11.5px;
+        font-weight                        : 600;
+        white-space                        : nowrap;
+        max-width                          : 260px;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-panel__status[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-panel__status-stop {
+        display                            : inline-flex;
+        align-items                        : center;
+        justify-content                    : center;
+        width                              : 16px;
+        height                             : 16px;
+        padding                            : 0;
+        border                             : none;
+        border-radius                      : 8px;
+        background                         : rgba(20, 83, 128, 0.12);
+        color                              : #145380;
+        font                               : inherit;
+        font-size                          : 12px;
+        line-height                        : 1;
+        cursor                             : pointer;
+    }
+
+    .na-veg-panel__status-stop:hover {
+        background                         : rgba(20, 83, 128, 0.24);
+    }
+
+    .na-veg-panel__head-actions {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 6px;
+        flex                               : 0 0 auto;
+    }
+
+    .na-veg-head-btn {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 5px;
+        height                             : 28px;
+        padding                            : 0 9px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 6px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink);
+        font                               : inherit;
+        font-size                          : 12px;
+        font-weight                        : 500;
+        cursor                             : pointer;
+    }
+
+    .na-veg-head-btn:hover {
+        background                         : #f2f5f8;
+    }
+
+    .na-veg-head-btn[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-panel__foot-info {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+        margin                             : 0 8px;
+        color                              : var(--na-veg-muted);
+        font-size                          : 11.5px;
+        font-variant-numeric               : tabular-nums;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+        text-align                         : center;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__subtitle,
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__status,
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__foot-info {
+        display                            : none;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-head-btn__words {
+        display                            : none;                                 /* <-- Docked header keeps Pop Out icon-only so the Save-State badge fits cleanly */
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__head {
+        min-height                         : 40px;
+        gap                                : 6px;
+        padding                            : 6px 10px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__head-meta {
+        gap                                : 5px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__title {
+        flex                               : 1 1 auto;
+        gap                                : 6px;
+        font-size                          : 13px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-scene-hub__title-icon {
+        width                              : 20px;
+        height                             : 20px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-head-btn {
+        padding                            : 0 6px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__head-actions {
+        gap                                : 4px;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-panel__head-actions .na-veg-btn--plain {
+        padding                            : 4px 5px;
+    }
+
+    /* SAVE-STATE INDICATOR PILL | Always visible in both popped-out and docked headers */
+    .na-veg-save-badge {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 5px;
+        flex                               : 0 0 auto;
+        padding                            : 3px 9px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 12px;
+        background                         : #f4f7f9;
+        color                              : var(--na-veg-muted);
+        font-size                          : 11.5px;
+        font-weight                        : 600;
+        line-height                        : 1.3;
+        white-space                        : nowrap;
+        user-select                        : none;
+    }
+
+    .na-veg-panel:not(.na-veg-panel--window) .na-veg-save-badge {
+        padding                            : 2px 7px;
+        font-size                          : 10.5px;
+    }
+
+    .na-veg-save-badge__dot {
+        flex                               : 0 0 auto;
+        width                              : 7px;
+        height                             : 7px;
+        border-radius                      : 50%;
+        background                         : currentColor;
+    }
+
+    .na-veg-save-badge--saved {
+        border-color                       : rgba(47, 125, 79, 0.34);
+        background                         : #eaf5ee;
+        color                              : #1f623c;
+    }
+
+    .na-veg-save-badge--saved .na-veg-save-badge__dot {
+        background                         : #2f7d4f;
+    }
+
+    .na-veg-save-badge--saving {
+        border-color                       : rgba(23, 43, 58, 0.28);
+        background                         : #e8f1f8;
+        color                              : #172b3a;
+    }
+
+    .na-veg-save-badge--saving .na-veg-save-badge__dot {
+        background                         : #1a7fc4;
+        animation                          : naVegSavePulse 1s ease-in-out infinite;
+    }
+
+    .na-veg-save-badge--dirty {
+        border-color                       : rgba(163, 50, 42, 0.42);
+        background                         : #fdf0ee;
+        color                              : #9a2a22;
+    }
+
+    .na-veg-save-badge--dirty .na-veg-save-badge__dot {
+        background                         : #c4382c;
+    }
+
+    @keyframes naVegSavePulse {
+        0%, 100% {
+            opacity                        : 1;
+            transform                      : scale(1);
+        }
+        50% {
+            opacity                        : 0.35;
+            transform                      : scale(0.78);
+        }
+    }
+
+    /* TOOLS & SETTINGS ROW BADGE | Compact Unsaved / Saving pill beside the subarrow */
+    .na-veg-menu-badge {
+        flex                               : 0 0 auto;
+        margin-left                        : auto;
+        margin-right                       : 6px;
+        padding                            : 1px 7px;
+        border                             : 1px solid transparent;
+        border-radius                      : 10px;
+        font-size                          : 10.5px;
+        font-weight                        : 600;
+        line-height                        : 16px;
+        white-space                        : nowrap;
+    }
+
+    .na-veg-menu-badge[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-menu-badge--dirty {
+        border-color                       : rgba(163, 50, 42, 0.42);
+        background                         : #fdf0ee;
+        color                              : #9a2a22;
+    }
+
+    .na-veg-menu-badge--saving {
+        border-color                       : rgba(23, 43, 58, 0.28);
+        background                         : #e8f1f8;
+        color                              : #172b3a;
     }
 
 /* endregion ------------------------------------------------------------------- */
@@ -674,6 +1080,22 @@
         font-weight                        : 600;
     }
 
+    .na-veg-list-row__label {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 6px;
+        min-width                          : 0;
+        flex                               : 1 1 auto;
+    }
+
+    .na-veg-swatch {
+        flex                               : 0 0 auto;
+        width                              : 10px;
+        height                             : 10px;
+        border-radius                      : 50%;
+        border                             : 1px solid rgba(23, 43, 58, 0.28);
+    }
+
     .na-veg-list-row__meta {
         flex                               : 0 0 auto;
         color                              : var(--na-veg-muted);
@@ -727,10 +1149,60 @@
         padding-top                        : 8px;
     }
 
+    .na-veg-advanced--card {
+        margin                             : 0;
+        border-top                         : none;
+        padding-top                        : 0;
+    }
+
     .na-veg-advanced__title {
         margin-bottom                      : 8px;
         font-weight                        : 600;
         cursor                             : pointer;
+    }
+
+    .na-veg-advanced--card > .na-veg-advanced__title {
+        margin-bottom                      : 0;
+        color                              : var(--na-veg-muted);
+        font-size                          : 11px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.05em;
+        text-transform                     : uppercase;
+    }
+
+    .na-veg-advanced--card[open] > .na-veg-advanced__title {
+        margin-bottom                      : 10px;
+    }
+
+    .na-veg-card-head {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 8px;
+        margin                             : 0 0 8px;
+    }
+
+    .na-veg-card-head .na-scene-card-group__title {
+        margin                             : 0;
+    }
+
+    .na-veg-toggle-row {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 10px;
+        margin                             : 0 0 6px;
+        cursor                             : pointer;
+    }
+
+    .na-veg-toggle-row__label {
+        font-size                          : 13px;
+        font-weight                        : 600;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-panel__hint--tight {
+        margin                             : 0;
     }
 
     .na-veg-stats__row {
@@ -749,12 +1221,975 @@
 
 
 /* -----------------------------------------------------------------------------
+ * REGION | Graphic Brush Configuration Card
+ * ----------------------------------------------------------------------------- */
+
+    .na-veg-brush-card {
+        margin                             : 0 0 10px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 9px;
+        background                         : #ffffff;
+        overflow                           : hidden;
+        container-type                     : inline-size;
+    }
+
+    /* WIDE TWIN-PANEL STAGE | Brush disc on left, Falloff curve + metrics + presets filling right */
+    .na-veg-brush-stage {
+        display                            : flex;
+        flex-direction                     : row;
+        align-items                        : stretch;
+        border-bottom                      : 1px solid var(--na-veg-rule);
+    }
+
+    .na-veg-brush-preview {
+        flex                               : 0 0 220px;
+        display                            : block;
+        width                              : 220px;
+        min-height                         : 168px;
+        border-right                       : 1px solid var(--na-veg-rule);
+        cursor                             : ew-resize;
+        user-select                        : none;
+    }
+
+    .na-veg-brush-side {
+        flex                               : 1 1 0;
+        min-width                          : 0;
+        display                            : flex;
+        flex-direction                     : column;
+    }
+
+    .na-veg-brush-curve {
+        display                            : block;
+        width                              : 100%;
+        height                             : 64px;
+        border-bottom                      : 1px solid var(--na-veg-rule);
+        cursor                             : ew-resize;
+        user-select                        : none;
+    }
+
+    /* NARROW / DOCKED STACK | Falls back to clean vertical card below 420 px */
+    @container (max-width: 420px) {
+        .na-veg-brush-stage {
+            flex-direction                 : column;
+        }
+
+        .na-veg-brush-preview {
+            flex                           : 0 0 auto;
+            width                          : 100%;
+            height                         : 156px;
+            min-height                     : 156px;
+            border-right                   : none;
+            border-bottom                  : 1px solid var(--na-veg-rule);
+        }
+
+        .na-veg-brush-curve {
+            height                         : 46px;
+        }
+    }
+
+    .na-scene-twin--narrow .na-veg-brush-stage {
+        flex-direction                     : column;
+    }
+
+    .na-scene-twin--narrow .na-veg-brush-preview {
+        flex                               : 0 0 auto;
+        width                              : 100%;
+        height                             : 156px;
+        min-height                         : 156px;
+        border-right                       : none;
+        border-bottom                      : 1px solid var(--na-veg-rule);
+    }
+
+    .na-scene-twin--narrow .na-veg-brush-curve {
+        height                             : 46px;
+    }
+
+    .na-veg-brush-metrics {
+        display                            : grid;
+        grid-template-columns              : repeat(3, minmax(0, 1fr));
+        border-bottom                      : 1px solid var(--na-veg-rule);
+        background                         : #ffffff;
+    }
+
+    .na-veg-brush-metric {
+        display                            : flex;
+        flex-direction                     : column;
+        padding                            : 5px 6px;
+        border-right                       : 1px solid var(--na-veg-rule);
+        min-width                          : 0;
+    }
+
+    .na-veg-brush-metric:last-child {
+        border-right                       : none;
+    }
+
+    .na-veg-brush-metric__label {
+        color                              : var(--na-veg-muted);
+        font-size                          : 9.5px;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+    }
+
+    .na-veg-brush-metric__value {
+        color                              : var(--na-veg-ink);
+        font-size                          : 11px;
+        font-weight                        : 600;
+        font-variant-numeric               : tabular-nums;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-brush-presets {
+        flex                               : 1 1 auto;
+        display                            : flex;
+        flex-direction                     : column;
+        justify-content                    : center;
+        gap                                : 5px;
+        padding                            : 7px 8px;
+    }
+
+    .na-veg-brush-presets__row {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 4px;
+        flex-wrap                          : wrap;
+    }
+
+    .na-veg-brush-presets__tag {
+        flex                               : 0 0 28px;
+        color                              : var(--na-veg-muted);
+        font-size                          : 10.5px;
+        font-weight                        : 600;
+    }
+
+    .na-veg-brush-shortcuts {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 4px;
+        padding                            : 5px 8px;
+        background                         : #f7f9fb;
+        color                              : var(--na-veg-muted);
+        font-size                          : 10px;
+    }
+
+    .na-veg-brush-shortcut {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 3px;
+        white-space                        : nowrap;
+    }
+
+    .na-veg-brush-kbd {
+        display                            : inline-block;
+        padding                            : 1px 4px;
+        border                             : 1px solid rgba(23, 43, 58, 0.22);
+        border-radius                      : 4px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink);
+        font-family                        : 'Open Sans', 'Segoe UI', sans-serif;
+        font-size                          : 9.5px;
+        font-weight                        : 600;
+        line-height                        : 1.25;
+    }
+
+    .na-veg-patch-bar {
+        margin                             : 0 0 10px;
+        padding                            : 8px 9px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 8px;
+        background                         : #f7faf8;
+    }
+
+    .na-veg-patch-bar__head {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 7px;
+        margin                             : 0 0 6px;
+    }
+
+    .na-veg-patch-bar__name {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+        font-weight                        : 600;
+        font-size                          : 12px;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-patch-bar__meta {
+        flex                               : 0 0 auto;
+        color                              : var(--na-veg-muted);
+        font-size                          : 11px;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    .na-veg-patch-bar .na-veg-row {
+        margin-bottom                      : 0;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
  * REGION | The Tools' Drawing Layer
  * ----------------------------------------------------------------------------- */
 
     .na-veg-overlay {
         position                           : absolute;
         pointer-events                     : none;                                 /* <-- Every press goes through to the model */
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Twin-Panel Browser Grid, Category Pills and Place Preview
+ * ----------------------------------------------------------------------------- */
+
+    .na-veg-cat-pills {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        gap                                : 4px;
+        margin                             : 6px 0 2px;
+    }
+
+    .na-veg-cat-pill {
+        padding                            : 3px 9px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 12px;
+        background                         : #f7f9fb;
+        color                              : var(--na-veg-muted);
+        font                               : inherit;
+        font-size                          : 11.5px;
+        font-weight                        : 500;
+        cursor                             : pointer;
+        transition                         : background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .na-veg-cat-pill:hover {
+        background                         : #edf2f7;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-cat-pill--on {
+        background                         : var(--na-veg-ink);
+        border-color                       : var(--na-veg-ink);
+        color                              : #ffffff;
+    }
+
+    .na-veg-cat-pill--on:hover {
+        background                         : var(--na-veg-ink);
+        color                              : #ffffff;
+    }
+
+    /* MULTI-COLUMN ASSET GRID | Automatically scales 2, 3 or 4 cards across */
+    .na-veg-card-grid {
+        display                            : grid;
+        grid-template-columns              : repeat(auto-fill, minmax(168px, 1fr));
+        gap                                : 10px;
+        align-items                        : start;
+    }
+
+    .na-veg-card-grid__heading {
+        grid-column                        : 1 / -1;
+        display                            : flex;
+        align-items                        : baseline;
+        justify-content                    : space-between;
+        margin                             : 8px 0 0;
+        padding-bottom                     : 4px;
+        border-bottom                      : 1px solid var(--na-veg-rule);
+        color                              : var(--na-veg-muted);
+        font-size                          : 11px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.05em;
+        text-transform                     : uppercase;
+    }
+
+    .na-veg-card-grid__heading:first-child {
+        margin-top                         : 0;
+    }
+
+    .na-veg-card-grid__count {
+        font-weight                        : 500;
+        font-variant-numeric               : tabular-nums;
+        letter-spacing                     : 0;
+        text-transform                     : none;
+    }
+
+    .na-veg-card--grid {
+        display                            : flex;
+        flex-direction                     : column;
+        margin                             : 0;
+        padding                            : 6px;
+        border-radius                      : 8px;
+        transition                         : border-color 0.12s ease, box-shadow 0.12s ease, transform 0.1s ease;
+    }
+
+    .na-veg-card--grid:hover {
+        border-color                       : rgba(23, 43, 58, 0.38);
+        box-shadow                         : 0 2px 8px rgba(23, 43, 58, 0.08);
+    }
+
+    .na-veg-card--grid.na-veg-card--armed,
+    .na-veg-card--grid.na-veg-card--armed:hover {
+        border-color                       : #1a7fc4;
+        box-shadow                         : 0 0 0 2px rgba(26, 127, 196, 0.25);
+    }
+
+    .na-veg-card--grid .na-veg-card__picture {
+        width                              : 100%;
+        height                             : auto;
+        border-radius                      : 5px;
+        background                         : #ffffff;
+    }
+
+    .na-veg-card__badge {
+        position                           : absolute;
+        top                                : 6px;
+        right                              : 6px;
+        padding                            : 1px 6px;
+        border-radius                      : 9px;
+        background                         : #1a7fc4;
+        color                              : #ffffff;
+        font-size                          : 10px;
+        font-weight                        : 600;
+        pointer-events                     : none;
+    }
+
+    .na-veg-card--grid .na-veg-card__name {
+        margin                             : 5px 2px 0;
+        font-size                          : 12.5px;
+        line-height                        : 1.25;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-card--grid .na-veg-card__meta {
+        margin                             : 1px 2px 6px;
+        font-size                          : 10.5px;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-card__actions {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 5px;
+        margin-top                         : auto;
+        padding-top                        : 5px;
+        border-top                         : 1px solid rgba(23, 43, 58, 0.08);
+    }
+
+    .na-veg-card__action {
+        flex                               : 1 1 0;
+        padding                            : 3px 6px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 5px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink);
+        font                               : inherit;
+        font-size                          : 11px;
+        font-weight                        : 500;
+        white-space                        : nowrap;
+        text-align                         : center;
+        cursor                             : pointer;
+    }
+
+    .na-veg-card__action:hover {
+        background                         : var(--na-veg-active);
+    }
+
+    .na-veg-card__action--in-mix {
+        border-color                       : rgba(47, 125, 79, 0.35);
+        background                         : #edf6f0;
+        color                              : #225e3b;
+        font-weight                        : 600;
+    }
+
+    .na-veg-card__action--in-mix:hover {
+        background                         : #e1f0e6;
+    }
+
+    /* SINGLE PLANT PLACEMENT PREVIEW (Place tab in Configurations) */
+    .na-veg-armed-preview {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 10px;
+        margin                             : 0 0 10px;
+        padding                            : 8px;
+        border                             : 1px solid rgba(26, 127, 196, 0.30);
+        border-radius                      : 7px;
+        background                         : #f4f9fd;
+    }
+
+    .na-veg-armed-preview__canvas {
+        flex                               : 0 0 auto;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 5px;
+        background                         : #ffffff;
+    }
+
+    .na-veg-armed-preview__info {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+    }
+
+    .na-veg-armed-preview__name {
+        font-size                          : 13px;
+        font-weight                        : 600;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-armed-preview__meta {
+        margin-top                         : 2px;
+        font-size                          : 11px;
+        color                              : var(--na-veg-muted);
+    }
+
+    .na-veg-armed-preview__actions {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        gap                                : 5px;
+        margin-top                         : 6px;
+    }
+
+    /* NARROW / DOCKED CARDS | Slightly slimmer minimum width so 2 columns still fit nicely */
+    .na-scene-twin--narrow .na-veg-card-grid {
+        grid-template-columns              : repeat(auto-fill, minmax(144px, 1fr));
+        gap                                : 8px;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Horizontal Palette Foliage Preview and Global Save Drawer
+ * ----------------------------------------------------------------------------- */
+
+    .na-veg-pal-preview {
+        margin                             : 0 0 8px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 8px;
+        background                         : #fafbfd;
+        overflow                           : hidden;
+    }
+
+    .na-veg-pal-preview__head {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 6px;
+        padding                            : 5px 8px;
+        border-bottom                      : 1px solid var(--na-veg-rule);
+        background                         : #ffffff;
+    }
+
+    .na-veg-pal-preview__title {
+        font-size                          : 11px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+        color                              : var(--na-veg-ink);
+        white-space                        : nowrap;
+    }
+
+    .na-veg-pal-preview__meta {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+        color                              : var(--na-veg-muted);
+        font-size                          : 10.5px;
+        font-variant-numeric               : tabular-nums;
+        text-align                         : right;
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-pal-preview__shuffle {
+        flex                               : 0 0 auto;
+        padding                            : 2px 7px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 5px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink);
+        font                               : inherit;
+        font-size                          : 10.5px;
+        font-weight                        : 500;
+        cursor                             : pointer;
+    }
+
+    .na-veg-pal-preview__shuffle:hover {
+        background                         : #edf2f7;
+    }
+
+    .na-veg-pal-preview__canvas {
+        display                            : block;
+        width                              : 100%;
+    }
+
+    .na-veg-pal-cats {
+        margin                             : 0 0 6px;
+    }
+
+    /* RIGHT-PANE ACTIVE PALETTE BANNER | Replaces legacy select dropdown */
+    .na-veg-pal-active {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 8px;
+        margin                             : 0 0 8px;
+        padding                            : 8px 10px;
+        border                             : 1px solid rgba(23, 43, 58, 0.16);
+        border-radius                      : 8px;
+        background                         : #f7f9fb;
+    }
+
+    .na-veg-pal-active__info {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+    }
+
+    .na-veg-pal-active__name {
+        font-size                          : 13px;
+        font-weight                        : 700;
+        line-height                        : 1.25;
+        color                              : var(--na-veg-ink);
+        white-space                        : nowrap;
+        overflow                           : hidden;
+        text-overflow                      : ellipsis;
+    }
+
+    .na-veg-pal-active__badges {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        align-items                        : center;
+        gap                                : 4px;
+        margin-top                         : 4px;
+    }
+
+    .na-veg-btn--browse {
+        flex                               : 0 0 auto;
+        border-color                       : rgba(23, 43, 58, 0.34);
+        background                         : var(--na-veg-ink);
+        color                              : #ffffff;
+        font-weight                        : 600;
+        white-space                        : nowrap;
+    }
+
+    .na-veg-btn--browse:hover:not(:disabled) {
+        border-color                       : #1a7fc4;
+        background                         : #1a7fc4;
+        color                              : #ffffff;
+    }
+
+    .na-veg-pal-meta-row {
+        display                            : grid;
+        grid-template-columns              : minmax(0, 1.3fr) minmax(0, 1fr);
+        gap                                : 6px;
+        margin                             : 4px 0 8px;
+    }
+
+    .na-veg-pal-field-group {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 2px;
+        min-width                          : 0;
+    }
+
+    .na-veg-pal-field-label {
+        font-size                          : 10px;
+        font-weight                        : 600;
+        letter-spacing                     : 0.03em;
+        text-transform                     : uppercase;
+        color                              : var(--na-veg-muted);
+    }
+
+    /* VISUAL PALETTE BROWSER GRID & CARDS (LEFT PANE PALETTE BROWSER TAB) */
+    .na-veg-pal-grid {
+        display                            : grid;
+        grid-template-columns              : repeat(auto-fill, minmax(258px, 1fr));
+        gap                                : 10px;
+        align-items                        : start;
+    }
+
+    .na-scene-twin--narrow .na-veg-pal-grid {
+        grid-template-columns              : 1fr;
+        gap                                : 8px;
+    }
+
+    .na-veg-pal-card {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 6px;
+        padding                            : 8px;
+        border                             : 1px solid var(--na-veg-rule);
+        border-radius                      : 9px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink);
+        cursor                             : pointer;
+        transition                         : border-color 0.12s ease, box-shadow 0.12s ease, transform 0.1s ease;
+    }
+
+    .na-veg-pal-card:hover {
+        border-color                       : rgba(23, 43, 58, 0.40);
+        box-shadow                         : 0 3px 10px rgba(23, 43, 58, 0.09);
+    }
+
+    .na-veg-pal-card:focus-visible {
+        outline                            : 2px solid #1a7fc4;
+        outline-offset                     : 1px;
+    }
+
+    .na-veg-pal-card--active,
+    .na-veg-pal-card--active:hover {
+        border-color                       : var(--na-veg-ink);
+        box-shadow                         : 0 0 0 2px rgba(23, 43, 58, 0.18), 0 3px 10px rgba(23, 43, 58, 0.10);
+    }
+
+    .na-veg-pal-card__head {
+        display                            : flex;
+        align-items                        : flex-start;
+        justify-content                    : space-between;
+        gap                                : 6px;
+    }
+
+    .na-veg-pal-card__name {
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+        font-size                          : 13px;
+        font-weight                        : 700;
+        line-height                        : 1.25;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-pal-card__badges {
+        flex                               : 0 0 auto;
+        display                            : flex;
+        align-items                        : center;
+        flex-wrap                          : wrap;
+        justify-content                    : flex-end;
+        gap                                : 3px;
+    }
+
+    .na-veg-pal-badge {
+        display                            : inline-block;
+        padding                            : 1px 6px;
+        border                             : 1px solid transparent;
+        border-radius                      : 9px;
+        font-size                          : 10px;
+        font-weight                        : 600;
+        line-height                        : 15px;
+        white-space                        : nowrap;
+    }
+
+    .na-veg-pal-badge[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-pal-badge--active {
+        border-color                       : var(--na-veg-ink);
+        background                         : var(--na-veg-ink);
+        color                              : #ffffff;
+    }
+
+    .na-veg-pal-badge--global {
+        border-color                       : rgba(23, 43, 58, 0.18);
+        background                         : #eef4f8;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-pal-badge--project {
+        border-color                       : rgba(47, 125, 79, 0.30);
+        background                         : #edf6f0;
+        color                              : #225e3b;
+    }
+
+    .na-veg-pal-badge--wall {
+        border-color                       : rgba(140, 82, 52, 0.30);
+        background                         : #f9f1eb;
+        color                              : #7b4428;
+    }
+
+    .na-veg-pal-badge--cat {
+        border-color                       : rgba(23, 43, 58, 0.14);
+        background                         : #ffffff;
+        color                              : var(--na-veg-muted);
+    }
+
+    .na-veg-pal-card__preview {
+        border                             : 1px solid rgba(23, 43, 58, 0.10);
+        border-radius                      : 6px;
+        background                         : #fafbfd;
+        overflow                           : hidden;
+    }
+
+    .na-veg-pal-card__canvas {
+        display                            : block;
+        width                              : 100%;
+        height                             : 100px;
+    }
+
+    .na-veg-pal-card__species {
+        display                            : flex;
+        flex-wrap                          : wrap;
+        gap                                : 4px;
+    }
+
+    .na-veg-pal-species-chip {
+        display                            : inline-block;
+        padding                            : 1px 6px;
+        border                             : 1px solid rgba(23, 43, 58, 0.10);
+        border-radius                      : 5px;
+        background                         : #f5f7f9;
+        color                              : var(--na-veg-ink);
+        font-size                          : 10.5px;
+        font-variant-numeric               : tabular-nums;
+        line-height                        : 1.35;
+    }
+
+    .na-veg-pal-species-chip--more {
+        background                         : #e9eff5;
+        color                              : var(--na-veg-muted);
+        font-weight                        : 600;
+    }
+
+    .na-veg-pal-card__desc {
+        display                            : -webkit-box;
+        -webkit-line-clamp                 : 2;
+        -webkit-box-orient                 : vertical;
+        overflow                           : hidden;
+        color                              : var(--na-veg-muted);
+        font-size                          : 11px;
+        line-height                        : 1.35;
+    }
+
+    .na-veg-pal-card__metrics {
+        color                              : var(--na-veg-muted);
+        font-size                          : 10.5px;
+        font-weight                        : 600;
+        font-variant-numeric               : tabular-nums;
+    }
+
+    .na-veg-pal-cat-select {
+        min-width                          : 0;
+    }
+
+    .na-veg-btn--global {
+        border-color                       : rgba(23, 43, 58, 0.28);
+        background                         : #eef4f8;
+        color                              : var(--na-veg-ink);
+        font-weight                        : 600;
+    }
+
+    .na-veg-btn--global:hover:not(:disabled) {
+        background                         : #e1ecf4;
+    }
+
+    .na-veg-global-save {
+        margin                             : 4px 0 10px;
+        padding                            : 9px 10px;
+        border                             : 1px solid rgba(23, 43, 58, 0.22);
+        border-radius                      : 8px;
+        background                         : #f6f9fc;
+    }
+
+    .na-veg-global-save__head {
+        margin                             : 0 0 7px;
+    }
+
+    .na-veg-global-save__title {
+        font-size                          : 11.5px;
+        font-weight                        : 700;
+        color                              : var(--na-veg-ink);
+    }
+
+    .na-veg-global-save__row {
+        margin                             : 0 0 7px;
+    }
+
+    .na-veg-global-save__field {
+        display                            : flex;
+        flex-direction                     : column;
+        gap                                : 2px;
+        margin                             : 0 0 7px;
+    }
+
+    .na-veg-global-save__label {
+        font-size                          : 10.5px;
+        font-weight                        : 600;
+        color                              : var(--na-veg-muted);
+    }
+
+    .na-veg-global-save__actions {
+        margin                             : 6px 0 0;
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Custom Unsaved Vegetation Changes Modal
+ * ----------------------------------------------------------------------------- */
+
+    .na-veg-modal {
+        position                           : fixed;
+        inset                              : 0;
+        z-index                            : 10050;
+        display                            : none;
+        align-items                        : center;
+        justify-content                    : center;
+        padding                            : 16px;
+        font-family                        : 'Open Sans', 'Segoe UI', sans-serif;
+        box-sizing                         : border-box;
+    }
+
+    .na-veg-modal.is-open {
+        display                            : flex;
+    }
+
+    .na-veg-modal *,
+    .na-veg-modal *::before {
+        box-sizing                         : border-box;
+    }
+
+    .na-veg-modal__backdrop {
+        position                           : absolute;
+        inset                              : 0;
+        background                         : rgba(23, 43, 58, 0.56);
+        backdrop-filter                    : blur(2px);
+        -webkit-backdrop-filter            : blur(2px);
+    }
+
+    .na-veg-modal__card {
+        position                           : relative;
+        width                              : 100%;
+        max-width                          : 448px;
+        padding                            : 22px 24px 20px;
+        border                             : 1px solid rgba(23, 43, 58, 0.16);
+        border-radius                      : 10px;
+        background                         : #ffffff;
+        box-shadow                         : 0 14px 36px rgba(0, 0, 0, 0.32);
+        color                              : var(--na-veg-ink, #172b3a);
+    }
+
+    .na-veg-modal__head {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 12px;
+        margin                             : 0 0 12px;
+    }
+
+    .na-veg-modal__icon {
+        flex                               : 0 0 auto;
+        display                            : inline-flex;
+        align-items                        : center;
+        justify-content                    : center;
+        width                              : 38px;
+        height                             : 38px;
+        border-radius                      : 9px;
+        border                             : 1px solid rgba(163, 50, 42, 0.28);
+        background                         : #fdf0ee;
+        color                              : #b3382c;
+    }
+
+    .na-veg-modal__title {
+        margin                             : 0;
+        font-size                          : 16px;
+        font-weight                        : 700;
+        line-height                        : 1.25;
+        color                              : #172b3a;
+    }
+
+    .na-veg-modal__message {
+        margin                             : 0 0 18px;
+        font-size                          : 13.5px;
+        line-height                        : 1.5;
+        color                              : rgba(23, 43, 58, 0.86);
+    }
+
+    .na-veg-modal__error {
+        margin                             : -8px 0 16px;
+        padding                            : 8px 10px;
+        border                             : 1px solid rgba(163, 50, 42, 0.35);
+        border-radius                      : 6px;
+        background                         : #fdf0ee;
+        color                              : #8a241b;
+        font-size                          : 12.5px;
+        line-height                        : 1.4;
+    }
+
+    .na-veg-modal__error[hidden] {
+        display                            : none;
+    }
+
+    .na-veg-modal__actions {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : flex-end;
+        flex-wrap                          : wrap;
+        gap                                : 8px;
+    }
+
+    .na-veg-modal__btn {
+        height                             : 34px;
+        padding                            : 0 14px;
+        border                             : 1px solid rgba(23, 43, 58, 0.22);
+        border-radius                      : 6px;
+        background                         : #ffffff;
+        color                              : #172b3a;
+        font                               : inherit;
+        font-size                          : 12.5px;
+        font-weight                        : 600;
+        cursor                             : pointer;
+        transition                         : background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .na-veg-modal__btn:disabled {
+        opacity                            : 0.55;
+        cursor                             : default;
+    }
+
+    .na-veg-modal__btn--cancel:hover:not(:disabled) {
+        background                         : #f2f5f8;
+    }
+
+    .na-veg-modal__btn--discard {
+        border-color                       : rgba(163, 50, 42, 0.42);
+        background                         : #fff6f5;
+        color                              : #9a2a22;
+    }
+
+    .na-veg-modal__btn--discard:hover:not(:disabled) {
+        border-color                       : #b3382c;
+        background                         : #b3382c;
+        color                              : #ffffff;
+    }
+
+    .na-veg-modal__btn--save {
+        border-color                       : #2f7d4f;
+        background                         : #2f7d4f;
+        color                              : #ffffff;
+    }
+
+    .na-veg-modal__btn--save:hover:not(:disabled) {
+        border-color                       : #24633e;
+        background                         : #24633e;
+        color                              : #ffffff;
+    }
+
+    .na-veg-modal__btn--save:focus-visible {
+        outline                            : 2px solid rgba(47, 125, 79, 0.45);
+        outline-offset                     : 2px;
+    }
+
+    .na-veg-modal__btn--saving,
+    .na-veg-modal__btn--saving:disabled {
+        border-color                       : #172b3a;
+        background                         : #172b3a;
+        color                              : #ffffff;
+        opacity                            : 0.85;
     }
 
 /* endregion ------------------------------------------------------------------- */

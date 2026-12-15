@@ -51,6 +51,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.1.1 (TrueVision3D v2.190.36)
+// - Mounted inside the dedicated Scene Environment pop-out window alongside
+//   Project Lighting (context.container, context.isOpen, context.getHostDocument).
+// - Bearing input checks its ownerDocument.activeElement so typing in a pop-out
+//   window is never overwritten, and Clear North uses the in-window confirm modal.
+//
 // 20-Sep-2026 - Version 1.1.0
 // - Show Compass: a persistent toggle, matching the drawing planes.
 //
@@ -69,9 +75,10 @@
     import * as THREE from 'three';
     // ------------------------------------------------------------
 
-    // MODULE IMPORTS | The Authoring Gate, the Drawings and the North System
+    // MODULE IMPORTS | The Authoring Gate, the Modal, the Drawings and the North System
     // ------------------------------------------------------------
     import { Na__DevGate__IsAuthoringEnabled } from '../03__AppUtils/Na__AppUtils__DevGate__.js';
+    import { Na__PresentationMode__DevMenu__Confirm } from '../21__System__PresentationMode/Na__PresentationMode__DevMenu__Modal__.js';
     import { Na__Math__ConvertMmToUnits, Na__Math__ConvertUnitsToMm } from '../04__MathUtils/Na__Math__Units.js';
     import { Na__DrawData__CHANGED_EVENT, Na__DrawData__GetElevationsArray } from '../40__System__DrawingViewCore/Na__DrawView__ProjectData__.js';
     import { Na__NorthMath__Wrap, Na__NorthMath__FacingWord } from './Na__North__Compass__.js';
@@ -108,6 +115,9 @@
     let Na__NorthDev__Panel       = null;
     let Na__NorthDev__ModelRoot   = null;
     let Na__NorthDev__ShowToast   = null;
+    let Na__NorthDev__IsOpenFn    = null;
+    let Na__NorthDev__HostDocFn   = null;
+    let Na__NorthDev__Hosted      = false;
     let Na__NorthDev__Initialized = false;
     let Na__NorthDev__SavedState  = undefined;   // <-- The bearing R2 holds, as far as this session knows: undefined until the first render
     let Na__NorthDev__AimBearing  = null;        // <-- The bearing under the pointer while aiming; null otherwise
@@ -131,7 +141,12 @@
         return box.isEmpty() ? null : box;
     }
     function Na__NorthDev__IsOpen() {
+        if (typeof Na__NorthDev__IsOpenFn === 'function') return Na__NorthDev__IsOpenFn() === true;
         return !!Na__NorthDev__Panel && Na__NorthDev__Panel.classList.contains('is-open');
+    }
+    function Na__NorthDev__HostDoc() {
+        if (typeof Na__NorthDev__HostDocFn === 'function') return Na__NorthDev__HostDocFn() || document;
+        return (Na__NorthDev__Panel && Na__NorthDev__Panel.ownerDocument) || document;
     }
     // ------------------------------------------------------------
 
@@ -259,9 +274,17 @@
 
     // HELPER FUNCTION | Clear North
     // ------------------------------------------------------------
-    function Na__NorthDev__Clear() {
+    async function Na__NorthDev__Clear() {
         if (!Na__NorthData__IsSet()) return;
-        if (!window.confirm(Na__NorthCfg__GetLabel('ClearPrompt', 'Clear the north direction? Drawing titles that use it go back to {{Direction}}.'))) return;
+        const confirmed = await Na__PresentationMode__DevMenu__Confirm({
+            title         : 'Clear North Direction?',
+            message       : Na__NorthCfg__GetLabel('ClearPrompt', 'Clear the north direction? Drawing titles that use it go back to {{Direction}}.'),
+            confirmLabel  : 'Clear North',
+            cancelLabel   : 'Cancel',
+            isDestructive : true,
+            hostDocument  : Na__NorthDev__HostDoc()
+        });
+        if (!confirmed) return;
         Na__NorthPick__Cancel();
         Na__NorthData__Clear();
         Na__NorthDev__Toast(Na__NorthCfg__GetLabel('ClearedMessage', 'North cleared. Save to keep it cleared.'));
@@ -332,7 +355,8 @@
             if (Na__NorthDev__AimBearing === null && Na__NorthData__GetBearingDeg() !== Na__NorthDev__SavedState) text += ' ' + Na__NorthCfg__GetLabel('StatusUnsaved', 'Not saved yet.');
             status.textContent = text;
         }
-        if (field && document.activeElement !== field) field.value = (shown === null) ? '' : Na__NorthDev__BearingText(shown);
+        const activeEl = field ? (field.ownerDocument || document).activeElement : null;
+        if (field && activeEl !== field) field.value = (shown === null) ? '' : Na__NorthDev__BearingText(shown);
 
         if (!list) return;
         list.innerHTML = '';
@@ -362,7 +386,9 @@
         if (Na__NorthDev__SavedState === undefined) Na__NorthDev__SavedState = Na__NorthData__GetBearingDeg();   // <-- What the project arrived with is what R2 holds
         Na__NorthDev__Panel.innerHTML = '';
 
-        Na__NorthDev__Panel.appendChild(Na__NorthDev__El('div', 'na-dropdown-menu__panel-title', Na__NorthCfg__GetLabel('SectionTitle', 'North Direction')));
+        if (!Na__NorthDev__Hosted) {
+            Na__NorthDev__Panel.appendChild(Na__NorthDev__El('div', 'na-dropdown-menu__panel-title', Na__NorthCfg__GetLabel('SectionTitle', 'North Direction')));
+        }
 
         const status = Na__NorthDev__El('p', 'na-fp-dev__empty');
         status.setAttribute('data-na-north', 'status');
@@ -439,36 +465,42 @@
     // is read and used all the same - see Na__North__ProjectJson__Data__.
     // ------------------------------------------------------------
     async function Na__North__DevMenu__Initialize(context) {
-        if (Na__NorthDev__Initialized) return true;
+        const opts = context || {};
+        const onOpen = () => {
+            Na__NorthDev__Render();                                              // <-- Rebuild on each open so data is fresh
+            Na__NorthDev__SyncCompass();
+        };
+        const onClose = () => {
+            Na__NorthPick__Cancel();
+            Na__NorthDev__SyncCompass();
+        };
+        if (Na__NorthDev__Initialized) return { render : Na__NorthDev__Render, onOpen, onClose };
         if (!Na__DevGate__IsAuthoringEnabled()) return false;
-        const menuItem = document.getElementById(Na__NorthDev__ITEM_ID);
-        const toggle   = document.getElementById(Na__NorthDev__TOGGLE_ID);
-        const panel    = document.getElementById(Na__NorthDev__PANEL_ID);
-        if (!menuItem || !toggle || !panel) return false;                        // <-- Markup absent: nothing to mount into
+        const hosted   = Boolean(opts.container);
+        const menuItem = hosted ? null : document.getElementById(Na__NorthDev__ITEM_ID);
+        const toggle   = hosted ? null : document.getElementById(Na__NorthDev__TOGGLE_ID);
+        const panel    = hosted ? opts.container : document.getElementById(Na__NorthDev__PANEL_ID);
+        if (!panel || (!hosted && (!menuItem || !toggle))) return false;         // <-- Markup absent: nothing to mount into
         if (!(await Na__NorthCfg__Load())) return false;                         // <-- Switched off in config: no section at all
 
         Na__NorthDev__Panel       = panel;
-        Na__NorthDev__ModelRoot   = (context && context.modelRoot) || null;
-        Na__NorthDev__ShowToast   = (context && context.showToast) || null;
+        Na__NorthDev__ModelRoot   = opts.modelRoot || null;
+        Na__NorthDev__ShowToast   = opts.showToast || null;
+        Na__NorthDev__IsOpenFn    = typeof opts.isOpen === 'function' ? opts.isOpen : null;
+        Na__NorthDev__HostDocFn   = typeof opts.getHostDocument === 'function' ? opts.getHostDocument : null;
+        Na__NorthDev__Hosted      = hosted;
         Na__NorthDev__Initialized = true;
 
-        menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
-
-        toggle.addEventListener('click', () => {
-            const isOpen = panel.classList.contains('is-open');
-            panel.classList.toggle('is-open', !isOpen);
-            toggle.setAttribute('aria-expanded', String(!isOpen));
-            if (!isOpen) {
-                Na__NorthDev__Render();                                          // <-- Rebuild on each open so data is fresh
-                Na__NorthDev__SyncCompass();
-            } else {
-                // Authoring is done. The compass that was only up because the
-                // panel was goes; a compass SWITCHED ON stays, which is the
-                // point of switching it on.
-                Na__NorthPick__Cancel();
-                Na__NorthDev__SyncCompass();
-            }
-        });
+        if (!hosted) {
+            menuItem.style.display = '';                                         // <-- Reveal alongside the other dev tools
+            toggle.addEventListener('click', () => {
+                const isOpen = panel.classList.contains('is-open');
+                panel.classList.toggle('is-open', !isOpen);
+                toggle.setAttribute('aria-expanded', String(!isOpen));
+                if (!isOpen) onOpen();
+                else onClose();
+            });
+        }
 
         // A project switch replaces the drawings block, and north with it; a
         // save from another panel lands whatever north is held.
@@ -483,7 +515,7 @@
         });
 
         Na__NorthDev__SyncCompass();                                             // <-- A compass switched on in an earlier visit comes back up with the model
-        return true;
+        return { render : Na__NorthDev__Render, onOpen, onClose };
     }
     // ------------------------------------------------------------
 

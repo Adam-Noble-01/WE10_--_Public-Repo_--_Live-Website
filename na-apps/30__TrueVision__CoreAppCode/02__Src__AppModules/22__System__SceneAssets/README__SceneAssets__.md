@@ -39,7 +39,11 @@ v2.185.0 (15-Nov-2026); everything below is ValeVision's.
 | `Na__SceneAssets__ChangesPanel__.js` | `Na__SceneChanges` | The Changes section each panel draws, the who line on a row, the icons |
 | `Na__SceneAssets__Hub__.js` | `Na__SceneHub` | The Vegetation and Entourage panels' dropdown sections, in the manner of Tools & Settings: one open at a time, each made when it opens and taken down when it folds (v2.91.0) |
 | `Na__SceneAssets__InfoTip__.js` | `Na__SceneInfo` | The (i) info icon whose delayed hover tooltip holds a panel's or tool's standing instructions, so no paragraph of notes shows (Adam, 26-Nov-2026: "no overwhelming notes in the UI"). Put it at the right end of a row (v2.189.8, from ValeVision 3D) |
-| `Na__SceneAssets__Styles__.css` | | Icons on rows, who did what, the panel's dropdown sections (the old tab and fold rules stay, unused) |
+| `Na__SceneAssets__TwinWindow__.js` | `Na__SceneTwin` | Shared twin-panel Browser / Configurations pop-out host with draggable split divider and narrow docked fallback |
+| `Na__SceneAssets__BrowserCache__.js` | `Na__SceneCache` | Shared L1 memory + L2 IndexedDB temporary asset cache for recipes, rendered card thumbnails and image blobs across Vegetation, Entourage and future libraries; automatically purges whenever a new model, project, app version, service-worker shell token or library index loads (v2.190.40) |
+| `Na__SceneAssets__BrowserCache__Config__.json` | | Tunables for the shared temporary cache and progressive loader (initial 10 assets, chunk size, concurrency, frame budget, app version stamp) |
+| `Na__SceneAssets__ProgressiveFeed__.js` | `Na__SceneFeed` | Shared progressive asset browser builder: loads and mounts the first 10 assets immediately in parallel, then continues building remaining assets in non-blocking background chunks with pop-out safe yielding and clean cancellation (v2.190.40) |
+| `Na__SceneAssets__Styles__.css` | | Icons on rows, who did what, the panel's dropdown sections, twin-panel layout (the old tab and fold rules stay, unused) |
 
 Each system's data module (`Na__EntData`, `Na__VegData`) calls the routes and keeps the object, and each system's shell brings the picture, the undo steps and the panels into line when the server's answer changes it (`AfterReplaced`).
 

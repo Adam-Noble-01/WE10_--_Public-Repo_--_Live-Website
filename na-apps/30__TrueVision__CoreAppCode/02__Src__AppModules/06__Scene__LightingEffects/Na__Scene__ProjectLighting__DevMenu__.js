@@ -68,6 +68,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.36)
+// - Mounted inside the dedicated Scene Environment pop-out window alongside
+//   North Direction (context.container, context.isOpen, context.getHostDocument,
+//   context.onAvailabilityChange). Save confirmation opens inside the active
+//   window via Na__PresentationMode__DevMenu__Confirm when hosted in a pop-out.
+//
 // 12-Nov-2026 - Version 1.0.0 (TrueVision3D v2.184.0)
 // - Ported from ValeVision3D v2.98.0, where it was written the same day. The
 //   section is revealed before the lights exist (see the port note): the
@@ -85,6 +91,7 @@
     // ------------------------------------------------------------
     import { Na__DevGate__IsAuthoringEnabled } from '../03__AppUtils/Na__AppUtils__DevGate__.js';
     import { Na__AppUtils__ConfirmDialog__Show } from '../03__AppUtils/Na__AppUtils__ConfirmDialog.js';
+    import { Na__PresentationMode__DevMenu__Confirm } from '../21__System__PresentationMode/Na__PresentationMode__DevMenu__Modal__.js';
     import { Na__AppUtils__GetProjectCodeFromUrl } from '../03__AppUtils/Na__AppUtils__ProjectLoader.js';
     // ------------------------------------------------------------
 
@@ -215,6 +222,8 @@
     // ------------------------------------------------------------
     let Na__ProjLightDev__Panel       = null;
     let Na__ProjLightDev__ShowToast   = null;
+    let Na__ProjLightDev__IsOpenFn    = null;
+    let Na__ProjLightDev__HostDocFn   = null;
     let Na__ProjLightDev__Initialized = false;
     let Na__ProjLightDev__Values      = null;    // <-- The values the controls show (the working copy, before stored precision)
     let Na__ProjLightDev__Setters     = null;    // <-- { rotationDeg : set(value), ..., shadows : set(on) } for the controls on show
@@ -233,7 +242,12 @@
         if (typeof Na__ProjLightDev__ShowToast === 'function') Na__ProjLightDev__ShowToast(message, isError === true);
     }
     function Na__ProjLightDev__IsOpen() {
+        if (typeof Na__ProjLightDev__IsOpenFn === 'function') return Na__ProjLightDev__IsOpenFn() === true;
         return !!Na__ProjLightDev__Panel && Na__ProjLightDev__Panel.classList.contains('is-open');
+    }
+    function Na__ProjLightDev__HostDoc() {
+        if (typeof Na__ProjLightDev__HostDocFn === 'function') return Na__ProjLightDev__HostDocFn() || document;
+        return (Na__ProjLightDev__Panel && Na__ProjLightDev__Panel.ownerDocument) || document;
     }
     function Na__ProjLightDev__El(tag, className, text) {
         const el = document.createElement(tag);
@@ -453,7 +467,10 @@
             };
         }
 
-        const confirmed = await Na__AppUtils__ConfirmDialog__Show(Object.assign({ isDestructive : true }, dialog));
+        const hostDoc = Na__ProjLightDev__HostDoc();
+        const confirmed = (hostDoc && hostDoc !== document)
+            ? await Na__PresentationMode__DevMenu__Confirm(Object.assign({ isDestructive : true, hostDocument : hostDoc }, dialog))
+            : await Na__AppUtils__ConfirmDialog__Show(Object.assign({ isDestructive : true }, dialog));
         if (!confirmed) return;
 
         const saving = Na__ProjLight__Save();                               // <-- Sets the saving flag before the refresh below reads it
@@ -616,26 +633,31 @@
     // see Na__Scene__ProjectLighting__.
     // ------------------------------------------------------------
     function Na__ProjLightDev__Initialize(context) {
-        if (Na__ProjLightDev__Initialized) return true;
+        const opts = context || {};
+        if (Na__ProjLightDev__Initialized) return { render : Na__ProjLightDev__Render, refresh : Na__ProjLightDev__Refresh };
         if (!Na__DevGate__IsAuthoringEnabled()) return false;
 
-        const menuItem = document.getElementById(Na__ProjLightDev__ITEM_ID);
-        const toggle   = document.getElementById(Na__ProjLightDev__TOGGLE_ID);
-        const panel    = document.getElementById(Na__ProjLightDev__PANEL_ID);
-        if (!menuItem || !toggle || !panel) return false;                     // <-- Markup absent: nothing to mount into
+        const hosted   = Boolean(opts.container);
+        const menuItem = hosted ? null : document.getElementById(Na__ProjLightDev__ITEM_ID);
+        const toggle   = hosted ? null : document.getElementById(Na__ProjLightDev__TOGGLE_ID);
+        const panel    = hosted ? opts.container : document.getElementById(Na__ProjLightDev__PANEL_ID);
+        if (!panel || (!hosted && (!menuItem || !toggle))) return false;      // <-- Markup absent: nothing to mount into
 
         Na__ProjLightDev__Panel       = panel;
-        Na__ProjLightDev__ShowToast   = (context && context.showToast) || null;
+        Na__ProjLightDev__ShowToast   = opts.showToast || null;
+        Na__ProjLightDev__IsOpenFn    = typeof opts.isOpen === 'function' ? opts.isOpen : null;
+        Na__ProjLightDev__HostDocFn   = typeof opts.getHostDocument === 'function' ? opts.getHostDocument : null;
         Na__ProjLightDev__Initialized = true;
 
-        menuItem.style.display = '';                                          // <-- Reveal alongside the other dev tools
-
-        toggle.addEventListener('click', () => {
-            const isOpen = panel.classList.contains('is-open');
-            panel.classList.toggle('is-open', !isOpen);
-            toggle.setAttribute('aria-expanded', String(!isOpen));
-            if (!isOpen) Na__ProjLightDev__Render();                         // <-- Rebuilt on each open from what is held
-        });
+        if (!hosted) {
+            menuItem.style.display = '';                                      // <-- Reveal alongside the other dev tools
+            toggle.addEventListener('click', () => {
+                const isOpen = panel.classList.contains('is-open');
+                panel.classList.toggle('is-open', !isOpen);
+                toggle.setAttribute('aria-expanded', String(!isOpen));
+                if (!isOpen) Na__ProjLightDev__Render();                     // <-- Rebuilt on each open from what is held
+            });
+        }
 
         // THE RECORD ARRIVED, OR A SAVE LANDED | A working change is this
         // panel's own and has refreshed it already; rebuilding on it would
@@ -645,9 +667,13 @@
         window.addEventListener(Na__ProjLight__CHANGED_EVENT, (event) => {
             const reason = event.detail ? event.detail.reason : null;
             if (reason === 'loaded' && !Na__SceneLighting__IsProjectEnabled()) {
-                panel.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-                menuItem.style.display = 'none';                              // <-- Switched off in the app config: no section at all
+                if (typeof opts.onAvailabilityChange === 'function') {
+                    opts.onAvailabilityChange(false);
+                } else if (menuItem && toggle) {
+                    panel.classList.remove('is-open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                    menuItem.style.display = 'none';                          // <-- Switched off in the app config: no section at all
+                }
                 return;
             }
             if (!Na__ProjLightDev__IsOpen()) return;
@@ -666,7 +692,10 @@
             event.returnValue = '';
         });
 
-        return true;
+        return {
+            render  : Na__ProjLightDev__Render,
+            refresh : Na__ProjLightDev__Refresh
+        };
     }
     // ------------------------------------------------------------
 

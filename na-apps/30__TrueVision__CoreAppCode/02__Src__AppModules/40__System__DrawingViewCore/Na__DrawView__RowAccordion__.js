@@ -256,7 +256,7 @@
     // already there. A second request while one is waiting on its answer is
     // dropped: two dialogs for one click is a race, not a question.
     // ------------------------------------------------------------
-    async function Na__DrawFold__RequestOpenId(drawingId) {
+    async function Na__DrawFold__RequestOpenId(drawingId, hostDocument) {
         const nextId = (drawingId === undefined) ? null : (drawingId || null);
         if (nextId === Na__DrawFold__OpenId) return true;
         if (Na__DrawFold__Requesting) return false;
@@ -265,7 +265,7 @@
             Na__DrawFold__Requesting = true;
             let allowed = false;
             try {
-                allowed = (await Na__DrawFold__ChangeGuard(nextId, Na__DrawFold__OpenId)) === true;
+                allowed = (await Na__DrawFold__ChangeGuard(nextId, Na__DrawFold__OpenId, hostDocument)) === true;
             } catch (guardError) {
                 console.warn('[TrueVision3D] Drawing row change guard failed; the row stays open.', guardError);
             } finally {
@@ -339,7 +339,7 @@
         // leave the panel with nothing unfolded. ASKED, not done: the open row
         // may hold changes nobody has pressed Update on.
         head.addEventListener('click', () => {
-            void Na__DrawFold__RequestOpenId(Na__DrawFold__IsOpen(id) ? null : id);
+            void Na__DrawFold__RequestOpenId(Na__DrawFold__IsOpen(id) ? null : id, head.ownerDocument);
         });
 
         return handle;

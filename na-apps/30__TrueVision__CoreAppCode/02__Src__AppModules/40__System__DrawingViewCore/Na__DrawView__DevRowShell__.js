@@ -41,6 +41,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.36)
+// - ConfirmUpdate and ConfirmDelete forward optional hostDocument so dialogs
+//   open inside popped-out Floor Plans and Elevations windows.
+//
 // 20-Sep-2026 - Version 1.0.0
 // - Initial implementation, for the Floor Plans and Elevations menu rebuild.
 //
@@ -428,7 +432,8 @@
             confirmLabel  : settings.confirmLabel || 'Update',
             cancelLabel   : 'Cancel',
             isDestructive : atRisk,
-            isCommit      : true
+            isCommit      : true,
+            hostDocument  : settings.hostDocument || undefined
         });
     }
     // ------------------------------------------------------------
@@ -453,7 +458,8 @@
                 : '',
             confirmLabel  : 'Delete ' + word.replace(/^\w/, (letter) => letter.toUpperCase()),
             cancelLabel   : 'Cancel',
-            isDestructive : true
+            isDestructive : true,
+            hostDocument  : settings.hostDocument || undefined
         });
     }
     // ------------------------------------------------------------

@@ -177,3 +177,6 @@ na-apps/80__MiniApps/06__MiniApps__TextToSpeach/03__KokoroRuntime/
 na-apps/80__MiniApps/06__MiniApps__TextToSpeach/04__PdfJsRuntime/
 # Text To Reader OCR runtime (onnxruntime-web + PP-OCR ONNX models), published by the Pages workflow and fetched by the dev server
 na-apps/80__MiniApps/06__MiniApps__TextToSpeach/05__PaddleOcrRuntime/
+
+# Per-machine TrueVision Dev Window layout configs (host-specific multi-monitor positions; never pushed)
+na-apps/30__TrueVision__CoreAppCode/50__TrueVision__UserConfig/TrueVision__WindowLayout__*.json

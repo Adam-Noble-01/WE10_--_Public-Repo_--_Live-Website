@@ -381,8 +381,9 @@
         const runtime = await import('./03__System__SceneLayer/Na__Vegetation__Runtime__.js');
         const sceneData = runtime.Na__VegRun__GetSceneData();
         if (sceneData) {
-            sceneData.Vegetation__SceneData__Plops = [];
-            sceneData.Vegetation__SceneData__Paths = [];
+            sceneData.Vegetation__SceneData__Plops   = [];
+            sceneData.Vegetation__SceneData__Paths   = [];
+            sceneData.Vegetation__SceneData__Patches = [];
             await runtime.Na__VegRun__SyncPlants();
         }
         if (Na__Vegetation__State.active) await Na__Vegetation__TakeDown();

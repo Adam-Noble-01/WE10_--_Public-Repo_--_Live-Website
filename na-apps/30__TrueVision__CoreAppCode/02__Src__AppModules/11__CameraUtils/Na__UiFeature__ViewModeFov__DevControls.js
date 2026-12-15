@@ -28,6 +28,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.38)
+// - Supports hosted mounting inside the Camera Tools pop-out window
+//   (params.container, params.getHostDocument, returns { refresh }) and uses
+//   Na__PresentationMode__DevMenu__Confirm routed to hostDocument instead of
+//   window.confirm.
+//
 // 21-Jun-2026 - Version 1.0.0
 // - Initial release. Sibling to Na__UiFeature__OrbitMaxDistance__DevControls.
 //
@@ -57,6 +63,7 @@
         Na__CfApi__MergeAndSaveKeys,
         Na__CfApi__DeleteProjectKeys
     } from '../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
+    import { Na__PresentationMode__DevMenu__Confirm } from '../21__System__PresentationMode/Na__PresentationMode__DevMenu__Modal__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -200,7 +207,7 @@
 
     // FUNCTION | Save FOV Overrides to R2 Project Data (Localhost Only)
     // ------------------------------------------------------------
-    async function Na__ViewModeFov__SaveToProject(fovSet, camera, showToast) {
+    async function Na__ViewModeFov__SaveToProject(fovSet, camera, showToast, getHostDocument) {
         if (!Number.isFinite(fovSet.orbitDeg) && !Number.isFinite(fovSet.walkDeg) && !Number.isFinite(fovSet.flyDeg)) {
             if (showToast) showToast('Enter at least one valid FOV (5-120) before saving.', true);
             return;
@@ -220,7 +227,15 @@
         if (Number.isFinite(fovSet.walkDeg))  overrideBlock[Na__ViewModeFov__WalkKey]  = fovSet.walkDeg;
         if (Number.isFinite(fovSet.flyDeg))   overrideBlock[Na__ViewModeFov__FlyKey]   = fovSet.flyDeg;
 
-        const confirmed = window.confirm('Save these view-mode FOV overrides to R2? This overwrites any existing overrides for this project.');
+        const hostDocument = typeof getHostDocument === 'function' ? getHostDocument() : document;
+        const confirmed = await Na__PresentationMode__DevMenu__Confirm({
+            title        : 'Save Default View FOVs?',
+            message      : 'Save these view-mode FOV overrides to R2? This overwrites any existing overrides for this project.',
+            confirmLabel : 'Save',
+            cancelLabel  : 'Cancel',
+            isCommit     : true,
+            hostDocument : hostDocument
+        });
         if (!confirmed) return;
 
         const result = await Na__CfApi__MergeAndSaveKeys({
@@ -285,26 +300,30 @@
         const {
             camera,                                                          // <-- Main orbit/perspective camera
             masterFovs,                                                      // <-- { orbitDeg, walkDeg, flyDeg } master defaults
-            showToast                                                        // <-- Toast callback
+            showToast,                                                       // <-- Toast callback
+            container,                                                       // <-- Optional hosted container (Camera Tools window)
+            getHostDocument                                                  // <-- Optional popup document provider
         } = params || {};
 
-        if (!Na__DevGate__IsAuthoringEnabled()) return;                   // <-- Hide on production
+        if (!Na__DevGate__IsAuthoringEnabled()) return null;                 // <-- Hide on production
 
-        const menuItem = document.getElementById(Na__ViewModeFov__ItemId);
-        const toggleBtn = document.getElementById(Na__ViewModeFov__ToggleId);
-        const panel     = document.getElementById(Na__ViewModeFov__PanelId);
-        const orbitEl   = document.getElementById(Na__ViewModeFov__OrbitInput);
-        const walkEl    = document.getElementById(Na__ViewModeFov__WalkInput);
-        const flyEl     = document.getElementById(Na__ViewModeFov__FlyInput);
-        const applyBtn  = document.getElementById(Na__ViewModeFov__ApplyBtnId);
-        const saveBtn   = document.getElementById(Na__ViewModeFov__SaveBtnId);
-        const clearBtn  = document.getElementById(Na__ViewModeFov__ClearBtnId);
+        const findEl = (id) => (container ? container.querySelector('#' + id) : document.getElementById(id));
 
-        if (!orbitEl || !walkEl || !flyEl || !applyBtn || !saveBtn || !clearBtn) return;  // <-- Required controls absent
+        const menuItem  = container ? null : document.getElementById(Na__ViewModeFov__ItemId);
+        const toggleBtn = container ? null : document.getElementById(Na__ViewModeFov__ToggleId);
+        const panel     = container ? null : document.getElementById(Na__ViewModeFov__PanelId);
+        const orbitEl   = findEl(Na__ViewModeFov__OrbitInput);
+        const walkEl    = findEl(Na__ViewModeFov__WalkInput);
+        const flyEl     = findEl(Na__ViewModeFov__FlyInput);
+        const applyBtn  = findEl(Na__ViewModeFov__ApplyBtnId);
+        const saveBtn   = findEl(Na__ViewModeFov__SaveBtnId);
+        const clearBtn  = findEl(Na__ViewModeFov__ClearBtnId);
+
+        if (!orbitEl || !walkEl || !flyEl || !applyBtn || !saveBtn || !clearBtn) return null;  // <-- Required controls absent
 
         if (menuItem) menuItem.style.display = '';                           // <-- Reveal the localhost-only menu item
 
-        // Wire collapsible submenu toggle (consistent with other dev panels)
+        // Wire collapsible submenu toggle (legacy inline dropdown fallback)
         if (toggleBtn && panel) {
             toggleBtn.addEventListener('click', () => {
                 const isOpen = panel.classList.contains('is-open');
@@ -322,7 +341,8 @@
         // The loading sequence dispatches 'na-navigation-modes-loaded' right after
         // it registers the full project data as the dev-menu merge base.
         const Na__ViewModeFov__RefreshFromSaved = () => {
-            Na__ViewModeFov__PopulateInputs(inputs, Na__ViewModeFov__ReadSavedOverrides());
+            const saved = Na__ViewModeFov__ReadSavedOverrides();
+            Na__ViewModeFov__PopulateInputs(inputs, saved || masterFovs);
         };
         Na__ViewModeFov__RefreshFromSaved();                                 // <-- Catch the case where data already loaded
         window.addEventListener('na-navigation-modes-loaded', Na__ViewModeFov__RefreshFromSaved);
@@ -334,12 +354,14 @@
 
         saveBtn.addEventListener('click', () => {
             const fovSet = Na__ViewModeFov__ReadInputs(orbitEl, walkEl, flyEl);
-            Na__ViewModeFov__SaveToProject(fovSet, camera, showToast);
+            void Na__ViewModeFov__SaveToProject(fovSet, camera, showToast, getHostDocument);
         });
 
         clearBtn.addEventListener('click', () => {
-            Na__ViewModeFov__ClearFromProject(camera, masterFovs, { orbitEl, walkEl, flyEl }, showToast);
+            void Na__ViewModeFov__ClearFromProject(camera, masterFovs, { orbitEl, walkEl, flyEl }, showToast);
         });
+
+        return { refresh : Na__ViewModeFov__RefreshFromSaved };
     }
     // ------------------------------------------------------------
 

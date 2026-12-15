@@ -1,0 +1,130 @@
+{
+    "Asset__Id"          : "VVL_07_2511",
+    "Asset__Name"        : "Coneflower",
+    "Asset__Description" : "An airy British country cottage coneflower (Echinacea): a compact clump of coarse basal leaves sending up slender arching stalks topped with unmistakable starry ray-petal daisy blooms, raised domed cones and rising flower buds. For sunlit terrace edges and mixed borders. Drawn from Adam's reference photos, 15-Dec-2026.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Perennials",
+        "Identity__Family"         : "251",
+        "Identity__Item"           : 1,
+        "Identity__Name"           : "Coneflower",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "CottagePerennial",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 4,
+        "Proxy__SectorCount" : 10
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 12,
+        "Placement__HeightVariationPercent" : 10,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 480,
+        "Placement__DefaultWeight"          : 18
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Category"      : "Bedding Plants",
+        "Catalogue__Keywords"      : ["coneflower", "echinacea", "daisy", "cottage", "perennial", "bedding", "flowering", "border"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Echinacea purpurea"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 800,
+        "Size__DepthMm"     : 750,
+        "Size__HeightMm"    : 920,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Mound",
+        "Masses__CountMin"          : 5,
+        "Masses__CountMax"          : 6,
+        "Masses__ScallopChordMinMm" : 28,
+        "Masses__ScallopChordMaxMm" : 80,
+        "Masses__ScallopDepth"      : 0.46,
+        "Masses__ScallopSkew"       : 1.25,
+        "Masses__TipShare"          : 0.62
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 24,
+        "Clumps__RadiusMaxMm"  : 46,
+        "Clumps__Skew"         : 1.15,
+        "Clumps__Spacing"      : 0.92,
+        "Clumps__ReachMin"     : 0.94,
+        "Clumps__ReachMax"     : 1.08,
+        "Clumps__ScallopDepth" : 0.38,
+        "Clumps__TipShare"     : 0.82,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.34,
+        "Nubs__RadiusMinMm" : 10,
+        "Nubs__RadiusMaxMm" : 20
+    },
+
+    "Asset__Perennial": {
+        "Perennial__Habit"              : "Coneflower",
+        "Perennial__CushionWidthShare"  : 0.80,
+        "Perennial__CushionHeightShare" : 0.34,
+        "Perennial__StemCountMin"       : 18,
+        "Perennial__StemCountMax"       : 22,
+        "Perennial__StemWidthMm"        : 5.5,
+        "Perennial__Splay"              : 0.98,
+        "Perennial__TopMinShare"        : 0.48,
+        "Perennial__BloomRadiusMinMm"   : 48,
+        "Perennial__BloomRadiusMaxMm"   : 70,
+        "Perennial__SpireLengthMinMm"   : 0,
+        "Perennial__SpireLengthMaxMm"   : 0,
+        "Perennial__BloomSpacing"       : 0.86,
+        "Perennial__EyeShare"           : 0.34,
+        "Perennial__BudShare"           : 0.22,
+        "Perennial__BloomLodShare"      : 1.15
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.22,
+        "Line__InteriorSpanDeg" : 78,
+        "Line__TailChance"      : 0.46,
+        "Line__TailMinRad"      : 0.25,
+        "Line__TailMaxRad"      : 0.90,
+        "Line__CurlChance"      : 0.28,
+        "Line__CurlAmount"      : 0.58,
+        "Line__BreakChance"     : 0.05,
+        "Line__CuspHookChance"  : 0.42,
+        "Line__CuspHookMinMm"   : 16,
+        "Line__CuspHookMaxMm"   : 50,
+        "Line__SpurShare"       : 0.34
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 2,
+        "Tufts__CountMax"     : 3,
+        "Tufts__HeightMinMm"  : 190,
+        "Tufts__HeightMaxMm"  : 290,
+        "Tufts__BladesMin"    : 3,
+        "Tufts__BladesMax"    : 4,
+        "Tufts__BladeWidthMm" : 11
+    }
+}

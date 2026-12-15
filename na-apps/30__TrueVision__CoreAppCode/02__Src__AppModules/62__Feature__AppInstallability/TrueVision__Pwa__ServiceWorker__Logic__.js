@@ -34,6 +34,113 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.22.37
+// - Token BUMPED to 2026-12-15-12 for v2.190.50 (Fly and Walk mode Vegetation
+//   tool compatibility and middle-mouse drag-look handling: exports
+//   Na__FlyModeDesktop__SetLeftDragLookBlocked and
+//   Na__WalkModeDesktop__SetLeftDragLookBlocked imported by
+//   24__System__Vegetation/20__System__Tools/Na__Vegetation__ToolHost__.js).
+//   The token before it, 2026-12-15-11, was v2.190.49's.
+//
+// 15-Dec-2026 - Version 1.22.36
+// - Token BUMPED to 2026-12-15-11 for v2.190.49 (Fluid Brush-like Vegetation Line
+//   Tool switching with immediate 3D target reticle, cursor HUD, top viewport
+//   mode banner, Draw | Edit toggle, in-place Active Line Bar and right-click
+//   path menu: updates 24__System__Vegetation/20__System__Tools/
+//   Na__Vegetation__ToolOverlay__.js, Na__Vegetation__LinearTool__.js and
+//   Na__Vegetation__BushTool__.js). The token before it, 2026-12-15-10, was
+//   v2.190.47's.
+//
+// 15-Dec-2026 - Version 1.22.35
+// - Token BUMPED to 2026-12-15-10 for v2.190.47 (Visual Vegetation Palette
+//   Browser tab beside Asset Browser, streamlined right-pane Palette Editor
+//   with Active Palette banner and Browse Palettes button, and async tool
+//   mount race fixes: adds 24__System__Vegetation/10__Ui__Panels/
+//   Na__Vegetation__PaletteBrowser__.js and updates Na__SceneAssets__TwinWindow__.js,
+//   Na__SceneAssets__Styles__.css, Na__Vegetation__PaletteEditor__.js,
+//   Na__Vegetation__AssetBrowser__.js, Na__Vegetation__Styles__Panels__.css,
+//   Na__Vegetation__BushTool__.js and Na__Vegetation__LinearTool__.js). The
+//   token before it, 2026-12-15-09, was v2.190.46's.
+//
+// 15-Dec-2026 - Version 1.22.34
+// - Token BUMPED to 2026-12-15-09 for v2.190.46 (Vegetation Visual Settings tab,
+//   30% default transparency for new foliage in models with none, and Vegetation
+//   Shadows ambient occlusion bypass toggle, full parity with ValeVision 3D
+//   v2.99.60: adds Icon__ToolsMenu__VisualSettings__.svg and updates
+//   Na__Vegetation__AppConfig__.json, Index.html, SceneData, History, SceneLayer,
+//   Runtime, AmbientOcclusion__Shader, PostProcessing__Setup, LineworkPanel,
+//   AssetBrowser, MenuSection, PanelShell, DevControls and stylesheets). The
+//   token before it, 2026-12-15-08, was v2.190.44's.
+//
+// 15-Dec-2026 - Version 1.22.33
+// - Token BUMPED to 2026-12-15-08 for v2.190.44 (Vegetation top-bar tool
+//   switcher and Brush Tool default on open, full parity with ValeVision 3D
+//   v2.99.52: updates Na__SceneAssets__TwinWindow__.js,
+//   Na__SceneAssets__Styles__.css, Na__Vegetation__PanelShell__.js,
+//   Na__Vegetation__AssetBrowser__.js, Na__Vegetation__MenuSection__.js and
+//   Na__Vegetation__Styles__Panels__.css). The token before it, 2026-12-15-07,
+//   was v2.190.43's.
+//
+// 15-Dec-2026 - Version 1.22.32
+// - Token BUMPED to 2026-12-15-07 for v2.190.43 (Vegetation save-state indicator
+//   and custom unsaved-changes modal parity with ValeVision 3D v2.99.51: adds
+//   24__System__Vegetation/10__Ui__Panels/Na__Vegetation__UnsavedModal__.js and
+//   new exports on Na__Vegetation__PanelShell__.js alongside MenuSection and
+//   panel stylesheet updates). The token before it, 2026-12-15-06, was
+//   v2.190.40's.
+//
+// 15-Dec-2026 - Version 1.22.31
+// - Token BUMPED to 2026-12-15-06 for v2.190.40 (Asset Browser performance &
+//   category order parity with ValeVision 3D v2.99.51: adds shared
+//   22__System__SceneAssets/Na__SceneAssets__BrowserCache__.js,
+//   Na__SceneAssets__BrowserCache__Config__.json and
+//   Na__SceneAssets__ProgressiveFeed__.js imported by Vegetation and Entourage
+//   Asset Browsers, plus new na-vegetation-linerules-changed event on
+//   Vegetation Runtime and Bedding Plants -> Small Shrubs -> Medium Shrubs ->
+//   ... -> Trees category ordering). The token before it, 2026-12-15-05, was
+//   v2.190.39's.
+//
+// 15-Dec-2026 - Version 1.22.30
+// - Token BUMPED to 2026-12-15-05 for v2.190.39 (Vegetation Palettes full parity
+//   with ValeVision 3D v2.99.49: adds Na__Vegetation__GlobalPalettes__.js and
+//   Na__Vegetation__PalettePreview__.js, new Na__VegPalUi__RefreshPreviews export
+//   on PaletteEditor imported by LinearTool and BushTool, Asset Browser and
+//   Palette categories, and seeded 50__TrueVision__UserConfig/
+//   TrueVision__VegetationPalettes__Global__.json). The token before it,
+//   2026-12-15-04, was v2.190.38's.
+//
+// 15-Dec-2026 - Version 1.22.29
+// - Token BUMPED to 2026-12-15-04 for v2.190.38 (Camera Tools pop-out window
+//   consolidating Save Camera Settings, Orbit Max Zoom Radius, Default View
+//   FOVs and Asset Cull Distance: adds Na__UiFeature__CameraTools__Controls__.js
+//   and card field styles on Na__DevTools__Styles__WindowShell__.css).
+//   The token before it, 2026-12-15-03, was v2.190.36's.
+//
+// 15-Dec-2026 - Version 1.22.28
+// - Token BUMPED to 2026-12-15-03 for v2.190.36 (Dev Tools pop-out windows:
+//   new Na__DevTools__WindowShell__.js, Na__DevTools__Styles__WindowShell__.css,
+//   and Na__UiFeature__SceneEnvironment__Controls__.js; new exports and server
+//   hydration on Na__DevTools__PopOutWindow__.js; Floor Plans, Elevations and
+//   Cross Sections moved to dedicated windows; redundant Projected Linework
+//   DevMenu module removed). Precaches Na__DevTools__Styles__WindowShell__.css.
+//   The token before it, 2026-12-15-02, was the painted-patch vegetation update.
+//
+// 15-Dec-2026 - Version 1.22.27
+// - Token BUMPED to 2026-12-15-02 for v2.190.35 (Vegetation Brush Tool distinct
+//   muted green painted-patch overlays and right-click patch editing: adds
+//   Na__Vegetation__PatchModel__.js and Na__Vegetation__PatchOverlay__.js plus new
+//   exports on SceneData and BushTool alongside AssetBrowser, PaletteEditor,
+//   PlantMenu, ToolOverlay, History and Styles updates). The token before it,
+//   2026-12-15-01, was v2.190.32's.
+//
+// 15-Dec-2026 - Version 1.22.26
+// - Token BUMPED to 2026-12-15-01 for v2.190.33 (Vegetation Brush Tool graphic
+//   configuration card, radial falloff, Photoshop-style 3D overlays and middle
+//   mouse gestures: adds Na__Vegetation__BrushConfigWidget__.js and new exports
+//   on Na__Vegetation__BrushModel__.js alongside BushTool, ToolHost, ToolOverlay
+//   and panel stylesheet updates). The token before it, 2026-12-14-05, was
+//   v2.190.28's.
+//
 // 14-Dec-2026 - Version 1.22.25
 // - Token BUMPED to 2026-12-14-05 for v2.190.28 (agents at work on the chip,
 //   left of Live: the chip, its event handling and its stylesheet changed.
@@ -991,7 +1098,7 @@
 
     // MODULE CONSTANTS | Cache Identifiers and Limits
     // ------------------------------------------------------------
-    const PWA_SW_VERSION_TOKEN              = '2026-12-14-05';                                                        // <-- BUMP THIS to force-evict every cache bucket
+    const PWA_SW_VERSION_TOKEN              = '2026-12-15-12';                                                        // <-- BUMP THIS to force-evict every cache bucket
     const PWA_SW_CACHE_NAME_SHELL           = `tv-shell-${PWA_SW_VERSION_TOKEN}`;                                                    // <-- App shell cache id
     const PWA_SW_CACHE_NAME_DATA            = `tv-data-${PWA_SW_VERSION_TOKEN}`;                                                     // <-- Project / config JSON cache id
     const PWA_SW_CACHE_NAME_MODELS          = `tv-models-${PWA_SW_VERSION_TOKEN}`;                                                   // <-- Model GLB cache id
@@ -1098,7 +1205,10 @@
         '02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Styles__Views__.css',
         // And the annotations' (notes, the measurements box, size chips), injected on
         // first use by the annotations system (v2.190.21).
-        '02__Src__AppModules/18__System__Annotations/10__Ui__Panels/Na__Annotations__Styles__.css'
+        '02__Src__AppModules/18__System__Annotations/10__Ui__Panels/Na__Annotations__Styles__.css',
+        // And the shared Dev Tools pop-out window shell sheet, linked lazily by
+        // Na__DevTools__WindowShell__.js on authoring pages (v2.190.36).
+        '02__Src__AppModules/70__System__DevTools/Na__DevTools__Styles__WindowShell__.css'
     ];
     // ------------------------------------------------------------
 

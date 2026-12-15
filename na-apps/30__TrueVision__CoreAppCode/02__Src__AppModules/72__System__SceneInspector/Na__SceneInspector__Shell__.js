@@ -55,6 +55,10 @@
 // - The window's panes are divided by two edges that drag: the tree's width
 //   and the Selection's (Na__SiShell__BuildSplit). Each is remembered, held
 //   to what the window can give, and put back by a double-click.
+// 15-Dec-2026 - Version 0.0.3 (TrueVision3D v2.190.31)
+// - Opens popped out in its own window by default on first use (passing true
+//   to Na__DevWin__GetPreference); pressing Dock still saves docked as the
+//   choice, and a refused pop-up still falls back to docked.
 //
 // =============================================================================
 
@@ -2045,7 +2049,7 @@
     // ------------------------------------------------------------
 
 
-    // FUNCTION | Open It: in Its Own Window When That Is Where It Was Last
+    // FUNCTION | Open It: Popped Out by Default, or Where It Was Last Left
     // ------------------------------------------------------------
     // Called from a click (the Dev Tools row): a browser opens a window only
     // then, so nothing here waits first. A refused window opens it docked.
@@ -2053,7 +2057,7 @@
     function Na__SiShell__Open() {
         Na__SiShell__Build();
         if (Na__SiShell__IsOpen()) return;
-        if (Na__DevWin__GetPreference(Na__SiShell__WINDOW_KEY)) { Na__SiShell__PopOut(); return; }
+        if (Na__DevWin__GetPreference(Na__SiShell__WINDOW_KEY, true)) { Na__SiShell__PopOut(); return; }
         Na__SiShell__ShowDocked();
     }
     // ------------------------------------------------------------

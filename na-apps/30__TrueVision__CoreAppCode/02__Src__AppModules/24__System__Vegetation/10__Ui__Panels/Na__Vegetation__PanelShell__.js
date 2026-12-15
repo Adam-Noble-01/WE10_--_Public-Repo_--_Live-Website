@@ -31,9 +31,9 @@
 // -----------------------------------------------------------------------------
 //
 // PORT NOTE:
-// - Ported from   : ValeVision3D 24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PanelShell__.js (ValeVision3D v2.98.6)
-// - Ported on     : 15-Nov-2026 for TrueVision3D v2.185.0
-// - Parity        : identical (header, console prefix and the Entourage folder's number apart)
+// - Ported from   : ValeVision3D 24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PanelShell__.js (ValeVision3D v2.99.43)
+// - Ported on     : 15-Dec-2026 for TrueVision3D v2.190.36
+// - Parity        : identical (header, default window title and the Entourage folder's number apart)
 // - Divergences   : none in behaviour. Entourage is 28__System__Entourage in TrueVision (its 23
 //                   is Scene Sync); the vegetation and entourage READMEs list what differs around it.
 // - Back-port     : n/a (this IS the port).
@@ -41,6 +41,28 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.9.1 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+// - Bumped default twin pop-out fallback width from 1160 px to 1260 px for the top-bar
+//   tool switcher including Visual Settings.
+//
+// 15-Dec-2026 - Version 1.9.0 (TrueVision3D v2.190.44, ValeVision3D v2.99.52)
+// - Adds a top-header tab slot (.na-veg-panel__tab-slot) and compact stacked
+//   title/subtitle block (.na-veg-panel__title-stack) so twin-panel windows
+//   host high-visibility tool tabs in the top bar and give the right pane full
+//   vertical height; bumps default twin pop-out width to 1160 px.
+//
+// 15-Dec-2026 - Version 1.8.0 (TrueVision3D v2.190.43, ValeVision3D v2.99.51)
+// - Persistent Save-State indicator pill in every Vegetation panel header
+//   ("Saved", "Saving...", "Unsaved Changes"), always visible in both popped-out
+//   and docked layouts, plus SAVE_STATE_EVENT for the Tools & Settings row.
+// - Guarded Close (Na__VegShell__RequestClose), OS pop-out window close guard,
+//   and Project Hub / breadcrumb leave guard using Na__Vegetation__UnsavedModal__.
+//
+// 15-Dec-2026 - Version 1.7.0 (ValeVision3D v2.99.43)
+// - Pop-out window support via Na__DevTools__PopOutWindow__.js (popped out by
+//   default for the twin-panel Vegetation browser, with Dock / Pop Out toggle,
+//   subtitle, status pill, footer tally and pop-out keyboard forwarding).
+//
 // 02-Dec-2026 - Version 1.6.2 (TrueVision3D v2.190.12, ValeVision3D v2.99.24)
 // - Undo and redo are the 3D Model tab file's Undo and Redo tool keys
 //   (Na__AppUtils__ModelTabKeys__), not letters written here. Same keys:
@@ -104,6 +126,18 @@
     // @delegate: ../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js (the tool keys, from the 3D Model tab's hotkey file)
     import { Na__ModelKeys__TOOL, Na__ModelKeys__Matches } from '../../03__AppUtils/Na__AppUtils__ModelTabKeys__.js';
     import { Na__KeyScope__Is, Na__KeyScope__MODEL, Na__KeyScope__IsTypingTarget } from '../../03__AppUtils/Na__AppUtils__KeyScope__.js';
+    import {
+        Na__DevWin__Open,
+        Na__DevWin__Close,
+        Na__DevWin__IsOpen,
+        Na__DevWin__Focus,
+        Na__DevWin__GetPreference,
+        Na__DevWin__SetPreference
+    } from '../../70__System__DevTools/Na__DevTools__PopOutWindow__.js';
+    import { Na__SceneChanges__AddStyles } from '../../22__System__SceneAssets/Na__SceneAssets__ChangesPanel__.js';
+    import { Na__SceneTwin__PopOutIcon, Na__SceneTwin__DockIcon } from '../../22__System__SceneAssets/Na__SceneAssets__TwinWindow__.js';
+    import { Na__VegTools__ForwardKey } from '../20__System__Tools/Na__Vegetation__ToolHost__.js';
+    import { Na__VegModal__AskUnsaved, Na__VegModal__CloseActiveIn } from './Na__Vegetation__UnsavedModal__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -118,25 +152,34 @@
     const Na__VegShell__STYLES_URL = new URL('./Na__Vegetation__Styles__Panels__.css', import.meta.url);
     const Na__VegShell__MENU_STYLES_URL = new URL('../../28__System__Entourage/10__Ui__Panels/Na__Entourage__Styles__Panels__.css', import.meta.url);   // <-- The right-click menu is the people's
     const Na__VegShell__SAVED_MS   = 2000;
-    const Na__VegShell__OPENING_EVENT = 'na-asset-panel-opening';              // <-- Entourage's shell says and hears this too: one panel a side, whoever opened it
-    const Na__VegShell__CLOSED_EVENT  = 'na-vegetation-panel-closed';          // <-- detail { id, side }: the menu section folds when the panel on the left goes
-    const Na__VegShell__OWNER      = 'vegetation';
+    const Na__VegShell__OPENING_EVENT    = 'na-asset-panel-opening';           // <-- Entourage's shell says and hears this too: one panel a side, whoever opened it
+    const Na__VegShell__CLOSED_EVENT     = 'na-vegetation-panel-closed';       // <-- detail { id, side }: the menu section folds when the panel on the left goes
+    const Na__VegShell__SAVE_STATE_EVENT = 'na-vegetation-save-state';         // <-- detail { state : 'saved' | 'saving' | 'dirty' }: Tools & Settings badge listens
+    const Na__VegShell__REOPEN_EVENT     = 'na-vegetation-reopen-requested';   // <-- Fired synchronously from Keep Editing after an OS pop-out window close
+    const Na__VegShell__MAIN_PANEL_ID    = 'naVegetationAssetsPanel';
+    const Na__VegShell__LEAVE_SELECTOR   = '#pvHubButton, #naBreadcrumbGalleryLink, #naBreadcrumbProjectLink';
+    const Na__VegShell__OWNER            = 'vegetation';
     // ------------------------------------------------------------
 
     // MODULE VARIABLES | The Open Panels and the Buttons Showing Save State
     // ------------------------------------------------------------
     const Na__VegShell__State = {
-        context     : null,
-        config      : null,
-        prepared    : false,
-        sceneData   : null,                                                    // <-- The object the undo steps belong to
-        panels      : new Map(),                                               // <-- id -> { root, onClose }
-        saveButtons : new Set(),
-        undoButtons : new Set(),
-        redoButtons : new Set(),
-        saving      : false,
-        savedUntil  : 0,
-        savedTimer  : 0
+        context            : null,
+        config             : null,
+        prepared           : false,
+        sceneData          : null,                                             // <-- The object the undo steps belong to
+        panels             : new Map(),                                        // <-- id -> { root, onClose }
+        saveButtons        : new Set(),
+        saveBadges         : new Set(),                                        // <-- Persistent Saved / Saving... / Unsaved Changes header pills
+        undoButtons        : new Set(),
+        redoButtons        : new Set(),
+        saving             : false,
+        savePromise        : null,
+        savedUntil         : 0,
+        savedTimer         : 0,
+        prompting          : false,
+        bypassBeforeUnload : false,
+        pageUnloading      : false
     };
     // ------------------------------------------------------------
 
@@ -299,12 +342,60 @@
 // REGION | Saving
 // -----------------------------------------------------------------------------
 
-    // HELPER FUNCTION | Say What the Save Buttons Should Say
+    // HELPER FUNCTION | Current High-Level Save State ('saving' | 'dirty' | 'saved')
+    // ------------------------------------------------------------
+    function Na__VegShell__SaveState() {
+        if (Na__VegShell__State.saving) return 'saving';
+        return Na__VegData__IsDirty() ? 'dirty' : 'saved';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Paint One Persistent Save-State Indicator Pill
+    // ------------------------------------------------------------
+    function Na__VegShell__PaintBadge(badge, kind) {
+        badge.classList.toggle('na-veg-save-badge--saved',  kind === 'saved');
+        badge.classList.toggle('na-veg-save-badge--saving', kind === 'saving');
+        badge.classList.toggle('na-veg-save-badge--dirty',  kind === 'dirty');
+        const label = badge.querySelector('.na-veg-save-badge__text');
+        if (label) {
+            label.textContent = kind === 'saving' ? 'Saving...'
+                : (kind === 'dirty' ? 'Unsaved Changes' : 'Saved');
+        }
+        badge.title = kind === 'saving'
+            ? 'Saving vegetation changes to the project'
+            : (kind === 'dirty'
+                ? 'You have unsaved vegetation changes. Click Save Vegetation to commit them.'
+                : 'All vegetation changes are saved to this project');
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Make the Persistent Header Save-State Indicator Pill
+    // ------------------------------------------------------------
+    function Na__VegShell__MakeSaveBadge() {
+        const badge = Na__VegShell__El('span', 'na-veg-save-badge');
+        badge.setAttribute('role', 'status');
+        badge.setAttribute('aria-live', 'polite');
+        const dot = Na__VegShell__El('span', 'na-veg-save-badge__dot');
+        dot.setAttribute('aria-hidden', 'true');
+        const text = Na__VegShell__El('span', 'na-veg-save-badge__text', 'Saved');
+        badge.appendChild(dot);
+        badge.appendChild(text);
+        Na__VegShell__State.saveBadges.add(badge);
+        Na__VegShell__PaintBadge(badge, Na__VegShell__SaveState());
+        return badge;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Say What the Save Buttons and Indicators Should Say
     // ------------------------------------------------------------
     function Na__VegShell__PaintSave() {
         const state = Na__VegShell__State;
         const dirty = Na__VegData__IsDirty();
         const saved = !dirty && Date.now() < state.savedUntil;
+        const kind  = Na__VegShell__SaveState();
         state.saveButtons.forEach((button) => {
             button.classList.toggle('na-veg-save--dirty', dirty && !state.saving);
             button.classList.toggle('na-veg-save--saving', state.saving);
@@ -313,6 +404,8 @@
             const label = button.querySelector('.na-veg-btn__label') || button;   // <-- The words only: the graphic stays
             label.textContent = state.saving ? 'Saving...' : (saved ? 'Saved' : 'Save Vegetation');
         });
+        state.saveBadges.forEach((badge) => Na__VegShell__PaintBadge(badge, kind));
+        window.dispatchEvent(new CustomEvent(Na__VegShell__SAVE_STATE_EVENT, { detail : { state : kind } }));
     }
     // ------------------------------------------------------------
 
@@ -321,26 +414,32 @@
     // ------------------------------------------------------------
     async function Na__VegShell__Save() {
         const state = Na__VegShell__State;
-        if (state.saving) return;
+        if (state.saving && state.savePromise) return state.savePromise;
         state.saving = true;
         Na__VegShell__PaintSave();
-        const result = await Na__VegData__Save();
-        state.saving = false;
-        const saved = !!(result && result.ok);
-        if (saved) {
-            state.savedUntil = Date.now() + Na__VegShell__SAVED_MS;
-            window.clearTimeout(state.savedTimer);
-            state.savedTimer = window.setTimeout(Na__VegShell__PaintSave, Na__VegShell__SAVED_MS + 20);
-            if (result.merged) await Na__VegShell__AfterReplaced();
-            const counts = result.counts || {};
-            if (!result.approvedNow && (counts.added || counts.changed || counts.removed)) {
-                Na__VegShell__Toast('Saved. An admin will approve it before clients see it.', false);   // <-- Only with the API's NA_STAFF_SAVES_GO_STRAIGHT_IN off
+        state.savePromise = (async () => {
+            const result = await Na__VegData__Save();
+            state.saving = false;
+            const saved = !!(result && result.ok);
+            if (saved) {
+                state.savedUntil = Date.now() + Na__VegShell__SAVED_MS;
+                window.clearTimeout(state.savedTimer);
+                state.savedTimer = window.setTimeout(Na__VegShell__PaintSave, Na__VegShell__SAVED_MS + 20);
+                if (result.merged) await Na__VegShell__AfterReplaced();
+                const counts = result.counts || {};
+                if (!result.approvedNow && (counts.added || counts.changed || counts.removed)) {
+                    Na__VegShell__Toast('Saved. An admin will approve it before clients see it.', false);   // <-- Only with the API's NA_STAFF_SAVES_GO_STRAIGHT_IN off
+                }
+            } else {
+                Na__VegShell__Toast('Vegetation not saved: ' + ((result && result.error) || 'the server did not answer') + '.', true);
             }
-        } else {
-            Na__VegShell__Toast('Vegetation not saved: ' + ((result && result.error) || 'the server did not answer') + '.', true);
-        }
-        Na__VegShell__PaintSave();
-        return saved;
+            Na__VegShell__PaintSave();
+            return saved;
+        })().finally(() => {
+            state.saving      = false;
+            state.savePromise = null;
+        });
+        return state.savePromise;
     }
     // ------------------------------------------------------------
 
@@ -447,18 +546,245 @@
     // ------------------------------------------------------------
 
 
-    // FUNCTION | Close a Panel
+    // HELPER FUNCTION | Finalise Closing a Panel (docked, or after its window closed)
     // ------------------------------------------------------------
-    function Na__VegShell__Close(id) {
-        const entry = Na__VegShell__State.panels.get(id);
-        if (!entry) return;
+    function Na__VegShell__FinishClose(id, entry) {
+        if (!entry || entry.closed) return;
+        entry.closed = true;
         Na__VegShell__State.panels.delete(id);
+        Na__VegShell__DetachWindowListeners(entry);
         entry.root.querySelectorAll('.na-veg-save').forEach((button) => Na__VegShell__State.saveButtons.delete(button));
+        entry.root.querySelectorAll('.na-veg-save-badge').forEach((badge) => Na__VegShell__State.saveBadges.delete(badge));
         entry.root.querySelectorAll('.na-veg-undo').forEach((button) => Na__VegShell__State.undoButtons.delete(button));
         entry.root.querySelectorAll('.na-veg-redo').forEach((button) => Na__VegShell__State.redoButtons.delete(button));
         entry.root.remove();
         if (entry.onClose) entry.onClose();
         window.dispatchEvent(new CustomEvent(Na__VegShell__CLOSED_EVENT, { detail : { id, side : entry.side } }));
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Stop Listening to a Pop-Out Window's Keys and Resize
+    // ------------------------------------------------------------
+    function Na__VegShell__DetachWindowListeners(entry) {
+        if (!entry || !entry.win) return;
+        try {
+            if (entry.winKeyHandler) entry.win.removeEventListener('keydown', entry.winKeyHandler, true);
+            if (entry.winResizeHandler) entry.win.removeEventListener('resize', entry.winResizeHandler);
+        } catch (error) { /* window already gone */ }
+        entry.win = null;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Paint Pop-Out vs Docked Frame State
+    // ------------------------------------------------------------
+    function Na__VegShell__PaintHome(entry) {
+        if (!entry) return;
+        entry.root.classList.toggle('na-veg-panel--window', entry.inWindow);
+        entry.root.classList.toggle('na-veg-panel--docked', !entry.inWindow);
+        if (entry.inWindow) entry.root.classList.remove('na-veg-panel--folded');
+        if (entry.popOutBtn) entry.popOutBtn.hidden = entry.inWindow;
+        if (entry.dockBtn)   entry.dockBtn.hidden   = !entry.inWindow;
+        if (entry.titleBtn)  entry.titleBtn.title   = entry.inWindow ? '' : 'Fold this panel away';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Move a Panel Into Its Own Pop-Out Window
+    // ------------------------------------------------------------
+    function Na__VegShell__PopOutEntry(id, entry, saveChoice) {
+        const pop = entry && entry.popOut;
+        if (!pop || !pop.key) return false;
+        if (entry.inWindow && Na__DevWin__IsOpen(pop.key)) {
+            Na__DevWin__Focus(pop.key);
+            return true;
+        }
+        entry.afterWindow = 'close';
+        const win = Na__DevWin__Open({
+            key      : pop.key,
+            title    : pop.title || 'Vegetation - TrueVision 3D',
+            width    : pop.width || 1260,
+            height   : pop.height || 760,
+            onReady  : (popup, doc) => {
+                doc.body.appendChild(entry.root);
+                entry.inWindow = true;
+                entry.win      = popup;
+                Na__VegShell__PaintHome(entry);
+                entry.winKeyHandler = (event) => {
+                    Na__VegShell__OnKeyDown(event);
+                    if (!event.defaultPrevented) Na__VegTools__ForwardKey(event);
+                };
+                entry.winResizeHandler = () => {
+                    if (entry.onHomeChanged) entry.onHomeChanged(true);
+                };
+                popup.addEventListener('keydown', entry.winKeyHandler, true);
+                popup.addEventListener('resize', entry.winResizeHandler);
+                if (entry.onHomeChanged) entry.onHomeChanged(true);
+            },
+            onClosed : () => {
+                const popupDoc = entry.win ? entry.win.document : null;
+                Na__VegModal__CloseActiveIn(popupDoc);
+                Na__VegShell__DetachWindowListeners(entry);
+                entry.inWindow = false;
+                if (entry.afterWindow === 'dock') {
+                    entry.afterWindow = 'close';
+                    window.dispatchEvent(new CustomEvent(Na__VegShell__OPENING_EVENT, { detail : { side : entry.side, owner : Na__VegShell__OWNER } }));
+                    document.body.appendChild(entry.root);
+                    Na__VegShell__PaintHome(entry);
+                    if (entry.onHomeChanged) entry.onHomeChanged(false);
+                    return;
+                }
+                const closedViaOs = entry.afterWindow !== 'guarded-close' && !Na__VegShell__State.pageUnloading;
+                entry.afterWindow = 'close';
+                document.body.appendChild(entry.root);
+                Na__VegShell__FinishClose(id, entry);
+                if (closedViaOs && Na__VegData__IsDirty() && Na__VegShell__State.panels.size === 0) {
+                    Na__VegShell__PromptAfterOsClose();
+                }
+            }
+        });
+        if (!win) {
+            Na__VegShell__Toast('The browser did not open the window: allow pop-ups for this site, then press Pop Out.', true);
+            if (!entry.root.parentNode) document.body.appendChild(entry.root);
+            entry.inWindow = false;
+            Na__VegShell__PaintHome(entry);
+            return false;
+        }
+        if (saveChoice !== false) Na__DevWin__SetPreference(pop.key, true);
+        return true;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Move a Popped-Out Panel Back Into This Page, Docked
+    // ------------------------------------------------------------
+    function Na__VegShell__DockEntry(entry) {
+        const pop = entry && entry.popOut;
+        if (!pop || !pop.key) return;
+        Na__DevWin__SetPreference(pop.key, false);
+        if (!entry.inWindow) return;
+        entry.afterWindow = 'dock';
+        Na__DevWin__Close(pop.key);
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Close a Panel Immediately (After Any Guard Has Passed, or System Teardown)
+    // ------------------------------------------------------------
+    function Na__VegShell__Close(id) {
+        const entry = Na__VegShell__State.panels.get(id);
+        if (!entry) return;
+        if (entry.inWindow && entry.popOut && entry.popOut.key) {
+            entry.afterWindow = 'guarded-close';
+            Na__DevWin__Close(entry.popOut.key);                               // <-- Its onClosed runs FinishClose without re-prompting
+            return;
+        }
+        Na__VegShell__FinishClose(id, entry);
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Ask on the Main Page When the User Closed the OS Pop-Out Window While Dirty
+    // ------------------------------------------------------------
+    async function Na__VegShell__PromptAfterOsClose() {
+        const state = Na__VegShell__State;
+        if (state.prompting || state.pageUnloading || !Na__VegData__IsDirty()) return;
+        state.prompting = true;
+        try {
+            await Na__VegModal__AskUnsaved({
+                hostDocument  : document,
+                context       : 'os-close',
+                onSave        : Na__VegShell__Save,
+                onCancelClick : () => {
+                    window.dispatchEvent(new CustomEvent(Na__VegShell__REOPEN_EVENT));
+                }
+            });
+        } finally {
+            state.prompting = false;
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Close a Panel With the Unsaved-Changes Custom Modal When Dirty
+    // ------------------------------------------------------------
+    // options: { hostDocument } (optional; defaults to the panel's own document).
+    // Resolves true when closed, false when the user cancelled and stayed open.
+    // ------------------------------------------------------------
+    async function Na__VegShell__RequestClose(id, options) {
+        const state = Na__VegShell__State;
+        const entry = state.panels.get(id);
+        if (!entry) return true;
+
+        const needsGuard = Na__VegData__IsDirty()
+            && (id === Na__VegShell__MAIN_PANEL_ID || state.panels.size <= 1);
+        if (!needsGuard) {
+            Na__VegShell__Close(id);
+            return true;
+        }
+
+        if (state.prompting) return false;
+        state.prompting = true;
+        try {
+            const opts    = options || {};
+            const hostDoc = opts.hostDocument || (entry.root && entry.root.ownerDocument) || document;
+            const choice  = await Na__VegModal__AskUnsaved({
+                hostDocument : hostDoc,
+                context      : 'close-menu',
+                onSave       : Na__VegShell__Save
+            });
+            if (choice === 'cancel') return false;
+            Na__VegShell__Close(id);
+            return true;
+        } finally {
+            state.prompting = false;
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Confirm Leaving the Model (Project Hub / Breadcrumb Leave Guard)
+    // ------------------------------------------------------------
+    // Resolves true to proceed with navigation, false to stay on the model.
+    // ------------------------------------------------------------
+    async function Na__VegShell__ConfirmLeaveModel() {
+        const state = Na__VegShell__State;
+        if (!Na__VegData__IsDirty()) return true;
+        if (state.prompting) return false;
+        state.prompting = true;
+        try {
+            const choice = await Na__VegModal__AskUnsaved({
+                hostDocument : document,
+                context      : 'leave-model',
+                onSave       : Na__VegShell__Save
+            });
+            if (choice === 'cancel') return false;
+            if (choice === 'discard') {
+                state.bypassBeforeUnload = true;                               // <-- Already confirmed: never double-prompt with browser beforeunload
+                window.setTimeout(() => { state.bypassBeforeUnload = false; }, 3000);
+            }
+            return true;
+        } finally {
+            state.prompting = false;
+        }
+    }
+    // ------------------------------------------------------------
+
+
+    // HANDLER | Intercept Project Hub / Breadcrumb Back Links When Vegetation Is Dirty
+    // ------------------------------------------------------------
+    function Na__VegShell__OnLeaveLinkClick(event) {
+        if (!Na__VegData__IsDirty()) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target && event.target.closest ? event.target.closest(Na__VegShell__LEAVE_SELECTOR) : null;
+        if (!link || !link.href || link.href.endsWith('#')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const href = link.href;
+        Na__VegShell__ConfirmLeaveModel().then((allow) => {
+            if (allow) window.location.assign(href);
+        });
     }
     // ------------------------------------------------------------
 
@@ -477,6 +803,7 @@
         const detail = event.detail || {};
         if (detail.owner === Na__VegShell__OWNER) return;
         Na__VegShell__State.panels.forEach((entry, id) => {
+            if (entry.inWindow) return;                                        // <-- A popped-out window never overlaps a docked panel
             if (entry.side === detail.side) Na__VegShell__Close(id);
         });
     }
@@ -485,53 +812,179 @@
 
     // FUNCTION | Open a Panel
     // ------------------------------------------------------------
-    // options: { id, title, side : 'left' | 'right', width, onClose, icon, hub }
-    // icon: an element for the title. hub: the body holds dropdown sections (Na__SceneAssets__Hub__.js).
-    // Returns { root, head, body, foot }, or the open one's if it is already up.
+    // options: { id, title, subtitle, side : 'left' | 'right', width, onClose, icon, hub, twin, loadingText, popOut }
+    // popOut: { key, title, width, height, defaultPoppedOut, onHomeChanged(inWindow) }.
+    // Calling Open on an already-open panel (such as after a synchronous pre-open on click)
+    // updates onClose / onHomeChanged and returns its parts.
     // ------------------------------------------------------------
     function Na__VegShell__Open(options) {
         const state = Na__VegShell__State;
-        if (state.panels.has(options.id)) return state.panels.get(options.id).parts;
+        if (state.panels.has(options.id)) {
+            const existing = state.panels.get(options.id);
+            if (options.onClose) existing.onClose = options.onClose;
+            if (options.popOut && options.popOut.onHomeChanged) existing.onHomeChanged = options.popOut.onHomeChanged;
+            if (existing.inWindow && existing.popOut && existing.popOut.key) Na__DevWin__Focus(existing.popOut.key);
+            return existing.parts;
+        }
 
-        // ONE PANEL A SIDE | They would sit on top of each other
-        state.panels.forEach((entry, id) => {
-            if (entry.side === options.side) Na__VegShell__Close(id);
-        });
-        window.dispatchEvent(new CustomEvent(Na__VegShell__OPENING_EVENT, { detail : { side : options.side, owner : Na__VegShell__OWNER } }));
+        const pop = options.popOut || null;
+        const wantsWindow = Boolean(pop && pop.key && Na__DevWin__GetPreference(pop.key, pop.defaultPoppedOut === true));
 
-        const root = Na__VegShell__El('aside', 'na-veg-panel na-veg-panel--' + options.side + (options.hub ? ' na-veg-panel--hub' : ''));
+        // ONE PANEL A SIDE | Only when opening docked on the page
+        if (!wantsWindow) {
+            state.panels.forEach((entry, id) => {
+                if (!entry.inWindow && entry.side === options.side) Na__VegShell__Close(id);
+            });
+            window.dispatchEvent(new CustomEvent(Na__VegShell__OPENING_EVENT, { detail : { side : options.side, owner : Na__VegShell__OWNER } }));
+        } else {
+            window.dispatchEvent(new CustomEvent(Na__VegShell__OPENING_EVENT, { detail : { side : options.side, owner : Na__VegShell__OWNER, inWindow : true } }));
+        }
+
+        const classes = ['na-veg-panel', 'na-veg-panel--' + options.side];
+        if (options.hub)  classes.push('na-veg-panel--hub');
+        if (options.twin) classes.push('na-veg-panel--twin');
+        const root = Na__VegShell__El('aside', classes.join(' '));
         root.id = options.id;
-        if (options.width) root.style.width = options.width + 'px';
+        if (options.width && !wantsWindow) root.style.width = options.width + 'px';
 
         const head  = Na__VegShell__El('div', 'na-veg-panel__head');
         const title = Na__VegShell__El('button', 'na-veg-panel__title');
         if (options.icon) title.appendChild(options.icon);
-        title.appendChild(Na__VegShell__El('span', '', options.title));
+        const titleStack = Na__VegShell__El('span', 'na-veg-panel__title-stack');
+        titleStack.appendChild(Na__VegShell__El('span', 'na-veg-panel__title-text', options.title));
+        if (options.subtitle) {
+            const sub = Na__VegShell__El('span', 'na-veg-panel__subtitle', options.subtitle);
+            sub.title = options.subtitle;
+            titleStack.appendChild(sub);
+        }
+        title.appendChild(titleStack);
         title.type  = 'button';
         title.title = 'Fold this panel away';
-        title.addEventListener('click', () => root.classList.toggle('na-veg-panel--folded'));
         head.appendChild(title);
-        const close = Na__VegShell__Button('Close', 'na-veg-btn--plain', () => Na__VegShell__Close(options.id));
-        head.appendChild(close);
+
+        const tabSlot = Na__VegShell__El('div', 'na-veg-panel__tab-slot');
+        tabSlot.hidden = true;
+        head.appendChild(tabSlot);
+
+        const headMeta = Na__VegShell__El('div', 'na-veg-panel__head-meta');
+
+        const statusEl = Na__VegShell__El('span', 'na-veg-panel__status');
+        statusEl.hidden = true;
+        headMeta.appendChild(statusEl);
+
+        const saveBadge = Na__VegShell__MakeSaveBadge();
+        headMeta.appendChild(saveBadge);
+
+        const headActions = Na__VegShell__El('div', 'na-veg-panel__head-actions');
+        let popOutBtn = null;
+        let dockBtn   = null;
+        if (pop && pop.key) {
+            popOutBtn = Na__VegShell__El('button', 'na-veg-head-btn');
+            popOutBtn.type  = 'button';
+            popOutBtn.title = 'Open in its own window';
+            popOutBtn.innerHTML = Na__SceneTwin__PopOutIcon() + '<span class="na-veg-head-btn__words">Pop Out</span>';
+            headActions.appendChild(popOutBtn);
+
+            dockBtn = Na__VegShell__El('button', 'na-veg-head-btn');
+            dockBtn.type   = 'button';
+            dockBtn.title  = 'Dock back into the main page';
+            dockBtn.hidden = true;
+            dockBtn.innerHTML = Na__SceneTwin__DockIcon() + '<span class="na-veg-head-btn__words">Dock</span>';
+            headActions.appendChild(dockBtn);
+        }
+
+        const close = Na__VegShell__Button('Close', 'na-veg-btn--plain', () => Na__VegShell__RequestClose(options.id));
+        headActions.appendChild(close);
+        headMeta.appendChild(headActions);
+        head.appendChild(headMeta);
         root.appendChild(head);
 
         const body = Na__VegShell__El('div', 'na-veg-panel__scroll');
+        if (options.loadingText) {
+            body.appendChild(Na__VegShell__El('div', 'na-scene-twin__loading', options.loadingText));
+        }
         root.appendChild(body);
 
         const foot = Na__VegShell__El('div', 'na-veg-panel__foot');
         const undo = Na__VegShell__AddGlyph(Na__VegShell__Button('Undo', 'na-veg-undo', () => Na__VegShell__StepHistory(false), 'Ctrl+Z'), 'undo');
         const redo = Na__VegShell__AddGlyph(Na__VegShell__Button('Redo', 'na-veg-redo', () => Na__VegShell__StepHistory(true), 'Ctrl+Y'), 'redo');
+        const footInfoEl = Na__VegShell__El('span', 'na-veg-panel__foot-info');
         state.undoButtons.add(undo);
         state.redoButtons.add(redo);
         foot.appendChild(undo);
         foot.appendChild(redo);
+        foot.appendChild(footInfoEl);
         foot.appendChild(Na__VegShell__MakeSaveButton());
         root.appendChild(foot);
 
-        document.body.appendChild(root);
-        const parts = { root, head, body, foot };
-        state.panels.set(options.id, { root, side : options.side, onClose : options.onClose, parts });
-        if (options.side === 'right') Na__VegShell__ShutToolsMenu();             // <-- The left one came from the menu, which stays as it is
+        const entry = {
+            root,
+            side             : options.side,
+            onClose          : options.onClose || null,
+            popOut           : pop,
+            onHomeChanged    : pop && pop.onHomeChanged ? pop.onHomeChanged : null,
+            inWindow         : false,
+            afterWindow      : 'close',
+            closed           : false,
+            win              : null,
+            winKeyHandler    : null,
+            winResizeHandler : null,
+            titleBtn         : title,
+            popOutBtn,
+            dockBtn,
+            parts            : null
+        };
+
+        title.addEventListener('click', () => {
+            if (entry.inWindow) return;                                        // <-- Folding only applies when docked on the page
+            root.classList.toggle('na-veg-panel--folded');
+        });
+        if (popOutBtn) popOutBtn.addEventListener('click', () => Na__VegShell__PopOutEntry(options.id, entry, true));
+        if (dockBtn)   dockBtn.addEventListener('click', () => Na__VegShell__DockEntry(entry));
+
+        const parts = {
+            root,
+            head,
+            tabSlot,
+            body,
+            foot,
+            statusEl,
+            footInfoEl,
+            isInWindow  : () => entry.inWindow,
+            popOut      : () => Na__VegShell__PopOutEntry(options.id, entry, true),
+            dock        : () => Na__VegShell__DockEntry(entry),
+            setStatus   : (text, onStop) => {
+                statusEl.textContent = '';
+                if (!text) {
+                    statusEl.hidden = true;
+                    return;
+                }
+                statusEl.appendChild(Na__VegShell__El('span', '', text));
+                if (typeof onStop === 'function') {
+                    const stop = Na__VegShell__El('button', 'na-veg-panel__status-stop', '×');
+                    stop.type  = 'button';
+                    stop.title = 'Stop';
+                    stop.addEventListener('click', onStop);
+                    statusEl.appendChild(stop);
+                }
+                statusEl.hidden = false;
+            },
+            setFootInfo : (text) => {
+                footInfoEl.textContent = text || '';
+            }
+        };
+        entry.parts = parts;
+        state.panels.set(options.id, entry);
+
+        if (wantsWindow) {
+            const opened = Na__VegShell__PopOutEntry(options.id, entry, false);
+            if (!opened && !root.parentNode) document.body.appendChild(root);
+        } else {
+            document.body.appendChild(root);
+            Na__VegShell__PaintHome(entry);
+        }
+
+        if (options.side === 'right' && !entry.inWindow) Na__VegShell__ShutToolsMenu();
         Na__VegShell__PaintHistory();
         return parts;
     }
@@ -580,6 +1033,7 @@
         state.prepared  = true;
         state.sceneData = sceneData;
 
+        Na__SceneChanges__AddStyles();
         [Na__VegShell__STYLES_URL, Na__VegShell__MENU_STYLES_URL].forEach((url) => {
             if (document.querySelector('link[href="' + url.href + '"]')) return;
             const link = document.createElement('link');
@@ -594,11 +1048,16 @@
         window.addEventListener(Na__VegHist__EVENT, Na__VegShell__PaintHistory);
         window.addEventListener(Na__VegShell__OPENING_EVENT, Na__VegShell__OnOtherOpening);
         window.addEventListener('keydown', Na__VegShell__OnKeyDown, true);     // <-- Capture: before the 3D tab's own keys
+        document.addEventListener('click', Na__VegShell__OnLeaveLinkClick, true);
+        window.addEventListener('pagehide', () => {
+            Na__VegShell__State.pageUnloading = true;
+        });
         window.addEventListener('beforeunload', (event) => {
-            if (!Na__VegData__IsDirty()) return;
+            if (Na__VegShell__State.bypassBeforeUnload || !Na__VegData__IsDirty()) return;
             event.preventDefault();
             event.returnValue = '';                                            // <-- The browser's own leave-site question
         });
+        Na__VegShell__PaintSave();
     }
     // ------------------------------------------------------------
 
@@ -614,6 +1073,8 @@
     export {
         Na__VegShell__OPENING_EVENT,
         Na__VegShell__CLOSED_EVENT,
+        Na__VegShell__SAVE_STATE_EVENT,
+        Na__VegShell__REOPEN_EVENT,
         Na__VegShell__El,
         Na__VegShell__Button,
         Na__VegShell__Slider,
@@ -621,12 +1082,15 @@
         Na__VegShell__Tick,
         Na__VegShell__Choice,
         Na__VegShell__Save,
+        Na__VegShell__SaveState,
         Na__VegShell__MakeSaveButton,
         Na__VegShell__AfterReplaced,
         Na__VegShell__MarkChanged,
         Na__VegShell__StepHistory,
         Na__VegShell__IsOpen,
         Na__VegShell__Close,
+        Na__VegShell__RequestClose,
+        Na__VegShell__ConfirmLeaveModel,
         Na__VegShell__CloseAll,
         Na__VegShell__Open,
         Na__VegShell__Toast,

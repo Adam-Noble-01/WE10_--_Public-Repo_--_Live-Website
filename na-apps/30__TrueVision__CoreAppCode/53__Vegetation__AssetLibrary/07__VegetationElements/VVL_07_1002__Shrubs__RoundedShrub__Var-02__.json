@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Shrubs",
         "Catalogue__Keywords"      : ["shrub", "evergreen", "mound", "rounded", "planter"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null

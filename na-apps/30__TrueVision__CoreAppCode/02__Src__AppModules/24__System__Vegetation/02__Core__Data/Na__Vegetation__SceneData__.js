@@ -59,6 +59,22 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.7.0-tv.1 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+// - Added Vegetation__SceneData__Shadows (default false so vegetation bypasses ambient
+//   occlusion) and Na__VegData__HasFoliage: models with no foliage open at the config's
+//   30% default transparency (while keeping state.base accurate for save diffs), whereas
+//   models with existing foliage keep their saved DefaultTransparencyPercent verbatim.
+//
+// 15-Dec-2026 - Version 1.6.1-tv.1 (TrueVision3D v2.190.43, ValeVision3D v2.99.57)
+// - PlopToBuild and PlopKey carry optional Vegetation__Plop__WallNormal and
+//   Vegetation__Plop__StemsMm for vertical stem-driven wall vines, and added
+//   Na__VegData__IsWallRecipe.
+//
+// 15-Dec-2026 - Version 1.5.0-tv.1 (TrueVision3D v2.190.35, ValeVision3D v2.99.46)
+// - Vegetation__SceneData__Patches holds saved brushed planting patches (their painted
+//   footprints and planting rules), so they draw coloured muted green overlays and stay
+//   editable by right-click. FindPatch, NextStrokeUid checks patches too, IsOnServer knows 'patch'.
+//
 // 15-Nov-2026 - Version 1.4.0-tv.1 (TrueVision3D v2.185.0)
 // - Ported from ValeVision 3D: saved into TrueVision's project data (PORT NOTE).
 //
@@ -196,6 +212,7 @@
             Vegetation__SceneData__Enabled                    : scene.Vegetation__SceneData__EnabledByDefault !== false,
             Vegetation__SceneData__ShowByDefault              : scene.Vegetation__SceneData__ShowByDefault,
             Vegetation__SceneData__DefaultTransparencyPercent : scene.Vegetation__SceneData__DefaultTransparencyPercent,
+            Vegetation__SceneData__Shadows                    : scene.Vegetation__SceneData__Shadows === true,
             Vegetation__SceneData__ShowOnLiveDrawings         : scene.Vegetation__SceneData__ShowOnLiveDrawings,
             Vegetation__SceneData__LineRules                  : rules,
             Vegetation__SceneData__Tools                      : {
@@ -206,8 +223,23 @@
             Vegetation__SceneData__Assets                     : {},
             Vegetation__SceneData__Palettes                   : [],
             Vegetation__SceneData__Paths                      : [],
+            Vegetation__SceneData__Patches                    : [],
             Vegetation__SceneData__Plops                      : []
         };
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does This Project Record Already Hold Any Foliage?
+    // ------------------------------------------------------------
+    function Na__VegData__HasFoliage(sceneData) {
+        if (!Na__VegData__IsPlain(sceneData)) return false;
+        const plops   = sceneData.Vegetation__SceneData__Plops;
+        const paths   = sceneData.Vegetation__SceneData__Paths;
+        const patches = sceneData.Vegetation__SceneData__Patches;
+        return (Array.isArray(plops) && plops.length > 0)
+            || (Array.isArray(paths) && paths.length > 0)
+            || (Array.isArray(patches) && patches.length > 0);
     }
     // ------------------------------------------------------------
 
@@ -287,6 +319,10 @@
             sizeMm     : plop.Vegetation__Plop__SizeMm || null,
             scale      : plop.Vegetation__Plop__Scale || 1,
             ends       : plop.Vegetation__Plop__Ends || null,
+            wallNormal : plop.Vegetation__Plop__WallNormal || null,
+            stemsMm    : Array.isArray(plop.Vegetation__Plop__StemsMm) && plop.Vegetation__Plop__StemsMm.length > 0
+                ? plop.Vegetation__Plop__StemsMm
+                : null,
             uid        : plop.Vegetation__Plop__Uid || '',
             pathUid    : plop.Vegetation__Plop__PathUid || '',
             strokeUid  : plop.Vegetation__Plop__StrokeUid || '',
@@ -309,9 +345,23 @@
             plop.Vegetation__Plop__YawDeg,
             plop.Vegetation__Plop__SizeMm || ''
         ].join('|');
-        const zoom = plop.Vegetation__Plop__Scale;
-        const ends = plop.Vegetation__Plop__Ends;
-        return key + ((zoom && zoom !== 1) ? '|x' + zoom : '') + (ends ? '|' + ends : '');
+        const zoom  = plop.Vegetation__Plop__Scale;
+        const ends  = plop.Vegetation__Plop__Ends;
+        const wall  = plop.Vegetation__Plop__WallNormal;
+        const stems = plop.Vegetation__Plop__StemsMm;
+        return key
+            + ((zoom && zoom !== 1) ? '|x' + zoom : '')
+            + (ends ? '|' + ends : '')
+            + (wall ? '|w' + wall.join(',') : '')
+            + ((Array.isArray(stems) && stems.length > 0) ? '|s' + JSON.stringify(stems) : '');
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | Does This Recipe Mount onto Vertical Walls Rather Than Ground?
+    // ------------------------------------------------------------
+    function Na__VegData__IsWallRecipe(recipe) {
+        return !!(recipe && recipe.Asset__Placement && recipe.Asset__Placement.Placement__Surface === 'Wall');
     }
     // ------------------------------------------------------------
 
@@ -346,11 +396,15 @@
 
     // FUNCTION | The Stroke Uids in Use, Newest Last
     // ------------------------------------------------------------
-    function Na__VegData__NextStrokeUid(plops) {
+    function Na__VegData__NextStrokeUid(plops, patches) {
         const rows = [];
         const seen = new Set();
         (plops || []).forEach((plop) => {
             const uid = plop.Vegetation__Plop__StrokeUid;
+            if (uid && !seen.has(uid)) { seen.add(uid); rows.push({ Uid : uid }); }
+        });
+        (patches || []).forEach((patch) => {
+            const uid = patch && patch.Vegetation__Patch__Uid;
             if (uid && !seen.has(uid)) { seen.add(uid); rows.push({ Uid : uid }); }
         });
         return Na__VegData__NextUid('S', rows, 'Uid');
@@ -370,6 +424,14 @@
     // ------------------------------------------------------------
     function Na__VegData__FindPath(sceneData, pathUid) {
         return (sceneData.Vegetation__SceneData__Paths || []).find((path) => path.Vegetation__Path__Uid === pathUid) || null;
+    }
+    // ------------------------------------------------------------
+
+
+    // FUNCTION | A Painted Brush Patch by Its Uid, or Null
+    // ------------------------------------------------------------
+    function Na__VegData__FindPatch(sceneData, patchUid) {
+        return (sceneData.Vegetation__SceneData__Patches || []).find((patch) => patch.Vegetation__Patch__Uid === patchUid) || null;
     }
     // ------------------------------------------------------------
 
@@ -419,9 +481,13 @@
                 console.warn('[TrueVision3D Vegetation] R2 could not be read, so this shows the project data this page loaded:', answer.error);
             }
         }
-        state.current = Na__VegData__Normalise(source, config);
+        const normalised = Na__VegData__Normalise(source, config);
+        state.base    = Na__VegData__Canon(normalised);                        // <-- Exact on-disk values for save conflict checks
+        if (!Na__VegData__HasFoliage(source)) {
+            normalised.Vegetation__SceneData__DefaultTransparencyPercent = config.Vegetation__SceneData__Config.Vegetation__SceneData__DefaultTransparencyPercent;
+        }
+        state.current = normalised;
         state.dirty   = false;
-        state.base    = Na__VegData__Canon(state.current);
         return state.current;
     }
     // ------------------------------------------------------------
@@ -457,8 +523,12 @@
         let read = null;
         try { read = JSON.parse(Na__VegData__State.base || 'null'); } catch (error) { return false; }
         if (!read) return false;
-        const list   = kind === 'path' ? read.Vegetation__SceneData__Paths : read.Vegetation__SceneData__Plops;
-        const uidKey = kind === 'path' ? 'Vegetation__Path__Uid' : 'Vegetation__Plop__Uid';
+        const list   = kind === 'path'  ? read.Vegetation__SceneData__Paths
+                     : kind === 'patch' ? read.Vegetation__SceneData__Patches
+                     : read.Vegetation__SceneData__Plops;
+        const uidKey = kind === 'path'  ? 'Vegetation__Path__Uid'
+                     : kind === 'patch' ? 'Vegetation__Patch__Uid'
+                     : 'Vegetation__Plop__Uid';
         return (list || []).some((row) => row && row[uidKey] === uid);
     }
     // ------------------------------------------------------------
@@ -590,16 +660,19 @@
         Na__VegData__WORK_EVENT,
         Na__VegData__SYSTEM,
         Na__VegData__DefaultsFromConfig,
+        Na__VegData__HasFoliage,
         Na__VegData__Normalise,
         Na__VegData__LineRulesToStyle,
         Na__VegData__LineRulesToFactors,
         Na__VegData__PlopToBuild,
         Na__VegData__PlopKey,
+        Na__VegData__IsWallRecipe,
         Na__VegData__PlopSizeMm,
         Na__VegData__NextUid,
         Na__VegData__NextStrokeUid,
         Na__VegData__FindPalette,
         Na__VegData__FindPath,
+        Na__VegData__FindPatch,
         Na__VegData__LoadConfig,
         Na__VegData__Open,
         Na__VegData__Current,

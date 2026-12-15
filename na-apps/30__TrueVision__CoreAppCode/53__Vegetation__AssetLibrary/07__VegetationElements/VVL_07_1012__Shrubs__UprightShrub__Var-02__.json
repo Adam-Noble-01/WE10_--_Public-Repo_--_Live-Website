@@ -4,7 +4,7 @@
     "Asset__Description" : "A taller, looser shrub with a broken outline: smaller clumps, leaf tips on the edge and deep notches, with no grass tufts at its foot. Lifts the rhythm of a planter run.",
 
     "Asset__Meta": {
-        "Meta__Version" : "1.0.0",
+        "Meta__Version" : "1.0.1",
         "Meta__Created" : "06-Nov-2026",
         "Meta__Author"  : "Adam Noble - Noble Architecture",
         "Meta__Status"  : "Active"
@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Shrubs",
         "Catalogue__Keywords"      : ["shrub", "upright", "tall", "loose", "leafy"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null
@@ -61,7 +62,8 @@
         "Masses__ScallopChordMaxMm" : 190,
         "Masses__ScallopDepth"      : 0.58,
         "Masses__ScallopSkew"       : 1.40,
-        "Masses__TipShare"          : 0.45
+        "Masses__TipShare"          : 0.45,
+        "Masses__FootSinkMm"        : 60
     },
 
     "Asset__Clumps": {

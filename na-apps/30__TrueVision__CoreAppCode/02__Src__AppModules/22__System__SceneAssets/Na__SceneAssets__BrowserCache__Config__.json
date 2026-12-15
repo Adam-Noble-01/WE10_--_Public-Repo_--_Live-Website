@@ -1,0 +1,31 @@
+{
+    "BrowserCache__Meta": {
+        "Meta__FileName"    : "Na__SceneAssets__BrowserCache__Config__.json",
+        "Meta__Description" : "Shared progressive loading and temporary browser cache tunables for every placed-asset browser (Vegetation, Entourage and future asset types). The temporary IndexedDB cache speeds up window opening and automatically purges whenever a new 3D model, project, app version or asset library index is loaded.",
+        "Meta__Version"     : "0.0.1",
+        "Meta__Created"     : "15-Dec-2026",
+        "Meta__Author"      : "Adam Noble - Noble Architecture"
+    },
+
+    "BrowserCache__Version__Config": {
+        "BrowserCache__Version__Description"   : "Schema and app-version stamp folded into the temporary cache scope alongside the active service-worker shell token and loaded 3D model content stamp. Bumping either automatically purges older cached assets on every browser.",
+        "BrowserCache__Version__SchemaVersion" : 1,
+        "BrowserCache__Version__AppStamp"      : "v2.190.41"
+    },
+
+    "BrowserCache__Progressive__Config": {
+        "BrowserCache__Progressive__Description"       : "Progressive asset loading bounds shared across Vegetation, Entourage and future asset browsers. Adam, 15-Dec-2026: 'once the first 10 Assets are loaded then the browser continue building out the assets'.",
+        "BrowserCache__Progressive__InitialBatchCount" : 10,
+        "BrowserCache__Progressive__ChunkSize"         : 4,
+        "BrowserCache__Progressive__FetchConcurrency"  : 6,
+        "BrowserCache__Progressive__FrameBudgetMs"     : 8,
+        "BrowserCache__Progressive__YieldFallbackMs"   : 32
+    },
+
+    "BrowserCache__Storage__Config": {
+        "BrowserCache__Storage__Description"  : "Temporary IndexedDB cache settings for fetched asset recipes and rendered card thumbnails.",
+        "BrowserCache__Storage__MaxEntries"   : 600,
+        "BrowserCache__Storage__ImageFormat"  : "image/webp",
+        "BrowserCache__Storage__ImageQuality" : 0.92
+    }
+}

@@ -29,21 +29,15 @@
 //
 // -----------------------------------------------------------------------------
 //
-// PORT NOTE:
-// - Ported from   : ValeVision3D 24__System__Vegetation/20__System__Tools/Na__Vegetation__PlantMenu__.js (ValeVision3D v2.98.6)
-// - Ported on     : 15-Nov-2026 for TrueVision3D v2.185.0
-// - Parity        : identical (header, console prefix and the Entourage folder's number apart)
-// - Divergences   : The right-click listens in the capture phase and, when it opens this menu,
-//                   stops the event, so TrueVision's model context menu (27__System__ContextMenuSystem,
-//                   which ValeVision has not) does not open over it. A right-click on anything
-//                   else still reaches that menu. Entourage is 28__System__Entourage in TrueVision.
-// - Back-port     : n/a (this IS the port).
-//
-// -----------------------------------------------------------------------------
-//
 // DEVELOPMENT LOG:
-// 15-Nov-2026 - TrueVision3D v2.185.0
-// - The right-click is heard before TrueVision's model menu, and keeps it shut over this one.
+// 15-Dec-2026 - Version 1.3.0 (ValeVision3D v2.99.55)
+// - Wall Vine support: Copy slides along the wall tangent so copies stay flush to masonry,
+//   Swap tiles filter to Wall Vines for wall plants (and ground plants for ground plants),
+//   and hover swap preview & occlusion checks respect wall-mounted vertical centring.
+//
+// 15-Dec-2026 - Version 1.2.0 (ValeVision3D v2.99.46)
+// - Right-clicking a plant that belongs to a painted brush patch offers Edit painted patch,
+//   opening the Brush Tool directly on that patch.
 //
 // 11-Nov-2026 - Version 1.1.0 (ValeVision3D v2.96.0)
 // - The menu says who added the plant (or its path) and when, and who changed it last.
@@ -64,7 +58,14 @@
     import { Na__VegPick__AtPointer, Na__VegPick__RayAt } from './Na__Vegetation__SurfacePick__.js';
     import { Na__VegOverlay__ToScreen } from './Na__Vegetation__ToolOverlay__.js';
     import { Na__VegTools__Repaint } from './Na__Vegetation__ToolHost__.js';
-    import { Na__VegData__FindPath, Na__VegData__NextUid, Na__VegData__Work, Na__VegData__IsOnServer } from '../02__Core__Data/Na__Vegetation__SceneData__.js';
+    import {
+        Na__VegData__FindPath,
+        Na__VegData__NextUid,
+        Na__VegData__IsWallRecipe,
+        Na__VegData__Work,
+        Na__VegData__IsOnServer
+    } from '../02__Core__Data/Na__Vegetation__SceneData__.js';
+    import { Na__VegBrush__WallBasis } from '../01__Core__Engine/Na__Vegetation__BrushModel__.js';
     import { Na__SceneChanges__OwnerLines } from '../../22__System__SceneAssets/Na__SceneAssets__ChangesPanel__.js';
     import {
         Na__VegRun__GetContext,
@@ -148,9 +149,11 @@
         // NOT THROUGH A WALL | The model's surface against the near side of the plant
         const surface = Na__VegPick__AtPointer(event.clientX, event.clientY);
         if (surface) {
-            const at = found.plant.Vegetation__Plop__PositionMm;
-            const size = Na__VegRun__SizeOf(found.plant);
-            const middle = Math.hypot(at[0] / 1000 - ray.origin.x, (at[1] + size[2] / 2) / 1000 - ray.origin.y, at[2] / 1000 - ray.origin.z);
+            const at     = found.plant.Vegetation__Plop__PositionMm;
+            const size   = Na__VegRun__SizeOf(found.plant);
+            const isWall = Array.isArray(found.plant.Vegetation__Plop__WallNormal);
+            const midY   = isWall ? at[1] : (at[1] + size[2] / 2);
+            const middle = Math.hypot(at[0] / 1000 - ray.origin.x, midY / 1000 - ray.origin.y, at[2] / 1000 - ray.origin.z);
             const reach  = Math.max(size[0], size[1], size[2]) / 2000;
             if (surface.point.distanceTo(ray.origin) < middle - reach - Na__VegPlantMenu__BEHIND_M) return null;
         }
@@ -295,7 +298,16 @@
         const copy = JSON.parse(JSON.stringify(state.plant));
         copy.Vegetation__Plop__Uid  = Na__VegData__NextUid('A', sceneData.Vegetation__SceneData__Plops, 'Vegetation__Plop__Uid');
         copy.Vegetation__Plop__Seed = Math.floor(Math.random() * Na__VegPlantMenu__SEED_RANGE);
-        copy.Vegetation__Plop__PositionMm = [Math.round(position[0] + e[0] * across), position[1], Math.round(position[2] + e[2] * across)];
+        if (Array.isArray(state.plant.Vegetation__Plop__WallNormal)) {
+            const b = Na__VegBrush__WallBasis(state.plant.Vegetation__Plop__WallNormal);
+            copy.Vegetation__Plop__PositionMm = [
+                Math.round(position[0] + b.ux * across),
+                Math.round(position[1] + b.uy * across),
+                Math.round(position[2] + b.uz * across)
+            ];
+        } else {
+            copy.Vegetation__Plop__PositionMm = [Math.round(position[0] + e[0] * across), position[1], Math.round(position[2] + e[2] * across)];
+        }
         delete copy.Vegetation__Plop__StrokeUid;                               // <-- A plant of its own: a stroke is what was brushed together
         sceneData.Vegetation__SceneData__Plops.push(copy);
         if (state.hooks.onPicked) state.hooks.onPicked('plop', copy.Vegetation__Plop__Uid);
@@ -333,11 +345,13 @@
         const camera = Na__VegRun__GetContext().camera;
         const renderer = Na__VegRun__GetContext().renderer;
         const e = camera.matrixWorld.elements;
-        const size = Na__VegRun__SizeOf(found.plant);
+        const size     = Na__VegRun__SizeOf(found.plant);
         const position = found.plant.Vegetation__Plop__PositionMm;
-        const edge = Na__VegOverlay__ToScreen(
+        const isWall   = Array.isArray(found.plant.Vegetation__Plop__WallNormal) || Na__VegData__IsWallRecipe(Na__VegRun__RecipeFor(assetId));
+        const edgeY    = isWall ? position[1] : (position[1] + size[2] / 2);
+        const edge     = Na__VegOverlay__ToScreen(
             (position[0] + (e[0] * size[0]) / 2) / 1000,
-            (position[1] + size[2] / 2) / 1000,
+            edgeY / 1000,
             (position[2] + (e[2] * size[0]) / 2) / 1000
         );
         const canvasLeft = renderer.domElement.getBoundingClientRect().left;
@@ -354,6 +368,17 @@
         ];
         if (state.pathUid) {
             lastRows.unshift({ id : 'naVegetationMenuWholePath', label : 'Select the whole path', action : () => { if (hooks.onPicked) hooks.onPicked('path', state.pathUid); } });
+        } else if (found.plant.Vegetation__Plop__StrokeUid && found.plant.Vegetation__Plop__StrokeUid !== 'TESTROW') {
+            const strokeUid = found.plant.Vegetation__Plop__StrokeUid;
+            lastRows.unshift({
+                id     : 'naVegetationMenuEditPatch',
+                label  : 'Edit painted patch',
+                hint   : strokeUid,
+                action : async () => {
+                    const tool = await import('./Na__Vegetation__BushTool__.js');
+                    await tool.Na__VegBushTool__OpenOn(Na__VegRun__GetContext(), strokeUid);
+                }
+            });
         }
 
         // WHO ADDED IT AND WHEN | A path's plant is the path's: it was drawn as one (Adam, 11-Nov-2026:
@@ -372,7 +397,7 @@
             swaps : catalogue
                 .filter((row) => row.Asset__Id !== assetId && row.Asset__Status !== 'Retired')
                 .map((row) => ({ assetId : row.Asset__Id, name : row.Asset__Name, recipe : hooks.recipeOf ? hooks.recipeOf(row.Asset__Id) : null }))
-                .filter((swap) => swap.recipe),
+                .filter((swap) => swap.recipe && (Na__VegData__IsWallRecipe(swap.recipe) === isWall)),
             thumb    : Na__VegPlantMenu__THUMB,
             columns  : Na__VegPlantMenu__COLUMNS,
             drawSwap : (canvas, swap, picture) => hooks.drawPicture(canvas, swap.recipe, picture),
@@ -433,7 +458,8 @@
             [size.Size__WidthMm, size.Size__DepthMm, size.Size__HeightMm].map((mm) => Math.round(mm * zoom)),
             state.plant.Vegetation__Plop__YawDeg,
             null,
-            other.Asset__Proxy ? other.Asset__Proxy.Proxy__Shape : 'Dome'
+            other.Asset__Proxy ? other.Asset__Proxy.Proxy__Shape : 'Dome',
+            state.plant.Vegetation__Plop__WallNormal || null
         );
         return true;
     }

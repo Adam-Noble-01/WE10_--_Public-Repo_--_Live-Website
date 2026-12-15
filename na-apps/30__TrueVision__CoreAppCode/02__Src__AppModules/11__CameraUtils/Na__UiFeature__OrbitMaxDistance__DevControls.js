@@ -24,6 +24,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.0.1 (TrueVision3D v2.190.38)
+// - Supports hosted mounting inside the Camera Tools pop-out window
+//   (params.container, params.getHostDocument, returns { refresh }) and uses
+//   Na__PresentationMode__DevMenu__Confirm routed to hostDocument instead of
+//   window.confirm.
+//
 // 21-Jun-2026 - Version 1.0.0
 // - Ported from ValeVision3D. Persistence rewired from Flask to the R2 API
 //   client; live apply operates directly on controls.maxDistance.
@@ -52,6 +58,7 @@
         Na__CfApi__MergeAndSaveKeys,
         Na__CfApi__DeleteProjectKeys
     } from '../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
+    import { Na__PresentationMode__DevMenu__Confirm } from '../21__System__PresentationMode/Na__PresentationMode__DevMenu__Modal__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -159,7 +166,7 @@
 
     // FUNCTION | Save Override Value to R2 Project Data (Localhost Only)
     // ------------------------------------------------------------
-    async function Na__OrbitMaxDistance__SaveToProject(mmValue, controls, currentEl, showToast) {
+    async function Na__OrbitMaxDistance__SaveToProject(mmValue, controls, currentEl, showToast, getHostDocument) {
         if (!Number.isFinite(mmValue) || mmValue <= 0) {
             if (showToast) showToast('Enter a positive value in mm before saving.', true);
             return;
@@ -171,7 +178,15 @@
             return;
         }
 
-        const confirmed = window.confirm(`Save orbit max ${Math.round(mmValue).toLocaleString()} mm to R2? This overwrites any existing override.`);
+        const hostDocument = typeof getHostDocument === 'function' ? getHostDocument() : document;
+        const confirmed = await Na__PresentationMode__DevMenu__Confirm({
+            title        : 'Save Orbit Max Zoom Radius?',
+            message      : `Save orbit max ${Math.round(mmValue).toLocaleString()} mm to R2? This overwrites any existing override for this project.`,
+            confirmLabel : 'Save',
+            cancelLabel  : 'Cancel',
+            isCommit     : true,
+            hostDocument : hostDocument
+        });
         if (!confirmed) return;
 
         const result = await Na__CfApi__MergeAndSaveKeys({
@@ -226,33 +241,40 @@
         const {
             controls,                                                        // <-- Active OrbitControls instance
             defaultMaxDistanceMm,                                            // <-- Per-device default cap (mm)
-            showToast                                                        // <-- Toast callback
+            showToast,                                                       // <-- Toast callback
+            container,                                                       // <-- Optional hosted container (Camera Tools window)
+            getHostDocument                                                  // <-- Optional popup document provider
         } = params || {};
 
-        if (!Na__DevGate__IsAuthoringEnabled()) return;                   // <-- Hide on production
+        if (!Na__DevGate__IsAuthoringEnabled()) return null;                 // <-- Hide on production
 
-        const menuItem   = document.getElementById(Na__OrbitMaxDistance__ItemId);
-        const toggleBtn  = document.getElementById(Na__OrbitMaxDistance__ToggleId);
-        const panel      = document.getElementById(Na__OrbitMaxDistance__PanelId);
-        const currentEl  = document.getElementById(Na__OrbitMaxDistance__CurrentId);
-        const inputEl    = document.getElementById(Na__OrbitMaxDistance__InputId);
-        const applyBtn   = document.getElementById(Na__OrbitMaxDistance__ApplyBtnId);
-        const saveBtn    = document.getElementById(Na__OrbitMaxDistance__SaveBtnId);
-        const clearBtn   = document.getElementById(Na__OrbitMaxDistance__ClearBtnId);
+        const findEl = (id) => (container ? container.querySelector('#' + id) : document.getElementById(id));
 
-        if (!inputEl || !applyBtn || !saveBtn || !clearBtn) return;          // <-- Required inline controls absent
+        const menuItem   = container ? null : document.getElementById(Na__OrbitMaxDistance__ItemId);
+        const toggleBtn  = container ? null : document.getElementById(Na__OrbitMaxDistance__ToggleId);
+        const panel      = container ? null : document.getElementById(Na__OrbitMaxDistance__PanelId);
+        const currentEl  = findEl(Na__OrbitMaxDistance__CurrentId);
+        const inputEl    = findEl(Na__OrbitMaxDistance__InputId);
+        const applyBtn   = findEl(Na__OrbitMaxDistance__ApplyBtnId);
+        const saveBtn    = findEl(Na__OrbitMaxDistance__SaveBtnId);
+        const clearBtn   = findEl(Na__OrbitMaxDistance__ClearBtnId);
+
+        if (!inputEl || !applyBtn || !saveBtn || !clearBtn) return null;     // <-- Required inline controls absent
 
         if (menuItem) menuItem.style.display = '';                           // <-- Reveal the localhost-only menu item
 
-        // Wire collapsible submenu toggle (consistent with other dev panels)
+        const refresh = () => {
+            Na__OrbitMaxDistance__SyncInputFromControls(controls, inputEl);
+            Na__OrbitMaxDistance__RefreshDisplay(controls, currentEl);
+        };
+
+        // Wire collapsible submenu toggle (legacy inline dropdown fallback)
         if (toggleBtn && panel) {
             toggleBtn.addEventListener('click', () => {
                 const isOpen = panel.classList.contains('is-open');
                 panel.classList.toggle('is-open', !isOpen);
                 toggleBtn.setAttribute('aria-expanded', String(!isOpen));
-                if (!isOpen) {
-                    Na__OrbitMaxDistance__SyncInputFromControls(controls, inputEl);  // <-- Opening: show the live cap
-                }
+                if (!isOpen) refresh();                                      // <-- Opening: show the live cap
             });
         }
 
@@ -261,7 +283,7 @@
         // data fetch and R2 overlay are still in flight, so the value read here
         // is only the per-device default. The sync helper re-reads the live cap
         // when the project override lands and whenever the panel is reopened.
-        Na__OrbitMaxDistance__SyncInputFromControls(controls, inputEl);
+        refresh();
 
         inputEl.addEventListener('input', () => {
             inputEl.dataset.naUserEdited = 'true';                           // <-- Typed value now wins over auto-sync
@@ -270,12 +292,7 @@
         // The loading sequence applies Navmode__OrbitMaxDistanceMm to the
         // controls immediately before broadcasting this event, so it is the
         // earliest reliable point at which the per-project cap is readable.
-        window.addEventListener('na-navigation-modes-loaded', () => {
-            Na__OrbitMaxDistance__SyncInputFromControls(controls, inputEl);   // <-- Project override has landed
-            Na__OrbitMaxDistance__RefreshDisplay(controls, currentEl);
-        });
-
-        Na__OrbitMaxDistance__RefreshDisplay(controls, currentEl);
+        window.addEventListener('na-navigation-modes-loaded', refresh);
 
         if (controls && typeof controls.addEventListener === 'function') {
             controls.addEventListener('change', () => {
@@ -290,12 +307,14 @@
 
         saveBtn.addEventListener('click', () => {
             const mmValue = parseFloat(inputEl.value);
-            Na__OrbitMaxDistance__SaveToProject(mmValue, controls, currentEl, showToast);
+            void Na__OrbitMaxDistance__SaveToProject(mmValue, controls, currentEl, showToast, getHostDocument);
         });
 
         clearBtn.addEventListener('click', () => {
-            Na__OrbitMaxDistance__ClearFromProject(controls, currentEl, inputEl, defaultMaxDistanceMm, showToast);
+            void Na__OrbitMaxDistance__ClearFromProject(controls, currentEl, inputEl, defaultMaxDistanceMm, showToast);
         });
+
+        return { refresh };
     }
     // ------------------------------------------------------------
 

@@ -1,0 +1,129 @@
+{
+    "Asset__Id"          : "VVL_07_0503",
+    "Asset__Name"        : "Pine (Mature)",
+    "Asset__Description" : "An iconic mature estate Scots pine with a soaring clear furrowed trunk over half its height, heavy spreading upper boughs revealed through crisp sky gaps, and dramatic flat-topped umbrella pads of tufted pine needles.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Conifers",
+        "Identity__Family"         : "050",
+        "Identity__Item"           : 3,
+        "Identity__Name"           : "Pine-Mature",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "ConiferTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 10,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 8200,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "conifer", "pine", "scots pine", "mature", "evergreen", "umbrella", "parkland", "estate", "background"],
+        "Catalogue__Season"        : "AllYear",
+        "Catalogue__BotanicalName" : "Pinus sylvestris"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 9400,
+        "Size__DepthMm"     : 8900,
+        "Size__HeightMm"    : 14000,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Conifer",
+        "Masses__CountMin"          : 9,
+        "Masses__CountMax"          : 12,
+        "Masses__ScallopChordMinMm" : 210,
+        "Masses__ScallopChordMaxMm" : 540,
+        "Masses__ScallopDepth"      : 0.54,
+        "Masses__ScallopSkew"       : 1.32,
+        "Masses__TipShare"          : 0.62
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 250,
+        "Clumps__RadiusMaxMm"  : 460,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.90,
+        "Clumps__ReachMin"     : 0.88,
+        "Clumps__ReachMax"     : 1.06,
+        "Clumps__ScallopDepth" : 0.30,
+        "Clumps__TipShare"     : 0.64,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.28,
+        "Nubs__RadiusMinMm" : 92,
+        "Nubs__RadiusMaxMm" : 165
+    },
+
+    "Asset__Conifer": {
+        "Conifer__Habit"              : "Pine",
+        "Conifer__ClearTrunkShare"    : 0.55,
+        "Conifer__TrunkWidthMinMm"    : 430,
+        "Conifer__TrunkWidthMaxMm"    : 520,
+        "Conifer__TrunkTaper"         : 0.56,
+        "Conifer__TrunkLeanShare"     : 0.06,
+        "Conifer__TrunkFlare"         : 0.56,
+        "Conifer__BarkLines"          : 2,
+        "Conifer__TierCountMin"       : 4,
+        "Conifer__TierCountMax"       : 5,
+        "Conifer__BranchesPerTierMin" : 2,
+        "Conifer__BranchesPerTierMax" : 3,
+        "Conifer__BranchDroop"        : -0.08,
+        "Conifer__TierGapShare"       : 0.48,
+        "Conifer__PadFlatness"        : 0.35,
+        "Conifer__SpireTipShare"      : 0.00
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.24,
+        "Line__InteriorSpanDeg" : 82,
+        "Line__TailChance"      : 0.56,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.04,
+        "Line__CurlChance"      : 0.24,
+        "Line__CurlAmount"      : 0.50,
+        "Line__BreakChance"     : 0.10,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 135,
+        "Line__CuspHookMaxMm"   : 390,
+        "Line__SpurShare"       : 0.44
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

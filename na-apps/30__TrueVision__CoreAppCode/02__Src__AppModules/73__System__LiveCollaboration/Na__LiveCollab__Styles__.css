@@ -5,21 +5,28 @@
 /* FILE       : Na__LiveCollab__Styles__.css                                     */
 /* MODULE     : System - Live Collaboration                                      */
 /* AUTHOR     : Adam Noble - Noble Architecture                                  */
-/* PURPOSE    : The agent chips and the live dot in the header's middle, and the */
-/*              notices under it                                                 */
+/* PURPOSE    : The agent chips and the live dot on the right of the header      */
+/*              beside the TrueVision 3D title, and the notices under it         */
 /* CREATED    : 14-Dec-2026                                                      */
 /*                                                                               */
 /* DESCRIPTION:                                                                  */
 /* - IdeaSpace's look (Ids__CoreUi__Styles__Board__.css): an agent is a 600 11px */
 /*   white name on orange #e8590c, radius 10px; the live pill a grey label with  */
 /*   a dot, green Live, orange Reconnecting.                                     */
-/* - The bar sits in the middle of the header's band, fixed, one layer over the  */
-/*   header. The Layout Editor hides the header and puts its tab strip at the    */
-/*   top, so there the bar moves to the strip's empty right end, and the notices */
-/*   to the top of the drawing area, under the toolbar.                          */
+/* - The bar sits just to the left of the TrueVision 3D title on the right of    */
+/*   the header bar (Adam, 15-Dec-2026: "Position is weird", pointing from the   */
+/*   centre to beside TrueVision 3D), fixed, one layer over the header. The      */
+/*   Layout Editor hides the header and puts its tab strip at the top, so there  */
+/*   the bar moves to the strip's empty right end, and the notices to the top    */
+/*   of the drawing area, under the toolbar.                                     */
 /* - The agents come before Live in the bar, so they fill the space to its left. */
 /*                                                                               */
 /* DEVELOPMENT LOG:                                                              */
+/* 15-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.40)                          */
+/* - Anchored the Live chip and agent chips on the right of the header just to   */
+/*   the left of the TrueVision 3D title (via --na-livecollab-header-right),     */
+/*   rather than centred in the middle of the header bar.                        */
+/*                                                                               */
 /* 14-Dec-2026 - Version 1.1.0 (TrueVision3D v2.190.28)                          */
 /* - An agent chip's dot, pulsing while the agent is at work; the +N chip.       */
 /*                                                                               */
@@ -30,20 +37,26 @@
 
 
 /* ----------------------------------------------------------------------------- */
-/* REGION  |  The Bar in the Header's Middle                                     */
+/* REGION  |  The Bar Beside the Header Title                                    */
 /* ----------------------------------------------------------------------------- */
 
 .na-livecollab {
     position                           : fixed;
     top                                : calc(var(--Vale_HeaderHeight, 60px) / 2);   /* <-- The middle of the header's band */
-    left                               : 50%;
-    transform                          : translate(-50%, -50%);
+    left                               : auto;
+    right                              : var(--na-livecollab-header-right, 206px);   /* <-- Just left of TrueVision 3D; measured on mount & resize */
+    transform                          : translateY(-50%);
     display                            : flex;
     align-items                        : center;
     gap                                : 6px;
-    max-width                          : 52vw;
+    max-width                          : clamp(160px, calc(100vw - 560px), 56vw);
     z-index                            : 1002;                         /* <-- One over the header (1001) */
     pointer-events                     : auto;
+}
+@media (max-width: 600px) {
+    .na-livecollab {
+        right                          : 16px;                         /* <-- Title is hidden on phones */
+    }
 }
 .na-livecollab[hidden] { display: none; }
 

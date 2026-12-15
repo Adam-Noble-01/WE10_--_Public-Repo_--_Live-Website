@@ -59,6 +59,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 2.2.1 (TrueVision3D v2.190.36)
+// - Moved into a dedicated pop-out / docked tool window via Na__DevTools__WindowShell__
+//   (popped out by default, per-machine screen position memory, confirm modals routed
+//   to the popped-out window's document, status line mirrors toasts).
+//
 // 19-Oct-2026 - Version 2.2.0 (Scene Sync, TrueVision v2.174.0)
 // - The elevations and sections TrueVision Sync keeps in step with SketchUp
 //   scenes are SketchUp's: they get no row here, no plane to drag, and are
@@ -303,6 +308,12 @@
     import { Na__SceneSync__IsSynced } from '../23__System__SceneSync/Na__SceneSync__Records__.js';
     // ------------------------------------------------------------
 
+    // MODULE IMPORTS | Dedicated Dev Tool Window Shell & Project Code
+    // ------------------------------------------------------------
+    import { Na__DevShell__Create } from '../70__System__DevTools/Na__DevTools__WindowShell__.js';
+    import { Na__AppUtils__GetProjectCodeFromUrl } from '../03__AppUtils/Na__AppUtils__ProjectLoader.js';
+    // ------------------------------------------------------------
+
 // endregion -------------------------------------------------------------------
 
 
@@ -310,11 +321,19 @@
 // REGION | Module Constants
 // -----------------------------------------------------------------------------
 
-    // MODULE CONSTANTS | DOM Identifiers
+    // MODULE CONSTANTS | DOM Identifiers & Window Geometry
     // ------------------------------------------------------------
-    const Na__ElevDev__PANEL_ID  = 'naElevationDevPanel';
-    const Na__ElevDev__ITEM_ID   = 'naElevationDevItem';
-    const Na__ElevDev__TOGGLE_ID = 'naElevationDevToggle';
+    const Na__ElevDev__PANEL_ID    = 'naElevationDevPanel';
+    const Na__ElevDev__ITEM_ID     = 'naElevationDevItem';
+    const Na__ElevDev__TOGGLE_ID   = 'naElevationDevToggle';
+    const Na__ElevDev__ROOT_ID     = 'naElevationWindow';
+    const Na__ElevDev__WINDOW_KEY  = 'Elevations';
+    const Na__ElevDev__DOCKED_W_PX = 440;
+    const Na__ElevDev__WINDOW_W_PX = 460;
+    const Na__ElevDev__WINDOW_H_PX = 860;
+    const Na__ElevDev__INFO_TEXT   =
+        'Open one elevation row at a time. Edits show live in the preview, on its plane in 3D, and on sheets, '
+        + 'and are kept only when you press Update. Window position is remembered automatically for this PC.';
     // ------------------------------------------------------------
 
     // MODULE CONSTANTS | Section Cut Plane Id Prefix (mirrors the controller)
@@ -345,6 +364,7 @@
 
     // MODULE VARIABLES | Host Context
     // ------------------------------------------------------------
+    let Na__ElevDev__Shell       = null;
     let Na__ElevDev__Panel       = null;
     let Na__ElevDev__ModelRoot   = null;
     let Na__ElevDev__Camera      = null;
@@ -374,10 +394,19 @@
     // ------------------------------------------------------------
 
 
-    // HELPER FUNCTION | Show a Toast if the Host Supplied One
+    // HELPER FUNCTION | Document Currently Hosting the Elevations Window
+    // ------------------------------------------------------------
+    function Na__ElevDev__HostDoc() {
+        return Na__ElevDev__Shell ? Na__ElevDev__Shell.getDocument() : document;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Show a Toast if the Host Supplied One (and Mirror to Window Footer)
     // ------------------------------------------------------------
     function Na__ElevDev__Toast(message, isError) {
         if (typeof Na__ElevDev__ShowToast === 'function') Na__ElevDev__ShowToast(message, isError === true);
+        if (Na__ElevDev__Shell && Na__ElevDev__Shell.isOpen()) Na__ElevDev__Shell.say(message, isError === true);
     }
     // ------------------------------------------------------------
 
@@ -417,6 +446,7 @@
     // HELPER FUNCTION | Is the Panel Open
     // ------------------------------------------------------------
     function Na__ElevDev__IsPanelOpen() {
+        if (Na__ElevDev__Shell) return Na__ElevDev__Shell.isOpen();
         return Boolean(Na__ElevDev__Panel && Na__ElevDev__Panel.classList.contains('is-open'));
     }
     // ------------------------------------------------------------
@@ -634,12 +664,13 @@
     // ------------------------------------------------------------
     function Na__ElevDev__RegisterDraftOwner() {
         Na__DrawDraft__RegisterOwner(Na__PlaneUi__TYPE_ELEVATION, {
-            word      : 'elevation',
-            idKey     : 'Elevation__Id',
-            nameKey   : 'Elevation__Name',
-            arrayPath : [ Na__DrawData__BLOCK_KEY, Na__DrawData__ELEVATIONS_KEY ],
-            viewKeys  : Na__ElevDev__VIEW_KEYS,
-            find      : (id) => Na__ElevData__GetElevationById(null, id),
+            word            : 'elevation',
+            idKey           : 'Elevation__Id',
+            nameKey         : 'Elevation__Name',
+            arrayPath       : [ Na__DrawData__BLOCK_KEY, Na__DrawData__ELEVATIONS_KEY ],
+            viewKeys        : Na__ElevDev__VIEW_KEYS,
+            find            : (id) => Na__ElevData__GetElevationById(null, id),
+            getHostDocument : Na__ElevDev__HostDoc,
 
             // Before the snapshot: nothing here is an edit. Style defaults are
             // written on first read, which a preview would otherwise do LATER
@@ -984,7 +1015,8 @@
             usage        : Na__DrawShell__UsageFor(elevation.Elevation__Id, scene ? scene.PresentationMode__Scene__Id : elevation.Elevation__SceneId),
             movesDrawing : keys.some((key) => Na__ElevDev__MOVE_KEYS.indexOf(key) !== -1),
             willCapture  : isPreviewing && !!scene,
-            confirmLabel : Na__ElevCfg__GetLabel('UpdateLabel', 'Update Elevation')
+            confirmLabel : Na__ElevCfg__GetLabel('UpdateLabel', 'Update Elevation'),
+            hostDocument : Na__ElevDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -1060,7 +1092,8 @@
             details       : Na__DrawDraft__Describe(),
             confirmLabel  : 'Revert Elevation',
             cancelLabel   : 'Keep Editing',
-            isDestructive : true
+            isDestructive : true,
+            hostDocument  : Na__ElevDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -1114,7 +1147,7 @@
             Na__ElevDev__Toast(Na__ElevCfg__GetLabel('NoModelMessage', 'Load a model before adding elevations.'), true);
             return null;
         }
-        if (!(await Na__DrawDraft__ConfirmLeave())) return null;                 // <-- Keep Editing: nothing is added
+        if (!(await Na__DrawDraft__ConfirmLeave(Na__ElevDev__HostDoc()))) return null;   // <-- Keep Editing: nothing is added
         return config;
     }
     // ------------------------------------------------------------
@@ -1173,7 +1206,8 @@
                              + 'each side of the building beside them - it replaces nothing - and saves.',
                 confirmLabel : 'Add Four',
                 cancelLabel  : 'Cancel',
-                isCommit     : true
+                isCommit     : true,
+                hostDocument : Na__ElevDev__HostDoc()
             });
             if (!proceed) return 0;
         }
@@ -1224,9 +1258,10 @@
 
         const scene = Na__ElevData__FindSceneFor(config, elevation);
         const confirmed = await Na__DrawShell__ConfirmDelete({
-            word  : 'elevation',
-            name  : elevation.Elevation__Name,
-            usage : Na__DrawShell__UsageFor(elevation.Elevation__Id, scene ? scene.PresentationMode__Scene__Id : elevation.Elevation__SceneId)
+            word         : 'elevation',
+            name         : elevation.Elevation__Name,
+            usage        : Na__DrawShell__UsageFor(elevation.Elevation__Id, scene ? scene.PresentationMode__Scene__Id : elevation.Elevation__SceneId),
+            hostDocument : Na__ElevDev__HostDoc()
         });
         if (!confirmed) return false;
 
@@ -1372,8 +1407,16 @@
     function Na__Elevation__DevMenu__Initialize(context) {
         const menuItem = document.getElementById(Na__ElevDev__ITEM_ID);
         const toggle   = document.getElementById(Na__ElevDev__TOGGLE_ID);
-        const panel    = document.getElementById(Na__ElevDev__PANEL_ID);
-        if (!menuItem || !toggle || !panel) return false;                        // <-- Markup absent: nothing to mount into
+        if (!menuItem || !toggle) return false;                                  // <-- Markup absent: nothing to mount into
+
+        const existingPanel = document.getElementById(Na__ElevDev__PANEL_ID);
+        const panel = existingPanel || document.createElement('div');
+        panel.id        = Na__ElevDev__PANEL_ID;
+        panel.className = 'na-pm-dev__panel is-open';
+
+        const surface = document.createElement('div');
+        surface.className = 'na-dev-win__surface';
+        surface.appendChild(panel);
 
         Na__ElevDev__Panel       = panel;
         Na__ElevDev__ModelRoot   = (context && context.modelRoot) || null;
@@ -1381,39 +1424,51 @@
         Na__ElevDev__ShowToast   = (context && context.showToast) || null;
         Na__ElevDev__Initialized = true;
 
-        menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
-        Na__ElevDev__RegisterPlaneSource();                                      // <-- Elevation planes can now be shown, dragged and picked in the 3D view
-        Na__ElevDev__RegisterDraftOwner();                                       // <-- And an open row's edits are held until Update
-        void Na__NorthCfg__Load().then(() => { if (Na__ElevDev__IsPanelOpen()) Na__ElevDev__Render(); });   // <-- The compass words a name is written in
-
-        toggle.addEventListener('click', async () => {
-            const isOpen = panel.classList.contains('is-open');
-
-            if (isOpen) {
+        const shell = Na__DevShell__Create({
+            id               : Na__ElevDev__ROOT_ID,
+            windowKey        : Na__ElevDev__WINDOW_KEY,
+            title            : Na__ElevCfg__GetLabel('SectionTitle', 'Elevations'),
+            side             : 'right',
+            dockedWidthPx    : Na__ElevDev__DOCKED_W_PX,
+            windowWidthPx    : Na__ElevDev__WINDOW_W_PX,
+            windowHeightPx   : Na__ElevDev__WINDOW_H_PX,
+            defaultPoppedOut : true,
+            infoText         : Na__ElevDev__INFO_TEXT,
+            toggleButton     : toggle,
+            showToast        : Na__ElevDev__ShowToast,
+            getSubtitle      : () => Na__AppUtils__GetProjectCodeFromUrl() || '',
+            onOpen           : () => {
+                Na__ElevDev__FollowPreview();                                    // <-- What is on screen is what is unfolded
+                Na__ElevDev__Render();                                           // <-- Rebuild on each open so data is fresh
+            },
+            onBeforeClose    : async () => {
                 // CLOSING | A changed elevation is not left behind a closed
-                // panel without being asked about. A changed FLOOR PLAN is the
-                // other panel's business and is left alone.
+                // window without being asked about. A changed FLOOR PLAN is
+                // the other window's business and is left alone.
                 const draft = Na__DrawDraft__GetActive();
                 if (draft && draft.type === Na__PlaneUi__TYPE_ELEVATION) {
-                    if (!(await Na__DrawDraft__ConfirmLeave())) return;          // <-- Keep Editing: the panel stays open
+                    if (!(await Na__DrawDraft__ConfirmLeave(Na__ElevDev__HostDoc()))) return false;   // <-- Keep Editing: window stays open
                     Na__DrawFold__SetOpenId(null);
                 }
-                panel.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-
+                return true;
+            },
+            onClose          : () => {
                 // Authoring is done. The plane that was only up because its row
                 // was being edited goes; planes SWITCHED ON stay, which is the
                 // point of switching them on.
                 Na__PlaneGrip__CancelFacePick(Na__PlaneUi__TYPE_ELEVATION);
                 Na__PlaneOverlay__DeselectType(Na__PlaneUi__TYPE_ELEVATION);
-                return;
             }
-
-            panel.classList.add('is-open');
-            toggle.setAttribute('aria-expanded', 'true');
-            Na__ElevDev__FollowPreview();                                        // <-- What is on screen is what is unfolded
-            Na__ElevDev__Render();                                               // <-- Rebuild on each open so data is fresh
         });
+        shell.body.appendChild(surface);
+        Na__ElevDev__Shell = shell;
+
+        menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
+        Na__ElevDev__RegisterPlaneSource();                                      // <-- Elevation planes can now be shown, dragged and picked in the 3D view
+        Na__ElevDev__RegisterDraftOwner();                                       // <-- And an open row's edits are held until Update
+        void Na__NorthCfg__Load().then(() => { if (Na__ElevDev__IsPanelOpen()) Na__ElevDev__Render(); });   // <-- The compass words a name is written in
+
+        toggle.addEventListener('click', () => shell.toggle());
 
         // Preview and Annotate button states are derived from mode, so the
         // panel refreshes whenever the controller reports a change.

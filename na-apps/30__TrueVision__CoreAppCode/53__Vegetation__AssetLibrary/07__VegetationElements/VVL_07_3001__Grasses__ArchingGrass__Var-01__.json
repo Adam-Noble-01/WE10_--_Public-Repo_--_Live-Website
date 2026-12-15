@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Grasses",
         "Catalogue__Keywords"      : ["grass", "ornamental", "arching", "fountain", "soft", "edging", "border", "planter"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null

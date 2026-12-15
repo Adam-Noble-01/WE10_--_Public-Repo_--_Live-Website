@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Bedding Plants",
         "Catalogue__Keywords"      : ["lavender", "flowering", "spikes", "aromatic", "edging", "border", "planter"],
         "Catalogue__Season"        : "Summer",
         "Catalogue__BotanicalName" : "Lavandula angustifolia"

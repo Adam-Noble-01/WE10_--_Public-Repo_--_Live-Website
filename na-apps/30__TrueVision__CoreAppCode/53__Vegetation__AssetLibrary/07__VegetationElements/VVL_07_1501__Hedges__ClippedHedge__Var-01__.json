@@ -42,6 +42,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Hedges",
         "Catalogue__Keywords"      : ["hedge", "clipped", "managed", "formal", "boundary", "planter"],
         "Catalogue__Season"        : "AllYear",
         "Catalogue__BotanicalName" : null

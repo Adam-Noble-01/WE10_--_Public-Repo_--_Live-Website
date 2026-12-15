@@ -53,6 +53,14 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.4.0-tv.1 (TrueVision3D v2.190.40, with ValeVision3D v2.99.51's 1.4.0)
+// - Switched to shared progressive loading (Na__SceneAssets__ProgressiveFeed__.js)
+//   and L1/L2 temporary browser caching (Na__SceneAssets__BrowserCache__.js):
+//   opens immediately on the first 10 figures loaded in parallel, then builds
+//   out remaining figures in non-blocking background chunks, while caching
+//   recipes and rendered figure cards until a new model, app version or
+//   library index loads.
+//
 // 26-Nov-2026 - Version 1.3.1-tv.1 (TrueVision3D v2.189.8, with ValeVision3D v2.99.3's 1.3.1)
 // - The instruction note is gone: the same words are the tooltip of an (i) (Adam, 26-Nov-2026:
 //   "do the same with TrueVision same princple applies", after ValeVision 3D v2.99.3: "no
@@ -107,6 +115,19 @@
     } from '../../22__System__SceneAssets/Na__SceneAssets__ChangesPanel__.js';
     import { Na__SceneHub__Create } from '../../22__System__SceneAssets/Na__SceneAssets__Hub__.js';
     import { Na__SceneInfo__Tip } from '../../22__System__SceneAssets/Na__SceneAssets__InfoTip__.js';
+    import {
+        Na__SceneCache__EnsureScope,
+        Na__SceneCache__SyncLibrary,
+        Na__SceneCache__LibrarySignature,
+        Na__SceneCache__StyleSignature,
+        Na__SceneCache__ThumbKey,
+        Na__SceneCache__GetRecipe,
+        Na__SceneCache__BlitToCanvas,
+        Na__SceneCache__PaintThumbSync,
+        Na__SceneCache__LoadThumb,
+        Na__SceneCache__SaveThumb
+    } from '../../22__System__SceneAssets/Na__SceneAssets__BrowserCache__.js';
+    import { Na__SceneFeed__CreateController } from '../../22__System__SceneAssets/Na__SceneAssets__ProgressiveFeed__.js';
     import {
         Na__EntRun__GetSceneData,
         Na__EntRun__GetContext,
@@ -165,6 +186,7 @@
     // MODULE CONSTANTS | The Panel and Its Pictures
     // ------------------------------------------------------------
     const Na__EntCards__PANEL_ID   = 'naEntourageAssetsPanel';
+    const Na__EntCards__CACHE_KEY  = 'entourage';
     const Na__EntCards__CARD       = { w : 78, h : 118 };
     const Na__EntCards__SWAP       = { w : 46, h : 72 };
     const Na__EntCards__SEED_RANGE = 1000000000;
@@ -183,6 +205,8 @@
         catalogue : [],
         recipes   : new Map(),
         cardEls   : new Map(),
+        feed      : Na__SceneFeed__CreateController(),                         // <-- Progressive first-10 + background grid builder
+        swapFeed  : Na__SceneFeed__CreateController(),                         // <-- Progressive Replace-with strip builder
         listEl    : null,
         hintEl    : null,
         onlyMine  : false
@@ -200,6 +224,62 @@
     // ------------------------------------------------------------
     function Na__EntCards__Rules() {
         return Na__EntRun__GetSceneData().Entourage__SceneData__LineRules;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Deterministic Thumbnail Cache Key for One Figure Card
+    // ------------------------------------------------------------
+    function Na__EntCards__ThumbKey(assetId, assetVersion, size, dpr) {
+        return Na__SceneCache__ThumbKey(
+            Na__EntCards__CACHE_KEY,
+            assetId,
+            assetVersion || '0',
+            size.w,
+            size.h,
+            dpr,
+            Na__SceneCache__StyleSignature(Na__EntCards__Rules())
+        );
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Load One Figure's Recipe Through the Shared Temp Cache
+    // ------------------------------------------------------------
+    async function Na__EntCards__LoadRecipe(row) {
+        if (!row || !row.Asset__Id) return null;
+        const state  = Na__EntCards__State;
+        const id     = row.Asset__Id;
+        const recipe = await Na__SceneCache__GetRecipe(
+            Na__EntCards__CACHE_KEY,
+            id,
+            row.Asset__Version || '',
+            () => Na__EntLib__LoadAsset(id)
+        );
+        if (recipe) state.recipes.set(id, recipe);
+        return recipe;
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | Paint One Figure Card From Cache or Live Render
+    // ------------------------------------------------------------
+    function Na__EntCards__PaintPicture(canvas, row, recipe, size, cachedThumb) {
+        if (!canvas || !row) return;
+        const ownerWin = (canvas.ownerDocument && canvas.ownerDocument.defaultView) || window;
+        const dpr      = Math.min(ownerWin.devicePixelRatio || 1, 2);
+        const version  = (recipe && recipe.Asset__Meta && recipe.Asset__Meta.Meta__Version) || row.Asset__Version || '0';
+        const thumbKey = Na__EntCards__ThumbKey(row.Asset__Id, version, size, dpr);
+
+        if (cachedThumb && Na__SceneCache__BlitToCanvas(canvas, cachedThumb, size.w, size.h)) {
+            return;
+        }
+        if (Na__SceneCache__PaintThumbSync(canvas, thumbKey, size.w, size.h)) {
+            return;
+        }
+        if (!recipe) return;
+        Na__EntPic__Draw(canvas, recipe, Na__EntCards__Rules(), size);
+        Na__SceneCache__SaveThumb(thumbKey, canvas);
     }
     // ------------------------------------------------------------
 
@@ -299,8 +379,12 @@
 
     // SUB FUNCTION | The Cards the Search and Chips Leave, by Type
     // ------------------------------------------------------------
+    // Loads and renders the first 10 figures immediately in parallel, then
+    // continues building out remaining figures progressively in the background.
+    // ------------------------------------------------------------
     function Na__EntCards__DrawMatches(holder) {
         const state = Na__EntCards__State;
+        state.feed.cancel();
         holder.textContent = '';
         state.cardEls.clear();
         const needle = state.search.trim().toLowerCase();
@@ -315,31 +399,46 @@
         });
         if (rows.length === 0) {
             holder.appendChild(Na__EntShell__El('p', 'na-veg-panel__hint', 'No assets match.'));
-            return;
+            return null;
         }
 
+        const ownerWin = (holder.ownerDocument && holder.ownerDocument.defaultView) || window;
+        const dpr      = Math.min(ownerWin.devicePixelRatio || 1, 2);
         let lastHeading = '';
         let grid = null;
-        rows.forEach((row) => {
-            if (row.Asset__TypeLabel !== lastHeading) {
-                holder.appendChild(Na__EntShell__El('div', 'na-veg-panel__section', row.Asset__TypeLabel));
-                grid = Na__EntShell__El('div', 'na-ent-cards');
-                holder.appendChild(grid);
-                lastHeading = row.Asset__TypeLabel;
+
+        return state.feed.start({
+            items       : rows,
+            ownerWindow : ownerWin,
+            prepareItem : async (row) => {
+                const recipe      = await Na__EntCards__LoadRecipe(row);
+                const version     = (recipe && recipe.Asset__Meta && recipe.Asset__Meta.Meta__Version) || row.Asset__Version || '0';
+                const thumbKey    = Na__EntCards__ThumbKey(row.Asset__Id, version, Na__EntCards__CARD, dpr);
+                const cachedThumb = await Na__SceneCache__LoadThumb(thumbKey);
+                return { recipe, cachedThumb };
+            },
+            mountItem : (row, prepared) => {
+                if (!holder.isConnected) return;
+                if (row.Asset__TypeLabel !== lastHeading) {
+                    holder.appendChild(Na__EntShell__El('div', 'na-veg-panel__section', row.Asset__TypeLabel));
+                    grid = Na__EntShell__El('div', 'na-ent-cards');
+                    holder.appendChild(grid);
+                    lastHeading = row.Asset__TypeLabel;
+                }
+                const recipe = (prepared && prepared.recipe) || state.recipes.get(row.Asset__Id) || null;
+                const card = Na__EntShell__El('div', 'na-veg-card na-ent-card' + (Na__EntTool__ArmedId() === row.Asset__Id ? ' na-veg-card--armed' : ''));
+                card.setAttribute('role', 'button');
+                card.dataset.assetId = row.Asset__Id;
+                card.title = (recipe ? recipe.Asset__Description + ' ' : '') + row.Asset__Id;
+                const canvas = document.createElement('canvas');
+                card.appendChild(canvas);
+                Na__EntCards__PaintPicture(canvas, row, recipe, Na__EntCards__CARD, prepared ? prepared.cachedThumb : null);
+                card.appendChild(Na__EntShell__El('div', 'na-veg-card__name', row.Asset__Name));
+                card.appendChild(Na__EntShell__El('div', 'na-veg-card__meta', (row.Asset__HeightMm / 1000).toFixed(2) + ' m'));
+                Na__EntCards__WireCard(card, row.Asset__Id);
+                state.cardEls.set(row.Asset__Id, card);
+                grid.appendChild(card);
             }
-            const card = Na__EntShell__El('div', 'na-veg-card na-ent-card' + (Na__EntTool__ArmedId() === row.Asset__Id ? ' na-veg-card--armed' : ''));
-            card.setAttribute('role', 'button');
-            card.dataset.assetId = row.Asset__Id;
-            const recipe = state.recipes.get(row.Asset__Id);
-            card.title = (recipe ? recipe.Asset__Description + ' ' : '') + row.Asset__Id;
-            const canvas = document.createElement('canvas');
-            card.appendChild(canvas);
-            Na__EntPic__Draw(canvas, recipe, Na__EntCards__Rules(), Na__EntCards__CARD);
-            card.appendChild(Na__EntShell__El('div', 'na-veg-card__name', row.Asset__Name));
-            card.appendChild(Na__EntShell__El('div', 'na-veg-card__meta', (row.Asset__HeightMm / 1000).toFixed(2) + ' m'));
-            Na__EntCards__WireCard(card, row.Asset__Id);
-            state.cardEls.set(row.Asset__Id, card);
-            grid.appendChild(card);
         });
     }
     // ------------------------------------------------------------
@@ -504,18 +603,33 @@
 
         holder.appendChild(Na__EntShell__El('div', 'na-veg-panel__section', 'Replace with'));
         const swaps = Na__EntShell__El('div', 'na-ent-swaps');
-        state.catalogue.forEach((row) => {
-            if (row.Asset__Id === figure.Entourage__Figure__AssetId || row.Asset__Status === 'Retired') return;
-            const button = Na__EntShell__El('button', 'na-ent-swap');
-            button.type = 'button';
-            button.title = row.Asset__Name;
-            const canvas = document.createElement('canvas');
-            button.appendChild(canvas);
-            Na__EntPic__Draw(canvas, state.recipes.get(row.Asset__Id), Na__EntCards__Rules(), Na__EntCards__SWAP);
-            button.addEventListener('click', () => Na__EntTool__SwapSelected(row.Asset__Id));
-            swaps.appendChild(button);
-        });
         holder.appendChild(swaps);                                             // <-- The saved record is no longer shown under it (Adam, 11-Nov-2026)
+
+        const swapRows = state.catalogue.filter((row) => row.Asset__Id !== figure.Entourage__Figure__AssetId && row.Asset__Status !== 'Retired');
+        const ownerWin = (swaps.ownerDocument && swaps.ownerDocument.defaultView) || window;
+        const dpr      = Math.min(ownerWin.devicePixelRatio || 1, 2);
+        state.swapFeed.start({
+            items       : swapRows,
+            ownerWindow : ownerWin,
+            prepareItem : async (row) => {
+                const recipe      = await Na__EntCards__LoadRecipe(row);
+                const version     = (recipe && recipe.Asset__Meta && recipe.Asset__Meta.Meta__Version) || row.Asset__Version || '0';
+                const thumbKey    = Na__EntCards__ThumbKey(row.Asset__Id, version, Na__EntCards__SWAP, dpr);
+                const cachedThumb = await Na__SceneCache__LoadThumb(thumbKey);
+                return { recipe, cachedThumb };
+            },
+            mountItem : (row, prepared) => {
+                if (!swaps.isConnected) return;
+                const button = Na__EntShell__El('button', 'na-ent-swap');
+                button.type = 'button';
+                button.title = row.Asset__Name;
+                const canvas = document.createElement('canvas');
+                button.appendChild(canvas);
+                Na__EntCards__PaintPicture(canvas, row, prepared ? prepared.recipe : null, Na__EntCards__SWAP, prepared ? prepared.cachedThumb : null);
+                button.addEventListener('click', () => Na__EntTool__SwapSelected(row.Asset__Id));
+                swaps.appendChild(button);
+            }
+        });
     }
     // ------------------------------------------------------------
 
@@ -709,6 +823,7 @@
                     Na__EntTool__Select('');                                   // <-- Back to the cards is letting go of who was selected
                     const stop = Na__EntCards__ListSection('assets', Na__EntCards__DrawCards)(body);
                     return () => {
+                        state.feed.cancel();
                         const armed = Na__EntTool__ArmedId();
                         if (armed) Na__EntTool__ArmCard(armed);                // <-- The card again disarms it: a card left armed would still drop people
                         state.cardEls.clear();
@@ -763,6 +878,8 @@
     // ------------------------------------------------------------
     function Na__EntCards__OnClose() {
         const state = Na__EntCards__State;
+        state.feed.cancel();
+        state.swapFeed.cancel();
         if (state.hub) {
             const hub = state.hub;
             state.hub = null;
@@ -796,15 +913,26 @@
 
     // SUB FUNCTION | Build It Now
     // ------------------------------------------------------------
+    // Opens immediately once the catalogue index is ready instead of blocking on
+    // sequential recipe fetches; the Assets tab renders the first 10 figures in
+    // parallel and continues building out the rest in the background.
+    // ------------------------------------------------------------
     async function Na__EntCards__BuildNow(context, tab) {
-        await Na__EntShell__Prepare(context);
         const state = Na__EntCards__State;
         state.context = context;
 
-        state.catalogue = await Na__EntLib__LoadCatalogue();
-        for (const row of state.catalogue) {
-            if (!state.recipes.has(row.Asset__Id)) state.recipes.set(row.Asset__Id, await Na__EntLib__LoadAsset(row.Asset__Id));
-        }
+        const [ , scope, catalogue ] = await Promise.all([
+            Na__EntShell__Prepare(context),
+            Na__SceneCache__EnsureScope(context),
+            Na__EntLib__LoadCatalogue()
+        ]);
+        state.catalogue = catalogue || [];
+
+        const sync = await Na__SceneCache__SyncLibrary(
+            Na__EntCards__CACHE_KEY,
+            Na__SceneCache__LibrarySignature(state.catalogue)
+        );
+        if ((scope && scope.purged) || (sync && sync.purged)) state.recipes.clear();
 
         Na__SceneChanges__AddStyles();
         const panel = Na__EntShell__Open({

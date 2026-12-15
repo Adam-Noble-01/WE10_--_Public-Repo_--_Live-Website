@@ -54115,7 +54115,7 @@
         },
         "Vegetation__SceneData__Tools": {
             "Vegetation__Tools__Linear": {
-                "Vegetation__Path__PaletteUid": "",
+                "Vegetation__Path__PaletteUid": "PAL0001",
                 "Vegetation__Path__PlantScale": 1,
                 "Vegetation__Path__SpacingMm": 1150,
                 "Vegetation__Path__Curved": false,
@@ -54132,16 +54132,19 @@
                 }
             },
             "Vegetation__Tools__Brush": {
-                "Vegetation__Brush__PaletteUid": "",
+                "Vegetation__Brush__PaletteUid": "PAL0001",
                 "Vegetation__Brush__PlantScale": 1,
                 "Vegetation__Brush__RadiusMm": 900,
+                "Vegetation__Brush__FalloffPercent": 35,
                 "Vegetation__Brush__DensityPerSquareM": 0.9,
                 "Vegetation__Brush__RotationVariationDeg": 180,
                 "Vegetation__Brush__ScaleVariationPercent": 10,
                 "Vegetation__Brush__MaxSlopeDeg": 35,
                 "Vegetation__Brush__MinSpacingMm": 650,
                 "Vegetation__Brush__SameHeightOnly": true,
-                "Vegetation__Brush__SameHeightMm": 200
+                "Vegetation__Brush__SameHeightMm": 200,
+                "Vegetation__Brush__SameWallPlaneOnly": true,
+                "Vegetation__Brush__WallPlaneToleranceMm": 180
             },
             "Vegetation__Tools__Place": {
                 "Vegetation__Place__PlantScale": 1
@@ -55346,8 +55349,73 @@
                 }
             }
         },
-        "Vegetation__SceneData__Palettes": [],
+        "Vegetation__SceneData__Palettes": [
+            {
+                "Vegetation__Palette__Uid": "PAL0001",
+                "Vegetation__Palette__Name": "Mixed Planting",
+                "Vegetation__Palette__Category": "Mixed Borders",
+                "Vegetation__Palette__Items": [
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1001",
+                        "Vegetation__PaletteItem__Weight": 50
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1002",
+                        "Vegetation__PaletteItem__Weight": 50
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1011",
+                        "Vegetation__PaletteItem__Weight": 25
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1012",
+                        "Vegetation__PaletteItem__Weight": 25
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1021",
+                        "Vegetation__PaletteItem__Weight": 25
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1022",
+                        "Vegetation__PaletteItem__Weight": 25
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1031",
+                        "Vegetation__PaletteItem__Weight": 15
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1041",
+                        "Vegetation__PaletteItem__Weight": 15
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1051",
+                        "Vegetation__PaletteItem__Weight": 20
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_1061",
+                        "Vegetation__PaletteItem__Weight": 6
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_2501",
+                        "Vegetation__PaletteItem__Weight": 15
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_2511",
+                        "Vegetation__PaletteItem__Weight": 18
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_2521",
+                        "Vegetation__PaletteItem__Weight": 18
+                    },
+                    {
+                        "Vegetation__PaletteItem__AssetId": "VVL_07_3001",
+                        "Vegetation__PaletteItem__Weight": 15
+                    }
+                ]
+            }
+        ],
         "Vegetation__SceneData__Paths": [],
+        "Vegetation__SceneData__Patches": [],
         "Vegetation__SceneData__Plops": [
             {
                 "Vegetation__Plop__Uid": "A0001",
@@ -55683,54 +55751,6 @@
                     1200,
                     1100,
                     1050
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0022",
-                "Vegetation__Plop__AssetId": "VVL_07_1012",
-                "Vegetation__Plop__Seed": 83661,
-                "Vegetation__Plop__PositionMm": [
-                    22215,
-                    -150,
-                    -26748
-                ],
-                "Vegetation__Plop__YawDeg": -94,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0023",
-                "Vegetation__Plop__AssetId": "VVL_07_1011",
-                "Vegetation__Plop__Seed": 39206,
-                "Vegetation__Plop__PositionMm": [
-                    22173,
-                    -150,
-                    -27847
-                ],
-                "Vegetation__Plop__YawDeg": 166,
-                "Vegetation__Plop__SizeMm": [
-                    1050,
-                    950,
-                    1500
-                ]
-            },
-            {
-                "Vegetation__Plop__Uid": "A0024",
-                "Vegetation__Plop__AssetId": "VVL_07_1051",
-                "Vegetation__Plop__Seed": 66918,
-                "Vegetation__Plop__PositionMm": [
-                    22005,
-                    -150,
-                    -27060
-                ],
-                "Vegetation__Plop__YawDeg": 27,
-                "Vegetation__Plop__SizeMm": [
-                    700,
-                    650,
-                    600
                 ]
             },
             {

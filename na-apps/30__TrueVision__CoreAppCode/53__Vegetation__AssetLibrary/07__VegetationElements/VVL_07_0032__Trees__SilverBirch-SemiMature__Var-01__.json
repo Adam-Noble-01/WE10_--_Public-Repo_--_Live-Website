@@ -1,0 +1,132 @@
+{
+    "Asset__Id"          : "VVL_07_0032",
+    "Asset__Name"        : "Silver Birch (Semi-Mature)",
+    "Asset__Description" : "A semi-mature garden silver birch reaching roof-ridge height with a slender gently curving white trunk, papery horizontal lenticel markings, steeply ascending forked boughs, and a broken feathery weeping oval crown.",
+
+    "Asset__Meta": {
+        "Meta__Version" : "1.0.0",
+        "Meta__Created" : "15-Dec-2026",
+        "Meta__Author"  : "Adam Noble - Noble Architecture",
+        "Meta__Status"  : "Active"
+    },
+
+    "Asset__Identity": {
+        "Identity__CollectionCode" : "07",
+        "Identity__Type"           : "Trees",
+        "Identity__Family"         : "003",
+        "Identity__Item"           : 2,
+        "Identity__Name"           : "SilverBirch-SemiMature",
+        "Identity__Variant"        : "Var-01"
+    },
+
+    "Asset__Generator": {
+        "Generator__Name"    : "LandscapeTree",
+        "Generator__Version" : 1
+    },
+
+    "Asset__Proxy": {
+        "Proxy__Shape"       : "Dome",
+        "Proxy__RingCount"   : 6,
+        "Proxy__SectorCount" : 12
+    },
+
+    "Asset__Placement": {
+        "Placement__RotationVariationDeg"   : 180,
+        "Placement__ScaleVariationPercent"  : 10,
+        "Placement__HeightVariationPercent" : 10,
+        "Placement__AlignToPath"            : false,
+        "Placement__StretchAlongPath"       : false,
+        "Placement__MinSpacingMm"           : 3800,
+        "Placement__DefaultWeight"          : 0
+    },
+
+    "Asset__Catalogue": {
+        "Catalogue__Keywords"      : ["tree", "birch", "silver birch", "semi-mature", "deciduous", "airy", "weeping", "garden", "parkland"],
+        "Catalogue__Season"        : "Summer",
+        "Catalogue__BotanicalName" : "Betula pendula"
+    },
+
+    "Asset__Size": {
+        "Size__WidthMm"     : 4100,
+        "Size__DepthMm"     : 3900,
+        "Size__HeightMm"    : 8200,
+        "Size__JitterShare" : 0.08
+    },
+
+    "Asset__Masses": {
+        "Masses__Layout"            : "Crown",
+        "Masses__CountMin"          : 12,
+        "Masses__CountMax"          : 15,
+        "Masses__ScallopChordMinMm" : 115,
+        "Masses__ScallopChordMaxMm" : 310,
+        "Masses__ScallopDepth"      : 0.50,
+        "Masses__ScallopSkew"       : 1.32,
+        "Masses__TipShare"          : 0.44
+    },
+
+    "Asset__Clumps": {
+        "Clumps__RadiusMinMm"  : 120,
+        "Clumps__RadiusMaxMm"  : 215,
+        "Clumps__Skew"         : 1.24,
+        "Clumps__Spacing"      : 0.98,
+        "Clumps__ReachMin"     : 0.92,
+        "Clumps__ReachMax"     : 1.10,
+        "Clumps__ScallopDepth" : 0.28,
+        "Clumps__TipShare"     : 0.46,
+        "Clumps__Ellipse"      : 0.12,
+        "Clumps__Wobble"       : 0.02
+    },
+
+    "Asset__Nubs": {
+        "Nubs__Share"       : 0.28,
+        "Nubs__RadiusMinMm" : 48,
+        "Nubs__RadiusMaxMm" : 88
+    },
+
+    "Asset__Tree": {
+        "Tree__CrownShape"         : "Birch",
+        "Tree__CanopyBaseShare"    : 0.36,
+        "Tree__TrunkWidthMinMm"    : 165,
+        "Tree__TrunkWidthMaxMm"    : 205,
+        "Tree__TrunkTaper"         : 0.38,
+        "Tree__TrunkLeanShare"     : 0.06,
+        "Tree__TrunkFlare"         : 0.42,
+        "Tree__CentralLeaderShare" : 0.64,
+        "Tree__BoughsCountMin"     : 5,
+        "Tree__BoughsCountMax"     : 6,
+        "Tree__BoughWidthShare"    : 0.46,
+        "Tree__SubBranchShare"     : 0.68,
+        "Tree__UndersideReach"     : 0.56,
+        "Tree__BarkStyle"          : "Birch",
+        "Tree__BarkLines"          : 0,
+        "Tree__CrownOpenness"      : 0.48,
+        "Tree__BoughGnarl"         : 0.18,
+        "Tree__WeepShare"          : 0.60,
+        "Tree__Flatness"           : -0.16
+    },
+
+    "Asset__Line": {
+        "Line__InteriorChance"  : 0.24,
+        "Line__InteriorSpanDeg" : 82,
+        "Line__TailChance"      : 0.56,
+        "Line__TailMinRad"      : 0.24,
+        "Line__TailMaxRad"      : 1.06,
+        "Line__CurlChance"      : 0.26,
+        "Line__CurlAmount"      : 0.55,
+        "Line__BreakChance"     : 0.12,
+        "Line__CuspHookChance"  : 0.44,
+        "Line__CuspHookMinMm"   : 72,
+        "Line__CuspHookMaxMm"   : 220,
+        "Line__SpurShare"       : 0.34
+    },
+
+    "Asset__Tufts": {
+        "Tufts__CountMin"     : 0,
+        "Tufts__CountMax"     : 0,
+        "Tufts__HeightMinMm"  : 0,
+        "Tufts__HeightMaxMm"  : 0,
+        "Tufts__BladesMin"    : 0,
+        "Tufts__BladesMax"    : 0,
+        "Tufts__BladeWidthMm" : 0
+    }
+}

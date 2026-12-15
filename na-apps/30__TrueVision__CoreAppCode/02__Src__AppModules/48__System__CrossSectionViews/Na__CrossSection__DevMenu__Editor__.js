@@ -46,6 +46,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 0.1.1 (TrueVision3D v2.190.36)
+// - Moved into a dedicated pop-out / docked tool window via Na__DevTools__WindowShell__
+//   (popped out by default, per-machine screen position memory).
+//
 // 20-Sep-2026 - Version 0.1.0
 // - Placeholder panel: the menu entry, the shared head, the note, and the list
 //   of sections already drawn as elevations.
@@ -65,6 +69,8 @@
         Na__ElevData__GetElevations,
         Na__ElevData__IsSection
     } from '../45__System__ElevationViews/Na__Elevation__ProjectJson__Data__.js';
+    import { Na__DevShell__Create } from '../70__System__DevTools/Na__DevTools__WindowShell__.js';
+    import { Na__AppUtils__GetProjectCodeFromUrl } from '../03__AppUtils/Na__AppUtils__ProjectLoader.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -74,11 +80,19 @@
 // REGION | Module Constants and State
 // -----------------------------------------------------------------------------
 
-    // MODULE CONSTANTS | DOM Identifiers and Wording
+    // MODULE CONSTANTS | DOM Identifiers, Window Geometry and Wording
     // ------------------------------------------------------------
-    const Na__XSecDev__PANEL_ID  = 'naCrossSectionDevPanel';
-    const Na__XSecDev__ITEM_ID   = 'naCrossSectionDevItem';
-    const Na__XSecDev__TOGGLE_ID = 'naCrossSectionDevToggle';
+    const Na__XSecDev__PANEL_ID    = 'naCrossSectionDevPanel';
+    const Na__XSecDev__ITEM_ID     = 'naCrossSectionDevItem';
+    const Na__XSecDev__TOGGLE_ID   = 'naCrossSectionDevToggle';
+    const Na__XSecDev__ROOT_ID     = 'naCrossSectionWindow';
+    const Na__XSecDev__WINDOW_KEY  = 'CrossSections';
+    const Na__XSecDev__DOCKED_W_PX = 420;
+    const Na__XSecDev__WINDOW_W_PX = 440;
+    const Na__XSecDev__WINDOW_H_PX = 540;
+    const Na__XSecDev__INFO_TEXT   =
+        'Dedicated Cross Sections authoring window (placeholder until free-angle section cuts are built). '
+        + 'Window position is remembered automatically for this PC.';
 
     const Na__XSecDev__TITLE     = 'Cross Sections';
     const Na__XSecDev__ADD_TITLE = 'Cross sections are not built yet. Until they are, add an elevation and set its Drawing type to Section.';
@@ -88,8 +102,9 @@
     const Na__XSecDev__MEANWHILE = 'Until then a section is drawn in Elevations: open an elevation and set its Drawing type to Section.';
     // ------------------------------------------------------------
 
-    // MODULE VARIABLES | The Panel
+    // MODULE VARIABLES | The Window Shell and Panel
     // ------------------------------------------------------------
+    let Na__XSecDev__Shell = null;
     let Na__XSecDev__Panel = null;
     // ------------------------------------------------------------
 
@@ -158,24 +173,45 @@
     // Mirrors the other drawing panels: the wrapper is revealed, the toggle
     // opens the panel, and the panel rebuilds on every open.
     // ------------------------------------------------------------
-    function Na__CrossSection__DevMenu__Initialize() {
+    function Na__CrossSection__DevMenu__Initialize(context) {
         const menuItem = document.getElementById(Na__XSecDev__ITEM_ID);
         const toggle   = document.getElementById(Na__XSecDev__TOGGLE_ID);
-        const panel    = document.getElementById(Na__XSecDev__PANEL_ID);
-        if (!menuItem || !toggle || !panel) return false;                        // <-- Markup absent: nothing to mount into
+        if (!menuItem || !toggle) return false;                                  // <-- Markup absent: nothing to mount into
 
+        const existingPanel = document.getElementById(Na__XSecDev__PANEL_ID);
+        const panel = existingPanel || document.createElement('div');
+        panel.id        = Na__XSecDev__PANEL_ID;
+        panel.className = 'na-pm-dev__panel is-open';
+
+        const surface = document.createElement('div');
+        surface.className = 'na-dev-win__surface';
+        surface.appendChild(panel);
+
+        const shell = Na__DevShell__Create({
+            id               : Na__XSecDev__ROOT_ID,
+            windowKey        : Na__XSecDev__WINDOW_KEY,
+            title            : Na__XSecDev__TITLE,
+            side             : 'right',
+            dockedWidthPx    : Na__XSecDev__DOCKED_W_PX,
+            windowWidthPx    : Na__XSecDev__WINDOW_W_PX,
+            windowHeightPx   : Na__XSecDev__WINDOW_H_PX,
+            defaultPoppedOut : true,
+            infoText         : Na__XSecDev__INFO_TEXT,
+            toggleButton     : toggle,
+            showToast        : (context && context.showToast) || null,
+            getSubtitle      : () => Na__AppUtils__GetProjectCodeFromUrl() || '',
+            onOpen           : () => Na__XSecDev__Render()
+        });
+        shell.body.appendChild(surface);
+
+        Na__XSecDev__Shell     = shell;
         Na__XSecDev__Panel     = panel;
         menuItem.style.display = '';                                             // <-- Reveal alongside the other dev tools
 
-        toggle.addEventListener('click', () => {
-            const isOpen = panel.classList.contains('is-open');
-            panel.classList.toggle('is-open', !isOpen);
-            toggle.setAttribute('aria-expanded', String(!isOpen));
-            if (!isOpen) Na__XSecDev__Render();
-        });
+        toggle.addEventListener('click', () => shell.toggle());
 
         window.addEventListener(Na__DrawData__CHANGED_EVENT, () => {
-            if (panel.classList.contains('is-open')) Na__XSecDev__Render();      // <-- A section was added, renamed or deleted in Elevations
+            if (Na__XSecDev__Shell && Na__XSecDev__Shell.isOpen()) Na__XSecDev__Render();   // <-- A section was added, renamed or deleted in Elevations
         });
         return true;
     }

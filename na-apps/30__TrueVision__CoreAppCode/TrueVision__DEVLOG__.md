@@ -2,6 +2,531 @@
 # =========================================================
 
 # ---------------------------------------------------------
+## TrueVision3D v2.190.50  -  15-Dec-2026
+### Fly and Walk Mode Vegetation Tool Compatibility and Middle-Mouse Look Navigation
+
+**What Adam asked for** (15-Dec-2026)
+- "In TrueVision 3D its impossible in flymode to use the vegetation tool, ensure its middle mouse button pan handling is the same as ValeVision 3Ds so users can in fly mode use vegetation and be able to navigate"
+
+**What changed**
+- **Middle-mouse drag look and left-button tool hold in Fly and Walk desktop controls** (`10__NavigationAndCameras/Na__Navmode__FlyMode__DesktopControls.js` 1.0.1 -> 1.1.0, `10__NavigationAndCameras/Na__Navmode__WalkMode__DesktopControls.js` 1.0.2 -> 1.1.0):
+  - Plain middle-mouse drag (`event.button === 1`) now turns the Fly and Walk camera smoothly (yaw and pitch), with `mousedown` and `auxclick` default suppression so Windows Chromium never triggers the 4-way middle-click autoscroll circle, plus `window` `blur` cleanup so drags never stick.
+  - Exported `Na__FlyModeDesktop__SetLeftDragLookBlocked` and `Na__WalkModeDesktop__SetLeftDragLookBlocked` (persisting across mode switches) so entering Fly or Walk while a left-painting tool is armed keeps LMB free for painting and leaves plain MMB free to look around.
+- **Tool Host Fly/Walk coordination** (`24__System__Vegetation/20__System__Tools/Na__Vegetation__ToolHost__.js` 1.1.1 -> 1.2.0):
+  - When a `paintsWithLeft` tool (Vegetation Brush Tool) arms or disarms, blocks and restores Fly and Walk left-button drag-look alongside OrbitControls' `LEFT = null / MIDDLE = THREE.MOUSE.ROTATE` swap, and suppresses Windows middle-click autoscroll on plain MMB too.
+  - When any tool claims a left-button press via `tool.onPress(event) === true` (brush strokes, Line Tool vertex grips, Entourage figure drags, Annotations Push/Pull), stops immediate propagation on the canvas so Fly/Walk drag-look cannot fire over the active tool drag, while `Shift + MMB` / `Ctrl + Shift + MMB` continue to adjust brush radius and falloff without moving the camera.
+- **Service Worker** (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.36 -> 1.22.37): bumped token to `2026-12-15-12` for the two new desktop-controls exports imported by `Na__Vegetation__ToolHost__.js`.
+- **Parity note:** ValeVision 3D currently has the same Fly/Walk desktop controls gap (`Na__Navmode__FlyMode__DesktopControls.js` 1.0.1 and `Na__Vegetation__ToolHost__.js` 1.1.1); flagged for Adam to back-port to ValeVision 3D if wanted.
+
+**Tested**
+- `tv3d_check`: all changed JS files clean, `Na__Verify__Exports__.mjs` (688 files) PASS, `Na__Verify__ModuleGraph__.mjs` PASS, `Na__Test__NavigationModeTransitions__.test.mjs` PASS, `Na__Test__SheetPagingWalkExit__.test.mjs` PASS.
+- Live headless Edge verification on isolated TrueVision sandbox port 8652 (`TV05__TheDemoHouse`, stopped afterwards): verified real Playwright left-drag painting in Fly mode with Brush Tool (`7` plants painted, `0` rad camera rotation), plain middle-mouse drag look in Fly mode (`0.325` rad rotation, `0` plants added, `mousedown` and `auxclick` autoscroll prevented), `Shift + MMB` brush sizing (`0` rad camera rotation), LMB drag-look restored after disarm (`0.260` rad), order independence when arming Brush before entering Fly (`0` rad LMB, `0.769` rad MMB), WASD flight while Brush armed (`0.492 m`), non-`paintsWithLeft` grip drag (`0` rad camera rotation), and Walk mode parity (`0` rad LMB, `0.696` rad MMB).
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.49  -  15-Dec-2026
+### Fluid Brush-Like Vegetation Line Tool Switching and Immediate 3D Viewport Feedback (Full Parity with ValeVision 3D v2.99.63)
+
+**What Adam asked for** (15-Dec-2026)
+- "ValeVision 3D And TrueVision 3D - Update the line tool behaviour to make it feel more like a tool switch like with brush, see how much when you click it just makes a new patch? the line tool has an annoying bit of friction you select the tool then have to press this tiny awkward create new line button befoire it visually does anything, this is bad UI/UX Design, rationalise the process of someone using the line tool and imtpove it so it feels more fluid like the brush tool and tool switching immediately makes it obvious what tool is doing in the 3d space etc"
+
+**What changed**
+- **Immediate Draw-ready Line Tool switching** (`24__System__Vegetation/20__System__Tools/Na__Vegetation__LinearTool__.js` 1.7.2 -> 1.8.0):
+  - Switching to the Line Tool tab (or picking `Use in Line` / `Draw Path`) immediately arms `Draw` mode with a `crosshair` cursor, live 3D reticle, first-plant ghost preview, cursor HUD and top viewport mode banner so the first click starts a new line with no `Draw New Path` button friction.
+  - Added Brush-Tool-matching `Draw | Edit` mode toggle and in-place Active Line Bar (`.na-veg-patch-bar`) showing live plant count, length, editable name, mid-stroke `Finish Line` / `Undo Point` / `Cancel`, and post-finish `New Line` / `New Seed` / `Bake` / `Delete` without tearing down sliders or `PaletteEditor`.
+  - After finishing a line, its rules remain live-editable and its grips draggable while clicking anywhere else on the model immediately starts a new line; tuned rules sync back to defaults automatically.
+  - Added right-click context menu on existing paths (`Edit path`, `Regenerate (new seed)`, `Focus view`, `Bake to single plants`, `Delete path`) and mid-stroke quick menu, preserving TrueVision's `28__System__Entourage` import and capture-phase `contextmenu` + `stopImmediatePropagation()` seam so TrueVision's model menu never opens over it.
+- **3D viewport tool cues** (`24__System__Vegetation/20__System__Tools/Na__Vegetation__ToolOverlay__.js` 1.4.0 -> 1.5.0, `Na__Vegetation__BushTool__.js` 1.8.2 -> 1.8.3):
+  - Added `pen.lineMarker`, `pen.lineHud` and `pen.toolBanner` dynamically positioned 8 px below `#naNavToolbar` (clearing TrueVision's top tab strip cleanly), and added the matching `pen.toolBanner` to `BushTool`.
+- **Service Worker** (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.35 -> 1.22.36): bumped token to `2026-12-15-11`.
+
+**Tested**
+- `tv3d_check`: all changed JS files clean, `Na__Verify__Exports__.mjs` (688 files) PASS, `Na__Verify__ModuleGraph__.mjs` PASS.
+- Live headless Edge verification on isolated TrueVision sandbox port 8648 (`TV05__TheDemoHouse`, stopped afterwards): verified immediate `Draw` arming and `crosshair` cursor, 3D reticle + ghost first plant + cursor HUD, top viewport banner aligned 8 px clear of `#naNavToolbar`, live 2-point path creation + `Enter` finish, and capture-phase right-click path menu opening cleanly without TrueVision's model context menu.
+
+**Not tested**
+- Live GitHub Pages deploy or live R2 save (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.48  -  15-Dec-2026
+### Vegetation Visual Settings Tab, 30% Default Transparency for New Foliage, and Vegetation Shadows Ambient Occlusion Bypass (Full Parity with ValeVision 3D v2.99.62)
+
+**What Adam asked for** (15-Dec-2026)
+- "In both ValeVision 3D and TrueVision: 1. Move this advanced linework settings to the new dedicated window and add a visual settings button at the top along side the others 2. Ensure default vegtation transparency is 30% when new foliage is created in a model with none, if model has foliage continue with the users configuration (what was last set and confirmed) 3. Add a new toggle which should be off by default, vegtation shadows, the makes vegetation bypass ambient occlusioN."
+
+**What changed**
+- **Visual Settings tab in dedicated Vegetation window** (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__LineworkPanel__.js` 1.1.1 -> 1.2.0, `Na__Vegetation__AssetBrowser__.js` 1.9.0 -> 1.10.0, `Na__Vegetation__MenuSection__.js` 1.5.1 -> 1.6.0, `Na__Vegetation__PanelShell__.js` 1.9.0 -> 1.9.1, `Na__Vegetation__Styles__Panels__.css` 1.7.0 -> 1.8.0, `22__System__SceneAssets/Na__SceneAssets__Styles__.css` 1.4.0-tv.1 -> 1.4.1-tv.1, new `01__AppAssets__TrueVision/UiIcons__MenuIcons__ToolsMenu/Icon__ToolsMenu__VisualSettings__.svg`):
+  - Removed the `Line Rules` heading and `Vegetation Linework` button from Tools & Settings > Vegetation (leaving `Show Vegetation`, `Transparency`, and `Drawings` -> `Show on live plans and elevations`).
+  - Added the **`Visual Settings`** button to the top header bar alongside `Place`, `Line Tool`, `Brush Tool` and `In Project` (default popup width bumped `1160 -> 1260 px`, header strip max-width `1080 px`, responsive 2-row header wrap below `1200 px`).
+  - Grouped the tab into white cards: **Shadows & Ambient Occlusion** (`Vegetation Shadows`, OFF by default), **Line Rules** with `Reset`, **Advanced Line Rules**, and **This View** live statistics.
+- **30% default transparency for models without foliage, preserving existing models** (`Na__Vegetation__AppConfig__.json` 1.5.11 -> 1.5.12, `Index.html`, `02__Core__Data/Na__Vegetation__SceneData__.js` 1.6.1-tv.1 -> 1.7.0-tv.1, `Na__Vegetation__MenuSection__.js`, `Na__Vegetation__DevControls__.js` 1.3.0 -> 1.3.1):
+  - Updated default `Vegetation__SceneData__DefaultTransparencyPercent` to `30` in config and HTML.
+  - Added `Na__VegData__HasFoliage(sceneData)` so `Na__VegData__Open` opens models without foliage at `30%` (including empty skeletons while keeping `state.base` accurate for save conflict checks) and preserves saved values verbatim (`0%`, `50%`, etc.) whenever foliage already exists.
+- **`Vegetation Shadows` toggle (OFF by default, bypasses Ambient Occlusion)** (`02__Core__Data/Na__Vegetation__History__.js` 1.1.0 -> 1.2.0, `03__System__SceneLayer/Na__Vegetation__SceneLayer__.js`, `03__System__SceneLayer/Na__Vegetation__Runtime__.js`, `07__Scene__EnvironmentEffects/Na__RenderEffect__AmbientOcclusion__Shader.js` 1.1.0 -> 1.2.0, `05__RenderPipeline/Na__RenderPipeline__PostProcessing__Setup.js`):
+  - Added `Vegetation__SceneData__Shadows` (default `false`), tracked in Undo/Redo history and runtime content stamps, preserving TrueVision's `isAoRunning(camera)` ortho drawing guard, drawing profile cache invalidation, and Existing/Proposed compare hook.
+  - When OFF, excludes `Na__Vegetation__Root` from SSAO's depth capture (`userData.Na__AoBypass__SkipDepth`) while preserving profile-line masking behind bushes and applies alpha-transmittance `CustomBlending` on fill and lines paired with `mix(1.0, rawAo, texel.a)` in the SSAO shader.
+- **Service Worker** (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.33 -> 1.22.34, token bumped to `2026-12-15-09`, subsequently superseded by v2.190.47's `2026-12-15-10`).
+
+**Tested**
+- `Na__Verify__Exports__.mjs` (688 files checked: PASS), `node --check` on all 12 modified JS files + JSON validation on `Na__Vegetation__AppConfig__.json`: PASS.
+- Node unit tests on `Na__Vegetation__SceneData__.js` and `Na__Vegetation__History__.js` (30% default, `HasFoliage`, preserving saved `0%`, Undo/Redo on `Shadows`): PASS.
+- Headless Edge Playwright E2E + visual/pixel verification on isolated sandbox port 8658 (stopped afterwards) across `TV05__TheDemoHouse` (no foliage -> `30%`) and `SK02__AscottGardens` (42 plants saved at `50%` -> preserved `50%`): verified Tools & Settings cleanup, 5-button top bar at 1260 px (59 px single row, 0 overflow), 900 px 2-row wrap, 348 px docked panel, Undo/Redo on `Vegetation Shadows`, and SSAO pixel A/B diff at 0% (`9,041` changed pixels, `10,095` brighter in OFF, `0` darker) and 30% (`9,126` changed pixels, `10,275` brighter in OFF, `0` darker) with 0 page errors.
+
+**Not tested**
+- Live GitHub Pages deploy or live R2 save (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.47  -  15-Dec-2026
+### Visual Vegetation Palette Browser Tab and Streamlined Palette Editor (Full Parity with ValeVision 3D v2.99.61)
+
+**What Adam asked for** (15-Dec-2026)
+- After verifying the ValeVision 3D Palette Browser live: "Feature works great" / "Port to TrueVision 3D"
+
+**What was wrong**
+- TrueVision 3D's Vegetation window still used the legacy right-pane `<select>` palette dropdown and duplicate right-pane category pills directly above the editable palette name field, without a visual Palette Browser tab beside Asset Browser.
+- `BushTool` and `LinearTool` mounted `PaletteEditor` asynchronously without a generation sequence guard, risking stale mounts or palette flashes when switching directly between Brush Tool and Line Tool.
+
+**What is true now**
+- **Tabbed left pane (`Asset Browser` | `Palette Browser`)** (`22__System__SceneAssets/Na__SceneAssets__TwinWindow__.js` 0.1.0 -> 0.2.0, `Na__SceneAssets__Styles__.css` 1.3.0-tv.1 -> 1.4.0-tv.1, `24__System__Vegetation/10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` 1.10.0 -> 1.11.0):
+  - Ported segmented `browserTabs` header support with live per-tab count pills and docked/narrow auto-switch back to the tool after selecting a palette, while preserving TrueVision's `TrueVision3D__TwinWindow__` storage prefix, `[TrueVision3D Placed Assets]` logs, `1160`/`1260` window layout, Visual Settings tab, and no-Change-Log divergence.
+- **Visual Palette Browser** (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PaletteBrowser__.js` NEW 0.0.1, `Na__Vegetation__Styles__Panels__.css` 1.8.0 -> 1.9.0):
+  - Every global and project palette (all 13 seeded palettes `VVP_0001`–`VVP_0013` plus project mixes) renders as a visual architectural card with a cached horizontal foliage elevation strip (`Na__SceneAssets__BrowserCache__` L1/IndexedDB + `Na__SceneAssets__ProgressiveFeed__`), search across palette and plant names, canonical category pills, `All | Global | Project` scope filter, `+ New`, species percentage chips, provenance metrics, `Active`/`Wall`/`Global`/`Edited`/`Project` badges, and direct `Use in Brush` / `Use in Line` activation.
+- **Streamlined right-pane Palette Editor & async tool mount guard** (`Na__Vegetation__PaletteEditor__.js` 1.5.0 -> 1.6.0, `20__System__Tools/Na__Vegetation__BushTool__.js` 1.8.1 -> 1.8.2, `Na__Vegetation__LinearTool__.js` 1.7.1 -> 1.7.2):
+  - Replaced the legacy `<select>` palette dropdown and right-pane category pills with an Active Palette header banner + `Browse Palettes` button pointing directly to the Palette Browser tab, added `PALETTE NAME` and `CATEGORY` micro-labels, formatted sub-1.0 brush densities to 2 decimal places (`0.15` / `0.20`), and preserved TrueVision's localhost global-palette authoring copy and `28__System__Entourage` / capture-phase `contextmenu` seams.
+  - Added `palMountSeq` / `palMountPromise` guards in both `BushTool` and `LinearTool` so switching tools from Palette Browser applies rules first and mounts the target tool once with zero flash or leaked editors.
+- **Automatic merge of newly shipped standard palettes on existing servers** (`na-apps/ProjectVision__TrueVisionUserConfig__Api__.py` 1.0.4 -> 1.0.5):
+  - Added `_veg_merge_new_standard_palettes(doc)` inside `_veg_read_document()` so future standard palettes appear automatically without overwriting user edits or reviving retired palettes.
+
+**Files**
+- New: `02__Src__AppModules/24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PaletteBrowser__.js` (0.0.1)
+- Changed: `02__Src__AppModules/22__System__SceneAssets/Na__SceneAssets__TwinWindow__.js` (0.1.0 -> 0.2.0), `02__Src__AppModules/22__System__SceneAssets/Na__SceneAssets__Styles__.css` (1.3.0-tv.1 -> 1.4.0-tv.1), `02__Src__AppModules/24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PaletteEditor__.js` (1.5.0 -> 1.6.0), `02__Src__AppModules/24__System__Vegetation/10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` (1.10.0 -> 1.11.0), `02__Src__AppModules/24__System__Vegetation/10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` (1.8.0 -> 1.9.0), `02__Src__AppModules/24__System__Vegetation/20__System__Tools/Na__Vegetation__BushTool__.js` (1.8.1 -> 1.8.2), `02__Src__AppModules/24__System__Vegetation/20__System__Tools/Na__Vegetation__LinearTool__.js` (1.7.1 -> 1.7.2), `02__Src__AppModules/24__System__Vegetation/README__Vegetation__.md`, `02__Src__AppModules/62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (1.22.34 -> 1.22.35), `na-apps/ProjectVision__TrueVisionUserConfig__Api__.py` (1.0.4 -> 1.0.5).
+
+Service worker token: `2026-12-15-10` (bumped from `2026-12-15-09` because `Na__Vegetation__PaletteBrowser__.js` is a new module and `PaletteEditor` / `TwinWindow` gained new exports).
+
+**Tested**
+- `node --check` on all 7 touched JS modules and `py_compile` on `ProjectVision__TrueVisionUserConfig__Api__.py`: PASS.
+- `tv3d_check`: 57 changed files clean, `Na__Verify__Exports__.mjs` 688 files PASS, `Na__Verify__ModuleGraph__.mjs` passed.
+- `Na__Test__UserVegetationPalettesApi__.test.py`: all 11 checks PASS.
+- Live headless Edge (D3D11) Playwright E2E on isolated TrueVision 3D sandbox (`JW02__JugglesJoint`): all 14 Palette Browser cards rendered crisp non-blank elevation strips; category pills, species search, scope toggle, Brush + Line activation across Bedding, Mixed, Fruit Tree Orchard, Woodland Forest, Conifer Forest, and Wisteria Wall Cascade, `+ New` + rename sync + `Save as Global` round-trip, 77 ms cached tab switch, and docked narrow mode all PASS with 0 page errors and 0 console errors; pop-out, Line Tool, and docked screenshots visually inspected.
+
+**Not tested**
+- Live GitHub Pages deploy or Adam's localhost:8090 restart (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.45  -  15-Dec-2026
+### Full Vegetation Asset and Palette Parity with ValeVision 3D (39 Assets, WallVine v1, 13 Palettes)
+
+**What Adam asked for** (15-Dec-2026)
+- "Have the assets been added to TrueVision? ensure ValeVision / TrueVsion have the same assets and pallettes"
+
+**What changed**
+- **Ported WallVine v1 vertical stem-driven climbing engine and wall-surface placement tools** (parity with ValeVision 3D v2.99.55 and v2.99.57):
+  - Pure engine and tool modules updated to match ValeVision 3D: `Na__Vegetation__BushBuilder__.js`, `Na__Vegetation__BrushModel__.js`, `Na__Vegetation__PatchModel__.js`, `Na__Vegetation__PathModel__.js`, `Na__Vegetation__PalettePreview__.js`, `Na__Vegetation__LinearTool__.js`, `Na__Vegetation__PatchOverlay__.js`, `Na__Vegetation__SurfacePick__.js`, `Na__Vegetation__ToolOverlay__.js`.
+  - Adapted TrueVision modules updated while preserving TrueVision's `28__System__Entourage` path, capture-phase `contextmenu` stop, R2/local save, drawing profile cache, phase-compare hook, `isAoRunning(camera)`, and no-Change-Log divergence: `Na__Vegetation__BushTool__.js`, `Na__Vegetation__PlantMenu__.js`, `Na__Vegetation__SceneData__.js`, `Na__Vegetation__Runtime__.js`, `Na__Vegetation__SceneLayer__.js`, `Na__Vegetation__AssetBrowser__.js`, `Na__Vegetation__PaletteEditor__.js`, `Na__Vegetation__GlobalPalettes__.js`.
+  - Updated `Na__Vegetation__AppConfig__.json` (`1.5.9 -> 1.5.11`) with wall-plane brush defaults (`SameWallPlaneOnly`, `WallPlaneToleranceMm`), `Wall Vines` at the end of `AssetOrder` and `PaletteStarterGroups`, and `WallVine` v1 in `Vegetation__Generators__List`.
+- **Synced all 39 vegetation assets, schema, and library builder** (`53__Vegetation__AssetLibrary`):
+  - Added the 3 missing Wall Vine assets (`VVL_07_3501__Climbers__EnglishIvy__Var-01__.json`, `VVL_07_3511__Climbers__Wisteria__Var-01__.json`, `VVL_07_3521__Climbers__ClimbingRose__Var-01__.json`), synced `VegetationLibrary__Schema__AssetData__1.0.0__.json` and `Na__Vegetation__BuildUtil__Library__.py`, and rebuilt `VegetationLibrary__Index__.json` (39 assets, byte-for-byte identical to ValeVision 3D).
+- **Synced all 13 standard and global palettes across 7 categories** (`Bedding Plants`, `Shrubs`, `Mixed Borders`, `Hedges`, `Topiary & Accents`, `Trees`, `Wall Vines`):
+  - Synced `53__Vegetation__AssetLibrary/VegetationLibrary__StandardPalettes__.json` and `50__TrueVision__UserConfig/TrueVision__VegetationPalettes__Global__.json` with `VVP_0001` through `VVP_0013` (adding `VVP_0004` English Ivy Wall Mantle, `VVP_0005` Wisteria & Ivy Facade, `VVP_0006` Wisteria & Climbing Rose, `VVP_0013` Wisteria Wall Cascade, `VVP_0007` Cottage Perennial Border, `VVP_0008` Low Cottage Bedding Drift, `VVP_0009` Country Conservatory Border, `VVP_0010` Fruit Tree Orchard, `VVP_0011` British Woodland Forest, and `VVP_0012` Evergreen Conifer Forest).
+  - Updated `na-apps/ProjectVision__TrueVisionUserConfig__Api__.py` (`1.0.3 -> 1.0.4`), `80__Testing__PrototypeEnvironment/Na__Test__UserVegetationPalettesApi__.test.py`, `24__System__Vegetation/README__Vegetation__.md`, and the MCP sandbox `Na__TrueVisionMcp__SandboxServer__.py`.
+
+**Tested**
+- `Na__Vegetation__BuildUtil__Library__.py validate` & `index` in both ValeVision 3D and TrueVision 3D: 39 assets, 0 errors, 0 warnings.
+- Cross-app parity script: all 39 asset JSONs byte-for-byte identical, library index identical, all 13 standard palettes identical, all 13 global palettes and 7 categories identical, `AppConfig` categories and generators identical, and zero stale `Small Shrubs` or `Medium Shrubs` references.
+- `veg_engine_hash.mjs` across all 39 assets: bit-for-bit identical engine hash `80eb643a3f1734e4d573d085b76443f4` in both ValeVision 3D and TrueVision 3D.
+- `Na__Verify__Exports__.mjs`: 687 files checked, PASS.
+- `Na__Test__UserVegetationPalettesApi__.test.py`: all 11 checks PASS (13 auto-seeded palettes, `Wall Vines` category, `VVP_0014` / `VVP_0015` lifecycle).
+- `node --check` on all 30 JS files in `24__System__Vegetation` and `py_compile` on all 4 Python files: PASS.
+
+**Not tested**
+- Live GitHub Pages deploy or interactive wall-vine brush painting inside a browser session (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.44  -  15-Dec-2026
+### Vegetation Top-Bar Tool Switcher and Default Brush Tool on Open (Full Parity with ValeVision 3D v2.99.52)
+
+**What Adam asked for** (15-Dec-2026)
+- After approving ValeVision 3D v2.99.52: "MUCH better. Port to TrueVision Ensuring its vegtation UI is identical"
+
+**What changed**
+- **Top-header tool switcher with full vertical height for the right pane** (`22__System__SceneAssets/Na__SceneAssets__TwinWindow__.js` `0.0.1 -> 0.1.0`, `24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PanelShell__.js` `1.8.0 -> 1.9.0`, `Na__Vegetation__AssetBrowser__.js` `1.8.1 -> 1.9.0`, `Na__Vegetation__MenuSection__.js` `1.5.0 -> 1.5.1`):
+  - When popped out wide, the tool switcher (`Place`, `Line Tool`, `Brush Tool` | `In Project`) moves out of the right pane into the centre of the top window header bar (`panel.tabSlot`), freeing the full vertical height of the right pane for tool controls and stacking the project subtitle compactly beneath `Vegetation`.
+  - Default pop-out width bumps from 1060 px to 1160 px so every tool button sits on one spacious row alongside the persistent save-state badge, `Dock`, and `Close`. Below 1120 px, the tool switcher wraps cleanly onto a full-width second header row; when docked or narrow (< 660 px), it moves back below the docked header with the `Assets` tab.
+  - Drops the redundant `Brush Tool active` / `Line Tool active` duplicate header status pill (keeping the status pill only while placing or moving a single plant).
+- **High-visibility active and available tool buttons** (`22__System__SceneAssets/Na__SceneAssets__Styles__.css` `1.2.0-tv.1 -> 1.3.0-tv.1`, `24__System__Vegetation/10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` `1.6.0 -> 1.7.0`):
+  - Recessed slate toolbar tray (up to 980 px wide on wide monitors) where each button expands evenly (`flex: 1 1 0`) with 19 px icons and generous padding.
+  - Available tools render as crisp white bordered buttons in dark ink; the active tool renders in solid Vale Navy (`#172b3a`) with bold white text, inverted crisp white icon, inverted white-and-navy count badge (`In Project 45`), and elevation shadow. A subtle vertical divider separates the three planting tools from `In Project`.
+- **Defaults to Brush Tool on open** (`Na__Vegetation__AssetBrowser__.js` `1.9.0`):
+  - Opening Vegetation launches directly into `Brush Tool` (`Na__VegCards__OPEN_TAB = 'brush'`), while keeping `Place` as the `defaultTab` fallback so pressing Escape in Brush Tool disarms cleanly and switches to `Place` without leaving a blank right pane.
+- **Service Worker** (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` `1.22.32 -> 1.22.33`, `PWA_SW_VERSION_TOKEN` `2026-12-15-07 -> 2026-12-15-08`).
+
+**Tested**
+- `Na__Verify__Exports__.mjs` (687 files PASS) and `Na__Verify__ModuleGraph__.mjs` (756 modules; only the known documented `SceneEditor.js` string false positive).
+- Headless Edge Playwright E2E and visual screenshot inspection on `SK02__AscottGardens` (45 plants, isolated read-only local server with `WorkerBaseUrl` blanked and zero R2 writes): confirmed Brush Tool opens active by default, top-bar tool switcher sits in header with zero tab bar in the right pane across 1160 px default (193 px per button), 1600 px wide (235 px per button), 900 px medium 2-row header wrap, `In Project 45` active state with crisp inverted white/navy count badge, Escape disarm returning cleanly to `Place`, and 348 px docked panel with zero page errors and zero horizontal overflow.
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.43  -  15-Dec-2026
+### Vegetation Save-State Indicator and Custom Unsaved Changes Modal (Full Parity with ValeVision 3D v2.99.51)
+
+**What Adam asked for** (15-Dec-2026)
+- After approving ValeVision 3D v2.99.51: "Good work, port to TrueVision 3D ensuring parity of the feature once complete let me know if i can archive session"
+
+**What changed**
+- **Persistent save-state indicator pill** (`Na__Vegetation__PanelShell__.js` `1.7.0 -> 1.8.0`, `Na__Vegetation__MenuSection__.js` `1.4.0 -> 1.5.0`, `Na__Vegetation__Styles__Panels__.css` `1.5.0 -> 1.6.0`):
+  - Every Vegetation panel header now displays a persistent status pill beside the header controls in both popped-out and docked modes: green `Saved`, pulsing navy `Saving...`, and warm-red `Unsaved Changes`.
+  - The Tools & Settings `Vegetation` row displays a compact `Unsaved` / `Saving...` pill whenever unsaved changes remain (even if the panel has been closed).
+  - Docked header spacing keeps `Vegetation` untruncated beside `Unsaved Changes`, the icon-only Pop Out button, and `Close`.
+- **Custom unsaved-changes modal** (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__UnsavedModal__.js` `1.0.0`, ported verbatim from ValeVision 3D v2.99.51):
+  - Opens in `hostDocument` (inside the popped-out Vegetation window when closing that window, or in the main TrueVision 3D window when docked, folding from Tools & Settings, closing the OS pop-out window, or clicking the Project Hub / breadcrumb back link).
+  - Saves inline on `Save & Close`, `Save Changes`, or `Save & Leave` with `Saving...` state and inline error feedback if a save fails.
+- **Guarded close and Project Hub leave navigation** (`Na__Vegetation__PanelShell__.js` `1.8.0`, `Na__Vegetation__MenuSection__.js` `1.5.0`):
+  - Clicking `Close` in the Vegetation panel or folding `Vegetation` in Tools & Settings while dirty opens the custom modal (`Cancel` | `Close Without Saving` | `Save & Close`).
+  - Closing the popped-out Vegetation window via its OS `X` button while dirty immediately opens the custom modal on the main page (`Keep Editing` reopens the window | `Close Without Saving` | `Save Changes`).
+  - Capture-phase click guard intercepts plain left-clicks on `#pvHubButton` (Project Hub button) and `#naBreadcrumbGalleryLink` / `#naBreadcrumbProjectLink` while dirty, showing the same custom modal (`Cancel` | `Leave Without Saving` | `Save & Leave`) and avoiding a duplicate browser `beforeunload` dialog when leaving without saving is confirmed.
+- **Service Worker & README** (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` `1.22.31 -> 1.22.32`, `PWA_SW_VERSION_TOKEN` `2026-12-15-06 -> 2026-12-15-07`; `24__System__Vegetation/README__Vegetation__.md`).
+
+**Tested**
+- `Na__Verify__Exports__.mjs` (687 files PASS).
+- Headless Edge Playwright E2E on `JW02__JugglesJoint` (`?hub-button=on`, isolated local server with WorkerBaseUrl blanked and zero R2 writes) with visual screenshot verification: confirmed styled `Saved` and `Unsaved Changes` pills in popped-out and docked panels (zero clipping or title truncation), Tools & Settings `Unsaved` row badge, in-popup `Close` modal (`Cancel`), OS popup close modal (`Keep Editing` reopening the popup cleanly), Tools & Settings fold guard (`Close Without Saving`), and bottom-left Project Hub button leave guard (`Cancel` and `Leave Without Saving` navigating cleanly with zero native double-prompts and zero page errors).
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.42  -  15-Dec-2026
+### Combined Shrubs Category and Three British Country Cottage Garden Bedding Plants (Lockstep with ValeVision 3D v2.99.54)
+
+**What Adam asked for** (15-Dec-2026)
+- "In both ValeVision and TrueVision 3D / Combine the small and medium shrubs into one section / Add 3x bew vedding plants in the established style, thing british country cottage garagen plants suitable for a Vale garden houses property"
+
+**What changed**
+- **Combined `Small Shrubs` and `Medium Shrubs` into one `Shrubs` category** (`Na__Vegetation__AppConfig__.json` `1.5.8 -> 1.5.9`, `Na__Vegetation__AssetBrowser__.js` `1.8.1`, `Na__Vegetation__GlobalPalettes__.js` `1.0.2-tv.1`, `na-apps/ProjectVision__TrueVisionUserConfig__Api__.py` `1.0.2 -> 1.0.3`, `50__TrueVision__UserConfig/TrueVision__VegetationPalettes__Global__.json`, `VegetationLibrary__StandardPalettes__.json` `1.2.0 -> 1.2.1`, all 9 shrub asset JSON files `VVL_07_1001`..`1041` & `1061`, `VegetationLibrary__Index__.json`, `80__Testing__PrototypeEnvironment/Na__Test__UserVegetationPalettesApi__.test.py`, and MCP sandbox `Na__TrueVisionMcp__SandboxServer__.py`):
+  - All 9 shrubs now sit under a single `Shrubs` pill and heading right below `Bedding Plants`, and palette starter categories combine `Small Shrubs` and `Medium Shrubs` into `Shrubs`.
+- **Three new British country cottage garden bedding plants (`CottagePerennial` v1)** (`Na__Vegetation__BushBuilder__.js` `1.4.1 -> 1.6.0`, `Na__Vegetation__Contour__.js` `1.3.3 -> 1.3.4`, `VegetationLibrary__Schema__AssetData__1.0.0__.json`, `Na__Vegetation__BuildUtil__Library__.py` `1.4.0 -> 1.5.0`, `README__Vegetation__.md`):
+  - **`VVL_07_2501` Delphinium** (`780 x 720 x 1480 mm`, *Delphinium elatum*): finely cut cottage foliage (`24-46 mm` clumps, `0.34` nubs, basal tufts) sending up seven to nine lush multi-floret tapering spires (paired spiralling ruffled florets with crisp bee eyes, climbing stem bracts, and branching lateral mini-racemes).
+  - **`VVL_07_2511` Coneflower** (`800 x 750 x 920 mm`, *Echinacea purpurea*): lush finely scalloped basal clump with lance blades and eighteen to twenty-two arching stalks (with paired stem leaves) topped by 11-14 ray-petal daisy blooms, stippled domed cones with petal-base creases (`bush.eyes`, style 1), and tucked rising buds.
+  - **`VVL_07_2521` Cottage Peony** (`820 x 760 x 780 mm`, *Paeonia lactiflora*): finely divided pointed foliage mound (`22-44 mm` clumps, `0.38` nubs, rich inner leaf arcs) crowned across the top and shoulders with seventeen to twenty-one deeply crinkled multi-layered rosette blooms (staggered inner petal cups, ruffled stamen boss, radial stamen dashes via `bush.eyes` style 2) and tight round buds.
+
+**Tested**
+- `Na__Vegetation__BuildUtil__Library__.py validate` & `index`: 36 assets, 0 errors, 0 warnings.
+- `veg_engine_hash.mjs`: all 33 existing assets unchanged (`5668daa583647601418a560a783af338`); new 3 bedding plants match ValeVision 3D bit-for-bit (`0f27b581270f6cf0ea351aef1cc16fc8`).
+- `Na__Test__UserVegetationPalettesApi__.test.py`: 11/11 PASS.
+- `Na__Verify__Exports__.mjs`: 686 files PASS.
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.41  -  15-Dec-2026
+### Vegetation Category Menu Order, Progressive First-10 Asset Loading, and Shared Temporary Asset Cache (Lockstep with ValeVision 3D v2.99.53)
+
+**What Adam asked for** (15-Dec-2026)
+- "Vegetation asset category menu order Make Bedding plants first, the small shrubs then medium shrubs and make the trees last in the list in both ValeVision 3D and TrueVision 3D Secondly the menu takes too long to load, once the first 10 Assets are loaded then the browser continue building out the assets Add a caching system too so it dosnt have to load literally every time, though when a new model / app version is loaded this temp cache is purged in leiue of new assets AIM : Speed up window opening on both apps this will become common for all asset types too vegetation entorage furniture etc."
+
+**What changed**
+- **Vegetation category menu order** (`24__System__Vegetation/Na__Vegetation__AppConfig__.json`, `02__Core__Data/Na__Vegetation__GlobalPalettes__.js`, `10__Ui__Panels/Na__Vegetation__AssetBrowser__.js`):
+  - Reordered `Vegetation__Categories__AssetOrder` to `["Bedding Plants", "Small Shrubs", "Medium Shrubs", "Shrubs", "Grasses", "Hedges", "Topiary", "Wall Vines", "Conifers", "Trees"]` so Bedding Plants appear first, Small Shrubs / Medium Shrubs / Shrubs follow next, and Trees sit last in the list. Aligned palette starter groups consistently.
+- **Shared progressive first-10 asset browser loader** (`22__System__SceneAssets/Na__SceneAssets__ProgressiveFeed__.js` `0.0.1`):
+  - Reusable controller (`Na__SceneFeed__CreateController` and `Na__SceneFeed__MapPool`) ported in lockstep with ValeVision 3D `v2.99.53`. Prepares and mounts the first 10 visible assets immediately in parallel, then builds the remaining cards in 4-card non-blocking chunks respecting an 8 ms frame budget with a `requestAnimationFrame` / 32 ms fallback race so pop-out windows never stall.
+- **Shared two-tier temporary asset cache with auto-purge** (`22__System__SceneAssets/Na__SceneAssets__BrowserCache__.js` `0.0.1`, `Na__SceneAssets__BrowserCache__Config__.json`):
+  - L1 in-memory maps plus L2 IndexedDB (`TrueVision3D__SceneAssets__TempCache`, stores `meta`, `recipes`, `thumbnails`) caching fetched recipes, rendered card thumbnails, and image preview blobs across Vegetation, Entourage, and future asset libraries.
+  - Auto-purges whenever a new 3D model loads (project URL change or GLB `Na__ContentStamp` change, watching `na-app-model-complete` and `na-app-scene-ready`), whenever a new app version or service-worker shell bucket (`tv-shell-*`) activates, or per-library when `Index__.json` changes.
+- **Wired into Vegetation, Entourage, and PWA cache clearing:**
+  - Vegetation (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__AssetBrowser__.js`, `Na__Vegetation__PaletteEditor__.js`, `03__System__SceneLayer/Na__Vegetation__Runtime__.js`): non-blocking open, progressive first-10 + chunked background card rendering and line-rule/Proxy repaints, cached recipes and thumbnails across browser, palette editor, and runtime.
+  - Entourage (`28__System__Entourage/10__Ui__Panels/Na__Entourage__AssetBrowser__.js`): non-blocking open, progressive first-10 + chunked background cards and Replace-with strip, cached figure recipes and thumbnails.
+  - PWA Service Worker (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` `1.22.30 -> 1.22.31`, bumped `PWA_SW_VERSION_TOKEN` `2026-12-15-05 -> 2026-12-15-06`; `TrueVision__Pwa__ServiceWorker__Registrar__.js` `1.4.0 -> 1.4.1` so Clear Cache and Reload also deletes `TrueVision3D__SceneAssets__TempCache`).
+  - Updated `22__System__SceneAssets/README__SceneAssets__.md`.
+
+**Tested**
+- `vv3d_json_columnify.py --check` on both touched JSON files: OK.
+- `tv3d_check`: 49 changed files clean, `Na__Verify__Exports__.mjs` (686 files PASS), `Na__Verify__ModuleGraph__.mjs` PASS.
+- Node unit test suite: PASS across category ordering, progressive first-10 + background chunks + cancellation, L1/L2 reload hits, and auto-purge on model stamp, app version, project, SW shell bucket, library index change, and `na-app-model-complete`.
+- Headless Edge sandbox (`TV05__TheDemoHouse`, isolated port 8642) with screenshot inspection of the popped-out Vegetation window: verified category pills and grid sections (`Bedding Plants`, `Small Shrubs`, `Medium Shrubs`, `Grasses`, `Hedges`, `Topiary`, `Conifers`, `Trees` with Trees last), 33/33 non-blank plant canvases, cold open first-10 in 530 ms / all 33 in 1282 ms, warm reopen in 157 ms (0 fetches, 66 L1 hits), full page reload in 415 ms first-10 / 494 ms all 33 (`hitsL2: 66`, `misses: 0`, only `VegetationLibrary__Index__.json` fetched), Entourage 20/20 non-blank canvases (89 ms first-10 / 285 ms all 20; full reload `hitsL2: 40`, `misses: 0`), IndexedDB persistence (`recipes: 53`, `thumbnails: 53`), and simulated new app/model auto-purge (`purged: true`).
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.40  -  15-Dec-2026
+### Live Collaboration Header Chip Positioned Beside TrueVision 3D Title
+
+**What Adam asked for** (15-Dec-2026)
+- Screenshot circling the centred `Live` pill in the top header with an arrow pointing beside `TrueVision 3D` on the right: "Position is weird"
+
+**What changed**
+- Anchored `.na-livecollab` (`73__System__LiveCollaboration/Na__LiveCollab__Styles__.css` `1.1.0 -> 1.2.0`) on the right of the header bar just to the left of `TrueVision 3D` via `--na-livecollab-header-right` (with `right: 16px` fallback on narrow mobile where the title hides, and Layout Editor mode unchanged at the right end of the tab strip).
+- Added `Na__LiveChip__SyncHeaderOffset()` in `73__System__LiveCollaboration/Na__LiveCollab__Chip__.js` (`1.1.0 -> 1.2.0`) to measure `.app-header__logo-container--right` on mount, font load and window resize so the Live pill keeps a consistent 16 px gap beside `TrueVision 3D` while active agent chips expand cleanly to its left.
+
+**Tested**
+- `Na__Verify__Exports__.mjs` (686 files PASS).
+- Headless Edge visual capture (`1440 x 900`): verified `Live` pill sits 16 px left of `TrueVision 3D` and vertically centred with the title.
+
+**Not tested**
+- Live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.39  -  15-Dec-2026
+### Full Vegetation Palettes Parity with ValeVision 3D v2.99.49: Horizontal Foliage Preview, Permanent Global Palettes, Asset & Palette Categories, Sandbox API and MCP Library Parity
+
+**What Adam asked for** (15-Dec-2026)
+- After approving ValeVision 3D v2.99.49's horizontal left-to-right foliage preview, permanent global palettes, and asset/palette categories: "Port all, TrueVision must have FULL partity With ValeVision 3D's vegetation system imagine its the same app basically ."
+
+**What changed**
+- **Horizontal left-to-right foliage elevation preview (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__PalettePreview__.js` `1.0.1`):**
+  - Mounted live at the top of the Palette Editor in both Line Tool and Brush Tool, rendering real procedural plant linework (`Na__VegBuild__BuildPlant` + `Na__VegContour__DrawBush`) left to right along a hatched ground line with left-hand metre height ticks, painter's-order white-fill occlusion, lighter fine grass strokes, bed span and scale readout, Shuffle button, and full-width `ResizeObserver` responsiveness across docked and popped-out twin panels.
+- **Permanent global palettes and categories (`02__Core__Data/Na__Vegetation__GlobalPalettes__.js` `1.0.0-tv.1`, `10__Ui__Panels/Na__Vegetation__PaletteEditor__.js` `1.5.0`, `10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` `1.5.0`, `20__System__Tools/Na__Vegetation__LinearTool__.js` `1.6.3`, `20__System__Tools/Na__Vegetation__BushTool__.js` `1.7.1`, `na-apps/ProjectVision__TrueVisionUserConfig__Api__.py`):**
+  - Added `GET /api/truevision/user-config/vegetation-palettes`, `POST .../save`, and `POST .../delete` persisting permanent palettes and custom categories in Adam's house-style JSON to `50__TrueVision__UserConfig/TrueVision__VegetationPalettes__Global__.json` (seeded from `53__Vegetation__AssetLibrary/VegetationLibrary__StandardPalettes__.json`, retiring palettes without ID reuse).
+  - Committed the initial seeded `50__TrueVision__UserConfig/TrueVision__VegetationPalettes__Global__.json` (3 starter palettes across `Small Shrubs`, `Medium Shrubs`, and `Mixed Borders`, plus all 7 starter categories) so GitHub Pages live web reads permanent global palettes with HTTP 200 and zero 404 fallbacks.
+  - Added inline `Save Global` drawer (Update vs Save as New, custom category creation on the spot, optional scale/spacing/brush defaults capture, two-click Remove Global retirement), palette category filter pills, and grouped project/global picker.
+- **Asset categories (`53__Vegetation__AssetLibrary/Na__Vegetation__BuildUtil__Library__.py` `1.3.0` + `1.4.0`, `VegetationLibrary__Index__.json`, `24__System__Vegetation/Na__Vegetation__AppConfig__.json` `1.5.7`, `10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` `1.7.0`):**
+  - All 33 library assets grouped and ordered cleanly across `Trees`, `Conifers`, `Medium Shrubs`, `Small Shrubs`, `Bedding Plants`, `Hedges`, `Topiary`, and `Grasses`, with category filter pills, section headings, and search.
+- **Sandbox server, automated tests, MCP library parity, and Service Worker:**
+  - `na-truevision3d-app-expert/mcp/Na__TrueVisionMcp__SandboxServer__.py`: added sandbox stand-in routes for `/api/truevision/user-config/vegetation-palettes`, `/save`, and `/delete` writing isolated state into `sandbox.root / 'VegetationPalettes__Global__.json'`.
+  - `na-truevision3d-app-expert/mcp/Na__TrueVisionMcp__Tools__Vegetation__.py` (and ValeVision MCP in lockstep): `tv3d_vegetation_library` / `vv3d_vegetation_library` now return each asset's `category` plus `assetCategories`, `paletteCategories`, and `globalPalettes` (verified identical: 33 assets across 8 categories, 7 palette categories, 3 global palettes).
+  - `80__Testing__PrototypeEnvironment/Na__Test__UserVegetationPalettesApi__.test.py`: new 10-case Flask API test suite covering auto-seed, custom category create (`VVP_0004`), house-style byte-for-byte round-trip, in-place update, retire without ID reuse (`VVP_0005`), validation refusals, and broken-JSON 500 protection.
+  - `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` (`1.22.29 -> 1.22.30`): bumped `PWA_SW_VERSION_TOKEN` `2026-12-15-04 -> 2026-12-15-05` for the new `GlobalPalettes` and `PalettePreview` modules and `Na__VegPalUi__RefreshPreviews` export.
+  - Updated `24__System__Vegetation/README__Vegetation__.md`.
+
+**Tested**
+- `Na__Test__UserVegetationPalettesApi__.test.py` (10/10 PASS) and `Na__Verify__Exports__.mjs` (684 files PASS).
+- `53__Vegetation__AssetLibrary/Na__Vegetation__BuildUtil__Library__.py validate` & `index --check`: 33 assets, 0 errors, 0 warnings, index current.
+- `Na__TrueVisionMcp__Server__Main__.py --check` (75 tools) & `Na__ValeVisionMcp__Server__Main__.py --check` (69 tools): both PASS with identical 33-asset / 8-category / 7-palette-category / 3-global-palette output.
+- Headless Edge sandbox (`JW02__JugglesJoint`, port 8097):
+  - Static `50__TrueVision__UserConfig/TrueVision__VegetationPalettes__Global__.json` served HTTP 200 (3 palettes, 7 categories).
+  - Asset Browser rendered all 9 category pills (`All`, `Trees`, `Conifers`, `Medium Shrubs`, `Small Shrubs`, `Bedding Plants`, `Hedges`, `Topiary`, `Grasses`) and all 33 cards.
+  - Line Tool and Brush Tool both rendered the live horizontal foliage elevation strip (`1088` dark ink pixels on `Flowering Wall Border`, `~8.5 m bed | scale 1.00`, grouped `Global` picker, category filter pills, Brush Tool Graphic Brush Widget alongside).
+  - Live `Save Global` drawer saved new palette `VVP_0004` (`Orchard Meadow Edge`) into brand-new custom category `Orchard Borders` with zero console/page errors; visually verified via screenshots.
+
+**Not tested**
+- Physical multi-monitor pop-out window resize on Adam's restarted localhost 8090 server; live GitHub Pages deploy (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.38  -  15-Dec-2026
+### Dedicated Camera Tools Pop-Out Window (Start Camera, Orbit Max Zoom Radius, Default View FOVs, Asset Cull Distance)
+
+**What Adam asked for** (15-Dec-2026)
+- After reviewing the cleaned Dev Tools menu in TrueVision 3D, circled **Save Camera Settings**, **Orbit Max Zoom Radius**, and **Default View FOVs**: "Same with these, we can consolidate these into a camera tools window."
+
+**What changed**
+- **New dedicated Camera Tools window (`02__Src__AppModules/70__System__DevTools/Na__UiFeature__CameraTools__Controls__.js` `0.0.1`):**
+  - Consolidates **Start Camera** (Save Camera Settings with live camera position, orbit target, and vertical FOV readout), **Orbit Max Zoom Radius**, **Default View FOVs**, and **Asset Cull Distance** (previously tucked under a divider inside Orbit Max Zoom Radius) into one clean pop-out window (`windowKey: 'CameraTools'`, popped out by default, 2-column grid when stretched wide, per-machine position saved in `TrueVision__WindowLayout__<MachineName>__.json`, toasts mirrored to footer status bar).
+- **Reusable card form styles (`70__System__DevTools/Na__DevTools__Styles__WindowShell__.css` `0.0.1 -> 0.0.2`):**
+  - Added clean `.na-dev-win__note`, `.na-dev-win__kv-list`, `.na-dev-win__kv`, `.na-dev-win__field-row`, `.na-dev-win__field-input`, and `.na-dev-win__actions` classes with `tabular-nums` alignment.
+- **Popup-hosted camera sub-editors:**
+  - `11__CameraUtils/Na__UiFeature__SaveCameraSettings.js` (`2.0.0 -> 2.0.1`): accepts optional `{ button }` target when hosted inside Camera Tools.
+  - `11__CameraUtils/Na__UiFeature__OrbitMaxDistance__DevControls.js` (`1.0.0 -> 1.0.1`), `11__CameraUtils/Na__UiFeature__ViewModeFov__DevControls.js` (`1.0.0 -> 1.0.1`), `70__System__DevTools/Na__UiFeature__AssetCullDistance__DevControls.js` (`1.0.2 -> 1.0.3`): support hosted mounting (`container`, `getHostDocument`, return `{ refresh }`) and replace native `window.confirm` with popup-hosted `Na__PresentationMode__DevMenu__Confirm` dialogs.
+- **`Index.html`:** replaced the three separate camera dropdown items (and 88 lines of inline dropdown markup) with a single flat **Camera Tools** button (`#naCameraToolsDevItem` / `#naCameraToolsDevToggle`) wired to `Na__UiFeature__InitializeCameraTools`.
+- **Service worker (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` `1.22.28 -> 1.22.29`):** bumped `PWA_SW_VERSION_TOKEN` `2026-12-15-03 -> 2026-12-15-04`.
+
+**Tested**
+- `tv3d_check`: 44 changed files syntax clean, `Na__Verify__Exports__.mjs` (684 files PASS), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` false positive only).
+- Headless Edge sandbox (`TV05__TheDemoHouse`, GPU):
+  - Verified cleaned Dev Tools menu shows **Camera Tools** and removes Save Camera Settings, Orbit Max Zoom Radius, and Default View FOVs.
+  - Visually inspected popped-out **Camera Tools** window screenshots: all 4 cards rendered cleanly with live camera coordinates, orbit cap, FOV inputs, and asset cull stats, plus navy `#172b3a` `theme-color`.
+  - Verified live `Apply Live` updates Orbit Max Zoom Radius to `50,000 mm` and mirrors toast to window footer; verified clicking `Save` opens `Save Orbit Max Zoom Radius?` modal inside the popped-out window.
+
+**Not tested**
+- Live R2 writes from Camera Tools; ValeVision 3D port (held pending Adam's approval of TrueVision 3D); live site (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.37  -  15-Dec-2026
+### Vegetation Library Lockstep: Refined Norway Spruces (Young, Semi-Mature & Mature) and 3 European Ash Trees (Ported from ValeVision3D v2.99.50)
+
+**What Adam asked for** (15-Dec-2026)
+- Refine the Young and Semi-Mature Norway Spruces for cleaner feathery silhouette, clear ground clearance and seamless spire taper, then add 3 ages of European Ash (*Fraxinus excelsior*) in lockstep with ValeVision 3D.
+
+**What changed**
+- `02__Src__AppModules/24__System__Vegetation/01__Core__Engine/Na__Vegetation__BushBuilder__.js` (`v1.4.0 -> v1.4.1`): synced exact Pass 3 `BuildSpruce` (3-cluster feathered lower/mid bough arms, floor clearance `base * 0.48`, slender vertically overlapping upper whorl spine and two-part tapered conical spire tip) and `LandscapeTree` `Tree__CrownShape: "Ash"` (`Na__VegBuild__MassesAsh` + `Na__VegBuild__BuildAshWood`: tall straight trunk, steeply ascending cathedral chalice limbs, lofty billowing airy dome with zero gaps across 360-degree turnarounds).
+- `02__Src__AppModules/24__System__Vegetation/Na__Vegetation__AppConfig__.json` & `README__Vegetation__.md`: documented European Ash under `LandscapeTree`.
+- `53__Vegetation__AssetLibrary/VegetationLibrary__Schema__AssetData__1.0.0__.json`: added `"Ash"` to `Tree__CrownShape`.
+- `53__Vegetation__AssetLibrary/07__VegetationElements/`: synced finalized `VVL_07_0051__Trees__EuropeanAsh-Young__Var-01__.json`, `VVL_07_0052__Trees__EuropeanAsh-SemiMature__Var-01__.json`, `VVL_07_0053__Trees__EuropeanAsh-Mature__Var-01__.json`, and refined `VVL_07_0511..0513` (Spruce Young/Semi-Mature/Mature); rebuilt `VegetationLibrary__Index__.json` (33 assets, 0 errors, 0 warnings).
+- Verified byte-for-byte asset parity and bit-for-bit identical deterministic engine hashes between ValeVision 3D and TrueVision 3D, with all 18 earlier assets, Silver Birch, Oak and Pine untouched.
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.36  -  15-Dec-2026
+### Dedicated Pop-Out Windows (Scene Environment, Floor Plans, Elevations, Cross Sections), Per-Machine Window Position Config and Projected Linework Menu Cleanup
+
+**What Adam asked for** (15-Dec-2026)
+- After approving Scene Inspector's default pop-out window:
+  - Combine Project Lighting (sun, ambient, and shadow controls) and North Direction into one dedicated **Scene Environment** pop-out window.
+  - Give **Floor Plans**, **Elevations**, and **Cross Sections** their own dedicated pop-out windows.
+  - Add a per-machine user config JSON (in Adam's house style) shared across all windowed views so multi-screen setups remember where each window docks back on each PC.
+  - Remove the redundant **Projected Linework** Dev Tools testing menu UI while keeping the underlying projection engine intact for drawings and the Layout Editor.
+  - Build and verify in TrueVision 3D first, then port to ValeVision 3D once approved.
+
+**What changed**
+- **Per-machine persistent window layout config (shared across all pop-out windows):**
+  - `na-apps/ProjectVision__TrueVisionUserConfig__Api__.py` (`1.0.0 -> 1.0.1`): added `GET` and `POST /api/truevision/user-config/window-layout` writing `50__TrueVision__UserConfig/TrueVision__WindowLayout__<MachineName>__.json` atomically in Adam's columnified house style (`dump_house_style`), supporting negative multi-monitor coordinates, partial merges (`bounds` and/or `poppedOut`), validation, and broken-JSON protection (`500 unreadable: true`).
+  - `.gitignore`: ignores per-machine `50__TrueVision__UserConfig/TrueVision__WindowLayout__*.json` so PCs never conflict in git.
+  - `02__Src__AppModules/70__System__DevTools/Na__DevTools__PopOutWindow__.js` (`0.0.3 -> 0.0.4`): auto-hydrates all saved window bounds and popped-out choices from `/api/truevision/user-config/window-layout` on localhost boot (mirroring into `localStorage` so synchronous click `window.open` always works, even after a browser cache wipe), debounces changed bounds/preferences back to disk (`600 ms` on drag/resize, immediate with `keepalive` on settle/choice change), and restores both position and size onto the remembered monitor with off-screen clamping when a monitor is disconnected. Exports `Na__DevWin__HydrateFromServer`.
+  - `80__Testing__PrototypeEnvironment/Na__Test__UserWindowLayoutApi__.test.py`: Flask test-client unit test suite covering missing files, negative multi-monitor left coordinates, house-style byte-for-byte round-trips, partial merges, validation, and broken-JSON refusal.
+  - `21-na-truevision3d-app-expert/.../mcp/Na__TrueVisionMcp__SandboxServer__.py`: added sandbox stand-in for `/api/truevision/user-config/window-layout` writing into the sandbox folder.
+- **Shared Dev Tool Window Shell & Scene Environment window:**
+  - `02__Src__AppModules/70__System__DevTools/Na__DevTools__WindowShell__.js` (`0.0.1`) & `Na__DevTools__Styles__WindowShell__.css` (`0.0.1`): reusable pop-out / docked tool window frame matching Scene Inspector's white-and-navy palette (`#172b3a`), popping out by default, remembering per-machine bounds, mirroring toasts into its footer status bar, supporting async `onBeforeClose` draft guards, and cleaning up active confirm dialogs on window close.
+  - `02__Src__AppModules/70__System__DevTools/Na__UiFeature__SceneEnvironment__Controls__.js` (`0.0.1`): unites **Project Lighting** and **North Direction** in one **Scene Environment** window (`windowKey: 'SceneEnvironment'`, stacked by default, 2-column grid when stretched wide). Adjusting North updates the Project Lighting sun compass readout live inside the same window.
+  - `06__Scene__LightingEffects/Na__Scene__ProjectLighting__DevMenu__.js` (`1.0.0 -> 1.0.1`) & `46__System__NorthDirection/Na__North__DevMenu__Editor__.js` (`1.1.0 -> 1.1.1`): hosted container support, `ownerDocument`-safe focus checks, and confirmation dialogs (`Save`, `Clear North`) routed to the popped-out window's document via `Na__PresentationMode__DevMenu__Confirm`.
+- **Floor Plans, Elevations & Cross Sections dedicated windows:**
+  - `42__System__FloorPlanViews/Na__FloorPlan__DevMenu__Editor__.js` (`2.1.0 -> 2.1.1`) & `Na__FloorPlan__DevMenu__RowBuilders__.js`, `45__System__ElevationViews/Na__Elevation__DevMenu__Editor__.js` (`2.2.0 -> 2.2.1`) & `Na__Elevation__DevMenu__RowBuilders__.js`, `48__System__CrossSectionViews/Na__CrossSection__DevMenu__Editor__.js` (`0.1.0 -> 0.1.1`): each moved into its own `Na__DevShell__Create` window (`FloorPlans`, `Elevations`, `CrossSections`), popped out by default, mirroring toasts to the footer, fixing `ownerDocument.activeElement` checks, and routing all draft/update/revert/seed/delete confirm dialogs into the active popup window (`40__System__DrawingViewCore/Na__DrawView__DevRowShell__.js` `1.0.0 -> 1.0.1`, `Na__DrawView__DraftGuard__.js`, `Na__DrawView__RowAccordion__.js`).
+- **Projected Linework Dev Menu cleanup:**
+  - Removed `#naProjectedLineworkDevItem` and its import/init from `Index.html`, deleted dead `50__System__ProjectedLinework/Na__ProjectedLinework__DevMenu__Controls__.js`, and stripped unused `.na-pl-dev__*` rules from `Na__ProjectedLinework__Styles__Main__.css`. Kept `Na__PlCfg__SetAppConfig`, `Na__PlOverlay__Initialize`, `Na__PlPipe__Initialize`, `.na-projected-linework` overlay styles, and all projection engine modules intact for drawings and the Layout Editor.
+- **Service worker (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` `1.22.27 -> 1.22.28`):**
+  - Bumped `PWA_SW_VERSION_TOKEN` `2026-12-15-02 -> 2026-12-15-03` and added `02__Src__AppModules/70__System__DevTools/Na__DevTools__Styles__WindowShell__.css` to `PWA_SW_SHELL_PRECACHE_RELATIVE`.
+
+**Tested**
+- `Na__Test__UserWindowLayoutApi__.test.py` (11 cases) and `Na__Test__UserSpellingsApi__.test.py` (all cases): PASS.
+- `tv3d_check` (`tests: "ProjectLighting|North|FloorPlan|Elevation|ProjectedLinework|Draft"`): 35 changed files syntax clean, `Na__Verify__Exports__.mjs` (682 files PASS), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` false positive only), all 6 JS test suites PASS.
+- Headless Edge sandbox (`TV05__TheDemoHouse`, GPU):
+  - Dev Tools menu verified with icons: **Scene Environment**, **Floor Plans**, **Elevations**, and **Cross Sections** shown as clean flat window triggers; **Project Lighting**, **North Direction**, and **Projected Linework** removed.
+  - All 4 windows verified opening popped out by default with navy `#172b3a` `theme-color` meta tag and inspected visually via screenshots.
+  - **Scene Environment**: verified ticking `Sun casts shadows`, typing `45` into North Direction updates Project Lighting's sun compass readout live (`"The sun is in the East, 84 degrees from north"`), `Save Project Lighting?` modal renders inside the popup, and `Dock` preserves state cleanly.
+  - **Floor Plans**: verified unfolding row, live 2D Ground Floor Plan preview renders cleanly with Projected Linework overlay SVG intact, and closing with an unsaved cut edit keeps the popup open and shows `Discard the changes to "Ground Floor Plan"?` inside the popup.
+  - **Elevations** & **Cross Sections**: verified pop-out rendering, live compass facing names from North, and clean close.
+  - Verified `Na__DevWin__HydrateFromServer` re-hydrates negative multi-screen coordinates (`left: -1240`) and Dock preferences after clearing `localStorage`.
+  - Verified `sandbox_web` (client mode) loads with zero JS errors and makes zero `/api/truevision/user-config/window-layout` requests.
+
+**Not tested**
+- Multi-monitor physical drag across screens on Adam's restarted port 8090 local server; ValeVision 3D port (held pending Adam's approval of TrueVision 3D); live site (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.35  -  15-Dec-2026
+### Vegetation Brush Tool: Distinct Muted Green Painted-Area Overlays, Right-Click Patch Editing and Full Vegetation MCP Parity
+
+**What Adam asked for** (15-Dec-2026)
+- After building distinct transparent muted green painted-area overlays and right-click patch editing in ValeVision 3D v2.99.46: "Port all, TrueVision must have FULL partity With ValeVision 3D's vegetation system imagine its the same app basically ."
+
+**What was missing**
+- TrueVision 3D's Vegetation Brush Tool saved only brushed plant plops (`Vegetation__Plop__StrokeUid`), with no saved painted footprint (`Vegetation__SceneData__Patches`), no 3D muted green overlay showing brushed areas, no right-click menu to edit previous painted areas, and no dedicated vegetation MCP tools (`tv3d_vegetation_*`) matching ValeVision 3D's `vv3d_vegetation_*` suite.
+
+**Now**
+- **Distinct transparent muted green 3D overlays per painted patch** (`24__System__Vegetation/Na__Vegetation__AppConfig__.json` 1.5.5, `01__Core__Engine/Na__Vegetation__PatchModel__.js` 1.0.0, `20__System__Tools/Na__Vegetation__PatchOverlay__.js` 1.0.0, `20__System__Tools/Na__Vegetation__ToolOverlay__.js` 1.3.1):
+  - Eight curated transparent muted green shades (`Sage`, `Moss`, `Eucalyptus`, `Lichen`, `Pine`, `Willow`, `Olive`, `Fern`) cycle deterministically across painted patches so neighbouring planting beds read clearly apart.
+  - Chronological signed-disc CSG marks (`[xMm, yMm, zMm, +radiusMm / -radiusMm]`) triangulate smoothly onto picked surfaces via Marching Squares SDF with crisp `LineSegments2` borders, cliff clipping at steep slopes/planter walls, and uniform mid-drag canvas washes (`pen.paintDabs`).
+  - Registered on Layer 1 via `Na__InteractiveOverlays__Register` / `SetWanted`, visible only while the Brush Tool is open (with a `Show painted areas` tick box), depth-tested behind whitecard walls, and hidden automatically from stills, exports, thumbnails, drawings, published documents, and client views.
+- **Stay-in-patch workflow and right-click editing of previous painted areas** (`20__System__Tools/Na__Vegetation__BushTool__.js` 1.7.0-tv.1, `20__System__Tools/Na__Vegetation__PlantMenu__.js` 1.2.0-tv.1, `10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` 1.5.4-tv.1, `10__Ui__Panels/Na__Vegetation__PaletteEditor__.js` 1.4.0, `10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` 1.3.1, `02__Core__Data/Na__Vegetation__SceneData__.js` 1.5.0-tv.1, `02__Core__Data/Na__Vegetation__History__.js` 1.1.0, `Na__Vegetation__.js`, `22__System__SceneAssets/Na__SceneAssets__ChangesPanel__.js` 1.1.3-tv.1):
+  - Strokes remain in the active painted patch across orbits until pressing **New Patch**; the patch header bar shows the muted green swatch, editable patch name, live plant count, **New Seed**, and **Delete**.
+  - Right-clicking any muted green patch (or a bush standing inside it) while the Brush Tool is open opens a capture-phase context menu (`stopImmediatePropagation` so TrueVision's `27__System__ContextMenuSystem` stays shut over it) offering **Edit painted patch**, **Regenerate (new seed)**, **Focus view**, and **Delete painted patch**. Outside the Brush Tool, right-clicking a brushed plant (`PlantMenu`) or clicking **Edit** in **In This Project** jumps directly into the Brush Tool on that patch.
+  - Editing a patch supports both shape changes (paint more area / Alt-erase cutouts) and live rule regeneration (palette, palette mix weights/scales, plant scale, density, minimum spacing, falloff, variation, max slope, same height only), plus lazy soft footprint estimation for older legacy brush strokes.
+- **Full MCP vegetation parity** (`na-truevision3d-app-expert/mcp/Na__TrueVisionMcp__Tools__Vegetation__.py`, `Na__TrueVisionMcp__VegetationSums__.mjs`, `Na__TrueVisionMcp__Server__Main__.py`, plus matching painted-patch support added to ValeVision 3D's `Na__ValeVisionMcp__Tools__Vegetation__.py` and `Na__ValeVisionMcp__VegetationSums__.mjs`):
+  - Added `tv3d_vegetation_library`, `tv3d_vegetation_get`, and `tv3d_vegetation_edit` with full parity for library listing, palettes, paths, Brush Tool settings, and painted brush patches (reading shades/bounds/rules/counts, creating/editing/carving/deleting patches, and deterministic Node repopulation via TrueVision's own `PatchModel`, saving through `Na__Change__Sandbox` / `Na__Change__Real`).
+
+**Files**
+- New: `02__Src__AppModules/24__System__Vegetation/01__Core__Engine/Na__Vegetation__PatchModel__.js` 1.0.0, `02__Src__AppModules/24__System__Vegetation/20__System__Tools/Na__Vegetation__PatchOverlay__.js` 1.0.0.
+- Changed: `24__System__Vegetation/Na__Vegetation__AppConfig__.json` 1.5.5, `02__Core__Data/Na__Vegetation__SceneData__.js` 1.5.0-tv.1, `02__Core__Data/Na__Vegetation__History__.js` 1.1.0, `Na__Vegetation__.js`, `20__System__Tools/Na__Vegetation__ToolOverlay__.js` 1.3.1, `10__Ui__Panels/Na__Vegetation__PaletteEditor__.js` 1.4.0, `20__System__Tools/Na__Vegetation__PlantMenu__.js` 1.2.0-tv.1, `10__Ui__Panels/Na__Vegetation__AssetBrowser__.js` 1.5.4-tv.1, `10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` 1.3.1, `20__System__Tools/Na__Vegetation__BushTool__.js` 1.7.0-tv.1, `24__System__Vegetation/README__Vegetation__.md`, `22__System__SceneAssets/Na__SceneAssets__ChangesPanel__.js` 1.1.3-tv.1.
+- Service worker token: `2026-12-15-01` -> `2026-12-15-02` (`62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.26 -> 1.22.27).
+- Skills / MCP: `na-truevision3d-app-expert/mcp/Na__TrueVisionMcp__Tools__Vegetation__.py` (new), `Na__TrueVisionMcp__VegetationSums__.mjs` (new), `Na__TrueVisionMcp__Server__Main__.py`, `references/mcp-server-and-tools.md`; ValeVision MCP `Na__ValeVisionMcp__Tools__Vegetation__.py` and `Na__ValeVisionMcp__VegetationSums__.mjs`.
+
+**Tested**
+- `tv3d_check`: 31 changed files, syntax and JSON clean, `Na__Verify__Exports__.mjs` PASS (681 files), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` string false fail only).
+- `vv3d_json_columnify.py --write --touching` OK on TrueVision `Na__Vegetation__AppConfig__.json`.
+- Node `PatchModel` test against TrueVision's copy: unit disc area `3.135 m^2` (`0.22%` error, 344 cells), shade indexing verified.
+- End-to-end Python + Node MCP painted-patch tests across both ValeVision 3D MCP and TrueVision 3D MCP: identical results (`30` library assets, `Sage` and `Moss` shades, `12` plants before erase cutout -> `4` plants after `-1400 mm` cutout, `1` patch remaining after delete).
+- `Na__TrueVisionMcp__Server__Main__.py --check`: 75 tools registered cleanly; `Na__ValeVisionMcp__Server__Main__.py --check`: 69 tools registered cleanly.
+
+**Not tested**
+- Interactive browser check on TrueVision localhost 8090 / live GitHub Pages (uncommitted, not pushed; full visual/save/reload proof completed on ValeVision 3D v2.99.46's identical engine).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.34  -  15-Dec-2026
+### Dev Tools Menu Icons
+
+**What Adam asked for** (15-Dec-2026)
+- "Load graphic designer skill and make new graphics for dev menu items in TrueVision 3D & ValeVision 3D", then on the version: "Yes, bump both".
+
+**What changed**
+- Every Dev Tools row now has an icon in the Tools menu's own line style (stroke 34 per 1024, round caps and joins, ink `#172b3a`), shared with ValeVision 3D v2.99.48: Scene Inspector, Save Camera Settings, Orbit Max Zoom Radius, Default View FOVs, Navigation Modes, Project Lighting, Presentation Scenes, Floor Plans, Elevations, Cross Sections, North Direction, Assets, Projected Linework, Layout Editor and Cache & Storage.
+- Toggle Model Layers wears its Tools menu icon (`Icon__ToolsMenu__ViewModelLayers__.svg`), so one function keeps one picture.
+- The Tools menu's markup: each button holds `<img class="na-dropdown-menu__btn-icon">` and `<span class="na-dropdown-menu__btn-label">`; the two plain buttons (Scene Inspector, Save Camera Settings) take `na-dropdown-menu__button--has-submenu` for the flex row only.
+- **Files:**
+  - New: `01__AppAssets__TrueVision/UiIcons__MenuIcons__DevMenu/` (15 `Icon__DevMenu__<Name>__.svg` files, byte-identical to the skill's 20-Series copy; generator `09-vector-graphic-artist/10__SvgFiles__Converted/01__ProductionFiles/Icon__DevMenu__Set__.generator/gen.py` in the skills repo).
+  - Changed: `Index.html` (the 16 Dev Tools buttons). No JS, CSS or project data change.
+- Service worker token: unchanged (no module, export or import changed).
+
+**Tested**
+- `lint_svg.py --profile app-icon` on every icon: clean, but for the expected weight warning on Cross Sections (its section band is one 88 line, the poche convention).
+- Contact sheet at 256, 48 and 24 px and the Tools menu mock-up reviewed.
+- Adam's local server (8090): all 15 new icons load at 1024 natural width, the Dev Tools menu shows every row's icon, and the Floor Plans submenu still opens.
+
+**Not tested**
+- Phones; live GitHub Pages site (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.33  -  15-Dec-2026
+### Vegetation Brush Tool: Graphic Configuration Card, Radial Falloff, Photoshop-Style 3D Overlays and Shift + Middle Mouse Gestures
+
+**What Adam asked for** (15-Dec-2026)
+- After approving the ValeVision 3D v2.99.45 Brush Tool upgrade ("Thats significantly better, well done indeed! ensure MCP tooling has access to these parameters for ValeVision MCP / Then port all updates to TrueVision 3D").
+
+**What changed**
+- Ported in lockstep from ValeVision 3D v2.99.45:
+  - **Graphic Brush Configuration Widget** (`24__System__Vegetation/10__Ui__Panels/Na__Vegetation__BrushConfigWidget__.js` 0.0.1, `Na__Vegetation__Styles__Panels__.css` 1.2.0 -> 1.3.0): interactive top-down architectural brush preview on a real-scale metre grid with dynamic scale bar, diameter callout, radial cosine falloff fill, solid inner core ring, dashed outer edge, and deterministic sample plants sized from the active palette's `Asset__Size` and `PlantScale`; interactive cross-section falloff profile strip; live 3-cell metric strip (`Area`, `Falloff`, `Per stamp`); quick Size (`0.8 m` / `1.8 m` / `3.2 m` / `6.0 m`) and Edge (`Hard 0%` / `Soft 35%` / `Feather 75%`) preset chips; direct canvas drag scrubbing (safe in both docked and popped-out windows).
+  - **Radial Brush Falloff Maths** (`01__Core__Engine/Na__Vegetation__BrushModel__.js` 1.1.0 -> 1.2.0, `Na__Vegetation__AppConfig__.json` 1.5.3 -> 1.5.4): added `Vegetation__Brush__FalloffPercent` (default `35`) and brush UI/gesture tunables in `Vegetation__DevTools__Config` (keeping `LandscapeTree` and `ConiferTree` generators untouched). Added `Na__VegBrush__ClampFalloff`, `CoreRadiusMm`, `FalloffWeight`, `EffectiveAreaFactor`, `EffectiveWidthFactor`, `ExpectedCountPerStamp`, falloff-aware `SpotInDisc`, and `PreviewSpots`. Both painting and erasing respect falloff.
+  - **Photoshop-Style 3D Overlays and Live Middle-Mouse Gestures** (`20__System__Tools/Na__Vegetation__ToolHost__.js` 1.0.0 -> 1.1.0, `Na__Vegetation__ToolOverlay__.js` 1.2.0 -> 1.3.0, `Na__Vegetation__BushTool__.js` 1.5.2 -> 1.6.0, `02__AppData/Na__Hotkeys__3dModelTab__.json`): `Shift + Middle Mouse Button` drag or wheel adjusts brush area; `Ctrl + Shift + Middle Mouse Button` drag or wheel adjusts falloff (`0%..100%`) with live 3D ground-projected radial gradient, core/outer rings, cardinal ticks, diameter guide and floating navy HUD card (`228 px` wide with live mini falloff curve), leaving plain middle mouse free to orbit and plain wheel free to zoom.
+- **Files:**
+  - New: `02__Src__AppModules/24__System__Vegetation/10__Ui__Panels/Na__Vegetation__BrushConfigWidget__.js` 0.0.1.
+  - Changed: `24__System__Vegetation/Na__Vegetation__AppConfig__.json` 1.5.3 -> 1.5.4, `01__Core__Engine/Na__Vegetation__BrushModel__.js` 1.1.0 -> 1.2.0, `10__Ui__Panels/Na__Vegetation__Styles__Panels__.css` 1.2.0 -> 1.3.0, `20__System__Tools/Na__Vegetation__ToolHost__.js` 1.0.0 -> 1.1.0, `20__System__Tools/Na__Vegetation__ToolOverlay__.js` 1.2.0 -> 1.3.0, `20__System__Tools/Na__Vegetation__BushTool__.js` 1.5.2 -> 1.6.0, `24__System__Vegetation/README__Vegetation__.md`, `02__AppData/Na__Hotkeys__3dModelTab__.json`, `62__Feature__AppInstallability/TrueVision__Pwa__ServiceWorker__Logic__.js` 1.22.25 -> 1.22.26.
+- Service worker token: bumped `2026-12-14-05 -> 2026-12-15-01` (new `Na__Vegetation__BrushConfigWidget__.js` module and new `Na__Vegetation__BrushModel__.js` exports).
+
+**Tested**
+- `vv3d_json_columnify.py --write --touching` OK on `Na__Vegetation__AppConfig__.json`.
+- `tv3d_check` (`tests: "ModelTabKeys"`): 10 changed files clean, `Na__Verify__Exports__.mjs` (677 files PASS), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` string false positive only), `Na__Test__ModelTabKeys__.test.mjs` PASS.
+- Node unit check on TrueVision `Na__Vegetation__BrushModel__.js` falloff maths (`EffectiveAreaFactor`, `EffectiveWidthFactor`, `PreviewSpots`) PASS.
+- Headless Edge sandbox (`TV05__TheDemoHouse`, GPU): verified `Shift + MMB` drag, `Ctrl + Shift + MMB` drag, `Shift + Wheel` and `Ctrl + Shift + Wheel` adjust radius/falloff (`900 -> 1425 -> 1600 mm`, `35% -> 71% -> 66%`) with zero camera movement, and visually verified screenshot showing the Graphic Brush Configuration Card and 3D radial falloff overlay with floating HUD.
+
+**Not tested**
+- Physical mouse wheel hardware / trackpad feel; live GitHub Pages site (uncommitted, not pushed).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.32  -  15-Dec-2026
+### Twelve Landscape Tree and Conifer Assets (Silver Birch, Oak, Pine, Spruce at Young, Semi-Mature and Mature Ages)
+
+**What Adam asked for** (15-Dec-2026)
+- Requested Silver Birch, Oak, Pine, and Spruce across three ages (Young, Semi-Mature, Mature) in the established architectural pen-and-ink vegetation style, at estate-scale heights, added in lockstep across both ValeVision 3D and TrueVision 3D.
+
+**What changed**
+- Ported in lockstep with ValeVision 3D v2.99.47:
+  - Added twelve new tree recipes under `53__Vegetation__AssetLibrary/07__VegetationElements/` (`Placement__DefaultWeight: 0`, total library now 30 assets):
+    - **Trees (`07_00xx`):** `VVL_07_0031..0033` Silver Birch (Young `2.1 x 4.5 m`, Semi-Mature `4.1 x 8.2 m`, Mature `6.6 x 13.0 m`) and `VVL_07_0041..0043` Oak (Young `2.95 x 4.5 m`, Semi-Mature `7.1 x 8.5 m`, Mature `13.4 x 13.8 m`).
+    - **Conifers (`07_05xx`):** `VVL_07_0501..0503` Pine (Young `2.8 x 4.5 m`, Semi-Mature `5.8 x 8.5 m`, Mature `9.4 x 14.0 m`) and `VVL_07_0511..0513` Spruce (Young `2.0 x 4.2 m`, Semi-Mature `3.8 x 8.5 m`, Mature `5.8 x 14.5 m`).
+  - `02__Src__AppModules/24__System__Vegetation/01__Core__Engine/Na__Vegetation__BushBuilder__.js` (`1.3.1 -> 1.4.0`): added `LandscapeTree` v1 (Silver Birch and English Oak), `ConiferTree` v1 (Scots Pine and Norway Spruce), and `FillOrientedPolar`; `Assemble` preserves optional mass `polar`/`noCusps` and wood `barkStyle`/`barkSeed` only when present.
+  - `02__Src__AppModules/24__System__Vegetation/01__Core__Engine/Na__Vegetation__Contour__.js` (`1.3.2 -> 1.3.3`): optional horizontal papery birch lenticel ticks on trunks carrying `barkStyle === 'birch'`.
+  - `02__Src__AppModules/24__System__Vegetation/Na__Vegetation__AppConfig__.json` (`1.5.2 -> 1.5.3`): registered `LandscapeTree` v1 and `ConiferTree` v1.
+  - `53__Vegetation__AssetLibrary/VegetationLibrary__Schema__AssetData__1.0.0__.json`, `Na__Vegetation__BuildUtil__Library__.py` (`1.2.0 -> 1.3.0`), `VegetationLibrary__Index__.json` (rebuilt, 30 assets), and `24__System__Vegetation/README__Vegetation__.md`.
+
+**Tested**
+- `Na__Vegetation__BuildUtil__Library__.py validate` and `index --check`: 30 assets, 0 errors, 0 warnings, index current.
+- `tv3d_check`: syntax and JSON clean, `Na__Verify__Exports__.mjs` (676 files PASS), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` string false positive only).
+- Deterministic engine hash: all 18 earlier TrueVision assets bit-for-bit unchanged (`5207d9a69e5faea83fcd1fa872bbb9a3`); all 12 new assets bit-for-bit identical to ValeVision 3D (`19bfe1e7820465b3d7fa01816c51bdf7`).
+
+**Not tested**
+- Live WebGL render inside TrueVision 3D browser UI, Layout Editor sheet plants pass, and live site (uncommitted).
+
+# ---------------------------------------------------------
+## TrueVision3D v2.190.31  -  15-Dec-2026
+### Scene Inspector Opens Popped Out in Its Own Window by Default
+
+**What Adam asked for** (15-Dec-2026)
+- After testing the docked Scene Inspector and noting it stays pinned on the right rather than dragging freely: "Make the popout menu the default for both ValeVision and TrueVison 3d".
+
+**What changed**
+- `02__Src__AppModules/70__System__DevTools/Na__DevTools__PopOutWindow__.js` (`0.0.2 -> 0.0.3`): ported ValeVision 3D's optional `defaultPoppedOut` parameter on `Na__DevWin__GetPreference(key, defaultPoppedOut)` so a panel can default to popped out on first use (when no choice is saved in `localStorage`) while still remembering Dock (`'false'`) once pressed. Existing callers without a second argument keep their docked default. Also updated `Na__DevWin__PrepareDocument` (in both TrueVision 3D and ValeVision 3D) to copy `meta[name="theme-color"]` and `meta[name="color-scheme"]` into the popped-out window's `<head>`, keeping the PWA window title bar in the app's navy (`#172b3a`) instead of falling back to black.
+- `02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Shell__.js` (`0.0.2 -> 0.0.3`): `Na__SiShell__Open()` now passes `true` to `Na__DevWin__GetPreference(Na__SiShell__WINDOW_KEY, true)`. A browser pop-up blocker refusal still falls back to docked with the existing toast.
+- Mirrored in ValeVision 3D (`02__Src__AppModules/72__System__SceneInspector/Na__SceneInspector__Shell__.js` `0.0.2 -> 0.0.3`, using ValeVision 3D's `Na__DevTools__PopOutWindow__.js` `0.0.3`).
+- Service worker token: unchanged (no export list changes; backwards-compatible optional parameter).
+
+**Tested**
+- `tv3d_check`: 2 changed files clean, `Na__Verify__Exports__.mjs` (676 files PASS), `Na__Verify__ModuleGraph__.mjs` clean (known `SceneEditor.js` string false positive only).
+- Sandbox (`TV05`, cleared `PoppedOut` preference): clicking Scene Inspector in Dev Tools opened straight into the popped-out window with all stylesheets and all three panes rendered; clicking Dock docked it and saved `'false'`; closing and reopening remembered docked.
+- Node unit check on `Na__DevWin__GetPreference` in both TrueVision 3D and ValeVision 3D.
+
+**Not tested**
+- Live GitHub Pages site or ValeVision 3D live server (uncommitted).
+
+# ---------------------------------------------------------
 ## TrueVision3D v2.190.30  -  14-Dec-2026
 ### Walk Mode BVH Acceleration, Collision Fixes, Soft-Start Acceleration, and 20% Slower Touring Speeds
 

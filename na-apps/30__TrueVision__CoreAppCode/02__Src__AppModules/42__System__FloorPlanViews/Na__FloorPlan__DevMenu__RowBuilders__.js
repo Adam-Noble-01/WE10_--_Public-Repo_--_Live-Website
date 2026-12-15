@@ -230,7 +230,10 @@
             onNameTyped(next);
         });
 
-        const refresh = () => { if (document.activeElement !== input) input.value = plan.FloorPlan__Name; };
+        const refresh = () => {
+            const activeDoc = input.ownerDocument || document;
+            if (activeDoc.activeElement !== input) input.value = plan.FloorPlan__Name;
+        };
         return { input, refresh };
     }
     // ------------------------------------------------------------

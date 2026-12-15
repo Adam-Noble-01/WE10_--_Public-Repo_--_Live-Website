@@ -34,6 +34,12 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.0.3 (TrueVision3D v2.190.38)
+// - Supports hosted mounting inside the Camera Tools pop-out window
+//   (params.container, params.getHostDocument, returns { refresh, refreshDisplay })
+//   and uses Na__PresentationMode__DevMenu__Confirm routed to hostDocument
+//   instead of window.confirm.
+//
 // 14-Dec-2026 - Version 1.0.2 (TrueVision3D v2.190.27)
 // - The stats line adds how many items are hidden behind a floor and how
 //   many a section cut takes away (shown only when the engine reports them).
@@ -82,6 +88,7 @@
         Na__CfApi__MergeAndSaveKeys,
         Na__CfApi__DeleteProjectKeys
     } from '../80__CloudflareIntegration/Na__CloudflareIntegration__ApiClient__.js';
+    import { Na__PresentationMode__DevMenu__Confirm } from '../21__System__PresentationMode/Na__PresentationMode__DevMenu__Modal__.js';
     // ------------------------------------------------------------
 
 // endregion -------------------------------------------------------------------
@@ -235,7 +242,7 @@
 
     // FUNCTION | Save Cull Distance to R2 Project Data (Localhost Only)
     // ------------------------------------------------------------
-    async function Na__AssetCullDistance__SaveToProject(mmValue, camera, elements, showToast) {
+    async function Na__AssetCullDistance__SaveToProject(mmValue, camera, elements, showToast, getHostDocument) {
         if (!Number.isFinite(mmValue) || mmValue <= 0) {
             if (showToast) showToast('Enter a positive cull distance in mm before saving.', true);
             return;
@@ -247,7 +254,15 @@
             return;
         }
 
-        const confirmed = window.confirm(`Save asset cull distance ${Math.round(mmValue).toLocaleString()} mm to R2? This overwrites any existing override.`);
+        const hostDocument = typeof getHostDocument === 'function' ? getHostDocument() : document;
+        const confirmed = await Na__PresentationMode__DevMenu__Confirm({
+            title        : 'Save Asset Cull Distance?',
+            message      : `Save asset cull distance ${Math.round(mmValue).toLocaleString()} mm to R2? This overwrites any existing override for this project.`,
+            confirmLabel : 'Save',
+            cancelLabel  : 'Cancel',
+            isCommit     : true,
+            hostDocument : hostDocument
+        });
         if (!confirmed) return;
 
         const result = await Na__CfApi__MergeAndSaveKeys({
@@ -302,35 +317,40 @@
         const {
             camera,                                                          // <-- Active main camera (for immediate re-cull)
             defaultCullDistanceMm,                                           // <-- AppConfig cull distance (mm)
-            showToast                                                        // <-- Toast callback
+            showToast,                                                       // <-- Toast callback
+            container,                                                       // <-- Optional hosted container (Camera Tools window)
+            getHostDocument                                                  // <-- Optional popup document provider
         } = params || {};
 
-        if (!Na__DevGate__IsAuthoringEnabled()) return;                   // <-- Hide on production
+        if (!Na__DevGate__IsAuthoringEnabled()) return null;                 // <-- Hide on production
 
-        const section    = document.getElementById(Na__AssetCullDistance__SectionId);
-        const currentEl  = document.getElementById(Na__AssetCullDistance__CurrentId);
-        const sourceEl   = document.getElementById(Na__AssetCullDistance__SourceId);
-        const statsEl    = document.getElementById(Na__AssetCullDistance__StatsId);
-        const inputEl    = document.getElementById(Na__AssetCullDistance__InputId);
-        const applyBtn   = document.getElementById(Na__AssetCullDistance__ApplyBtnId);
-        const saveBtn    = document.getElementById(Na__AssetCullDistance__SaveBtnId);
-        const clearBtn   = document.getElementById(Na__AssetCullDistance__ClearBtnId);
-        const hostToggle = document.getElementById(Na__AssetCullDistance__HostToggleId);
+        const findEl = (id) => (container ? container.querySelector('#' + id) : document.getElementById(id));
 
-        if (!inputEl || !applyBtn || !saveBtn || !clearBtn) return;          // <-- Required inline controls absent
+        const section    = container || document.getElementById(Na__AssetCullDistance__SectionId);
+        const currentEl  = findEl(Na__AssetCullDistance__CurrentId);
+        const sourceEl   = findEl(Na__AssetCullDistance__SourceId);
+        const statsEl    = findEl(Na__AssetCullDistance__StatsId);
+        const inputEl    = findEl(Na__AssetCullDistance__InputId);
+        const applyBtn   = findEl(Na__AssetCullDistance__ApplyBtnId);
+        const saveBtn    = findEl(Na__AssetCullDistance__SaveBtnId);
+        const clearBtn   = findEl(Na__AssetCullDistance__ClearBtnId);
+        const hostToggle = container ? null : document.getElementById(Na__AssetCullDistance__HostToggleId);
+
+        if (!inputEl || !applyBtn || !saveBtn || !clearBtn) return null;     // <-- Required inline controls absent
 
         const elements = { currentEl, sourceEl, statsEl };
 
         if (section) section.style.display = '';                             // <-- Reveal the localhost-only section
 
-        // The host panel's own toggle handler is owned by the Orbit Max
-        // Distance module. Refreshing on every click of it - open or close -
-        // keeps this section current without depending on listener order.
+        const refreshDisplay = () => Na__AssetCullDistance__RefreshDisplay(elements);
+        const refresh = () => {
+            Na__AssetCullDistance__SyncInputFromEngine(inputEl);
+            Na__AssetCullDistance__RefreshDisplay(elements);
+        };
+
+        // Legacy inline dropdown fallback
         if (hostToggle) {
-            hostToggle.addEventListener('click', () => {
-                Na__AssetCullDistance__SyncInputFromEngine(inputEl);
-                Na__AssetCullDistance__RefreshDisplay(elements);
-            });
+            hostToggle.addEventListener('click', refresh);
         }
 
         inputEl.addEventListener('input', () => {
@@ -341,13 +361,9 @@
         // before the cull registry exists, so the counts only become real once
         // the scene is up. The scene-ready broadcast is the first point at
         // which both the project override and the registry are in place.
-        window.addEventListener('na-app-scene-ready', () => {
-            Na__AssetCullDistance__SyncInputFromEngine(inputEl);
-            Na__AssetCullDistance__RefreshDisplay(elements);
-        });
+        window.addEventListener('na-app-scene-ready', refresh);
 
-        Na__AssetCullDistance__SyncInputFromEngine(inputEl);
-        Na__AssetCullDistance__RefreshDisplay(elements);
+        refresh();
 
         applyBtn.addEventListener('click', () => {
             const mmValue = parseFloat(inputEl.value);
@@ -356,12 +372,14 @@
 
         saveBtn.addEventListener('click', () => {
             const mmValue = parseFloat(inputEl.value);
-            Na__AssetCullDistance__SaveToProject(mmValue, camera, elements, showToast);
+            void Na__AssetCullDistance__SaveToProject(mmValue, camera, elements, showToast, getHostDocument);
         });
 
         clearBtn.addEventListener('click', () => {
-            Na__AssetCullDistance__ClearFromProject(camera, elements, inputEl, defaultCullDistanceMm, showToast);
+            void Na__AssetCullDistance__ClearFromProject(camera, elements, inputEl, defaultCullDistanceMm, showToast);
         });
+
+        return { refresh, refreshDisplay };
     }
     // ------------------------------------------------------------
 

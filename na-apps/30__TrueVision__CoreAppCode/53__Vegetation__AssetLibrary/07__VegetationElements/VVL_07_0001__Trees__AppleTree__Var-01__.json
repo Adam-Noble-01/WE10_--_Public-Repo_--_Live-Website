@@ -41,6 +41,7 @@
     },
 
     "Asset__Catalogue": {
+        "Catalogue__Category"      : "Trees",
         "Catalogue__Keywords"      : ["tree", "fruit", "apple", "orchard", "deciduous", "spreading", "border", "background"],
         "Catalogue__Season"        : "Autumn",
         "Catalogue__BotanicalName" : "Malus domestica"

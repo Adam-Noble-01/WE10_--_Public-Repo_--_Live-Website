@@ -39,6 +39,16 @@
 // are fullscreen-quad passes that read from the colour RT; they must NOT
 // interfere with the depth buffer state between passes.
 //
+// -----------------------------------------------------------------------------
+//
+// DEVELOPMENT LOG:
+// 15-Dec-2026 - TrueVision3D v2.190.46 (with ValeVision3D v2.99.60)
+// - Supports per-root AO depth bypass (userData.Na__AoBypass__SkipDepth): when a
+//   visible scene child asks to bypass ambient occlusion while still masking
+//   profile lines in the normal pass (e.g. Vegetation Shadows off at < 50%
+//   transparency), captures a lightweight building-only depth texture for SSAO
+//   while leaving profile lines and fog untouched.
+//
 // =============================================================================
 
 
@@ -55,6 +65,7 @@
     import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
     import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
     import { Na__RenderEffect__ProfileLines__Create } from './Na__RenderEffect__ProfileLines__.js';
+    import { Na__SectionClipping__GetClipList } from './Na__RenderEffect__SectionClipping__State.js';
     // ------------------------------------------------------------
 
     // MODULE IMPORTS | Ambient Occlusion Effect
@@ -169,18 +180,81 @@
         // DEPTH SOURCE | Use normal-pass depth when available, fall back to dedicated pre-pass
         const depthTexture = profileLinesDepthTexture || depthPrePassTarget.depthTexture;
         const needsSeparateDepthPrePass = !profileLinesDepthTexture;       // <-- Only render the extra depth pass when profile lines are off
+        const aoDepthMaterial = new THREE.MeshBasicMaterial({
+            colorWrite : false,
+            side       : THREE.DoubleSide
+        });
+        let lastAoCamera = camera;
+
+        // Visible direct scene children asking to bypass AO depth capture
+        function findAoBypassRoots() {
+            const list = [];
+            for (let i = 0; i < scene.children.length; i++) {
+                const child = scene.children[i];
+                if (child && child.visible && child.userData && child.userData.Na__AoBypass__SkipDepth === true) {
+                    list.push(child);
+                }
+            }
+            return list;
+        }
+
+        // Render lightweight depth-only pass excluding AO-bypassing roots (SSAO only)
+        function renderAoCleanDepth(activeCamera, targetW, targetH, skipRoots) {
+            if (depthPrePassTarget.width !== targetW || depthPrePassTarget.height !== targetH) {
+                depthPrePassTarget.setSize(targetW, targetH);
+            }
+            const hidden = [];
+            const hide = (obj) => {
+                if (obj && obj.visible) {
+                    obj.visible = false;
+                    hidden.push(obj);
+                }
+            };
+            const savedOverride    = scene.overrideMaterial;
+            const savedBackground  = scene.background;
+            const savedShadowAuto  = renderer.shadowMap.autoUpdate;
+            const savedTarget      = renderer.getRenderTarget();
+            const layer1WasEnabled = activeCamera.layers.isEnabled(1);
+            try {
+                skipRoots.forEach(hide);
+                scene.traverse((obj) => {
+                    if (obj.isLine2 || obj.isLineSegments2) hide(obj);
+                });
+                aoDepthMaterial.clippingPlanes = Na__SectionClipping__GetClipList();
+                activeCamera.layers.disable(1);
+                renderer.shadowMap.autoUpdate = false;
+                scene.background       = null;
+                scene.overrideMaterial = aoDepthMaterial;
+                renderer.setRenderTarget(depthPrePassTarget);
+                renderer.clear(false, true, false);
+                renderer.render(scene, activeCamera);
+            } finally {
+                scene.overrideMaterial        = savedOverride;
+                scene.background              = savedBackground;
+                renderer.shadowMap.autoUpdate = savedShadowAuto;
+                renderer.setRenderTarget(savedTarget);
+                if (layer1WasEnabled) activeCamera.layers.enable(1);
+                for (let i = hidden.length - 1; i >= 0; i--) hidden[i].visible = true;
+            }
+        }
 
         // Depth pre-pass render function — called from the render loop.
         // When profile lines are active, the normal pass already populates an
         // equivalent depth texture, so this becomes a no-op (saving a full scene render).
         function renderDepthPrePass() {
             if (!needsSeparateDepthPrePass) return;                        // <-- Normal pass depth is shared; skip redundant render
+            const skipRoots = findAoBypassRoots();
+            skipRoots.forEach((obj) => { obj.visible = false; });
             camera.layers.disable(1);                                      // <-- Exclude AO-exempt meshes from depth capture
-            renderer.setRenderTarget(depthPrePassTarget);
-            renderer.clear();
-            renderer.render(scene, camera);
-            renderer.setRenderTarget(null);
-            camera.layers.enable(1);                                       // <-- Restore layer 1 visibility for main render
+            try {
+                renderer.setRenderTarget(depthPrePassTarget);
+                renderer.clear();
+                renderer.render(scene, camera);
+                renderer.setRenderTarget(null);
+            } finally {
+                camera.layers.enable(1);                                   // <-- Restore layer 1 visibility for main render
+                skipRoots.forEach((obj) => { obj.visible = true; });
+            }
         }
 
         function setDepthPrePassSize(w, h) {
@@ -211,10 +285,32 @@
         if (aoEnabled) {
             const aoState = Na__RenderEffect__AmbientOcclusion__Create(camera, aoConfig, depthTexture);
 
+            const originalAoRender = aoState.pass.render;
+            aoState.pass.render = function (passRenderer, writeBuffer, readBuffer, deltaTime, maskActive) {
+                const skipRoots = findAoBypassRoots();
+                const needsCleanDepth = skipRoots.length > 0 && (
+                    (profileLinesDepthTexture && profileLinesRuntimeEnabled && skipRoots.some((obj) => obj.userData.Na__AoBypass__InNormalDepth !== false))
+                    || (profileLinesDepthTexture && !profileLinesRuntimeEnabled)
+                );
+                if (needsCleanDepth) {
+                    const activeCam = lastAoCamera || camera;
+                    const targetW   = (readBuffer && readBuffer.width)  || depthPrePassTarget.width;
+                    const targetH   = (readBuffer && readBuffer.height) || depthPrePassTarget.height;
+                    renderAoCleanDepth(activeCam, targetW, targetH, skipRoots);
+                    aoState.pass.uniforms['tDepth'].value = depthPrePassTarget.depthTexture;
+                } else {
+                    aoState.pass.uniforms['tDepth'].value = depthTexture;
+                }
+                originalAoRender.call(aoState.pass, passRenderer, writeBuffer, readBuffer, deltaTime, maskActive);
+            };
+
             composer.addPass(aoState.pass);      // SSAO
             composer.addPass(aoState.blurPass);   // AO Blur
 
-            updateAoUniforms = aoState.updateUniforms;
+            updateAoUniforms = (cam) => {
+                if (cam) lastAoCamera = cam;
+                aoState.updateUniforms(cam);
+            };
             setAoSize        = aoState.setSize;
             disableAo        = aoState.disable;
             enableAo         = aoState.enable;

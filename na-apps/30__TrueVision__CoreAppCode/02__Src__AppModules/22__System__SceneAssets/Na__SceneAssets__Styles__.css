@@ -27,6 +27,25 @@
  * -----------------------------------------------------------------------------
  *
  * DEVELOPMENT LOG:
+ * 15-Dec-2026 - Version 1.4.1-tv.1 (TrueVision3D v2.190.47, ValeVision3D v2.99.60)
+ * - Increased .na-scene-twin__tabs--header max-width from 980 px to 1080 px so the
+ *   Vegetation header bar including Visual Settings breathes comfortably.
+ *
+ * 15-Dec-2026 - Version 1.4.0-tv.1 (TrueVision3D v2.190.47)
+ * - Left-pane browser tab bar (.na-scene-twin__browser-tabs, __browser-tab,
+ *   __browser-tab-count) in the Vale Navy segmented tab language so Asset
+ *   Browser and Palette Browser share the left pane cleanly.
+ *
+ * 15-Dec-2026 - Version 1.3.0-tv.1 (TrueVision3D v2.190.44, ValeVision3D v2.99.52)
+ * - High-visibility top-bar tool switcher (.na-scene-twin__tabs--header) with
+ *   recessed tray, crisp bordered available buttons, bold Vale Navy active
+ *   state with inverted icons and count badges, larger click targets and
+ *   grouping divider, plus matching high-contrast docked/narrow tabs.
+ *
+ * 15-Dec-2026 - Version 1.2.0-tv.1 (TrueVision3D v2.190.34, ValeVision3D v2.99.43)
+ * - Twin-panel Browser / Configurations layout (.na-scene-twin), draggable
+ *   split divider, pop-out/dock header controls and narrow docked fallback.
+ *
  * 26-Nov-2026 - Version 1.1.1-tv.1 (TrueVision3D v2.189.8)
  * - The (i) info icon and its delayed hover tooltip, from ValeVision 3D v2.99.3.
  *
@@ -428,6 +447,439 @@
         opacity                            : 1;
         visibility                         : visible;
         transition                         : opacity 0.12s ease 0.35s, visibility 0s linear 0.35s;   /* <-- A short hover delay, so passing over it shows nothing */
+    }
+
+/* endregion ------------------------------------------------------------------- */
+
+
+/* -----------------------------------------------------------------------------
+ * REGION | Twin-Panel Browser / Configurations Layout (Na__SceneAssets__TwinWindow__.js)
+ * ----------------------------------------------------------------------------- */
+
+    .na-veg-panel__scroll.na-scene-twin-host {
+        display                            : flex;
+        flex-direction                     : column;
+        padding                            : 0;
+        overflow                           : hidden;
+    }
+
+    .na-scene-twin {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        display                            : flex;
+        flex-direction                     : row;
+        overflow                           : hidden;
+    }
+
+    .na-scene-twin.is-resizing {
+        user-select                        : none;
+        cursor                             : col-resize;
+    }
+
+    .na-scene-twin__browser {
+        flex                               : 0 0 var(--na-twin-browser-w, 54%);
+        min-width                          : 240px;
+        min-height                         : 0;
+        display                            : flex;
+        flex-direction                     : column;
+        background                         : #ffffff;
+        overflow                           : hidden;
+    }
+
+    .na-scene-twin__pane-head {
+        flex                               : 0 0 auto;
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : space-between;
+        gap                                : 8px;
+        min-height                         : 36px;
+        padding                            : 6px 12px;
+        border-bottom                      : 1px solid var(--na-veg-rule, rgba(23, 43, 58, 0.12));
+        background                         : #f7f9fb;
+    }
+
+    .na-scene-twin__pane-head--tabbed {
+        flex-wrap                          : wrap;
+        row-gap                            : 6px;
+        padding                            : 6px 10px;
+    }
+
+    .na-scene-twin__pane-title-wrap {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 8px;
+        min-width                          : 0;
+        flex                               : 1 1 auto;
+    }
+
+    .na-scene-twin__pane-title {
+        font-size                          : 12px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.04em;
+        text-transform                     : uppercase;
+        color                              : var(--na-veg-ink, #172b3a);
+    }
+
+    /* LEFT PANE BROWSER TABS | Asset Browser | Palette Browser */
+    .na-scene-twin__browser-tabs {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 3px;
+        padding                            : 3px;
+        border                             : 1px solid rgba(23, 43, 58, 0.14);
+        border-radius                      : 8px;
+        background                         : #e9eff5;
+    }
+
+    .na-scene-twin__browser-tab {
+        display                            : inline-flex;
+        align-items                        : center;
+        gap                                : 6px;
+        min-height                         : 27px;
+        padding                            : 4px 10px;
+        border                             : 1px solid transparent;
+        border-radius                      : 6px;
+        background                         : transparent;
+        color                              : var(--na-veg-ink, #172b3a);
+        font                               : inherit;
+        font-size                          : 12px;
+        font-weight                        : 600;
+        line-height                        : 1.2;
+        white-space                        : nowrap;
+        cursor                             : pointer;
+        transition                         : background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .na-scene-twin__browser-tab:hover {
+        background                         : rgba(255, 255, 255, 0.72);
+        border-color                       : rgba(23, 43, 58, 0.16);
+    }
+
+    .na-scene-twin__browser-tab:focus-visible {
+        outline                            : 2px solid #1a7fc4;
+        outline-offset                     : 1px;
+    }
+
+    .na-scene-twin__browser-tab--active,
+    .na-scene-twin__browser-tab--active:hover {
+        border-color                       : var(--na-veg-ink, #172b3a);
+        background                         : var(--na-veg-ink, #172b3a);
+        color                              : #ffffff;
+        font-weight                        : 700;
+        box-shadow                         : 0 1px 4px rgba(23, 43, 58, 0.24);
+    }
+
+    .na-scene-twin__browser-tab-count {
+        display                            : inline-block;
+        min-width                          : 18px;
+        padding                            : 1px 5px;
+        border-radius                      : 9px;
+        background                         : rgba(23, 43, 58, 0.10);
+        color                              : var(--na-veg-ink, #172b3a);
+        font-size                          : 10.5px;
+        font-weight                        : 600;
+        font-variant-numeric               : tabular-nums;
+        line-height                        : 14px;
+        text-align                         : center;
+    }
+
+    .na-scene-twin__browser-tab-count[hidden] {
+        display                            : none;
+    }
+
+    .na-scene-twin__browser-tab--active .na-scene-twin__browser-tab-count {
+        background                         : rgba(255, 255, 255, 0.22);
+        color                              : #ffffff;
+    }
+
+    .na-scene-twin__pane-count {
+        font-size                          : 11px;
+        color                              : var(--na-veg-muted, #5c6b78);
+        font-variant-numeric               : tabular-nums;
+        white-space                        : nowrap;
+    }
+
+    .na-scene-twin__pane-actions {
+        display                            : flex;
+        align-items                        : center;
+        gap                                : 6px;
+        flex                               : 0 0 auto;
+    }
+
+    .na-scene-twin__browser-bar {
+        flex                               : 0 0 auto;
+        padding                            : 8px 12px 6px;
+        border-bottom                      : 1px solid var(--na-veg-rule, rgba(23, 43, 58, 0.12));
+        background                         : #ffffff;
+    }
+
+    .na-scene-twin__browser-scroll {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        padding                            : 10px 12px 14px;
+        overflow-y                         : auto;
+        scrollbar-width                    : thin;
+        background                         : #fafbfc;
+    }
+
+    /* DRAGGABLE SPLIT DIVIDER | Same tactile feel as Scene Inspector */
+    .na-scene-twin__split {
+        position                           : relative;
+        flex                               : 0 0 6px;
+        cursor                             : col-resize;
+        background                         : #f5f7f9;
+        z-index                            : 2;
+    }
+
+    .na-scene-twin__split::before {
+        content                            : '';
+        position                           : absolute;
+        top                                : 0;
+        bottom                             : 0;
+        left                               : 2px;
+        width                              : 1px;
+        background                         : rgba(23, 43, 58, 0.14);
+        transition                         : background 0.12s ease, width 0.12s ease;
+    }
+
+    .na-scene-twin__split:hover::before,
+    .na-scene-twin.is-resizing .na-scene-twin__split::before {
+        left                               : 2px;
+        width                              : 2px;
+        background                         : #1a7fc4;
+    }
+
+    .na-scene-twin__config {
+        flex                               : 1 1 0;
+        min-width                          : 280px;
+        min-height                         : 0;
+        display                            : flex;
+        flex-direction                     : column;
+        background                         : #f5f7f9;
+        overflow                           : hidden;
+    }
+
+    .na-scene-twin__tabs {
+        flex                               : 0 0 auto;
+        display                            : flex;
+        flex-wrap                          : wrap;
+        align-items                        : center;
+        gap                                : 5px;
+        padding                            : 6px 8px;
+        border-bottom                      : 1px solid var(--na-veg-rule, rgba(23, 43, 58, 0.12));
+        background                         : #eef3f7;
+    }
+
+    .na-scene-twin__tabs--header {
+        flex                               : 1 1 auto;
+        flex-wrap                          : nowrap;
+        align-items                        : stretch;
+        justify-content                    : center;
+        gap                                : 6px;
+        width                              : 100%;
+        max-width                          : 1080px;
+        padding                            : 4px;
+        border                             : 1px solid rgba(23, 43, 58, 0.14);
+        border-radius                      : 10px;
+        background                         : #e9eff5;
+    }
+
+    .na-scene-twin__tab-divider {
+        flex                               : 0 0 1px;
+        align-self                         : stretch;
+        margin                             : 4px 3px;
+        background                         : rgba(23, 43, 58, 0.20);
+    }
+
+    .na-scene-twin__tab {
+        display                            : inline-flex;
+        align-items                        : center;
+        justify-content                    : center;
+        gap                                : 6px;
+        min-height                         : 32px;
+        padding                            : 5px 10px;
+        border                             : 1px solid rgba(23, 43, 58, 0.16);
+        border-radius                      : 7px;
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink, #172b3a);
+        font                               : inherit;
+        font-size                          : 12px;
+        font-weight                        : 600;
+        line-height                        : 1.2;
+        white-space                        : nowrap;
+        cursor                             : pointer;
+        box-shadow                         : 0 1px 1px rgba(23, 43, 58, 0.05);
+        transition                         : background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .na-scene-twin__tabs--header .na-scene-twin__tab {
+        flex                               : 1 1 0;
+        min-width                          : max-content;
+        min-height                         : 36px;
+        padding                            : 7px 14px;
+        gap                                : 7px;
+        font-size                          : 13px;
+    }
+
+    .na-scene-twin__tab:hover {
+        background                         : #f1f6fb;
+        border-color                       : rgba(23, 43, 58, 0.40);
+        color                              : var(--na-veg-ink, #172b3a);
+        box-shadow                         : 0 1px 3px rgba(23, 43, 58, 0.12);
+    }
+
+    .na-scene-twin__tab:focus-visible {
+        outline                            : 2px solid #1a7fc4;
+        outline-offset                     : 2px;
+    }
+
+    .na-scene-twin__tab--active,
+    .na-scene-twin__tab--active:hover {
+        border-color                       : var(--na-veg-ink, #172b3a);
+        background                         : var(--na-veg-ink, #172b3a);
+        color                              : #ffffff;
+        font-weight                        : 700;
+        box-shadow                         : 0 2px 6px rgba(23, 43, 58, 0.28);
+    }
+
+    .na-scene-twin__tab-icon {
+        flex                               : 0 0 auto;
+        width                              : 17px;
+        height                             : 17px;
+        object-fit                         : contain;
+        opacity                            : 0.90;
+    }
+
+    .na-scene-twin__tabs--header .na-scene-twin__tab-icon {
+        width                              : 19px;
+        height                             : 19px;
+    }
+
+    .na-scene-twin__tab--active .na-scene-twin__tab-icon {
+        opacity                            : 1;
+        filter                             : brightness(0) invert(1);
+    }
+
+    .na-scene-twin__tab--active .na-scene-count {
+        background                         : #ffffff;
+        color                              : var(--na-veg-ink, #172b3a);
+    }
+
+    .na-scene-twin__tab--narrow-only {
+        display                            : none;
+    }
+
+    .na-scene-twin__config-scroll {
+        flex                               : 1 1 auto;
+        min-height                         : 0;
+        padding                            : 12px 14px 16px;
+        overflow-y                         : auto;
+        scrollbar-width                    : thin;
+    }
+
+    /* GROUPED CONFIG CARDS | Clean white cards inside the cool-grey Configurations pane */
+    .na-scene-card-group {
+        margin                             : 0 0 10px;
+        padding                            : 10px 12px;
+        border                             : 1px solid rgba(23, 43, 58, 0.10);
+        border-radius                      : 8px;
+        background                         : #ffffff;
+    }
+
+    .na-scene-card-group:last-child {
+        margin-bottom                      : 0;
+    }
+
+    .na-scene-card-group__title {
+        margin                             : 0 0 8px;
+        color                              : var(--na-veg-muted, #5c6b78);
+        font-size                          : 11px;
+        font-weight                        : 700;
+        letter-spacing                     : 0.05em;
+        text-transform                     : uppercase;
+    }
+
+    /* LOADING PLACEHOLDER | Shown briefly while synchronous pop-out awaits library */
+    .na-scene-twin__loading {
+        display                            : flex;
+        align-items                        : center;
+        justify-content                    : center;
+        flex                               : 1 1 auto;
+        padding                            : 24px;
+        color                              : var(--na-veg-muted, #5c6b78);
+        font-size                          : 13px;
+    }
+
+    /* DOCKED OR NARROW FALLBACK | Single column with Assets tab at top */
+    .na-scene-twin--narrow {
+        flex-direction                     : column;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__split {
+        display                            : none;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__tab--narrow-only {
+        display                            : inline-flex;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__config {
+        order                              : 1;
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__browser {
+        display                            : none;
+        order                              : 2;
+        flex                               : 1 1 auto;
+        min-width                          : 0;
+    }
+
+    .na-scene-twin--narrow.na-scene-twin--narrow-browser .na-scene-twin__config {
+        flex                               : 0 0 auto;
+    }
+
+    .na-scene-twin--narrow.na-scene-twin--narrow-browser .na-scene-twin__config-scroll {
+        display                            : none;
+    }
+
+    .na-scene-twin--narrow.na-scene-twin--narrow-browser .na-scene-twin__browser {
+        display                            : flex;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__pane-head {
+        padding                            : 5px 8px;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__browser-tab {
+        padding                            : 4px 8px;
+        font-size                          : 11.5px;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__config-scroll {
+        padding                            : 10px;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__tabs {
+        gap                                : 4px;
+        padding                            : 6px;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__tab-divider {
+        display                            : none;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__tab {
+        flex                               : 1 1 auto;
+        min-height                         : 30px;
+        padding                            : 5px 8px;
+        font-size                          : 11.5px;
+    }
+
+    .na-scene-twin--narrow .na-scene-twin__tab-icon {
+        width                              : 15px;
+        height                             : 15px;
     }
 
 /* endregion ------------------------------------------------------------------- */

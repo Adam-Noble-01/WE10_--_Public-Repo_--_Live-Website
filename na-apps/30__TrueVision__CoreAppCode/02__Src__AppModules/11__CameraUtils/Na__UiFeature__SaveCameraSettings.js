@@ -20,6 +20,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 2.0.1 (TrueVision3D v2.190.38)
+// - Accepts an optional { button } target so Camera Tools can host the Save
+//   Camera Settings button inside its dedicated pop-out window.
+//
 // 21-Jun-2026 - Version 2.0.0
 // - Rewired persistence from the localhost Flask API to the Cloudflare R2 API
 //   client as part of the ValeVision parity transplant.
@@ -104,14 +108,15 @@
 
     // FUNCTION | Initialize Localhost-Only Save Button
     // ------------------------------------------------------------
-    function Na__UiFeature__InitializeSaveCameraButton(camera, controls, showToast) {
+    function Na__UiFeature__InitializeSaveCameraButton(camera, controls, showToast, options) {
         if (!Na__DevGate__IsAuthoringEnabled()) return;                   // <-- Only on localhost
 
-        const menuItem = document.getElementById('naSaveCameraSettingsItem');
-        const button   = document.getElementById('naSaveCameraSettingsButton');
-        if (!menuItem || !button) return;
+        const opts     = options || {};
+        const button   = opts.button || document.getElementById('naSaveCameraSettingsButton');
+        const menuItem = opts.button ? null : document.getElementById('naSaveCameraSettingsItem');
+        if (!button) return;
 
-        menuItem.style.display = '';                                         // <-- Reveal the menu item
+        if (menuItem) menuItem.style.display = '';                           // <-- Reveal legacy menu item when unhosted
         button.addEventListener('click', () => Na__UiFeature__SaveCameraSettings(camera, controls, showToast)); // <-- Wire up save handler
     }
     // ------------------------------------------------------------

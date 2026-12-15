@@ -24,6 +24,11 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 1.2.0 (TrueVision3D v2.190.46, ValeVision3D v2.99.60)
+// - Alpha-weighted AO bypass: texel.a < 0.004 skips SSAO completely, and intermediate
+//   alpha values blend finalAo with 1.0 via mix(1.0, ao, texel.a) so translucent
+//   vegetation bypasses AO cleanly while preserving background wall shadows in proportion.
+//
 // 15-Nov-2026 - Version 1.1.0 (v2.185.0, from ValeVision 3D v2.84.0)
 // - Alpha 0 in the scene colour means no occlusion on this pixel, for the linework
 //   plants' and people's fills. Nothing else writes it, so a project without them
@@ -119,11 +124,11 @@
                 }
 
                 // A SURFACE THAT ASKS NOT TO BE SHADED says so with alpha 0, which the
-                // passes before this one carry through. Everything else in the scene
-                // leaves alpha at 1. Linework plants' flat fills are the first: they
-                // must be in the depth (they hide the walls' edges behind them), and
-                // shading their overlaps would turn a bush into a bunch of grapes.
-                if (texel.a < 0.5) {
+                // passes before this one carry through. Translucent AO-bypassing surfaces
+                // (such as vegetation with Vegetation Shadows off) attenuate alpha by
+                // (1 - opacity), leaving texel.a as the background share that receives AO.
+                // Everything else in the scene leaves alpha at 1.
+                if (texel.a < 0.004) {
                     gl_FragColor = vec4(texel.rgb, 1.0);
                     return;
                 }
@@ -289,7 +294,8 @@
                 // the very end when rgb is multiplied by it. Clamping here makes a
                 // strong setting saturate cleanly instead, and is a no-op for any
                 // intensity low enough that the term never went negative anyway.
-                float finalAo = clamp(1.0 - aoFactor * uAoIntensity * cullFade, 0.0, 1.0);
+                float rawAo   = clamp(1.0 - aoFactor * uAoIntensity * cullFade, 0.0, 1.0);
+                float finalAo = mix(1.0, rawAo, clamp(texel.a, 0.0, 1.0));
 
                 // Store sharp colour in RGB, AO factor in alpha for blur pass
                 gl_FragColor = vec4(texel.rgb, finalAo);

@@ -64,6 +64,7 @@
                 "Placement__AlignToPath"            : { "type": "boolean", "description": "A long plant keeps its long side along a path; a round one turns freely" },
                 "Placement__StretchAlongPath"       : { "type": "boolean", "description": "The Linear Tool lays this as stretched runs, not a row of separate plants" },
                 "Placement__Clipped"                : { "type": "boolean", "description": "Optional. A managed plant: the Linear Tool varies nothing about it, and a run of it stops at each corner of a path and meets square" },
+                "Placement__Surface"                : { "enum": ["Ground", "Wall"], "description": "Optional. Which surface the plant attaches to: Ground (default when omitted) or Wall (vertical facades and walls for climbing Wall Vines)" },
                 "Placement__MinSpacingMm"           : { "type": "integer", "exclusiveMinimum": 0, "description": "The Bush Tool keeps plants this far apart" },
                 "Placement__DefaultWeight"          : { "type": "number", "minimum": 0, "description": "Its starting probability when added to a palette. 0 stays out of a project's first mixed palette" }
             }
@@ -73,6 +74,7 @@
             "type": "object", "additionalProperties": false,
             "required": ["Catalogue__Keywords", "Catalogue__Season", "Catalogue__BotanicalName"],
             "properties": {
+                "Catalogue__Category"      : { "type": "string", "minLength": 1, "description": "Optional browser category (Bedding Plants, Shrubs, Grasses, Hedges, Topiary, Conifers, Trees, Wall Vines). Falls back to the register Type__Label when omitted" },
                 "Catalogue__Keywords"      : { "type": "array", "items": { "type": "string" } },
                 "Catalogue__Season"        : { "enum": ["AllYear", "Spring", "Summer", "Autumn", "Winter"] },
                 "Catalogue__BotanicalName" : { "type": ["string", "null"], "description": "Null until someone names a species: these are generic plants, drawn" }
@@ -111,14 +113,15 @@
             "type": "object", "additionalProperties": false,
             "required": ["Masses__Layout", "Masses__CountMin", "Masses__CountMax", "Masses__ScallopChordMinMm", "Masses__ScallopChordMaxMm", "Masses__ScallopDepth", "Masses__ScallopSkew", "Masses__TipShare"],
             "properties": {
-                "Masses__Layout"            : { "enum": ["Mound", "Upright", "Run", "Vase", "Crown"], "description": "Vase is a multi-stem's canopy (MultiStem only); Crown is a single-trunk tree's canopy (CanopyTree only)" },
+                "Masses__Layout"            : { "enum": ["Mound", "Upright", "Run", "Vase", "Crown", "Conifer", "WallMat"], "description": "Vase is a multi-stem's canopy (MultiStem only); Crown is a deciduous tree's canopy (CanopyTree, LandscapeTree); Conifer is a tiered evergreen conifer (ConiferTree); WallMat is a flat wall-clinging climber mantle (WallVine)" },
                 "Masses__CountMin"          : { "type": "integer", "minimum": 1 },
                 "Masses__CountMax"          : { "type": "integer", "minimum": 1 },
                 "Masses__ScallopChordMinMm" : { "type": "number", "exclusiveMinimum": 0 },
                 "Masses__ScallopChordMaxMm" : { "type": "number", "exclusiveMinimum": 0 },
                 "Masses__ScallopDepth"      : { "type": "number", "minimum": 0 },
                 "Masses__ScallopSkew"       : { "type": "number", "exclusiveMinimum": 0 },
-                "Masses__TipShare"          : { "type": "number", "minimum": 0, "maximum": 1 }
+                "Masses__TipShare"          : { "type": "number", "minimum": 0, "maximum": 1 },
+                "Masses__FootSinkMm"        : { "type": "number", "minimum": 0, "description": "Optional (BushBuilder v1.2.1). The plant's lowest mass is brought down to the ground and this far below it, top kept: for an Upright habit that would otherwise float. Absent, nothing moves" }
             }
         },
 
@@ -245,10 +248,10 @@
 
         "Asset__Tree": {
             "type": "object", "additionalProperties": false,
-            "description": "Optional, read by the CanopyTree generator: a single tapering trunk, scaffold boughs and forked branches carrying a Spreading, Pyramidal or Goblet crown",
+            "description": "Optional, read by CanopyTree and LandscapeTree generators: a single tapering trunk, scaffold boughs and forked branches carrying a deciduous crown",
             "required": ["Tree__CrownShape", "Tree__CanopyBaseShare", "Tree__TrunkWidthMinMm", "Tree__TrunkWidthMaxMm", "Tree__TrunkTaper", "Tree__TrunkLeanShare", "Tree__TrunkFlare", "Tree__CentralLeaderShare", "Tree__BoughsCountMin", "Tree__BoughsCountMax", "Tree__BoughWidthShare", "Tree__SubBranchShare", "Tree__UndersideReach"],
             "properties": {
-                "Tree__CrownShape"         : { "enum": ["Spreading", "Pyramidal", "Goblet"], "description": "Broad dome (apple), tall upright pyramid (pear) or open-centred oval goblet (plum)" },
+                "Tree__CrownShape"         : { "enum": ["Spreading", "Pyramidal", "Goblet", "Birch", "Oak", "Ash"], "description": "Broad dome (apple), tall upright pyramid (pear), open-centred oval goblet (plum), airy weeping tiered birch (Silver Birch), monumental billowing oak (English Oak), or lofty airy cathedral-domed ash (European Ash)" },
                 "Tree__CanopyBaseShare"    : { "type": "number", "minimum": 0.1, "maximum": 0.75, "description": "Where the leafy crown starts, as a share of total tree height: the trunk is clear below it" },
                 "Tree__TrunkWidthMinMm"    : { "type": "number", "exclusiveMinimum": 0 },
                 "Tree__TrunkWidthMaxMm"    : { "type": "number", "exclusiveMinimum": 0 },
@@ -260,7 +263,37 @@
                 "Tree__BoughsCountMax"     : { "type": "integer", "minimum": 1 },
                 "Tree__BoughWidthShare"    : { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Primary bough base width as a share of the trunk width where it forks" },
                 "Tree__SubBranchShare"     : { "type": "number", "minimum": 0, "maximum": 1, "description": "Chance a primary bough forks a secondary branch into a neighbouring canopy mass" },
-                "Tree__UndersideReach"     : { "type": "number", "minimum": 0.2, "maximum": 0.92, "description": "How far down the underside of canopy masses foliage clumps wrap" }
+                "Tree__UndersideReach"     : { "type": "number", "minimum": 0.2, "maximum": 0.92, "description": "How far down the underside of canopy masses foliage clumps wrap" },
+                "Tree__BarkStyle"          : { "enum": ["Furrowed", "Birch", "Smooth"], "description": "Optional (LandscapeTree): vertical furrowed bark lines, horizontal papery birch lenticels, or clean smooth young bark" },
+                "Tree__BarkLines"          : { "type": "integer", "minimum": 0, "maximum": 2, "description": "Optional (LandscapeTree): vertical close-up bark grain lines on furrowed trunks" },
+                "Tree__CrownOpenness"      : { "type": "number", "minimum": 0, "maximum": 1, "description": "Optional (LandscapeTree): airy notches and crown openness showing interior trunk and forks" },
+                "Tree__BoughGnarl"         : { "type": "number", "minimum": 0, "maximum": 1, "description": "Optional (LandscapeTree): organic elbow bend and crook on primary scaffold boughs" },
+                "Tree__WeepShare"          : { "type": "number", "minimum": 0, "maximum": 1, "description": "Optional (LandscapeTree): cascading pendulous outer foliage curtains on weeping species like Silver Birch" },
+                "Tree__Flatness"           : { "type": "number", "minimum": -0.35, "maximum": 0.40, "description": "Optional (LandscapeTree): horizontal flattening (positive, spreading oak clouds) or vertical drape (negative, weeping birch)" }
+            }
+        },
+
+        "Asset__Conifer": {
+            "type": "object", "additionalProperties": false,
+            "description": "Optional, read by the ConiferTree generator: evergreen conifers with high-trunk tiered pine pads (Pine) or deeply layered drooping spruce whorls tapering to a spire (Spruce)",
+            "required": ["Conifer__Habit", "Conifer__ClearTrunkShare", "Conifer__TrunkWidthMinMm", "Conifer__TrunkWidthMaxMm", "Conifer__TrunkTaper", "Conifer__TrunkLeanShare", "Conifer__TrunkFlare", "Conifer__BarkLines", "Conifer__TierCountMin", "Conifer__TierCountMax", "Conifer__BranchesPerTierMin", "Conifer__BranchesPerTierMax", "Conifer__BranchDroop", "Conifer__TierGapShare", "Conifer__PadFlatness", "Conifer__SpireTipShare"],
+            "properties": {
+                "Conifer__Habit"              : { "enum": ["Pine", "Spruce"], "description": "Scots Pine (high clear trunk + asymmetric horizontal foliage pads) or Norway Spruce (layered drooping bough whorls + pointed spire)" },
+                "Conifer__ClearTrunkShare"    : { "type": "number", "minimum": 0.04, "maximum": 0.72, "description": "Clear trunk below the lowest foliage tier, as a share of total tree height" },
+                "Conifer__TrunkWidthMinMm"    : { "type": "number", "exclusiveMinimum": 0 },
+                "Conifer__TrunkWidthMaxMm"    : { "type": "number", "exclusiveMinimum": 0 },
+                "Conifer__TrunkTaper"         : { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "Conifer__TrunkLeanShare"     : { "type": "number", "minimum": 0, "maximum": 0.25 },
+                "Conifer__TrunkFlare"         : { "type": "number", "minimum": 0, "maximum": 1 },
+                "Conifer__BarkLines"          : { "type": "integer", "minimum": 0, "maximum": 2 },
+                "Conifer__TierCountMin"       : { "type": "integer", "minimum": 2 },
+                "Conifer__TierCountMax"       : { "type": "integer", "minimum": 2 },
+                "Conifer__BranchesPerTierMin" : { "type": "integer", "minimum": 2 },
+                "Conifer__BranchesPerTierMax" : { "type": "integer", "minimum": 2 },
+                "Conifer__BranchDroop"        : { "type": "number", "minimum": -0.35, "maximum": 0.60, "description": "How much outer boughs sweep down (positive for drooping spruce skirts, negative or slight for rising pine limbs)" },
+                "Conifer__TierGapShare"       : { "type": "number", "minimum": 0.05, "maximum": 0.75, "description": "Open vertical separation and side notching between adjacent tiers" },
+                "Conifer__PadFlatness"        : { "type": "number", "minimum": 0, "maximum": 0.42, "description": "Horizontal flattening of conifer needle pads and bough sprays" },
+                "Conifer__SpireTipShare"      : { "type": "number", "minimum": 0, "maximum": 1, "description": "Pointed conical leader apex (0 for flat-topped mature pine, near 1 for towering spruce spire)" }
             }
         },
 
@@ -280,6 +313,56 @@
                 "Fruit__ClusterShare" : { "type": "number", "minimum": 0, "maximum": 1, "description": "Chance a fruit carries a twin companion fruit tucked beside it on the same cluster" },
                 "Fruit__MarkShare"    : { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of fruits carrying a subtle curved inner mark in close-ups" },
                 "Fruit__LodShare"     : { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Multiplier on fruit radius for INK_MIN_PX culling, so distant trees drop fruit before it becomes specks" }
+            }
+        },
+
+        "Asset__WallVine": {
+            "type": "object", "additionalProperties": false,
+            "description": "Optional, read by the WallVine generator: wall-clinging climbers built against a vertical facade plane (+Z outward, +Y straight up)",
+            "required": ["WallVine__Habit", "WallVine__DepthMm", "WallVine__CushionInsetShare", "WallVine__FaceMarkShare", "WallVine__StemCountMin", "WallVine__StemCountMax", "WallVine__StemWidthMm", "WallVine__TendrilCountMin", "WallVine__TendrilCountMax", "WallVine__FlowerType", "WallVine__FlowerCountMin", "WallVine__FlowerCountMax", "WallVine__RacemeLengthMinMm", "WallVine__RacemeLengthMaxMm", "WallVine__FlowerRadiusMinMm", "WallVine__FlowerRadiusMaxMm", "WallVine__FlowerSpacing", "WallVine__FlowerLodShare"],
+            "properties": {
+                "WallVine__Habit"             : { "enum": ["Ivy", "Wisteria", "Rose"], "description": "English Ivy (tight evergreen carpet with edge tendrils), Wisteria (gnarled stems + pendulous hanging flower racemes), or Climbing Rose (arching canes + scattered inked rosette blooms)" },
+                "WallVine__DepthMm"           : { "type": "number", "exclusiveMinimum": 0, "description": "Outward projection off the wall masonry plane in mm" },
+                "WallVine__CushionInsetShare" : { "type": "number", "minimum": 0.05, "maximum": 0.65, "description": "How snugly the foliage cushion presses against the masonry plane" },
+                "WallVine__FaceMarkShare"     : { "type": "number", "minimum": 0, "maximum": 1, "description": "Share of front-facing leaf clumps carrying a crisp interior leaf-shingle arc so broad wall mats stay textured" },
+                "WallVine__StemCountMin"      : { "type": "integer", "minimum": 0 },
+                "WallVine__StemCountMax"      : { "type": "integer", "minimum": 0 },
+                "WallVine__StemWidthMm"       : { "type": "number", "minimum": 0 },
+                "WallVine__TendrilCountMin"   : { "type": "integer", "minimum": 0 },
+                "WallVine__TendrilCountMax"   : { "type": "integer", "minimum": 0 },
+                "WallVine__FlowerType"        : { "enum": ["None", "Raceme", "Bloom"], "description": "None (Ivy), pendulous vertical Raceme tassels (Wisteria), or scattered inked rosette Blooms (Climbing Rose)" },
+                "WallVine__FlowerCountMin"    : { "type": "integer", "minimum": 0 },
+                "WallVine__FlowerCountMax"    : { "type": "integer", "minimum": 0 },
+                "WallVine__RacemeLengthMinMm" : { "type": "number", "minimum": 0 },
+                "WallVine__RacemeLengthMaxMm" : { "type": "number", "minimum": 0 },
+                "WallVine__FlowerRadiusMinMm" : { "type": "number", "minimum": 0 },
+                "WallVine__FlowerRadiusMaxMm" : { "type": "number", "minimum": 0 },
+                "WallVine__FlowerSpacing"     : { "type": "number", "minimum": 0 },
+                "WallVine__FlowerLodShare"    : { "type": "number", "minimum": 0, "maximum": 2 }
+            }
+        },
+
+        "Asset__Perennial": {
+            "type": "object", "additionalProperties": false,
+            "description": "Optional, read by the CottagePerennial generator: British country cottage garden bedding perennials (Delphinium spires, Echinacea Coneflower daisies, and Cottage Peony cup blooms)",
+            "required": ["Perennial__Habit", "Perennial__CushionWidthShare", "Perennial__CushionHeightShare", "Perennial__StemCountMin", "Perennial__StemCountMax", "Perennial__StemWidthMm", "Perennial__Splay", "Perennial__TopMinShare", "Perennial__BloomRadiusMinMm", "Perennial__BloomRadiusMaxMm", "Perennial__SpireLengthMinMm", "Perennial__SpireLengthMaxMm", "Perennial__BloomSpacing", "Perennial__EyeShare", "Perennial__BudShare", "Perennial__BloomLodShare"],
+            "properties": {
+                "Perennial__Habit"              : { "enum": ["Delphinium", "Coneflower", "Peony"], "description": "Tall tapering floral spires (Delphinium), starry ray-petal daisy stalks with domed central cones (Coneflower), or lush ruffled cup blooms with round buds (Peony)" },
+                "Perennial__CushionWidthShare"  : { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "Perennial__CushionHeightShare" : { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "Perennial__StemCountMin"       : { "type": "integer", "minimum": 1 },
+                "Perennial__StemCountMax"       : { "type": "integer", "minimum": 1 },
+                "Perennial__StemWidthMm"        : { "type": "number", "minimum": 0 },
+                "Perennial__Splay"              : { "type": "number", "minimum": 0, "maximum": 1.2 },
+                "Perennial__TopMinShare"        : { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                "Perennial__BloomRadiusMinMm"   : { "type": "number", "exclusiveMinimum": 0 },
+                "Perennial__BloomRadiusMaxMm"   : { "type": "number", "exclusiveMinimum": 0 },
+                "Perennial__SpireLengthMinMm"   : { "type": "number", "minimum": 0 },
+                "Perennial__SpireLengthMaxMm"   : { "type": "number", "minimum": 0 },
+                "Perennial__BloomSpacing"       : { "type": "number", "exclusiveMinimum": 0 },
+                "Perennial__EyeShare"           : { "type": "number", "minimum": 0, "maximum": 0.7 },
+                "Perennial__BudShare"           : { "type": "number", "minimum": 0, "maximum": 1 },
+                "Perennial__BloomLodShare"      : { "type": "number", "exclusiveMinimum": 0, "maximum": 2 }
             }
         },
 
