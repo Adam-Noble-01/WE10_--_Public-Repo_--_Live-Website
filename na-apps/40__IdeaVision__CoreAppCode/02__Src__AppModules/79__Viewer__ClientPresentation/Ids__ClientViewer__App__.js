@@ -43,6 +43,10 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 0.0.5 (IdeaSpace v0.0.77)
+// - ?region=RGN_<8 hex> opens the page on that region (IdeaSpace's Copy link
+//   to region, Presentation page only): its frame when it is one, else the
+//   region itself. A region no longer on the page opens the whole page.
 // 03-Dec-2026 - Version 0.0.4 (IdeaSpace v0.0.63)
 // - The CDN mode for the public page on the website (shared decisions v2,
 //   section 6), the 10 s check while visible, pictures asked for with
@@ -78,6 +82,7 @@
     const Ids__Viewer__POLL_MS     = 10000;                                    // <-- Shared decisions v2, section 6: about every 10 s while visible
     const Ids__Viewer__INDEX_MS    = 60000;
     const Ids__Viewer__CODE        = /^[A-Z0-9]{2,6}$/;
+    const Ids__Viewer__REGION      = /^RGN_[0-9a-f]{8}$/;                   // <-- ?region= from a shared region link (v0.0.77)
     const Ids__Viewer__YEAR        = /^\d{2}$/;
     const Ids__Viewer__FOLDER      = /^[A-Z]{2}\d{2}[A-Za-z0-9_-]{1,80}$/;
     const Ids__Viewer__CDN_BASE    = 'https://cdn.noble-architecture.com/';
@@ -85,7 +90,8 @@
     const Ids__Viewer__State       = {
         Code : '', Svg : null, World : null, Camera : { x : 0, y : 0, zoom : 1 }, Bounds : null, Frames : [], Frame : -1,
         Drag : null, Pointers : new Map(), Pinch : null, Seq : -1, Animation : 0,
-        Mode : 'lan', ContentBase : '', IndexAt : 0, Hashes : new Map(), Loading : false
+        Mode : 'lan', ContentBase : '', IndexAt : 0, Hashes : new Map(), Loading : false,
+        Region : '', Regions : new Map()
     };
 
 // endregion -------------------------------------------------------------------
@@ -118,6 +124,15 @@
     function Ids__Viewer__CodeFromQuery() {
         const code = String(new URLSearchParams(window.location.search).get('project') || '').toUpperCase();
         return Ids__Viewer__CODE.test(code) ? code : '';
+    }
+    // ------------------------------------------------------------
+
+
+    // HELPER FUNCTION | The Region a Shared Link Opens On, From ?region= ('' When None or Not an Id)
+    // ------------------------------------------------------------
+    function Ids__Viewer__RegionFromQuery() {
+        const region = String(new URLSearchParams(window.location.search).get('region') || '');
+        return Ids__Viewer__REGION.test(region) ? region : '';
     }
     // ------------------------------------------------------------
 
@@ -323,6 +338,24 @@
     // ------------------------------------------------------------
 
 
+    // FUNCTION | The First View: the Shared Link's Region When It Is on the Page, Else the Whole Page
+    // ------------------------------------------------------------
+    function Ids__Viewer__GoStart() {
+        const region = Ids__Viewer__State.Region ? Ids__Viewer__State.Regions.get(Ids__Viewer__State.Region) : null;
+        if (!region) { Ids__Viewer__GoFrame(-1); return; }
+        const index = Ids__Viewer__State.Frames.findIndex((frame) => frame.Id === Ids__Viewer__State.Region);
+        if (index >= 0) { Ids__Viewer__GoFrame(index); return; }
+        let top = region, guard = 0;                                           // <-- A region inside a frame: the strip marks the frame that holds it...
+        while (top.Parent && Ids__Viewer__State.Regions.has(top.Parent) && guard < 64) { top = Ids__Viewer__State.Regions.get(top.Parent); guard += 1; }
+        const holder = Ids__Viewer__State.Frames.findIndex((frame) => frame.Rect === top.Rect);
+        Ids__Viewer__GoFrame(holder);
+        Ids__Viewer__LookAt(region.Rect, false);                               // <-- ...and the camera goes to the region itself
+        const label = document.querySelector('[data-ids-role="viewer-frame-label"]');
+        if (label) label.textContent = holder >= 0 ? `${holder + 1} of ${Ids__Viewer__State.Frames.length}  ·  ${region.Name}` : region.Name;
+    }
+    // ------------------------------------------------------------
+
+
     // FUNCTION | Build the Frame Strip
     // ------------------------------------------------------------
     function Ids__Viewer__BuildFrames() {
@@ -467,9 +500,10 @@
         Ids__Viewer__State.World.appendChild(built.Group);
         Ids__Viewer__State.Bounds = built.Bounds;
         Ids__Viewer__State.Frames = built.Frames;
+        Ids__Viewer__State.Regions = built.Regions || new Map();
         Ids__Viewer__BuildFrames();
         if (!built.Bounds) { Ids__Viewer__Message('Nothing here yet', 'Noble Architecture has not placed anything on this board yet.'); return; }
-        if (first) Ids__Viewer__GoFrame(-1); else Ids__Viewer__Apply();
+        if (first) Ids__Viewer__GoStart(); else Ids__Viewer__Apply();
     }
     // ------------------------------------------------------------
 
@@ -479,6 +513,7 @@
     function Ids__ClientViewer__Start() {
         Ids__Viewer__State.Mode = Ids__Viewer__Meta('ids-viewer-mode') === 'cdn' ? 'cdn' : 'lan';
         Ids__Viewer__State.Code = Ids__Viewer__State.Mode === 'cdn' ? Ids__Viewer__CodeFromQuery() : Ids__Viewer__CodeFromPath();
+        Ids__Viewer__State.Region = Ids__Viewer__RegionFromQuery();
         Ids__Viewer__State.Svg = document.querySelector('[data-ids-role="viewer-surface"]');
         Ids__Viewer__State.World = Ids__Viewer__State.Svg.querySelector('[data-ids-role="viewer-world"]');
         Ids__Viewer__BindInput(Ids__Viewer__State.Svg);

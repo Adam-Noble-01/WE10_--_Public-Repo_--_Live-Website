@@ -31,6 +31,9 @@
 // -----------------------------------------------------------------------------
 //
 // DEVELOPMENT LOG:
+// 15-Dec-2026 - Version 0.0.8 (IdeaSpace v0.0.77)
+// - Build also returns Regions (every region's id, name and rect), so a
+//   shared region link can open on a region inside a frame.
 // 03-Dec-2026 - Version 0.0.7 (IdeaSpace v0.0.63)
 // - The highlighter's blend mode is set through CSSOM (group.style), not a
 //   style attribute, so the public page runs under a CSP with no inline
@@ -618,7 +621,10 @@
             }
             return { Id : entry.item.BoardItem__Identity__Id, Name : String(entry.item.BoardItem__Region__Heading || entry.item.BoardItem__Region__Name || 'Untitled'), Rect : entry.rect };
         });
-        return { Group : root, Bounds : bounds ? { x : bounds.x0, y : bounds.y0, w : bounds.x1 - bounds.x0, h : bounds.y1 - bounds.y0 } : null, Frames : frames };
+        const regions = new Map(entries.filter((entry) => entry.type === 'Region')
+            .map((entry) => [entry.item.BoardItem__Identity__Id, { Name : String(entry.item.BoardItem__Region__Heading || entry.item.BoardItem__Region__Name || 'Untitled'), Rect : entry.rect,
+                                                       Parent : String(entry.item.BoardItem__Identity__ParentRegionId || '') }]));
+        return { Group : root, Bounds : bounds ? { x : bounds.x0, y : bounds.y0, w : bounds.x1 - bounds.x0, h : bounds.y1 - bounds.y0 } : null, Frames : frames, Regions : regions };
     }
     // ------------------------------------------------------------
 

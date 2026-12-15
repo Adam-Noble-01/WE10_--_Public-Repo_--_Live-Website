@@ -11,8 +11,8 @@ DIRECTORY   :  ./i/
 NAMESPACE   :  Na__IdsShareResolver
 MODULE      :  IdeaSpace Region Share Link Resolver
 AUTHOR      :  Adam Noble - Noble Architecture
-PURPOSE     :  Turn a shared IdeaSpace region link into the app's address,
-               opened on that region in view only
+PURPOSE     :  Turn a shared IdeaSpace region link into the client's
+               IdeaVision viewer, opened at that region
 CREATED     :  15-Dec-2026
 
        - - - - - -  ! ! !  CRITICAL NOTE  ! ! !  - - - - - - -
@@ -21,23 +21,27 @@ CREATED     :  15-Dec-2026
 
 DESCRIPTION:
 - IdeaSpace's right-click "Copy link to region" (89__Feature__RegionLinks,
-  IdeaSpace v0.0.75) hands out
-      /i/?<page id>&r=<region id>&n=<region name>
-  and this page sends the reader on to
-      https://app.noble-architecture.com/ideaspace/?board=<page id>&region=<region id>&view=1
-  where IdeaSpace opens the page framed on that region, in view only.
+  IdeaSpace v0.0.77), on a job's Presentation page only, hands out
+      /i/?p=<project code>&r=<region id>&n=<region name>
+  and this page sends the reader on to the public IdeaVision viewer
+      /na-apps/40__IdeaVision__CoreAppCode/index.html?project=<code>&region=<region id>
+  which shows the Presentation page and nothing else, at that region. No
+  Cloudflare Access: the viewer reads the published copy on R2, and only
+  while the project's IdeaVision card is on (Adam, 15-Dec-2026: "why does it
+  not openin in the proper client viewer? i can see all tabs which is
+  incorrect should only be presentation").
+- 15-Dec-2026, v0.0.75's links (?<page id>&r=, which opened the app) are no
+  longer followed: they say the link is out of date.
 - THE SIBLING OF s/ (TrueVision's share links). It exists for the same
-  reason: a messaging app's link preview. IdeaSpace sits behind Cloudflare
-  Access, where no preview can read it, so the preview below (the Noble
-  Architecture logo) is drawn from this public page. It is static, so it
-  cannot name the region: the region's name rides along in n= and is shown
-  on this page only, as text.
-- NOTHING SECRET IS HERE: only the page and region ids, which open nothing
-  without signing in to IdeaSpace through Cloudflare Access.
-- IDS ARE NEVER TRUSTED: each must be three capitals, an underscore and eight
-  hex digits, and is only ever written into the address, never the page.
-- THE APP ADDRESS lives here once (NA_IDS_APP_ADDRESS) and in IdeaSpace's
-  Ids__RegionLinks__Config__.json. If IdeaSpace moves, change both.
+  reason: a messaging app's link preview, the Noble Architecture logo below.
+  It is static, so it cannot name the region: the region's name rides along
+  in n= and is shown on this page only, as text.
+- NOTHING SECRET IS HERE: only a project code and a region id. The viewer
+  shows only what the IdeaVision card has published.
+- NOTHING IS TRUSTED: a code is 2 to 6 capitals or digits, a region RGN_ and
+  eight hex digits, and each is only ever written into the address, never
+  the page.
+- THE VIEWER'S ADDRESS lives here once (NA_IDS_VIEWER_ADDRESS).
 
 =============================================================================
 -->
@@ -47,15 +51,15 @@ DESCRIPTION:
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>Opening the board | Noble Architecture</title>
-    <meta name="description" content="A region of an IdeaSpace board shared by Noble Architecture. It opens in view only." />
+    <title>Opening IdeaVision | Noble Architecture</title>
+    <meta name="description" content="A part of your project's IdeaVision presentation, shared by Noble Architecture." />
 
     <!-- THE PREVIEW A MESSAGING APP DRAWS FOR THE LINK: the same logo as
          TrueVision's s/ links. The person sending it names the region. -->
     <meta property="og:site_name"   content="Noble Architecture" />
     <meta property="og:type"        content="website" />
-    <meta property="og:title"       content="Noble Architecture | IdeaSpace Board" />
-    <meta property="og:description" content="A region of an IdeaSpace board shared by Noble Architecture. Opens in view only." />
+    <meta property="og:title"       content="Noble Architecture | IdeaVision" />
+    <meta property="og:description" content="A part of your project's IdeaVision presentation, shared by Noble Architecture." />
     <meta property="og:image"       content="https://www.noble-architecture.com/assets/NA03_-_LIBR_-_NA-Site_-_Core-Brand-Image-Assets/NA03_42_-_PNG_-_Profile-Logo_-_h512px.png" />
     <meta name="twitter:card"       content="summary" />
 
@@ -86,8 +90,8 @@ DESCRIPTION:
 <body>
     <main>
         <h1>Noble Architecture</h1>
-        <p id="naIdsShareStatus" role="status" aria-live="polite">Opening the board&hellip;</p>
-        <noscript><p>This link needs JavaScript to open the board. Please enable it and open the link again, or visit <a href="https://www.noble-architecture.com/">noble-architecture.com</a>.</p></noscript>
+        <p id="naIdsShareStatus" role="status" aria-live="polite">Opening IdeaVision&hellip;</p>
+        <noscript><p>This link needs JavaScript to open IdeaVision. Please enable it and open the link again, or visit <a href="https://www.noble-architecture.com/">noble-architecture.com</a>.</p></noscript>
     </main>
 
 
@@ -98,11 +102,13 @@ DESCRIPTION:
     (function () {
         'use strict';
 
-        // MODULE CONSTANTS | Where IdeaSpace Is, and What an Id Looks Like
+        // MODULE CONSTANTS | Where the Client's Viewer Is, and What a Code and an Id Look Like
         // ------------------------------------------------------------
-        var NA_IDS_APP_ADDRESS = 'https://app.noble-architecture.com/ideaspace/';   // <-- Its twin: RegionLinks__Links__AppAddress in IdeaSpace's Ids__RegionLinks__Config__.json
-        var NA_IDS_HOME_URL    = 'https://www.noble-architecture.com/';
-        var NA_IDS_ID_PATTERN  = /^[A-Z]{3}_[0-9a-f]{8}$/;
+        var NA_IDS_VIEWER_ADDRESS  = '/na-apps/40__IdeaVision__CoreAppCode/index.html';   // <-- The public IdeaVision viewer, on this same site
+        var NA_IDS_HOME_URL        = 'https://www.noble-architecture.com/';
+        var NA_IDS_CODE_PATTERN    = /^[A-Z0-9]{2,6}$/;
+        var NA_IDS_REGION_PATTERN  = /^RGN_[0-9a-f]{8}$/;
+        var NA_IDS_OLD_PATTERN     = /^[A-Z]{3}_[0-9a-f]{8}$/;                 // <-- v0.0.75's page ids: those links opened the app, and are not followed
         // ------------------------------------------------------------
 
 
@@ -152,18 +158,19 @@ DESCRIPTION:
         // ------------------------------------------------------------
 
 
-        // HELPER FUNCTION | Read the Link: { board, region, name }
+        // HELPER FUNCTION | Read the Link: { project, region, name, old }
         // ------------------------------------------------------------
-        // ?<page id>&r=<region id>&n=<name>, as Copy link to region hands out;
-        // board= and region= are answered too.
+        // ?p=<code>&r=<region>&n=<name>, as Copy link to region hands out;
+        // project= and region= are answered too.
         // ------------------------------------------------------------
         function Na__IdsShareResolver__Read(tokens) {
-            var out = { board : '', region : '', name : '' };
-            if (tokens.length && tokens[0].bare && NA_IDS_ID_PATTERN.test(tokens[0].name)) out.board = tokens[0].name;
+            var out = { project : '', region : '', name : '', old : false };
+            if (tokens.length && tokens[0].bare && NA_IDS_OLD_PATTERN.test(tokens[0].name)) out.old = true;
             for (var i = 0; i < tokens.length; i++) {
                 var token = tokens[i];
-                if ((token.name === 'board' || token.name === 'b') && NA_IDS_ID_PATTERN.test(token.value)) out.board = token.value;
-                if ((token.name === 'region' || token.name === 'r') && NA_IDS_ID_PATTERN.test(token.value)) out.region = token.value;
+                var upper = token.value.toUpperCase();
+                if ((token.name === 'p' || token.name === 'project') && NA_IDS_CODE_PATTERN.test(upper)) out.project = upper;
+                if ((token.name === 'r' || token.name === 'region') && NA_IDS_REGION_PATTERN.test(token.value)) out.region = token.value;
                 if (token.name === 'n') out.name = token.value.replace(/[^A-Za-z0-9]+/g, ' ').trim().slice(0, 80);
             }
             return out;
@@ -171,12 +178,12 @@ DESCRIPTION:
         // ------------------------------------------------------------
 
 
-        // FUNCTION | IdeaSpace's Address, Opened on the Region in View Only
+        // FUNCTION | The IdeaVision Viewer's Address, at the Region
         // ------------------------------------------------------------
         function Na__IdsShareResolver__Target(link) {
-            return NA_IDS_APP_ADDRESS +
-                '?board='  + encodeURIComponent(link.board) +
-                (link.region ? '&region=' + encodeURIComponent(link.region) + '&view=1' : '');
+            return NA_IDS_VIEWER_ADDRESS +
+                '?project=' + encodeURIComponent(link.project) +
+                (link.region ? '&region=' + encodeURIComponent(link.region) : '');
         }
         // ------------------------------------------------------------
 
@@ -185,8 +192,10 @@ DESCRIPTION:
         // ------------------------------------------------------------
         function Na__IdsShareResolver__Run() {
             var link = Na__IdsShareResolver__Read(Na__IdsShareResolver__Tokens());
-            if (!link.board) {
-                Na__IdsShareResolver__Say('This link does not name an IdeaSpace board. Please check the link you were sent, or visit', '', '', true);
+            if (!link.project) {
+                Na__IdsShareResolver__Say(link.old
+                    ? 'This link is out of date. Please ask Noble Architecture for a new one, or visit'
+                    : 'This link does not name a project. Please check the link you were sent, or visit', '', '', true);
                 return;
             }
             if (link.name) Na__IdsShareResolver__Say('Opening ', link.name, '…', false);
